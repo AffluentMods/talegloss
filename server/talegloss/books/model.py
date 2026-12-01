@@ -9,10 +9,24 @@ from typing import Literal
 from pydantic import BaseModel
 
 
+class WordGloss(BaseModel):
+    text: str
+    lemma: str = ""
+    pos: str = ""
+    meaning: str = ""
+
+
+class ExpressionGloss(BaseModel):
+    text: str
+    meaning: str = ""
+
+
 class Sentence(BaseModel):
     id: str  # stable within the book: c{chapter}p{paragraph}s{sentence}
     text: str
     translation: str = ""  # filled for AI-written books; on demand for others
+    words: list[WordGloss] = []  # precomputed glosses (AI-written books)
+    expressions: list[ExpressionGloss] = []
 
 
 class Paragraph(BaseModel):

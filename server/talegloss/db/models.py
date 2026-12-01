@@ -272,6 +272,10 @@ class Chapter(Base):
     # Paragraphs and sentences as one JSON document per chapter: loaded and rendered together,
     # never queried individually. Shape: see talegloss.books.model.ChapterContent.
     content: Mapped[dict] = mapped_column(JSON, default=dict)
+    # AI books: vocabulary, grammar notes and comprehension questions.
+    study: Mapped[dict] = mapped_column(JSON, default=dict)
+    # AI books: planned illustrations and generation bookkeeping.
+    extra: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class ReadingProgress(Base):
@@ -323,3 +327,18 @@ class CatalogEntry(Base):
     subjects: Mapped[str] = mapped_column(Text, default="")
     issued: Mapped[str] = mapped_column(String(16), default="")
     search_text: Mapped[str] = mapped_column(Text, default="")  # lower-cased title + authors
+
+
+class StoryBible(Base):
+    """Everything later chapters must stay consistent with."""
+
+    __tablename__ = "story_bibles"
+
+    book_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("books.id", ondelete="CASCADE"), primary_key=True
+    )
+    plan: Mapped[dict] = mapped_column(JSON, default=dict)  # BookPlan
+    facts: Mapped[list] = mapped_column(JSON, default=list)
+    open_threads: Mapped[list] = mapped_column(JSON, default=list)
+    summaries: Mapped[list] = mapped_column(JSON, default=list)  # one per written chapter
+    request: Mapped[dict] = mapped_column(JSON, default=dict)  # what the reader asked for
