@@ -26,6 +26,8 @@ def finish(client, result: dict):
     rec = client.get(f"/api/worker/files/{j['payload']['recording_key']}", headers=w)
     assert rec.content == RECORDING
     assert j["payload"]["language"] == "Spanish" and j["payload"]["text"] == "El perro corre."
+    assert j["payload"]["espeak"] == "es-419" and j["payload"]["whisper"] == "es"
+    assert j["payload"]["unspaced"] is False
     r = client.post(
         f"/api/worker/jobs/{j['id']}/result",
         files={"file": ("r.json", b"{}", "application/json")},

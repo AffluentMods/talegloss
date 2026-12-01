@@ -18,6 +18,7 @@ from talegloss.config import get_settings
 from talegloss.db.models import Book, LanguageProfile, StoryBible, User
 from talegloss.db.session import make_engine, make_sessionmaker
 from talegloss.jobs.queue import enqueue
+from talegloss.languages import LANGUAGES
 
 # (language, level offset from your profile, format, chapters, genre, idea)
 STARTER = [
@@ -77,7 +78,40 @@ STARTER = [
     ),
 ]
 
+# For languages without hand-written ideas above; {region} is the language's region.
+GENERIC = [
+    (
+        0,
+        "short_story",
+        None,
+        "everyday life",
+        "A newcomer's first day in a big city in {region}: a lost bag, a kind stranger, and an "
+        "unexpected invitation to dinner.",
+    ),
+    (
+        0,
+        "short_story",
+        None,
+        "mystery",
+        "In a small town in {region}, something small goes missing every night, and a curious "
+        "neighbour and her dog decide to find out why.",
+    ),
+]
+
 LEVELS = ["A1", "A2", "B1", "B2", "C1"]
+
+
+def plan_for(active: list[str]) -> list[tuple]:
+    """The starter books for the languages being learned, in the order they were added."""
+    out = []
+    for code in active:
+        own = [b for b in STARTER if b[0] == code]
+        if own:
+            out += own
+        elif code in LANGUAGES:
+            region = LANGUAGES[code].region
+            out += [(code, *g[:4], g[4].format(region=region)) for g in GENERIC]
+    return out
 
 
 async def main() -> None:
@@ -87,6 +121,11 @@ async def main() -> None:
     ap.add_argument(
         "--narrate", action="store_true", help="also narrate them (runs on the GPU worker)"
     )
+    ap.add_argument(
+        "--language",
+        action="append",
+        help="only this language, e.g. it-IT (repeatable); default: every language you're learning",
+    )
     args = ap.parse_args()
 
     engine = make_engine(get_settings().database_url)
@@ -95,14 +134,19 @@ async def main() -> None:
         user = await session.scalar(select(User).order_by(User.created_at).limit(1))
         if user is None:
             raise SystemExit("No account yet: create yours in the app first.")
-        levels = {
-            p.language: p.cefr_level
-            for p in await session.scalars(
-                select(LanguageProfile).where(LanguageProfile.user_id == user.id)
+        profiles = list(
+            await session.scalars(
+                select(LanguageProfile)
+                .where(LanguageProfile.user_id == user.id, LanguageProfile.active.is_(True))
+                .order_by(LanguageProfile.created_at)
             )
-        }
+        )
+        levels = {p.language: p.cefr_level for p in profiles}
+        wanted = [p.language for p in profiles]
+        if args.language:
+            wanted = [c for c in args.language if c in LANGUAGES]
         queued = 0
-        for lang, offset, fmt, chapters, genre, idea in STARTER:
+        for lang, offset, fmt, chapters, genre, idea in plan_for(wanted):
             base = levels.get(lang, "A1")
             level = LEVELS[min(len(LEVELS) - 1, LEVELS.index(base) + offset)]
             label = f"{lang} {level} {fmt}{f' ({chapters} ch.)' if chapters else ''}, {genre}: {idea[:70]}…"

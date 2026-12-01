@@ -46,3 +46,12 @@ def test_starter_list_does_not_queue(client, owner, settings):
     )
     assert out.returncode == 0, out.stderr
     assert client.get("/api/books", headers=bearer(owner)).json() == []
+
+
+def test_starter_plans_generic_books_for_other_languages():
+    from talegloss.starter import plan_for
+
+    books = plan_for(["it-IT", "es-MX"])
+    assert [b[0] for b in books].count("it-IT") == 2
+    assert all("Italy" in b[5] for b in books if b[0] == "it-IT")
+    assert [b[0] for b in books].count("es-MX") == 4

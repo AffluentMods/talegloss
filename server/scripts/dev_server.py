@@ -21,7 +21,9 @@ def main() -> None:
 
     data = Path(args.data).resolve()
     data.mkdir(parents=True, exist_ok=True)
-    os.environ.setdefault("TALEGLOSS_DATABASE_URL", f"sqlite+aiosqlite:///{(data / 'dev.db').as_posix()}")
+    os.environ.setdefault(
+        "TALEGLOSS_DATABASE_URL", f"sqlite+aiosqlite:///{(data / 'dev.db').as_posix()}"
+    )
     os.environ.setdefault("TALEGLOSS_STORAGE_ROOT", str(data / "files"))
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
