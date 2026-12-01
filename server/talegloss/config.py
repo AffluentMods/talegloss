@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # Where book images, audio and imports are written.
     storage_root: Path = Path("./data")
 
+    # Token the GPU worker on the PC uses. Left empty, one is generated in storage_root.
+    gpu_worker_token: SecretStr | None = None
+
     # Signs access tokens. Left empty, one is generated on first run and kept in storage_root.
     jwt_secret: SecretStr | None = None
 

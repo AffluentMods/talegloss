@@ -1,0 +1,36 @@
+# GPU worker
+
+The GPU worker runs on the PC with the graphics card, next to ComfyUI. It draws illustrations for
+AI-written books (and, later, narration and speech jobs). It only makes outbound HTTPS requests to
+the server; ComfyUI stays bound to localhost and nothing on the PC accepts connections.
+
+## Setup
+
+1. On the server, read the worker token (created on first start):
+   ```bash
+   sudo cat /path/to/talegloss-data/.gpu_worker_token
+   ```
+2. On the PC, put it in `%APPDATA%\TaleGloss\gpu-worker.env`:
+   ```
+   SERVER=https://talegloss.home.lan
+   TOKEN=<the token>
+   ```
+   Optional: `CA=C:\path\to\rootCA.crt` if the server's certificate authority is not installed in
+   Windows, and `COMFYUI=http://127.0.0.1:8188` if ComfyUI runs elsewhere.
+3. Start ComfyUI, then the worker:
+   ```
+   server\scripts\gpu-worker.cmd
+   ```
+   To start it at sign-in, put a shortcut to `gpu-worker.cmd` in `shell:startup`.
+
+## Behaviour
+
+- While ComfyUI is not reachable, the worker claims nothing and checks again every 30 seconds.
+  Jobs wait on the server until the PC is back.
+- Each book gets one reference image per main character first (animals in their natural stance);
+  the cover and scenes pass those references to Qwen Image 2.1 so characters stay consistent.
+- Typical time on an RTX 4090 with the turbo workflow: 4 s per image without references, about
+  10 s with them.
+- Images are stored on the server; ComfyUI also keeps its own copies under
+  `ComfyUI\output\talegloss` and uploaded references under `ComfyUI\input\talegloss`. Those
+  folders can be emptied at any time.
