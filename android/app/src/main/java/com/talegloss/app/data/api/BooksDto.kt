@@ -118,7 +118,7 @@ data class BookDetailDto(
 )
 
 @Serializable
-data class WordGlossDto(val text: String, val lemma: String = "", val pos: String = "", val meaning: String = "")
+data class WordGlossDto(val text: String, val lemma: String = "", val pos: String = "", val meaning: String = "", val reading: String = "")
 
 @Serializable
 data class ExpressionGlossDto(val text: String, val meaning: String = "")

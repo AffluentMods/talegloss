@@ -16,12 +16,14 @@ import kotlinx.coroutines.flow.map
 
 private val Context.readerStore: DataStore<Preferences> by preferencesDataStore("reader")
 
-enum class ReaderTheme { Paper, Sepia, Night, System }
+/** Page colours for reading. System follows the app's light or dark theme. */
+enum class ReaderTheme(val label: String) { System("Match app"), Light("White"), Sepia("Sepia"), Grey("Dusk"), Night("Black") }
 
 data class ReaderPrefs(
     val fontScale: Float = 1f,
-    val lineSpacing: Float = 1.55f,
+    val lineSpacing: Float = 1.6f,
     val theme: ReaderTheme = ReaderTheme.System,
+    val serif: Boolean = true,
     val showTranslations: Boolean = false, // hidden by default
     val showImages: Boolean = true,
 )
@@ -30,38 +32,35 @@ data class ReaderPrefs(
 class ReaderSettings @Inject constructor(@ApplicationContext context: Context) {
     private val store = context.readerStore
 
-    val prefs: Flow<ReaderPrefs> = store.data.map {
-        ReaderPrefs(
-            fontScale = it[FONT] ?: 1f,
-            lineSpacing = it[LINE] ?: 1.55f,
-            theme = it[THEME]?.let { t -> runCatching { ReaderTheme.valueOf(t) }.getOrNull() } ?: ReaderTheme.System,
-            showTranslations = it[TRANSLATIONS] ?: false,
-            showImages = it[IMAGES] ?: true,
-        )
-    }
+    val prefs: Flow<ReaderPrefs> = store.data.map(::read)
 
     suspend fun update(transform: (ReaderPrefs) -> ReaderPrefs) {
         store.edit {
-            val current = ReaderPrefs(
-                fontScale = it[FONT] ?: 1f,
-                lineSpacing = it[LINE] ?: 1.55f,
-                theme = it[THEME]?.let { t -> runCatching { ReaderTheme.valueOf(t) }.getOrNull() } ?: ReaderTheme.System,
-                showTranslations = it[TRANSLATIONS] ?: false,
-                showImages = it[IMAGES] ?: true,
-            )
-            val next = transform(current)
+            val next = transform(read(it))
             it[FONT] = next.fontScale.coerceIn(0.8f, 1.8f)
-            it[LINE] = next.lineSpacing.coerceIn(1.2f, 2.0f)
+            it[LINE] = next.lineSpacing.coerceIn(1.3f, 2.0f)
             it[THEME] = next.theme.name
+            it[SERIF] = next.serif
             it[TRANSLATIONS] = next.showTranslations
             it[IMAGES] = next.showImages
         }
     }
 
+    private fun read(p: Preferences) = ReaderPrefs(
+        fontScale = p[FONT] ?: 1f,
+        lineSpacing = p[LINE] ?: 1.6f,
+        // "Paper" was the old name of the light page.
+        theme = p[THEME]?.let { t -> if (t == "Paper") ReaderTheme.Light else runCatching { ReaderTheme.valueOf(t) }.getOrNull() } ?: ReaderTheme.System,
+        serif = p[SERIF] ?: true,
+        showTranslations = p[TRANSLATIONS] ?: false,
+        showImages = p[IMAGES] ?: true,
+    )
+
     private companion object {
         val FONT = floatPreferencesKey("font_scale")
         val LINE = floatPreferencesKey("line_spacing")
         val THEME = stringPreferencesKey("theme")
+        val SERIF = booleanPreferencesKey("serif")
         val TRANSLATIONS = booleanPreferencesKey("show_translations")
         val IMAGES = booleanPreferencesKey("show_images")
     }

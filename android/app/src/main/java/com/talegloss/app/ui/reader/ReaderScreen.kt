@@ -1,9 +1,12 @@
 package com.talegloss.app.ui.reader
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,134 +14,154 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.BookmarkAdd
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.talegloss.app.audio.Narration
 import com.talegloss.app.data.ReaderPrefs
 import com.talegloss.app.data.ReaderTheme
-import com.talegloss.app.ui.components.SpeakButton
-import com.talegloss.app.ui.components.Tags
+import com.talegloss.app.data.api.StudyDto
+import com.talegloss.app.ui.theme.LocalDark
+import com.talegloss.app.ui.theme.Languages
+import com.talegloss.app.ui.theme.PageTheme
+import com.talegloss.app.ui.theme.TaleType
 
-private data class Palette(val background: Color, val text: Color, val muted: Color, val accent: Color)
+/** Colours of the page. The accent is always the learning language's. */
+private data class Page(val ground: Color, val ink: Color, val soft: Color, val accent: Color, val raised: Color)
 
 @Composable
-private fun palette(theme: ReaderTheme): Palette {
-    val system = Palette(
-        MaterialTheme.colorScheme.background,
-        MaterialTheme.colorScheme.onBackground,
-        MaterialTheme.colorScheme.onSurfaceVariant,
-        MaterialTheme.colorScheme.primary,
-    )
-    return when (theme) {
-        ReaderTheme.Paper -> Palette(Color(0xFFFAF6EF), Color(0xFF1F1B16), Color(0xFF6B6157), Color(0xFFB4532A))
-        ReaderTheme.Sepia -> Palette(Color(0xFFF1E4CC), Color(0xFF3B2F22), Color(0xFF75634D), Color(0xFF9A4A22))
-        ReaderTheme.Night -> Palette(Color(0xFF121110), Color(0xFFD9D2C6), Color(0xFF948B7F), Color(0xFFFFB693))
-        ReaderTheme.System -> system
+private fun page(theme: ReaderTheme, language: String?): Page {
+    val look = Languages.look(language)
+    val appDark = LocalDark.current
+    val t = when (theme) {
+        ReaderTheme.System -> if (appDark) PageTheme.Grey.copyGround(MaterialTheme.colorScheme.background) else PageTheme.Light.copyGround(MaterialTheme.colorScheme.background)
+        ReaderTheme.Light -> PageTheme.Light.asTriple()
+        ReaderTheme.Sepia -> PageTheme.Sepia.asTriple()
+        ReaderTheme.Grey -> PageTheme.Grey.asTriple()
+        ReaderTheme.Night -> PageTheme.Night.asTriple()
     }
+    val dark = t.first.luminance() < 0.5f
+    val raised = if (dark) androidx.compose.ui.graphics.lerp(t.first, Color.White, 0.08f) else androidx.compose.ui.graphics.lerp(t.first, Color.Black, 0.045f)
+    return Page(t.first, t.second, t.third, if (dark) look.dark else look.light, raised)
 }
 
+private fun PageTheme.asTriple() = Triple(ground, ink, soft)
+private fun PageTheme.copyGround(g: Color) = Triple(g, ink, soft)
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _, _ -> }, vm: ReaderViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val ps by vm.playerState.collectAsStateWithLifecycle()
+    val language = s.book?.language
+    val look = Languages.look(language)
     val narrating: String? = s.chapter?.let { c ->
-        if (ps.itemId == vm.itemId(c.index)) com.talegloss.app.audio.Narration.sentenceAt(c.audio.segments, ps.positionMs)?.id else null
+        if (ps.itemId == vm.itemId(c.index)) Narration.sentenceAt(c.audio.segments, ps.positionMs)?.id else null
     }
-    val colors = palette(prefs.theme)
-    // Status bar icons readable on the reader's background (light icons on night, dark on paper).
-    val view = androidx.compose.ui.platform.LocalView.current
-    val lightBackground = colors.background.luminance() > 0.5f
-    androidx.compose.runtime.DisposableEffect(lightBackground) {
-        val window = (view.context as? android.app.Activity)?.window
-        val controller = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
-        val before = controller?.isAppearanceLightStatusBars
-        controller?.isAppearanceLightStatusBars = lightBackground
-        controller?.isAppearanceLightNavigationBars = lightBackground
-        onDispose {
-            if (before != null) {
-                controller.isAppearanceLightStatusBars = before
-                controller.isAppearanceLightNavigationBars = before
-            }
-        }
-    }
+    val colors = page(prefs.theme, language)
+    StatusBarIcons(colors.ground.luminance() > 0.5f)
+
     val list = rememberLazyListState()
     val snackbar = remember { SnackbarHostState() }
     var settingsOpen by remember { mutableStateOf(false) }
+    // Chrome hides while reading forward and comes back on any scroll up or at the ends.
+    var chrome by remember { mutableStateOf(true) }
+    var lastIndex by remember { mutableIntStateOf(0) }
+    var lastOffset by remember { mutableIntStateOf(0) }
 
-    val bodyStyle = TextStyle(
-        fontFamily = FontFamily.Serif,
-        fontSize = (19 * prefs.fontScale).sp,
-        lineHeight = prefs.lineSpacing.em,
-        color = colors.text,
-    )
+    val bodyStyle = TaleType.reading(19 * prefs.fontScale, prefs.lineSpacing, prefs.serif).copy(color = colors.ink, localeList = look.locale)
 
     LaunchedEffect(s.chapter?.index) {
         if (s.chapter != null) list.scrollToItem((s.initialParagraph + 1).coerceAtLeast(0))
+        chrome = true
     }
     LaunchedEffect(list, s.chapter?.index) {
-        snapshotFlow { list.firstVisibleItemIndex }.collect { i -> vm.onVisible((i - 1).coerceAtLeast(0)) }
+        snapshotFlow { list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset }.collect { (i, off) ->
+            vm.onVisible((i - 1).coerceAtLeast(0))
+            val forward = i > lastIndex || (i == lastIndex && off > lastOffset + 24)
+            val back = i < lastIndex || (i == lastIndex && off < lastOffset - 24)
+            if (forward && s.panel == null) chrome = false
+            if (back || !list.canScrollForward || i == 0) chrome = true
+            if (forward || back) { lastIndex = i; lastOffset = off }
+        }
     }
     LaunchedEffect(s.message) { s.message?.let { snackbar.showSnackbar(it); vm.dismissMessage() } }
-    // Read + listen: keep the sentence being narrated on screen.
+    // Read and listen: keep the sentence being narrated on screen.
     LaunchedEffect(narrating) {
         val c = s.chapter ?: return@LaunchedEffect
         if (narrating == null || !ps.playing) return@LaunchedEffect
@@ -149,108 +172,144 @@ fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _,
         if (item !in visible.dropLast(1)) list.animateScrollToItem(item)
     }
 
-    Box(Modifier.fillMaxSize().background(colors.background)) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = colors.text) }
-                Column(Modifier.weight(1f)) {
-                    Text(s.book?.title ?: "", color = colors.text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    s.chapter?.let {
-                        Text("${it.index + 1} / ${s.book?.chapterCount ?: "?"} · ${it.title}", color = colors.muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                Box {
-                    IconButton(onClick = { settingsOpen = true }) { Icon(Icons.Filled.FormatSize, "Reading settings", tint = colors.text) }
-                    DropdownMenu(expanded = settingsOpen, onDismissRequest = { settingsOpen = false }) {
-                        ReaderSettingsMenu(prefs, hasTranslations = s.book?.hasTranslations == true, onChange = vm::updatePrefs)
-                    }
-                }
-            }
-            if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-            s.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(20.dp)) }
+    val ch = s.chapter
+    val total = s.book?.chapterCount ?: 0
+    val hasAudio = ch?.audio?.available == true
 
-            val ch = s.chapter
-            if (ch != null) {
-                LazyColumn(
-                    state = list,
-                    contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = if (s.panel != null) 320.dp else 48.dp),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    item {
-                        Text(ch.title, color = colors.text, fontFamily = FontFamily.Serif, fontSize = (26 * prefs.fontScale).sp, modifier = Modifier.padding(vertical = 24.dp))
+    Box(Modifier.fillMaxSize().background(colors.ground)) {
+        if (ch != null) {
+            LazyColumn(
+                state = list,
+                contentPadding = PaddingValues(
+                    start = 24.dp,
+                    end = 24.dp,
+                    top = 72.dp,
+                    bottom = if (s.panel != null) 360.dp else if (hasAudio) 140.dp else 64.dp,
+                ),
+                modifier = Modifier.fillMaxSize().statusBarsPadding().widthIn(max = 720.dp).align(Alignment.TopCenter),
+            ) {
+                item {
+                    Column(Modifier.padding(top = 24.dp, bottom = 28.dp)) {
+                        Text(
+                            "Chapter ${ch.index + 1}" + if (total > 0) " of $total" else "",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.accent,
+                        )
+                        Text(
+                            ch.title,
+                            style = TaleType.bookTitle.copy(fontSize = (28 * prefs.fontScale).sp, lineHeight = (34 * prefs.fontScale).sp, localeList = look.locale),
+                            color = colors.ink,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
                     }
-                    itemsIndexed(ch.content.paragraphs, key = { _, p -> p.id }) { _, p ->
-                        when (p.kind) {
-                            "image" -> if (prefs.showImages) {
-                                AsyncImage(
-                                    model = vm.imageUrl(p.imageKey),
-                                    contentDescription = p.caption.ifBlank { null },
-                                    contentScale = ContentScale.FillWidth,
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(max = 520.dp),
-                                )
-                            }
-                            "heading" -> Text(
-                                p.sentences.joinToString(" ") { it.text },
-                                color = colors.text,
-                                fontFamily = FontFamily.Serif,
-                                fontSize = (21 * prefs.fontScale).sp,
-                                modifier = Modifier.padding(top = 20.dp, bottom = 8.dp),
+                }
+                itemsIndexed(ch.content.paragraphs, key = { _, p -> p.id }) { _, p ->
+                    when (p.kind) {
+                        "image" -> if (prefs.showImages) {
+                            AsyncImage(
+                                model = vm.imageUrl(p.imageKey),
+                                contentDescription = p.caption.ifBlank { null },
+                                contentScale = ContentScale.FillWidth,
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).clip(RoundedCornerShape(16.dp)).heightIn(max = 520.dp),
                             )
-                            else -> {
-                                val layout = remember(p) { ParagraphLayout(p) }
-                                Column(Modifier.padding(bottom = 16.dp)) {
-                                    TappableParagraph(
-                                        layout = layout,
-                                        style = bodyStyle,
-                                        selectedSentence = s.selectedSentence ?: narrating,
-                                        selectedWord = s.selectedWord?.takeIf { (sid, _) -> p.sentences.any { it.id == sid } }?.second,
-                                        highlight = colors.accent,
-                                        onWord = { sentence, word, range -> vm.tapWord(p, sentence, word, range) },
-                                        onSentence = { sentence ->
-                                            if (s.selectedSentence == sentence.id && s.panel is Panel.Translation) vm.translateParagraph(p, sentence)
-                                            else vm.translateSentence(p, sentence)
-                                        },
+                        }
+                        "heading" -> Text(
+                            p.sentences.joinToString(" ") { it.text },
+                            style = TaleType.bookTitle.copy(fontSize = (21 * prefs.fontScale).sp, localeList = look.locale),
+                            color = colors.ink,
+                            modifier = Modifier.padding(top = 20.dp, bottom = 8.dp),
+                        )
+                        else -> {
+                            val layout = remember(p) { ParagraphLayout(p) }
+                            Column(Modifier.padding(bottom = 18.dp)) {
+                                TappableParagraph(
+                                    layout = layout,
+                                    style = bodyStyle,
+                                    selectedSentence = s.selectedSentence ?: narrating,
+                                    selectedWord = s.selectedWord?.takeIf { (sid, _) -> p.sentences.any { it.id == sid } }?.second,
+                                    highlight = colors.accent,
+                                    onWord = { sentence, word, range -> vm.tapWord(p, sentence, word, range) },
+                                    onSentence = { sentence ->
+                                        if (s.selectedSentence == sentence.id && s.panel is Panel.Translation) vm.translateParagraph(p, sentence)
+                                        else vm.translateSentence(p, sentence)
+                                    },
+                                )
+                                if (prefs.showTranslations && p.sentences.any { it.translation.isNotBlank() }) {
+                                    Text(
+                                        p.sentences.joinToString(" ") { it.translation },
+                                        color = colors.soft,
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = (15 * prefs.fontScale).sp),
+                                        modifier = Modifier.padding(top = 6.dp),
                                     )
-                                    if (prefs.showTranslations && p.sentences.any { it.translation.isNotBlank() }) {
-                                        Text(
-                                            p.sentences.joinToString(" ") { it.translation },
-                                            color = colors.muted,
-                                            fontStyle = FontStyle.Italic,
-                                            fontSize = (15 * prefs.fontScale).sp,
-                                            lineHeight = 1.4.em,
-                                            modifier = Modifier.padding(top = 4.dp),
-                                        )
-                                    }
                                 }
                             }
                         }
                     }
-                    if (!ch.study.isEmpty) {
-                        item { StudySection(ch.study, colors.text, colors.muted, colors.accent, onSpeak = { vm.speak(it) }) }
-                    }
-                    item {
-                        Row(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            if (ch.index > 0) TextButton(onClick = vm::previous) { Text("← Previous", color = colors.accent) } else Box(Modifier)
-                            if (ch.hasNext) OutlinedButton(onClick = vm::next) { Text("Next chapter →", color = colors.accent) }
-                            else Text("The end", color = colors.muted, fontFamily = FontFamily.Serif)
+                }
+                if (!ch.study.isEmpty) {
+                    item { StudySection(ch.study, colors, onSpeak = { vm.speak(it) }) }
+                }
+                item { ChapterEnd(ch.hasNext, ch.index > 0, colors, onNext = vm::next, onPrevious = vm::previous) }
+            }
+        }
+
+        // Top bar
+        AnimatedVisibility(
+            chrome || ch == null,
+            enter = slideInVertically { -it } + fadeIn(),
+            exit = slideOutVertically { -it } + fadeOut(),
+            modifier = Modifier.align(Alignment.TopCenter),
+        ) {
+            Surface(color = colors.ground.copy(alpha = 0.97f), contentColor = colors.ink) {
+                Column(Modifier.statusBarsPadding()) {
+                    Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back to the book") }
+                        Text(
+                            s.book?.title ?: "",
+                            style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(onClick = { vm.updatePrefs { it.copy(showTranslations = !it.showTranslations) } }, enabled = s.book?.hasTranslations == true) {
+                            Icon(
+                                Icons.Outlined.Translate,
+                                contentDescription = if (prefs.showTranslations) "Hide English" else "Show English under each paragraph",
+                                tint = if (prefs.showTranslations) colors.accent else colors.ink.copy(alpha = if (s.book?.hasTranslations == true) 1f else 0.35f),
+                            )
+                        }
+                        TextButton(onClick = { settingsOpen = true }, modifier = Modifier.semantics { contentDescription = "Reading settings" }) {
+                            Text("Aa", style = TaleType.bookTitleSmall, color = colors.ink)
                         }
                     }
+                    if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = colors.accent, trackColor = Color.Transparent)
                 }
-                if (ch.audio.available) {
-                    AudioBar(
-                        background = colors.background,
-                        content = colors.text,
-                        accent = colors.accent,
-                        playing = ps.playing && ps.itemId == vm.itemId(ch.index),
-                        positionMs = if (ps.itemId == vm.itemId(ch.index)) ps.positionMs else 0,
-                        durationMs = (ch.audio.duration * 1000).toLong(),
-                        speed = ps.speed,
-                        onToggle = vm::togglePlay,
-                        onPrevious = { vm.skipSentence(-1) },
-                        onNext = { vm.skipSentence(1) },
-                        onSpeed = vm::setSpeed,
-                    )
-                }
+            }
+        }
+
+        s.error?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(32.dp))
+        }
+
+        // Audio player, floating above the page
+        if (ch != null && hasAudio) {
+            AnimatedVisibility(
+                (chrome || ps.playing) && s.panel == null,
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut(),
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
+                AudioPill(
+                    colors = colors,
+                    playing = ps.playing && ps.itemId == vm.itemId(ch.index),
+                    positionMs = if (ps.itemId == vm.itemId(ch.index)) ps.positionMs else 0,
+                    durationMs = (ch.audio.duration * 1000).toLong(),
+                    speed = ps.speed,
+                    onToggle = vm::togglePlay,
+                    onPrevious = { vm.skipSentence(-1) },
+                    onNext = { vm.skipSentence(1) },
+                    onSpeed = vm::setSpeed,
+                )
             }
         }
 
@@ -261,204 +320,332 @@ fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _,
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             s.panel?.let { panel ->
-                PanelCard(
+                LookupPanel(
                     panel = panel,
-                    onPractice = { onPractice(panel.sentence.text, s.book?.language ?: "es-MX") },
+                    colors = colors,
+                    hasAudio = hasAudio,
                     saved = (panel as? Panel.Word)?.word?.lowercase() in s.savedWords,
                     bookmarked = panel.sentence.id in s.bookmarked,
+                    language = language,
+                    onPractice = { onPractice(panel.sentence.text, language ?: "es-MX") },
                     vm = vm,
                 )
             }
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.TopCenter).statusBarsPadding())
+        SnackbarHost(snackbar, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 56.dp))
+    }
+
+    if (settingsOpen) {
+        ModalBottomSheet(onDismissRequest = { settingsOpen = false }) {
+            ReadingSettings(prefs, hasTranslations = s.book?.hasTranslations == true, onChange = vm::updatePrefs)
+        }
     }
 }
 
+@Composable
+private fun StatusBarIcons(lightBackground: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(lightBackground) {
+        val window = (view.context as? android.app.Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        val before = controller?.isAppearanceLightStatusBars
+        controller?.isAppearanceLightStatusBars = lightBackground
+        controller?.isAppearanceLightNavigationBars = lightBackground
+        onDispose {
+            if (before != null) {
+                controller.isAppearanceLightStatusBars = before
+                controller.isAppearanceLightNavigationBars = before
+            }
+        }
+    }
+}
+
+/** The word or sentence lookup, docked at the bottom so the text it explains stays visible above. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PanelCard(panel: Panel, saved: Boolean, bookmarked: Boolean, vm: ReaderViewModel, onPractice: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(8.dp).navigationBarsPadding(),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+private fun LookupPanel(
+    panel: Panel,
+    colors: Page,
+    hasAudio: Boolean,
+    saved: Boolean,
+    bookmarked: Boolean,
+    language: String?,
+    onPractice: () -> Unit,
+    vm: ReaderViewModel,
+) {
+    val look = Languages.look(language)
+    Surface(
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        color = colors.raised,
+        contentColor = colors.ink,
+        shadowElevation = 12.dp,
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 8.dp, top = 8.dp, bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            Modifier
+                .navigationBarsPadding()
+                .heightIn(max = 380.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 22.dp, end = 10.dp, top = 10.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
+            Row(verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f).padding(top = 8.dp)) {
                     when (panel) {
-                        is Panel.Word -> panel.word
-                        is Panel.Translation -> if (panel.wholeParagraph) "Paragraph" else "Sentence"
-                    },
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                        is Panel.Word -> {
+                            Text(panel.word, style = TaleType.studyLarge.copy(localeList = look.locale), color = colors.ink)
+                            val reading = panel.gloss?.reading?.takeIf { it.isNotBlank() } ?: panel.explanation?.pronunciation?.takeIf { it.isNotBlank() }
+                            val sub = listOfNotNull(
+                                reading,
+                                (panel.explanation?.lemma ?: panel.gloss?.lemma)?.takeIf { it.isNotBlank() && !it.equals(panel.word, ignoreCase = true) }?.let { "from $it" },
+                                (panel.explanation?.partOfSpeech ?: panel.gloss?.pos)?.takeIf { it.isNotBlank() },
+                                panel.explanation?.gender?.takeIf { it.isNotBlank() },
+                            ).joinToString(" · ")
+                            if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodyMedium, color = colors.soft)
+                        }
+                        is Panel.Translation -> Text(
+                            if (panel.wholeParagraph) "Paragraph" else "Sentence",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.accent,
+                        )
+                    }
+                }
+                IconButton(onClick = {
+                    when (panel) {
+                        is Panel.Word -> vm.speak(panel.word)
+                        is Panel.Translation -> vm.speak(if (panel.wholeParagraph) panel.paragraph.sentences.joinToString(" ") { it.text } else panel.sentence.text)
+                    }
+                }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Say it", tint = colors.ink) }
+                IconButton(onClick = vm::closePanel) { Icon(Icons.Filled.Close, contentDescription = "Close", tint = colors.ink) }
+            }
+
+            Column(Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (panel) {
-                    is Panel.Word -> {
-                        SpeakButton({ vm.speak(panel.word) })
-                        SpeakButton({ vm.speak(panel.word, slow = true) }, slow = true)
+                    is Panel.Word -> WordBody(panel, colors)
+                    is Panel.Translation -> {
+                        if (panel.loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = colors.accent)
+                        panel.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        if (panel.translation.isNotBlank()) Text(panel.translation, style = TaleType.study, color = colors.ink)
+                        if (panel.note.isNotBlank()) Text(panel.note, style = MaterialTheme.typography.bodyMedium, color = colors.soft)
                     }
-                    is Panel.Translation -> SpeakButton({
-                        vm.speak(if (panel.wholeParagraph) panel.paragraph.sentences.joinToString(" ") { it.text } else panel.sentence.text)
-                    })
-                }
-                IconButton(onClick = vm::closePanel) { Icon(Icons.Filled.Close, "Close") }
-            }
-            when (panel) {
-                is Panel.Word -> WordBody(panel)
-                is Panel.Translation -> {
-                    if (panel.loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                    panel.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    if (panel.translation.isNotBlank()) Text(panel.translation, style = MaterialTheme.typography.bodyLarge)
-                    if (panel.note.isNotBlank()) Text(panel.note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+
+            Row(Modifier.padding(top = 6.dp, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (panel is Panel.Word) {
-                    AssistChip(onClick = vm::saveWord, enabled = !saved && !panel.loading, label = { Text(if (saved) "Saved ✓" else "Save word") })
+                    Button(
+                        onClick = vm::saveWord,
+                        enabled = !saved && !panel.loading,
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.ground),
+                        modifier = Modifier.heightIn(min = 44.dp),
+                    ) { Text(if (saved) "Saved to your words" else "Save word") }
                     if (panel.explanation == null && panel.gloss != null && !panel.loading) {
-                        AssistChip(onClick = vm::explainCurrent, label = { Text("More detail") })
+                        OutlinedButton(onClick = vm::explainCurrent, modifier = Modifier.heightIn(min = 44.dp)) { Text("Explain more", color = colors.ink) }
                     }
-                    AssistChip(onClick = { vm.translateSentence(panel.paragraph, panel.sentence) }, label = { Text("Translate sentence") })
                 } else if (panel is Panel.Translation && !panel.wholeParagraph) {
-                    AssistChip(onClick = { vm.translateParagraph(panel.paragraph, panel.sentence) }, label = { Text("Whole paragraph") })
-                    AssistChip(onClick = { vm.speak(panel.sentence.text, slow = true) }, label = { Text("Listen slowly") })
+                    OutlinedButton(onClick = { vm.translateParagraph(panel.paragraph, panel.sentence) }, modifier = Modifier.heightIn(min = 44.dp)) {
+                        Text("Translate the paragraph", color = colors.ink)
+                    }
                 }
-                if (vm.state.value.chapter?.audio?.available == true) {
-                    AssistChip(onClick = { vm.closePanel(); vm.playFrom(panel.sentence.id) }, label = { Text("Play from here") })
+            }
+            HorizontalDivider(color = colors.soft.copy(alpha = 0.2f), modifier = Modifier.padding(top = 4.dp, end = 12.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (panel is Panel.Word) {
+                    PanelAction("Translate sentence", Icons.Outlined.Translate, colors) { vm.translateSentence(panel.paragraph, panel.sentence) }
+                } else {
+                    PanelAction("Say it slowly", Icons.AutoMirrored.Filled.VolumeUp, colors) { vm.speak(panel.sentence.text, slow = true) }
                 }
-                AssistChip(onClick = onPractice, label = { Text("Practice saying it") })
-                AssistChip(
-                    onClick = { vm.bookmark(panel.sentence) },
-                    enabled = !bookmarked,
-                    leadingIcon = { Icon(Icons.Filled.BookmarkAdd, null, Modifier.size(18.dp)) },
-                    label = { Text(if (bookmarked) "Bookmarked" else "Bookmark") },
-                )
+                if (hasAudio) PanelAction("Play from here", Icons.Filled.PlayArrow, colors) { vm.closePanel(); vm.playFrom(panel.sentence.id) }
+                PanelAction("Practice saying it", Icons.Outlined.Mic, colors, onClick = onPractice)
+                PanelAction(if (bookmarked) "Bookmarked" else "Bookmark", if (bookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, colors, enabled = !bookmarked) {
+                    vm.bookmark(panel.sentence)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun WordBody(panel: Panel.Word) {
-    if (panel.loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+private fun PanelAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, colors: Page, enabled: Boolean = true, onClick: () -> Unit) {
+    TextButton(onClick = onClick, enabled = enabled) {
+        Icon(icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
+        Text(label, color = colors.ink, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
+    }
+}
+
+@Composable
+private fun WordBody(panel: Panel.Word, colors: Page) {
+    if (panel.loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = colors.accent)
     panel.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     val e = panel.explanation
     if (e == null) {
-        panel.gloss?.let { g ->
-            val sub = listOf(g.lemma.takeIf { !it.equals(panel.word, ignoreCase = true) }, g.pos).filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
-            if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(g.meaning, style = MaterialTheme.typography.titleLarge)
-        }
-        panel.expression?.let { x -> Text("Part of “${x.text}”: ${x.meaning}", style = MaterialTheme.typography.bodyLarge) }
+        panel.gloss?.let { g -> Text(g.meaning, style = MaterialTheme.typography.headlineSmall, color = colors.ink) }
+        panel.expression?.let { x -> ExpressionNote(x.text, x.meaning, "", colors) }
         if (panel.gloss != null && panel.sentence.translation.isNotBlank()) {
-            Text(panel.sentence.translation, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
+            Text(panel.sentence.translation, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, color = colors.soft)
         }
         return
     }
-    val sub = listOf(e.lemma.takeIf { !it.equals(panel.word, ignoreCase = true) }, e.partOfSpeech, e.gender, e.pronunciation)
-        .filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
-    if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Text(e.meaningInContext, style = MaterialTheme.typography.titleLarge)
-    if (e.grammar.isNotBlank()) Text(e.grammar, style = MaterialTheme.typography.bodyMedium)
-    e.expression?.let { x ->
-        Text("Part of “${x.text}”: ${x.meaning}", style = MaterialTheme.typography.bodyLarge)
-        if (x.usage.isNotBlank()) Text(x.usage, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    Text(e.meaningInContext, style = MaterialTheme.typography.headlineSmall, color = colors.ink)
+    if (e.grammar.isNotBlank()) Text(e.grammar, style = MaterialTheme.typography.bodyMedium, color = colors.ink)
+    e.expression?.let { x -> ExpressionNote(x.text, x.meaning, x.usage, colors) }
     if (e.otherMeanings.isNotEmpty()) {
-        Text("Also: ${e.otherMeanings.joinToString("; ")}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Also means: ${e.otherMeanings.joinToString("; ")}", style = MaterialTheme.typography.bodyMedium, color = colors.soft)
     }
-    Text(e.sentenceTranslation, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
-    if (e.confidence == "low") Text("The tutor isn't sure about this one.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
-    if (e.formality != "neutral") Tags(listOf(e.formality))
+    Text(e.sentenceTranslation, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, color = colors.soft)
+    val tags = listOfNotNull(e.formality.takeIf { it != "neutral" }?.replaceFirstChar { it.uppercase() })
+    if (tags.isNotEmpty()) Text(tags.joinToString(" · "), style = MaterialTheme.typography.labelLarge, color = colors.accent)
+    if (e.confidence == "low") Text("The tutor isn't sure about this one. Double-check it.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ReaderSettingsMenu(prefs: ReaderPrefs, hasTranslations: Boolean, onChange: ((ReaderPrefs) -> ReaderPrefs) -> Unit) {
-    Column(Modifier.padding(16.dp).width(280.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Text size", Modifier.weight(1f))
-            TextButton(onClick = { onChange { it.copy(fontScale = it.fontScale - 0.1f) } }) { Text("A−") }
-            TextButton(onClick = { onChange { it.copy(fontScale = it.fontScale + 0.1f) } }) { Text("A+") }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Line spacing", Modifier.weight(1f))
-            TextButton(onClick = { onChange { it.copy(lineSpacing = it.lineSpacing - 0.1f) } }) { Text("−") }
-            TextButton(onClick = { onChange { it.copy(lineSpacing = it.lineSpacing + 0.1f) } }) { Text("+") }
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+private fun ExpressionNote(text: String, meaning: String, usage: String, colors: Page) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(colors.accent.copy(alpha = 0.10f))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text("Part of an expression", style = MaterialTheme.typography.labelMedium, color = colors.accent)
+        Text("“$text”", style = MaterialTheme.typography.titleMedium, color = colors.ink)
+        Text(meaning, style = MaterialTheme.typography.bodyMedium, color = colors.ink)
+        if (usage.isNotBlank()) Text(usage, style = MaterialTheme.typography.bodySmall, color = colors.soft)
+    }
+}
+
+@Composable
+private fun ReadingSettings(prefs: ReaderPrefs, hasTranslations: Boolean, onChange: ((ReaderPrefs) -> ReaderPrefs) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp).navigationBarsPadding(),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text("Reading settings", style = MaterialTheme.typography.headlineSmall)
+
+        Text("Page", style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             ReaderTheme.entries.forEach { t ->
-                FilterChip(selected = prefs.theme == t, onClick = { onChange { it.copy(theme = t) } }, label = { Text(t.name) })
+                val swatch = when (t) {
+                    ReaderTheme.System -> MaterialTheme.colorScheme.background to MaterialTheme.colorScheme.onBackground
+                    ReaderTheme.Light -> PageTheme.Light.ground to PageTheme.Light.ink
+                    ReaderTheme.Sepia -> PageTheme.Sepia.ground to PageTheme.Sepia.ink
+                    ReaderTheme.Grey -> PageTheme.Grey.ground to PageTheme.Grey.ink
+                    ReaderTheme.Night -> PageTheme.Night.ground to PageTheme.Night.ink
+                }
+                val selected = prefs.theme == t
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Surface(
+                        onClick = { onChange { it.copy(theme = t) } },
+                        shape = CircleShape,
+                        color = swatch.first,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .border(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape),
+                    ) { Box(contentAlignment = Alignment.Center) { Text("Aa", color = swatch.second, style = TaleType.bookTitleSmall) } }
+                    Text(t.label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
+                }
             }
         }
+
+        Text("Typeface", style = MaterialTheme.typography.titleSmall)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            SegmentedButton(selected = prefs.serif, onClick = { onChange { it.copy(serif = true) } }, shape = SegmentedButtonDefaults.itemShape(0, 2), icon = {}) {
+                Text("Book", style = TaleType.bookTitleSmall)
+            }
+            SegmentedButton(selected = !prefs.serif, onClick = { onChange { it.copy(serif = false) } }, shape = SegmentedButtonDefaults.itemShape(1, 2), icon = {}) {
+                Text("Modern")
+            }
+        }
+
+        Stepper("Text size", "${(prefs.fontScale * 100).toInt()}%", onLess = { onChange { it.copy(fontScale = it.fontScale - 0.1f) } }, onMore = { onChange { it.copy(fontScale = it.fontScale + 0.1f) } })
+        Stepper("Line spacing", "%.1f".format(prefs.lineSpacing), onLess = { onChange { it.copy(lineSpacing = it.lineSpacing - 0.1f) } }, onMore = { onChange { it.copy(lineSpacing = it.lineSpacing + 0.1f) } })
+
         if (hasTranslations) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Show English under text", Modifier.weight(1f))
-                Switch(checked = prefs.showTranslations, onCheckedChange = { v -> onChange { it.copy(showTranslations = v) } })
-            }
+            SwitchRow("English under each paragraph", prefs.showTranslations) { v -> onChange { it.copy(showTranslations = v) } }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Show illustrations", Modifier.weight(1f))
-            Switch(checked = prefs.showImages, onCheckedChange = { v -> onChange { it.copy(showImages = v) } })
-        }
+        SwitchRow("Illustrations", prefs.showImages) { v -> onChange { it.copy(showImages = v) } }
     }
 }
 
+@Composable
+private fun Stepper(label: String, value: String, onLess: () -> Unit, onMore: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        FilledTonalButton(onClick = onLess, modifier = Modifier.size(48.dp), contentPadding = PaddingValues(0.dp)) { Text("−", style = MaterialTheme.typography.titleLarge) }
+        Text(value, style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        FilledTonalButton(onClick = onMore, modifier = Modifier.size(48.dp), contentPadding = PaddingValues(0.dp)) { Text("+", style = MaterialTheme.typography.titleLarge) }
+    }
+}
 
 @Composable
-private fun StudySection(
-    study: com.talegloss.app.data.api.StudyDto,
-    text: Color,
-    muted: Color,
-    accent: Color,
-    onSpeak: (String) -> Unit,
-) {
-    Column(Modifier.fillMaxWidth().padding(top = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        androidx.compose.material3.HorizontalDivider(color = muted.copy(alpha = 0.4f))
-        Text("Study this chapter", color = text, fontFamily = FontFamily.Serif, fontSize = 22.sp)
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun ChapterEnd(hasNext: Boolean, hasPrevious: Boolean, colors: Page, onNext: () -> Unit, onPrevious: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.width(40.dp).height(2.dp).background(colors.soft.copy(alpha = 0.4f)))
+        Spacer(Modifier.height(8.dp))
+        if (hasNext) {
+            Button(
+                onClick = onNext,
+                colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.ground),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) { Text("Next chapter") }
+        } else {
+            Text("The end", style = TaleType.bookTitle, color = colors.ink)
+        }
+        if (hasPrevious) TextButton(onClick = onPrevious) { Text("Previous chapter", color = colors.soft) }
+    }
+}
+
+@Composable
+private fun StudySection(study: StudyDto, colors: Page, onSpeak: (String) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 32.dp).clip(RoundedCornerShape(20.dp)).background(colors.raised).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("Study this chapter", style = TaleType.bookTitle, color = colors.ink)
         if (study.vocabulary.isNotEmpty()) {
-            Text("WORDS", color = muted, style = MaterialTheme.typography.labelMedium)
+            Text("Words worth keeping", style = MaterialTheme.typography.titleSmall, color = colors.accent, modifier = Modifier.padding(top = 4.dp))
             study.vocabulary.forEach { v ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("${v.term} — ${v.meaning}", color = text, style = MaterialTheme.typography.bodyLarge)
-                        if (v.note.isNotBlank()) Text(v.note, color = muted, style = MaterialTheme.typography.bodyMedium)
+                        Text(v.term, style = MaterialTheme.typography.titleMedium, color = colors.ink)
+                        Text(v.meaning + if (v.note.isNotBlank()) ". ${v.note}" else "", style = MaterialTheme.typography.bodyMedium, color = colors.soft)
                     }
-                    SpeakButton({ onSpeak(v.term) })
+                    IconButton(onClick = { onSpeak(v.term) }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, "Say ${v.term}", tint = colors.ink) }
                 }
             }
         }
         if (study.grammarNotes.isNotEmpty()) {
-            Text("GRAMMAR", color = muted, style = MaterialTheme.typography.labelMedium)
-            study.grammarNotes.forEach { Text("• $it", color = text, style = MaterialTheme.typography.bodyMedium) }
+            Text("Grammar in this chapter", style = MaterialTheme.typography.titleSmall, color = colors.accent, modifier = Modifier.padding(top = 8.dp))
+            study.grammarNotes.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.ink) }
         }
         if (study.questions.isNotEmpty()) {
-            Text("QUESTIONS", color = muted, style = MaterialTheme.typography.labelMedium)
+            Text("Check you understood", style = MaterialTheme.typography.titleSmall, color = colors.accent, modifier = Modifier.padding(top = 8.dp))
             study.questions.forEachIndexed { i, q ->
                 var shown by remember(q) { mutableStateOf(false) }
                 Column {
-                    Text("${i + 1}. ${q.question}", color = text, style = MaterialTheme.typography.bodyLarge)
-                    if (shown) Text(q.answer, color = accent, style = MaterialTheme.typography.bodyMedium)
-                    else TextButton(onClick = { shown = true }) { Text("Show answer", color = accent) }
+                    Text("${i + 1}. ${q.question}", style = MaterialTheme.typography.bodyLarge, color = colors.ink)
+                    if (shown) Text(q.answer, style = MaterialTheme.typography.bodyMedium, color = colors.accent)
+                    else TextButton(onClick = { shown = true }) { Text("Show answer", color = colors.accent) }
                 }
             }
         }
     }
 }
 
-
 private val SPEEDS = listOf(0.75f, 0.9f, 1f, 1.1f, 1.25f)
 
 @Composable
-private fun AudioBar(
-    background: Color,
-    content: Color,
-    accent: Color,
+private fun AudioPill(
+    colors: Page,
     playing: Boolean,
     positionMs: Long,
     durationMs: Long,
@@ -468,38 +655,36 @@ private fun AudioBar(
     onNext: () -> Unit,
     onSpeed: (Float) -> Unit,
 ) {
-    val barColor = if (background.luminance() > 0.5f) androidx.compose.ui.graphics.lerp(background, Color.Black, 0.05f)
-    else androidx.compose.ui.graphics.lerp(background, Color.White, 0.07f)
-    androidx.compose.material3.Surface(color = barColor, contentColor = content, modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-            androidx.compose.material3.LinearProgressIndicator(
-                progress = { if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f },
-                modifier = Modifier.fillMaxWidth(),
-                color = accent,
-                trackColor = content.copy(alpha = 0.15f),
-                drawStopIndicator = {},
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "${fmt(positionMs)} / ${fmt(durationMs)}",
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.weight(1f),
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = colors.raised,
+        contentColor = colors.ink,
+        shadowElevation = 8.dp,
+        modifier = Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp).widthIn(max = 520.dp).fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 6.dp)) {
+            Box(Modifier.fillMaxWidth().padding(end = 8.dp).height(3.dp).clip(CircleShape).background(colors.soft.copy(alpha = 0.25f))) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f)
+                        .height(3.dp)
+                        .clip(CircleShape)
+                        .background(colors.accent),
                 )
-                IconButton(onClick = onPrevious) { Icon(androidx.compose.material.icons.Icons.Filled.SkipPrevious, "Previous sentence") }
-                androidx.compose.material3.FilledIconButton(
-                    onClick = onToggle,
-                    colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = accent, contentColor = background),
-                ) {
-                    Icon(
-                        if (playing) androidx.compose.material.icons.Icons.Filled.Pause else androidx.compose.material.icons.Icons.Filled.PlayArrow,
-                        if (playing) "Pause" else "Play",
-                    )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${fmt(positionMs)} of ${fmt(durationMs)}", style = MaterialTheme.typography.labelMedium, color = colors.soft, modifier = Modifier.weight(1f))
+                IconButton(onClick = onPrevious) { Icon(Icons.Filled.SkipPrevious, "Previous sentence") }
+                Surface(onClick = onToggle, shape = CircleShape, color = colors.accent, contentColor = colors.ground, modifier = Modifier.size(48.dp)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (playing) "Pause" else "Play")
+                    }
                 }
-                IconButton(onClick = onNext) { Icon(androidx.compose.material.icons.Icons.Filled.SkipNext, "Next sentence") }
+                IconButton(onClick = onNext) { Icon(Icons.Filled.SkipNext, "Next sentence") }
                 TextButton(
                     onClick = { onSpeed(SPEEDS[(SPEEDS.indexOf(speed).coerceAtLeast(0) + 1) % SPEEDS.size]) },
                     modifier = Modifier.weight(1f),
-                ) { Text("${speed}×", color = accent) }
+                ) { Text("${speed}× speed", color = colors.accent, style = MaterialTheme.typography.labelLarge) }
             }
         }
     }

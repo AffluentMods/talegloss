@@ -14,6 +14,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import com.talegloss.app.data.api.language
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -43,8 +47,11 @@ class LibraryViewModel @Inject constructor(
     private var searchJob: Job? = null
 
     init {
+        // Follow the learner's language: the shelf and the catalog show that language.
         viewModelScope.launch {
-            account.currentLanguage()?.let { code -> _state.update { it.copy(language = code) } }
+            account.profile.filterNotNull().map { it.language }.distinctUntilChanged().collect { code ->
+                _state.update { it.copy(language = code, catalog = emptyList(), catalogSize = -1) }
+            }
         }
     }
 
