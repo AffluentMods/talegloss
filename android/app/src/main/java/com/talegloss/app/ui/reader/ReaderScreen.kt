@@ -30,6 +30,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FormatSize
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -94,6 +98,10 @@ private fun palette(theme: ReaderTheme): Palette {
 fun ReaderScreen(onBack: () -> Unit, vm: ReaderViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
+    val ps by vm.playerState.collectAsStateWithLifecycle()
+    val narrating: String? = s.chapter?.let { c ->
+        if (ps.itemId == vm.itemId(c.index)) com.talegloss.app.audio.Narration.sentenceAt(c.audio.segments, ps.positionMs)?.id else null
+    }
     val colors = palette(prefs.theme)
     val list = rememberLazyListState()
     val snackbar = remember { SnackbarHostState() }
@@ -113,6 +121,16 @@ fun ReaderScreen(onBack: () -> Unit, vm: ReaderViewModel = hiltViewModel()) {
         snapshotFlow { list.firstVisibleItemIndex }.collect { i -> vm.onVisible((i - 1).coerceAtLeast(0)) }
     }
     LaunchedEffect(s.message) { s.message?.let { snackbar.showSnackbar(it); vm.dismissMessage() } }
+    // Read + listen: keep the sentence being narrated on screen.
+    LaunchedEffect(narrating) {
+        val c = s.chapter ?: return@LaunchedEffect
+        if (narrating == null || !ps.playing) return@LaunchedEffect
+        val idx = c.content.paragraphs.indexOfFirst { p -> p.sentences.any { it.id == narrating } }
+        if (idx < 0) return@LaunchedEffect
+        val item = idx + 1 // the chapter title is item 0
+        val visible = list.layoutInfo.visibleItemsInfo.map { it.index }
+        if (item !in visible.dropLast(1)) list.animateScrollToItem(item)
+    }
 
     Box(Modifier.fillMaxSize().background(colors.background)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -167,7 +185,7 @@ fun ReaderScreen(onBack: () -> Unit, vm: ReaderViewModel = hiltViewModel()) {
                                     TappableParagraph(
                                         layout = layout,
                                         style = bodyStyle,
-                                        selectedSentence = s.selectedSentence,
+                                        selectedSentence = s.selectedSentence ?: narrating,
                                         selectedWord = s.selectedWord?.takeIf { (sid, _) -> p.sentences.any { it.id == sid } }?.second,
                                         highlight = colors.accent,
                                         onWord = { sentence, word, range -> vm.tapWord(p, sentence, word, range) },
@@ -200,6 +218,18 @@ fun ReaderScreen(onBack: () -> Unit, vm: ReaderViewModel = hiltViewModel()) {
                             else Text("The end", color = colors.muted, fontFamily = FontFamily.Serif)
                         }
                     }
+                }
+                if (ch.audio.available) {
+                    AudioBar(
+                        playing = ps.playing && ps.itemId == vm.itemId(ch.index),
+                        positionMs = if (ps.itemId == vm.itemId(ch.index)) ps.positionMs else 0,
+                        durationMs = (ch.audio.duration * 1000).toLong(),
+                        speed = ps.speed,
+                        onToggle = vm::togglePlay,
+                        onPrevious = { vm.skipSentence(-1) },
+                        onNext = { vm.skipSentence(1) },
+                        onSpeed = vm::setSpeed,
+                    )
                 }
             }
         }
@@ -276,6 +306,9 @@ private fun PanelCard(panel: Panel, saved: Boolean, bookmarked: Boolean, vm: Rea
                 } else if (panel is Panel.Translation && !panel.wholeParagraph) {
                     AssistChip(onClick = { vm.translateParagraph(panel.paragraph, panel.sentence) }, label = { Text("Whole paragraph") })
                     AssistChip(onClick = { vm.speak(panel.sentence.text, slow = true) }, label = { Text("Listen slowly") })
+                }
+                if (vm.state.value.chapter?.audio?.available == true) {
+                    AssistChip(onClick = { vm.closePanel(); vm.playFrom(panel.sentence.id) }, label = { Text("Play from here") })
                 }
                 AssistChip(
                     onClick = { vm.bookmark(panel.sentence) },
@@ -394,4 +427,52 @@ private fun StudySection(
             }
         }
     }
+}
+
+
+private val SPEEDS = listOf(0.75f, 0.9f, 1f, 1.1f, 1.25f)
+
+@Composable
+private fun AudioBar(
+    playing: Boolean,
+    positionMs: Long,
+    durationMs: Long,
+    speed: Float,
+    onToggle: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onSpeed: (Float) -> Unit,
+) {
+    androidx.compose.material3.Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+            androidx.compose.material3.LinearProgressIndicator(
+                progress = { if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "${fmt(positionMs)} / ${fmt(durationMs)}",
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onPrevious) { Icon(androidx.compose.material.icons.Icons.Filled.SkipPrevious, "Previous sentence") }
+                androidx.compose.material3.FilledIconButton(onClick = onToggle) {
+                    Icon(
+                        if (playing) androidx.compose.material.icons.Icons.Filled.Pause else androidx.compose.material.icons.Icons.Filled.PlayArrow,
+                        if (playing) "Pause" else "Play",
+                    )
+                }
+                IconButton(onClick = onNext) { Icon(androidx.compose.material.icons.Icons.Filled.SkipNext, "Next sentence") }
+                TextButton(
+                    onClick = { onSpeed(SPEEDS[(SPEEDS.indexOf(speed).coerceAtLeast(0) + 1) % SPEEDS.size]) },
+                    modifier = Modifier.weight(1f),
+                ) { Text("${speed}×") }
+            }
+        }
+    }
+}
+
+private fun fmt(ms: Long): String {
+    val s = (ms / 1000).coerceAtLeast(0)
+    return "%d:%02d".format(s / 60, s % 60)
 }

@@ -287,6 +287,22 @@ async def write_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
             {"book_id": str(book.id), "index": index},
             user_id=book.user_id,
         )
+    if req.get("narrate"):
+        if "narration" not in book.meta:
+            from talegloss.books.narrate import default_narrator
+
+            narration = {
+                "narrator": default_narrator(book.language),
+                "mode": "dialogue",
+                "status": "narrating",
+            }
+            book.meta = {**book.meta, "narration": narration}
+        await enqueue(
+            session,
+            "narration.plan",
+            {"book_id": str(book.id), "index": index},
+            user_id=book.user_id,
+        )
     if written < len(plan.chapters):
         await enqueue(
             session,

@@ -64,6 +64,10 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.session)
+    implementation(libs.media3.datasource.okhttp)
+    implementation(libs.kotlinx.coroutines.guava)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

@@ -15,6 +15,7 @@ from talegloss.api.deps import cache_key, claude, learner, require_budget
 from talegloss.auth import current_user, get_session
 from talegloss.books import catalog
 from talegloss.books.model import ChapterContent
+from talegloss.books.narrate import NARRATORS, NarrateRequest, queue_book_narration
 from talegloss.books.parsers import MAX_FILE_BYTES
 from talegloss.db.models import (
     AiResult,
@@ -64,6 +65,7 @@ class BookOut(BaseModel):
     created_at: datetime
     progress: ProgressOut | None = None
     generation: dict = {}
+    narration: dict = {}
 
 
 class ChapterInfo(BaseModel):
@@ -94,6 +96,7 @@ class ChapterOut(BaseModel):
     content: ChapterContent
     has_next: bool
     study: dict = {}
+    audio: dict = {}
 
 
 class ImportResponse(BaseModel):
@@ -182,6 +185,7 @@ def _book_out(b: Book, p: ReadingProgress | None = None) -> BookOut:
         created_at=b.created_at,
         progress=_progress(p),
         generation=b.meta.get("generation", {}),
+        narration={k: v for k, v in b.meta.get("narration", {}).items() if k != "voices"},
     )
 
 
@@ -326,6 +330,7 @@ async def get_chapter(
         content=ChapterContent.model_validate(ch.content),
         has_next=index + 1 < book.chapter_count,
         study=ch.study or {},
+        audio=_audio_out(book.id, (ch.extra or {}).get("audio")),
     )
 
 
@@ -487,6 +492,58 @@ async def resume_generation(
     book.meta = {**book.meta, "generation": {**gen, "stage": "writing", "error": ""}}
     await session.commit()
     return {"job_id": str(job.id)}
+
+
+# ---------- narration ----------
+
+
+def _audio_out(book_id: uuid.UUID, audio: dict | None) -> dict:
+    if not audio or not audio.get("key"):
+        return {}
+    path = audio["key"].split(f"books/{book_id}/", 1)[-1]
+    return {
+        "url": f"/api/books/{book_id}/files/{path}",
+        "duration": audio.get("duration", 0),
+        "segments": audio.get("segments", []),
+        "narrator": audio.get("narrator"),
+        "mode": audio.get("mode"),
+    }
+
+
+class NarratorOut(BaseModel):
+    id: str
+    label: str
+    language: str
+
+
+@router.get("/narrators", response_model=list[NarratorOut])
+async def narrators(user: User = Depends(current_user)) -> list[NarratorOut]:
+    return [
+        NarratorOut(id=k, label=v["label"], language=lang)
+        for lang, vs in NARRATORS.items()
+        for k, v in vs.items()
+    ]
+
+
+@router.post("/books/{book_id}/narrate", status_code=status.HTTP_202_ACCEPTED)
+async def narrate_book(
+    book_id: uuid.UUID,
+    body: NarrateRequest,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    """Queues narration for every chapter. Audio is made once on the PC's GPU and kept."""
+    book = await _owned_book(session, user, book_id)
+    if book.status != "ready":
+        raise HTTPException(409, "The book isn't ready yet.")
+    if body.mode == "dialogue":
+        await require_budget(session, user)  # speaker labelling uses Claude
+    try:
+        n = await queue_book_narration(session, book, body)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+    await session.commit()
+    return {"chapters": n}
 
 
 # ---------- reader translation ----------

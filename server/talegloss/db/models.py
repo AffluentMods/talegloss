@@ -342,3 +342,82 @@ class StoryBible(Base):
     open_threads: Mapped[list] = mapped_column(JSON, default=list)
     summaries: Mapped[list] = mapped_column(JSON, default=list)  # one per written chapter
     request: Mapped[dict] = mapped_column(JSON, default=dict)  # what the reader asked for
+
+
+class VocabularyReview(Base):
+    """One review of a saved word, for history, streaks and statistics."""
+
+    __tablename__ = "vocabulary_reviews"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    vocabulary_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("vocabulary.id", ondelete="CASCADE"), index=True
+    )
+    language: Mapped[str] = mapped_column(String(16))
+    rating: Mapped[int] = mapped_column(Integer)
+    interval_days: Mapped[float] = mapped_column(Float, default=0.0)
+    reviewed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )
+
+
+class ActivityDay(Base):
+    """Per-day learning activity, for streaks and the daily goal."""
+
+    __tablename__ = "activity_days"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    day: Mapped[str] = mapped_column(
+        String(10), primary_key=True
+    )  # YYYY-MM-DD in the user's timezone
+    reviews: Mapped[int] = mapped_column(Integer, default=0)
+    lessons: Mapped[int] = mapped_column(Integer, default=0)
+    xp: Mapped[int] = mapped_column(Integer, default=0)
+    words_read: Mapped[int] = mapped_column(Integer, default=0)
+    seconds_listened: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class CourseOutline(Base):
+    """The unit and lesson plan for one language and level. Shared, generated once."""
+
+    __tablename__ = "course_outlines"
+
+    language: Mapped[str] = mapped_column(String(16), primary_key=True)
+    level: Mapped[str] = mapped_column(String(2), primary_key=True)
+    outline: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Lesson(Base):
+    """One lesson's exercises. Shared content: generated the first time anyone opens it."""
+
+    __tablename__ = "lessons"
+    __table_args__ = (UniqueConstraint("language", "level", "unit_index", "lesson_index"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    language: Mapped[str] = mapped_column(String(16))
+    level: Mapped[str] = mapped_column(String(2))
+    unit_index: Mapped[int] = mapped_column(Integer)
+    lesson_index: Mapped[int] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(String(200))
+    content: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class LessonProgress(Base):
+    __tablename__ = "lesson_progress"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    lesson_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("lessons.id", ondelete="CASCADE"), primary_key=True
+    )
+    best_score: Mapped[float] = mapped_column(Float, default=0.0)  # 0..1
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
