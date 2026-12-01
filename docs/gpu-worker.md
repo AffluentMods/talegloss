@@ -23,6 +23,29 @@ the server; ComfyUI stays bound to localhost and nothing on the PC accepts conne
    ```
    To start it at sign-in, put a shortcut to `gpu-worker.cmd` in `shell:startup`.
 
+## Narration and speech (optional)
+
+Illustrations need only ComfyUI. Narration (Qwen3-TTS) and pronunciation assessment
+(faster-whisper and a phoneme recogniser) need a separate Python environment with CUDA PyTorch:
+
+```
+cd server
+uv venv .venv-tts --python 3.12
+uv pip install --python .venv-tts\Scripts\python.exe torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+uv pip install --python .venv-tts\Scripts\python.exe qwen-tts soundfile httpx truststore pillow "huggingface_hub[hf_xet]" faster-whisper phonemizer-fork espeakng-loader
+```
+
+Then run the worker from that environment so it also claims narration and speech jobs:
+
+```
+set PYTHONPATH=.
+.venv-tts\Scripts\python.exe -m talegloss.gpu_worker
+```
+
+The first narration and assessment download models (about 9 GB and 3 GB). ffmpeg on the PATH gives
+smaller M4A audio; without it the worker writes Ogg Vorbis. Before narration or speech jobs the
+worker asks ComfyUI to free its VRAM, and unloads its own models afterwards.
+
 ## Behaviour
 
 - While ComfyUI is not reachable, the worker claims nothing and checks again every 30 seconds.
