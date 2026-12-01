@@ -92,7 +92,8 @@ class WordExplanation(BaseModel):
     )
     formality: Register
     pronunciation: str = Field(
-        description="Syllables with the stressed one in capitals, e.g. 'des-PIER-ta'"
+        description="Syllables with the stressed one in capitals, e.g. 'des-PIER-ta', unless the "
+        "language guidance says how readings are written for this language"
     )
     examples: list[Example] = Field(description="Up to 2")
     confidence: Confidence

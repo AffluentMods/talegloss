@@ -21,8 +21,11 @@ log = logging.getLogger("talegloss.gpu_worker.speech")
 
 WHISPER_MODEL = "large-v3-turbo"
 PHONEME_MODEL = "facebook/wav2vec2-xlsr-53-espeak-cv-ft"
+# Fallbacks for jobs queued before the server sent espeak and whisper codes in the payload.
 ESPEAK_LANG = {"Spanish": "es-419", "German": "de"}
 WHISPER_LANG = {"Spanish": "es", "German": "de"}
+# espeak-ng readings for these are too rough to judge single sounds; only the transcript is used.
+TRANSCRIPT_ONLY = {"ja"}
 # Sound pairs that are accent variation, not errors, per language.
 EQUIVALENT = {
     "Spanish": [
@@ -47,6 +50,16 @@ EQUIVALENT = {
 # (expected, heard) pairs that are acceptable in one direction only. Spanish: trilling a single r
 # is fine (over-trilling), but a tap where the trill belongs is a real error (perro -> pero).
 ONE_WAY_OK = {"Spanish": {("ɾ", "r")}, "German": set()}
+EQUIVALENT.update(
+    {
+        "French": [{"ʁ", "r", "ʀ"}, {"e", "ɛ"}, {"o", "ɔ"}, {"ø", "œ"}, {"a", "ɑ"}],
+        "Italian": [{"e", "ɛ"}, {"o", "ɔ"}, {"s", "z"}, {"r", "ɾ"}],
+        "Portuguese": [{"e", "ɛ"}, {"o", "ɔ"}, {"ʁ", "x", "h", "χ"}, {"d", "dʒ"}, {"t", "tʃ"}],
+        "Russian": [{"e", "ɛ"}, {"o", "ɐ", "a", "ə"}, {"i", "ɪ", "ɨ"}, {"r", "ɾ"}],
+        "Korean": [{"ɾ", "l"}, {"b", "p"}, {"d", "t"}, {"g", "k"}],
+        "Chinese": [{"ə", "ɤ"}, {"i", "ɨ"}],
+    }
+)
 # Sounds the recogniser often misses when spoken quickly; a "missing" one is never reported as certain.
 WEAK_SOUNDS = {"ɾ", "ə", "ɐ", "h", "ʔ"}
 CONFIDENT_PROB = 0.6
@@ -66,6 +79,11 @@ def available() -> bool:
 def _norm_words(text: str) -> list[str]:
     keep = "".join(c if c.isalnum() or c.isspace() or c in "'’" else " " for c in text.lower())
     return keep.split()
+
+
+def _chars(text: str) -> list[str]:
+    """Letters of an unspaced script, one per unit, without punctuation."""
+    return [c for c in text if c.isalnum()]
 
 
 def _strip(s: str) -> str:
@@ -249,7 +267,7 @@ class Assessor:
             self._processor = Wav2Vec2FeatureExtractor.from_pretrained(PHONEME_MODEL)
             self._phonemes = AutoModelForCTC.from_pretrained(PHONEME_MODEL).to("cuda").eval()
 
-    def _espeak(self, words: list[str], language: str) -> list[str]:
+    def _espeak(self, words: list[str], voice: str) -> list[str]:
         import espeakng_loader
         from phonemizer import phonemize
         from phonemizer.backend.espeak.wrapper import EspeakWrapper
@@ -258,14 +276,27 @@ class Assessor:
         EspeakWrapper.set_data_path(espeakng_loader.get_data_path())
         return phonemize(
             words,
-            language=ESPEAK_LANG[language],
+            language=voice,
             backend="espeak",
             strip=True,
             with_stress=False,
             njobs=1,
         )
 
-    def assess(self, audio_bytes: bytes, text: str, language: str) -> dict:
+    def assess(
+        self,
+        audio_bytes: bytes,
+        text: str,
+        language: str,
+        espeak: str | None = None,
+        whisper: str | None = None,
+        unspaced: bool = False,
+    ) -> dict:
+        """language is the model name ("Spanish"); espeak and whisper are codes from the server.
+
+        unspaced: the script has no spaces between words (Chinese, Japanese), so each character
+        is scored as a unit and the transcript is compared character by character.
+        """
         import numpy as np
         import torch
 
@@ -281,10 +312,28 @@ class Assessor:
             }
 
         segments, _ = self._whisper.transcribe(
-            audio, language=WHISPER_LANG[language], beam_size=5, vad_filter=True
+            audio,
+            language=whisper or WHISPER_LANG.get(language),
+            beam_size=5,
+            vad_filter=True,
         )
         transcript = " ".join(s.text.strip() for s in segments).strip()
-        wer = word_error_rate(text, transcript)
+        if unspaced:
+            wer = word_error_rate(" ".join(_chars(text)), " ".join(_chars(transcript)))
+        else:
+            wer = word_error_rate(text, transcript)
+        voice = espeak or ESPEAK_LANG.get(language)
+        if voice is None or voice in TRANSCRIPT_ONLY:
+            units = _chars(text) if unspaced else text.split()
+            return {
+                "transcript": transcript,
+                "matched_text": wer < 0.5,
+                "word_error_rate": round(wer, 2),
+                "score": round(max(0.0, 1 - wer), 3),
+                "words": [{"word": w, "score": None} for w in units],
+                "issues": [],
+                "transcript_only": True,
+            }
 
         # Sounds produced, with per-sound confidence.
         inputs = self._processor(audio, sampling_rate=16000, return_tensors="pt").input_values.to(
@@ -312,12 +361,10 @@ class Assessor:
         heard = [h for h in heard if h.p.strip() and h.p not in ("|", "<unk>", "<s>", "</s>")]
 
         # Sounds expected, word by word.
-        words = text.split()
+        words = _chars(text) if unspaced else text.split()
         vocab = set(self._vocab)
         expected: list[Phone] = []
-        for wi, ipa in enumerate(
-            self._espeak([w.strip('¿¡?!.,;:«»"“”„') for w in words], language)
-        ):
+        for wi, ipa in enumerate(self._espeak([w.strip('¿¡?!.,;:«»"“”„') for w in words], voice)):
             expected += [Phone(p, 1.0, wi) for p in segment(_strip(ipa), vocab)]
 
         groups = [g for g in EQUIVALENT.get(language, [])]

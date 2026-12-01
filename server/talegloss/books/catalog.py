@@ -14,6 +14,7 @@ from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from talegloss.db.models import CatalogEntry
+from talegloss.languages import LANGUAGES as _ALL
 
 CATALOG_URL = "https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv"
 EPUB_URLS = (
@@ -24,7 +25,8 @@ EPUB_URLS = (
 BOOK_PAGE = "https://www.gutenberg.org/ebooks/{id}"
 LICENSE = "Public domain in the USA (Project Gutenberg)"
 USER_AGENT = "TaleGloss/0.1 (self-hosted language-learning reader)"
-LANGUAGES = {"es": "es-MX", "de": "de-DE"}
+# Catalog entries keep the bare language ("es"); a book added from it takes the learner's variant.
+LANGUAGES = {lang.catalog: lang.catalog for lang in _ALL.values() if lang.catalog}
 
 
 class CatalogUnavailable(RuntimeError):
@@ -82,7 +84,7 @@ async def refresh(session: AsyncSession, client: httpx.AsyncClient) -> int:
     entries = parse_catalog(resp.text)
     if not entries:
         raise CatalogUnavailable(
-            "The Gutenberg catalog had no Spanish or German entries; the format may have changed."
+            "The Gutenberg catalog had no entries in any supported language; the format may have changed."
         )
     await session.execute(delete(CatalogEntry).where(CatalogEntry.source == "gutenberg"))
     session.add_all(entries)
@@ -94,7 +96,9 @@ async def search(
 ) -> tuple[list[CatalogEntry], int]:
     q = select(CatalogEntry)
     if language:
-        q = q.where(CatalogEntry.language == language)
+        base = language.split("-")[0]
+        # Older catalogs stored a full code such as es-MX.
+        q = q.where(or_(CatalogEntry.language == base, CatalogEntry.language.like(f"{base}-%")))
     for term in fold(query).split()[:6]:
         q = q.where(
             or_(CatalogEntry.search_text.contains(term), CatalogEntry.subjects.ilike(f"%{term}%"))

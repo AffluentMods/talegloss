@@ -1,4 +1,4 @@
-"""Sentence and word segmentation for Spanish and German."""
+"""Sentence and word segmentation for every supported language."""
 
 import re
 import warnings
@@ -82,6 +82,85 @@ _ABBREVIATIONS = {
     },
 }
 
+_ABBREVIATIONS["fr"] = {
+    "m",
+    "mme",
+    "mlle",
+    "dr",
+    "pr",
+    "st",
+    "ste",
+    "etc",
+    "env",
+    "cf",
+    "p",
+    "av",
+    "bd",
+    "n°",
+}
+_ABBREVIATIONS["it"] = {
+    "sig",
+    "sigg",
+    "dott",
+    "dott.ssa",
+    "prof",
+    "ing",
+    "avv",
+    "geom",
+    "ecc",
+    "pag",
+    "es",
+    "n",
+    "s",
+    "v",
+}
+_ABBREVIATIONS["pt"] = {
+    "sr",
+    "sra",
+    "srta",
+    "dr",
+    "dra",
+    "prof",
+    "profa",
+    "av",
+    "etc",
+    "pág",
+    "n",
+    "ex",
+    "vs",
+}
+_ABBREVIATIONS["ru"] = {
+    "г",
+    "гг",
+    "т",
+    "д",
+    "др",
+    "пр",
+    "см",
+    "ул",
+    "им",
+    "тыс",
+    "млн",
+    "руб",
+    "с",
+    "стр",
+    "т. е",
+    "т. д",
+    "т. п",
+}
+
+# pysbd has no Portuguese or Korean rules; these are the closest that do the right thing.
+_PYSBD = {
+    "es": "es",
+    "de": "de",
+    "fr": "fr",
+    "it": "it",
+    "ru": "ru",
+    "ja": "ja",
+    "zh": "zh",
+    "pt": "es",
+}
+
 _segmenters: dict[str, pysbd.Segmenter] = {}
 
 
@@ -92,9 +171,7 @@ def _base(language: str) -> str:
 def _segmenter(language: str) -> pysbd.Segmenter:
     base = _base(language)
     if base not in _segmenters:
-        _segmenters[base] = pysbd.Segmenter(
-            language=base if base in ("es", "de") else "en", clean=False
-        )
+        _segmenters[base] = pysbd.Segmenter(language=_PYSBD.get(base, "en"), clean=False)
     return _segmenters[base]
 
 
@@ -126,11 +203,25 @@ def split_sentences(text: str, language: str) -> list[str]:
     return merged
 
 
-_WORD = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", re.UNICODE)
+# Han characters and kana are written without spaces, so each counts as one unit there;
+# everything else is split into words as usual.
+_CJK = "぀-ヿ㐀-䶿一-鿿豈-﫿ㇰ-ㇿ"  # kana, Han
+_WORD = re.compile(
+    rf"[{_CJK}]|(?:(?![{_CJK}])[^\W\d_])+(?:['’-](?:(?![{_CJK}])[^\W\d_])+)*", re.UNICODE
+)
 
 
 def words(text: str) -> list[str]:
     return _WORD.findall(text)
+
+
+def is_unspaced(text: str) -> bool:
+    """Mostly Chinese or Japanese script."""
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return False
+    cjk = sum(1 for c in letters if re.match(f"[{_CJK}]", c))
+    return cjk / len(letters) > 0.5
 
 
 def word_count(text: str) -> int:

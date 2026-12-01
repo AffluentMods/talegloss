@@ -13,6 +13,7 @@ from talegloss.books.model import ChapterContent, Paragraph, Sentence, sentence_
 from talegloss.books.parsers import ParsedBook
 from talegloss.books.segment import split_sentences, word_count, words
 from talegloss.db.models import Book, Chapter
+from talegloss.languages import LANGUAGES, for_base
 from talegloss.providers.storage import Storage
 
 MAX_IMAGE_SIDE = 1600
@@ -32,22 +33,54 @@ def to_webp(data: bytes, max_side: int = MAX_IMAGE_SIDE) -> bytes | None:
         return None
 
 
-def detect_language(sample: str, candidates: tuple[str, ...] = ("es-MX", "de-DE", "en")) -> str:
-    """Picks the candidate whose word frequencies best explain the sample."""
-    tokens = [w.lower() for w in words(sample)][:3000]
-    if not tokens:
-        return candidates[0]
-    scores = {
-        c: sum(zipf_frequency(t, c.split("-")[0]) for t in tokens) / len(tokens) for c in candidates
-    }
-    return max(scores, key=scores.get)
+_LATIN = ("es", "de", "fr", "it", "pt", "en")
 
 
-def _norm_language(code: str | None) -> str | None:
+def detect_language(sample: str, prefer: str | None = None) -> str:
+    """Guesses the language of a text: script first, then word frequencies for Latin script.
+
+    Returns a full code from LANGUAGES (the preferred variant when it matches) or "en".
+    """
+    letters = [c for c in sample[:20000] if c.isalpha()]
+    if not letters:
+        return prefer or "en"
+
+    def share(lo: int, hi: int) -> float:
+        return sum(1 for c in letters if lo <= ord(c) <= hi) / len(letters)
+
+    kana = share(0x3040, 0x30FF)
+    han = share(0x4E00, 0x9FFF)
+    if share(0xAC00, 0xD7AF) > 0.3:
+        base = "ko"
+    elif kana > 0.05:
+        base = "ja"
+    elif han > 0.3:
+        base = "zh"
+    elif share(0x0400, 0x04FF) > 0.3:
+        base = "ru"
+    else:
+        tokens = [w.lower() for w in words(sample)][:3000]
+        scores = {
+            b: sum(zipf_frequency(t, b) for t in tokens) / max(len(tokens), 1) for b in _LATIN
+        }
+        base = max(scores, key=scores.get)
+    if base == "en":
+        return "en"
+    lang = for_base(base, prefer)
+    return lang.code if lang else "en"
+
+
+def _norm_language(code: str | None, prefer: str | None = None) -> str | None:
     if not code:
         return None
     base = code.lower().split("-")[0]
-    return {"es": "es-MX", "de": "de-DE", "en": "en"}.get(base)
+    if base == "en":
+        return "en"
+    exact = next((c for c in LANGUAGES if c.lower() == code.lower()), None)
+    if exact:
+        return exact
+    lang = for_base(base, prefer)
+    return lang.code if lang else None
 
 
 async def store_parsed(
@@ -61,7 +94,9 @@ async def store_parsed(
     sample = " ".join(b.text for c in parsed.chapters[:5] for b in c.blocks if b.kind == "text")[
         :20000
     ]
-    language = _norm_language(parsed.language) or detect_language(sample) or fallback_language
+    language = _norm_language(parsed.language, fallback_language) or detect_language(
+        sample, fallback_language
+    )
 
     await session.execute(delete(Chapter).where(Chapter.book_id == book.id))
     all_sentences: list[str] = []

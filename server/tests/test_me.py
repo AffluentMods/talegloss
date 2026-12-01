@@ -10,7 +10,10 @@ def test_setup_creates_both_language_profiles(client, owner):
 
 def test_languages_list_is_public(client):
     codes = [lang["code"] for lang in client.get("/api/languages").json()]
-    assert codes == ["es-MX", "de-DE"]
+    assert codes[:2] == ["es-MX", "de-DE"]
+    assert {"fr-FR", "it-IT", "ru-RU", "ja-JP", "zh-CN"} <= set(codes)
+    ja = next(lang for lang in client.get("/api/languages").json() if lang["code"] == "ja-JP")
+    assert ja["native_name"] == "日本語" and ja["has_narration"] and ja["script"] == "cjk"
 
 
 def test_update_level_and_current_language(client, owner):
@@ -32,7 +35,7 @@ def test_update_level_and_current_language(client, owner):
 def test_rejects_unknown_language_and_level(client, owner):
     h = bearer(owner)
     assert (
-        client.put("/api/me/languages/fr-FR", json={"cefr_level": "A1"}, headers=h).status_code
+        client.put("/api/me/languages/xx-XX", json={"cefr_level": "A1"}, headers=h).status_code
         == 404
     )
     assert (
@@ -79,3 +82,11 @@ def test_missing_preferences_fall_back_to_a_language(client, owner, settings):
     # not fail with "Unsupported language None".
     course = client.get("/api/course", headers=bearer(owner))
     assert course.status_code == 503, course.text
+
+
+def test_add_and_switch_to_a_new_language(client, owner):
+    h = bearer(owner)
+    r = client.put("/api/me/languages/it-IT", json={"cefr_level": "A2"}, headers=h)
+    assert any(p["language"] == "it-IT" and p["cefr_level"] == "A2" for p in r.json()["languages"])
+    r = client.put("/api/me/preferences", json={"current_language": "it-IT"}, headers=h)
+    assert r.json()["current_language"] == "it-IT"

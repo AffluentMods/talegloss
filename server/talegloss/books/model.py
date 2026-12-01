@@ -14,6 +14,7 @@ class WordGloss(BaseModel):
     lemma: str = ""
     pos: str = ""
     meaning: str = ""
+    reading: str = ""  # furigana, pinyin, stress-marked form... per language
 
 
 class ExpressionGloss(BaseModel):

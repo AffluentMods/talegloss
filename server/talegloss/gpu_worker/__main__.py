@@ -177,7 +177,13 @@ class Worker:
         started = time.monotonic()
         try:
             result = await asyncio.to_thread(
-                self.assessor.assess, r.content, p["text"], p["language"]
+                self.assessor.assess,
+                r.content,
+                p["text"],
+                p["language"],
+                p.get("espeak"),
+                p.get("whisper"),
+                bool(p.get("unspaced")),
             )
         finally:
             self.assessor.unload()

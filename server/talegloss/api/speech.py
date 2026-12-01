@@ -19,7 +19,6 @@ from talegloss.auth import current_user, get_session
 from talegloss.db.models import Job, User
 from talegloss.jobs.queue import enqueue
 from talegloss.providers.storage import Storage
-from talegloss.voices import LANGUAGE_NAMES
 
 router = APIRouter(prefix="/api/speech", tags=["speech"])
 
@@ -81,8 +80,11 @@ async def assess(
         session,
         "speech.assess",
         {
-            "language": LANGUAGE_NAMES[ctx.language.code],
+            "language": ctx.language.speech_name,
             "code": ctx.language.code,
+            "espeak": ctx.language.espeak,
+            "whisper": ctx.language.whisper,
+            "unspaced": ctx.language.unspaced,
             "text": text.strip(),
             "level": ctx.level,
         },
