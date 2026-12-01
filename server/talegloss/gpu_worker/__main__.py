@@ -98,10 +98,8 @@ class Worker:
         except Exception:
             return False
 
-    async def claim(self) -> dict | None:
-        r = await self.http.post(
-            "/api/worker/claim", json={"kinds": self.kinds, "worker": self.name}
-        )
+    async def claim(self, kinds: list[str]) -> dict | None:
+        r = await self.http.post("/api/worker/claim", json={"kinds": kinds, "worker": self.name})
         if r.status_code == 204:
             return None
         r.raise_for_status()
@@ -228,15 +226,20 @@ class Worker:
         log.info("GPU worker for %s started", self.server)
         waiting_for_comfy = False
         while not self.stop.is_set():
+            # Image jobs need ComfyUI; narration and speech don't. Claim only what can run now.
+            kinds = list(self.kinds)
             if not await self.comfy_ready():
+                kinds.remove("image.generate")
                 if not waiting_for_comfy:
-                    log.warning("ComfyUI is not reachable; waiting (no jobs are claimed meanwhile)")
+                    log.warning("ComfyUI is not reachable; image jobs wait until it is")
                     waiting_for_comfy = True
-                await self._sleep(30)
-                continue
-            waiting_for_comfy = False
+                if not kinds:
+                    await self._sleep(30)
+                    continue
+            else:
+                waiting_for_comfy = False
             try:
-                job = await self.claim()
+                job = await self.claim(kinds)
             except httpx.HTTPStatusError as e:
                 log.error(
                     "server refused the claim: %s %s", e.response.status_code, e.response.text[:200]
