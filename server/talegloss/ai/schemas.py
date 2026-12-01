@@ -98,6 +98,14 @@ class WordExplanation(BaseModel):
     confidence: Confidence
 
 
+class QuickTranslation(BaseModel):
+    translation: str = Field(description="Natural English translation of the text")
+    note: str = Field(
+        description="One short note only if something would confuse a learner (idiom, slang, "
+        "unusual grammar); empty otherwise"
+    )
+
+
 class Correction(BaseModel):
     original: str
     corrected: str

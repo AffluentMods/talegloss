@@ -1,0 +1,575 @@
+import uuid
+from datetime import UTC, datetime
+from pathlib import PurePosixPath
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from talegloss.ai.models import ModelRole
+from talegloss.ai.prompts import quick_system
+from talegloss.ai.schemas import QuickTranslation
+from talegloss.api.deps import cache_key, claude, learner, require_budget
+from talegloss.auth import current_user, get_session
+from talegloss.books import catalog
+from talegloss.books.model import ChapterContent
+from talegloss.books.parsers import MAX_FILE_BYTES
+from talegloss.db.models import (
+    AiResult,
+    Book,
+    Bookmark,
+    CatalogEntry,
+    Chapter,
+    Job,
+    ReadingProgress,
+    User,
+)
+from talegloss.jobs.queue import enqueue
+from talegloss.languages import LANGUAGES
+
+router = APIRouter(prefix="/api", tags=["books"])
+
+ALLOWED_EXT = {".epub", ".pdf", ".txt"}
+
+
+class ProgressOut(BaseModel):
+    chapter_index: int
+    sentence_id: str
+    percent: float
+    mode: str
+    updated_at: datetime
+
+
+class BookOut(BaseModel):
+    id: uuid.UUID
+    kind: str
+    title: str
+    author: str
+    language: str
+    description: str
+    level: str
+    status: str
+    status_message: str
+    has_cover: bool
+    word_count: int
+    chapter_count: int
+    has_translations: bool
+    has_audio: bool
+    has_illustrations: bool
+    source_url: str
+    license: str
+    created_at: datetime
+    progress: ProgressOut | None = None
+
+
+class ChapterInfo(BaseModel):
+    index: int
+    title: str
+    word_count: int
+
+
+class BookmarkOut(BaseModel):
+    id: uuid.UUID
+    chapter_index: int
+    sentence_id: str
+    excerpt: str
+    note: str
+    created_at: datetime
+
+
+class BookDetail(BookOut):
+    chapters: list[ChapterInfo]
+    bookmarks: list[BookmarkOut]
+    level_detail: dict
+
+
+class ChapterOut(BaseModel):
+    book_id: uuid.UUID
+    index: int
+    title: str
+    content: ChapterContent
+    has_next: bool
+
+
+class ImportResponse(BaseModel):
+    book: BookOut
+    job_id: uuid.UUID
+
+
+class JobOut(BaseModel):
+    id: uuid.UUID
+    kind: str
+    status: str
+    progress: float
+    message: str
+    error: str
+    result: dict
+    created_at: datetime
+    finished_at: datetime | None
+
+
+class ProgressIn(BaseModel):
+    chapter_index: int = Field(ge=0)
+    sentence_id: str = Field(default="", max_length=32)
+    percent: float = Field(default=0, ge=0, le=1)
+    mode: str = Field(default="read", pattern="^(read|listen|read_listen)$")
+
+
+class BookmarkIn(BaseModel):
+    chapter_index: int = Field(ge=0)
+    sentence_id: str = Field(max_length=32)
+    excerpt: str = Field(default="", max_length=500)
+    note: str = Field(default="", max_length=2000)
+
+
+class QuickRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+    context: str = Field(default="", max_length=4000)
+    language: str | None = None
+
+
+class CatalogItem(BaseModel):
+    id: str
+    title: str
+    authors: str
+    language: str
+    subjects: str
+    in_library: bool
+
+
+class CatalogPage(BaseModel):
+    items: list[CatalogItem]
+    total: int
+    catalog_size: int
+
+
+def _progress(p: ReadingProgress | None) -> ProgressOut | None:
+    if p is None:
+        return None
+    return ProgressOut(
+        chapter_index=p.chapter_index,
+        sentence_id=p.sentence_id,
+        percent=p.percent,
+        mode=p.mode,
+        updated_at=p.updated_at,
+    )
+
+
+def _book_out(b: Book, p: ReadingProgress | None = None) -> BookOut:
+    return BookOut(
+        id=b.id,
+        kind=b.kind,
+        title=b.title,
+        author=b.author,
+        language=b.language,
+        description=b.description,
+        level=b.level,
+        status=b.status,
+        status_message=b.status_message,
+        has_cover=bool(b.cover_key),
+        word_count=b.word_count,
+        chapter_count=b.chapter_count,
+        has_translations=b.has_translations,
+        has_audio=b.has_audio,
+        has_illustrations=b.has_illustrations,
+        source_url=b.source_url,
+        license=b.license,
+        created_at=b.created_at,
+        progress=_progress(p),
+    )
+
+
+async def _owned_book(session: AsyncSession, user: User, book_id: uuid.UUID) -> Book:
+    book = await session.get(Book, book_id)
+    if book is None or book.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Book not found")
+    return book
+
+
+# ---------- library ----------
+
+
+@router.post("/books/import", response_model=ImportResponse, status_code=status.HTTP_202_ACCEPTED)
+async def import_book(
+    request: Request,
+    file: UploadFile = File(...),
+    language: str | None = Form(default=None),
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> ImportResponse:
+    name = PurePosixPath(file.filename or "book.txt").name
+    ext = PurePosixPath(name.lower()).suffix
+    if ext not in ALLOWED_EXT:
+        raise HTTPException(415, "Supported formats are EPUB, PDF and TXT.")
+    data = await file.read(MAX_FILE_BYTES + 1)
+    if len(data) > MAX_FILE_BYTES:
+        raise HTTPException(413, "Files up to 80 MB are supported.")
+    if not data:
+        raise HTTPException(422, "The file is empty.")
+    lang = (await learner(session, user, language)).language.code
+
+    book = Book(
+        user_id=user.id,
+        kind="import",
+        title=PurePosixPath(name).stem[:300],
+        language=lang,
+        status="processing",
+    )
+    session.add(book)
+    await session.flush()
+    book.original_key = f"books/{book.id}/original{ext}"
+    request.app.state.storage.put(book.original_key, data)
+    job = await enqueue(
+        session,
+        "import.book",
+        {"book_id": str(book.id), "filename": name},
+        user_id=user.id,
+        max_attempts=2,
+    )
+    await session.commit()
+    return ImportResponse(book=_book_out(book), job_id=job.id)
+
+
+@router.get("/books", response_model=list[BookOut])
+async def list_books(
+    user: User = Depends(current_user), session: AsyncSession = Depends(get_session)
+) -> list[BookOut]:
+    books = list(await session.scalars(select(Book).where(Book.user_id == user.id)))
+    progress = {
+        p.book_id: p
+        for p in await session.scalars(
+            select(ReadingProgress).where(ReadingProgress.user_id == user.id)
+        )
+    }
+
+    def recent(b: Book) -> datetime:
+        """Most recently read first, then most recently added."""
+        p = progress.get(b.id)
+        t = p.updated_at if p else b.created_at
+        return t if t.tzinfo else t.replace(tzinfo=UTC)
+
+    return [_book_out(b, progress.get(b.id)) for b in sorted(books, key=recent, reverse=True)]
+
+
+@router.get("/books/{book_id}", response_model=BookDetail)
+async def get_book(
+    book_id: uuid.UUID,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> BookDetail:
+    book = await _owned_book(session, user, book_id)
+    chapters = await session.execute(
+        select(Chapter.index, Chapter.title, Chapter.word_count)
+        .where(Chapter.book_id == book.id)
+        .order_by(Chapter.index)
+    )
+    marks = await session.scalars(
+        select(Bookmark)
+        .where(Bookmark.book_id == book.id, Bookmark.user_id == user.id)
+        .order_by(Bookmark.created_at)
+    )
+    p = await session.get(ReadingProgress, (user.id, book.id))
+    return BookDetail(
+        **_book_out(book, p).model_dump(),
+        chapters=[ChapterInfo(index=i, title=t, word_count=w) for i, t, w in chapters],
+        bookmarks=[
+            BookmarkOut(
+                id=m.id,
+                chapter_index=m.chapter_index,
+                sentence_id=m.sentence_id,
+                excerpt=m.excerpt,
+                note=m.note,
+                created_at=m.created_at,
+            )
+            for m in marks
+        ],
+        level_detail=book.level_detail,
+    )
+
+
+@router.delete("/books/{book_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_book(
+    book_id: uuid.UUID,
+    request: Request,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> None:
+    book = await _owned_book(session, user, book_id)
+    await session.delete(book)
+    await session.commit()
+    request.app.state.storage.delete_prefix(f"books/{book_id}")
+
+
+@router.get("/books/{book_id}/chapters/{index}", response_model=ChapterOut)
+async def get_chapter(
+    book_id: uuid.UUID,
+    index: int,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> ChapterOut:
+    book = await _owned_book(session, user, book_id)
+    ch = await session.scalar(
+        select(Chapter).where(Chapter.book_id == book.id, Chapter.index == index)
+    )
+    if ch is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Chapter not found")
+    return ChapterOut(
+        book_id=book.id,
+        index=ch.index,
+        title=ch.title,
+        content=ChapterContent.model_validate(ch.content),
+        has_next=index + 1 < book.chapter_count,
+    )
+
+
+@router.get("/books/{book_id}/files/{path:path}")
+async def book_file(
+    book_id: uuid.UUID,
+    path: str,
+    request: Request,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> FileResponse:
+    await _owned_book(session, user, book_id)
+    if path.startswith("original"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    storage = request.app.state.storage
+    try:
+        fs_path = storage.path(f"books/{book_id}/{path}")
+    except ValueError as e:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found") from e
+    if not fs_path.is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    # Generated files never change in place (new versions get new names), so cache hard.
+    return FileResponse(fs_path, headers={"Cache-Control": "private, max-age=31536000, immutable"})
+
+
+@router.put("/books/{book_id}/progress", response_model=ProgressOut)
+async def save_progress(
+    book_id: uuid.UUID,
+    body: ProgressIn,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> ProgressOut:
+    await _owned_book(session, user, book_id)
+    p = await session.get(ReadingProgress, (user.id, book_id))
+    if p is None:
+        p = ReadingProgress(user_id=user.id, book_id=book_id)
+        session.add(p)
+    p.chapter_index, p.sentence_id, p.percent, p.mode = (
+        body.chapter_index,
+        body.sentence_id,
+        body.percent,
+        body.mode,
+    )
+    p.updated_at = datetime.now(UTC)
+    await session.commit()
+    return _progress(p)
+
+
+@router.post(
+    "/books/{book_id}/bookmarks", response_model=BookmarkOut, status_code=status.HTTP_201_CREATED
+)
+async def add_bookmark(
+    book_id: uuid.UUID,
+    body: BookmarkIn,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> BookmarkOut:
+    await _owned_book(session, user, book_id)
+    m = Bookmark(user_id=user.id, book_id=book_id, **body.model_dump())
+    session.add(m)
+    await session.commit()
+    return BookmarkOut(
+        id=m.id,
+        chapter_index=m.chapter_index,
+        sentence_id=m.sentence_id,
+        excerpt=m.excerpt,
+        note=m.note,
+        created_at=m.created_at,
+    )
+
+
+@router.delete("/books/{book_id}/bookmarks/{mark_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_bookmark(
+    book_id: uuid.UUID,
+    mark_id: uuid.UUID,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> None:
+    m = await session.get(Bookmark, mark_id)
+    if m is None or m.user_id != user.id or m.book_id != book_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    await session.delete(m)
+    await session.commit()
+
+
+# ---------- reader translation ----------
+
+
+@router.post("/translate/quick", response_model=QuickTranslation)
+async def quick_translate(
+    body: QuickRequest,
+    request: Request,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> QuickTranslation:
+    """Cheap sentence or paragraph translation for the reader. Cached per user."""
+    ctx = await learner(session, user, body.language)
+    key = cache_key("quick", ctx.language.code, body.text, body.context)
+    row = await session.scalar(
+        select(AiResult).where(AiResult.user_id == user.id, AiResult.cache_key == key)
+    )
+    if row is not None:
+        return QuickTranslation.model_validate(row.result)
+    await require_budget(session, user)
+    prompt = f"Learner level: {ctx.level}\n"
+    if body.context.strip():
+        prompt += f"Surrounding passage: {body.context.strip()}\n"
+    prompt += f"Translate:\n{body.text.strip()}"
+    result = await claude(request).structured(
+        role=ModelRole.FAST,
+        purpose="reader.translate",
+        system=quick_system(ctx.language),
+        messages=[{"role": "user", "content": prompt}],
+        output_model=QuickTranslation,
+        user_id=user.id,
+        max_tokens=2000,
+    )
+    session.add(
+        AiResult(
+            user_id=user.id,
+            kind="quick",
+            language=ctx.language.code,
+            input_text=body.text[:4000],
+            cache_key=key,
+            result=result.model_dump(),
+            in_history=False,
+        )
+    )
+    await session.commit()
+    return result
+
+
+# ---------- jobs ----------
+
+
+@router.get("/jobs/{job_id}", response_model=JobOut)
+async def get_job(
+    job_id: uuid.UUID,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> JobOut:
+    job = await session.get(Job, job_id)
+    if job is None or job.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Job not found")
+    return JobOut(
+        id=job.id,
+        kind=job.kind,
+        status=job.status,
+        progress=job.progress,
+        message=job.message,
+        error=job.error,
+        result=job.result,
+        created_at=job.created_at,
+        finished_at=job.finished_at,
+    )
+
+
+@router.post("/jobs/{job_id}/cancel", status_code=status.HTTP_202_ACCEPTED)
+async def cancel_job(
+    job_id: uuid.UUID,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    job = await session.get(Job, job_id)
+    if job is None or job.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Job not found")
+    job.cancel_requested = True
+    if job.status == "queued":
+        job.status = "cancelled"
+        job.finished_at = datetime.now(UTC)
+    await session.commit()
+    return {"status": job.status}
+
+
+# ---------- discover (public-domain catalog) ----------
+
+
+@router.get("/discover", response_model=CatalogPage)
+async def discover(
+    language: str | None = None,
+    q: str = "",
+    offset: int = 0,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> CatalogPage:
+    if language and language not in LANGUAGES:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Unsupported language {language}")
+    entries, total = await catalog.search(
+        session, language, q[:200], limit=50, offset=max(0, offset)
+    )
+    size = await session.scalar(select(func.count()).select_from(CatalogEntry)) or 0
+    have = set(
+        await session.scalars(
+            select(Book.source_url).where(Book.user_id == user.id, Book.kind == "catalog")
+        )
+    )
+    return CatalogPage(
+        items=[
+            CatalogItem(
+                id=e.id,
+                title=e.title,
+                authors=e.authors,
+                language=e.language,
+                subjects=e.subjects[:300],
+                in_library=catalog.BOOK_PAGE.format(id=e.source_id) in have,
+            )
+            for e in entries
+        ],
+        total=total,
+        catalog_size=size,
+    )
+
+
+@router.post("/discover/refresh", status_code=status.HTTP_202_ACCEPTED)
+async def refresh_catalog(
+    user: User = Depends(current_user), session: AsyncSession = Depends(get_session)
+) -> dict:
+    job = await enqueue(session, "catalog.refresh", {}, user_id=user.id, max_attempts=3)
+    await session.commit()
+    return {"job_id": str(job.id)}
+
+
+@router.post(
+    "/discover/{entry_id}/add", response_model=ImportResponse, status_code=status.HTTP_202_ACCEPTED
+)
+async def add_from_catalog(
+    entry_id: str, user: User = Depends(current_user), session: AsyncSession = Depends(get_session)
+) -> ImportResponse:
+    entry = await session.get(CatalogEntry, entry_id)
+    if entry is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not in the catalog")
+    book = Book(
+        user_id=user.id,
+        kind="catalog",
+        title=entry.title[:300],
+        author=entry.authors[:300],
+        language=entry.language,
+        status="processing",
+        source_url=catalog.BOOK_PAGE.format(id=entry.source_id),
+        license=catalog.LICENSE,
+    )
+    session.add(book)
+    await session.flush()
+    job = await enqueue(
+        session,
+        "catalog.add",
+        {"book_id": str(book.id), "source_id": entry.source_id},
+        user_id=user.id,
+        max_attempts=5,
+    )
+    await session.commit()
+    return ImportResponse(book=_book_out(book), job_id=job.id)

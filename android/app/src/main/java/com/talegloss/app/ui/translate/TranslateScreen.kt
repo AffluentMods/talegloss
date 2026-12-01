@@ -61,7 +61,7 @@ import com.talegloss.app.ui.components.Tags
 import com.talegloss.app.ui.components.WordDetails
 import com.talegloss.app.ui.components.WordSheet
 
-private val LANGS = listOf("es-MX" to "EspaÃ±ol (MX)", "de-DE" to "Deutsch")
+private val LANGS = listOf("es-MX" to "Español (MX)", "de-DE" to "Deutsch")
 
 @Composable
 fun TranslateScreen(vm: TranslateViewModel = hiltViewModel()) {
@@ -85,7 +85,7 @@ fun TranslateScreen(vm: TranslateViewModel = hiltViewModel()) {
                 LANGS.forEach { (code, label) ->
                     FilterChip(selected = s.language == code, onClick = { vm.setLanguage(code) }, label = { Text(label) })
                 }
-                Text("â‡„ English", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("⇄ English", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             OutlinedTextField(
                 value = s.input,
@@ -204,7 +204,7 @@ private fun Result(
 
     when (result.naturalness) {
         "understandable", "unnatural" -> {
-            SectionLabel(if (result.naturalness == "unnatural") "Not how natives say it" else "Understandable, butâ€¦")
+            SectionLabel(if (result.naturalness == "unnatural") "Not how natives say it" else "Understandable, but…")
             Text(result.naturalnessNote, style = MaterialTheme.typography.bodyMedium)
         }
         "natural" -> if (result.naturalnessNote.isNotBlank()) {
@@ -218,12 +218,12 @@ private fun Result(
         result.expressions.forEach { ExpressionCard(it) { onSpeak(it.text) } }
     }
     if (result.vocabulary.isNotEmpty()) {
-        SectionLabel("Words Â· tap for details")
+        SectionLabel("Words · tap for details")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             result.vocabulary.forEach { w ->
                 SuggestionChip(
                     onClick = { onWord(w) },
-                    label = { Text(if (w.text in saved) "${w.text} âœ“" else w.text) },
+                    label = { Text(if (w.text in saved) "${w.text} ✓" else w.text) },
                 )
             }
         }
@@ -246,6 +246,6 @@ private fun Result(
     }
     if (result.regionalNotes.isNotEmpty()) {
         SectionLabel("Regional notes")
-        result.regionalNotes.forEach { Text("â€¢ $it", style = MaterialTheme.typography.bodyMedium) }
+        result.regionalNotes.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
     }
 }

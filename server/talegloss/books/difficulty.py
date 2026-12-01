@@ -1,0 +1,42 @@
+"""Estimates a CEFR level from the text itself, not from a label.
+
+Two measurable signals: average sentence length, and how much of the vocabulary is outside the
+most frequent words of the language (word frequencies from the wordfreq project). The thresholds
+are a heuristic, calibrated to graded readers; the result is reported as an estimate.
+"""
+
+from statistics import mean
+
+from wordfreq import zipf_frequency
+
+from talegloss.books.segment import words
+
+# Zipf 4.0 is roughly the 10,000th most common word; 5.0 roughly the 1,000th.
+_COMMON = 4.5
+_LEVELS = ["A1", "A2", "B1", "B2", "C1"]
+
+
+def estimate(sentences: list[str], language: str) -> tuple[str, dict]:
+    base = language.split("-")[0]
+    sample = sentences[:4000]
+    lengths = [len(words(s)) for s in sample if words(s)]
+    if not lengths:
+        return "", {}
+    tokens = [w.lower() for s in sample for w in words(s)]
+    distinct = set(tokens)
+    rare_types = {w for w in distinct if zipf_frequency(w, base) < _COMMON}
+    # Share of running words that are rare: stable as a book gets longer, unlike a share of types.
+    rare_share = sum(1 for w in tokens if w in rare_types) / max(1, len(tokens))
+    avg_len = mean(lengths)
+
+    # Score each signal on 0..4 and average.
+    len_score = min(4.0, max(0.0, (avg_len - 7) / 4))  # 7 words -> A1, 23+ -> C1
+    rare_score = min(4.0, max(0.0, (rare_share - 0.05) / 0.04))  # 5% -> A1, 21%+ -> C1
+    score = (len_score + rare_score) / 2
+    level = _LEVELS[min(4, int(round(score)))]
+    return level, {
+        "avg_sentence_words": round(avg_len, 1),
+        "rare_word_share": round(rare_share, 3),
+        "distinct_words": len(distinct),
+        "method": "heuristic",
+    }
