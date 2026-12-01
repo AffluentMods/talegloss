@@ -49,19 +49,30 @@ def verify_password(password_hash: str, password: str) -> bool:
 DUMMY_HASH = _hasher.hash(secrets.token_urlsafe(16))
 
 
-def load_jwt_secret(settings: Settings) -> str:
+def _secret_file(settings: Settings, name: str, configured) -> str:
     """The configured secret, or one generated on first run and kept in the storage root."""
-    if settings.jwt_secret is not None:
-        return settings.jwt_secret.get_secret_value()
-    path = Path(settings.storage_root) / ".jwt_secret"
+    if configured is not None:
+        return configured.get_secret_value()
+    path = Path(settings.storage_root) / name
     if path.is_file():
         return path.read_text(encoding="utf-8").strip()
     path.parent.mkdir(parents=True, exist_ok=True)
     value = secrets.token_urlsafe(48)
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:  # another process created it first
+        return path.read_text(encoding="utf-8").strip()
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(value)
     return value
+
+
+def load_jwt_secret(settings: Settings) -> str:
+    return _secret_file(settings, ".jwt_secret", settings.jwt_secret)
+
+
+def load_worker_token(settings: Settings) -> str:
+    return _secret_file(settings, ".gpu_worker_token", settings.gpu_worker_token)
 
 
 def hash_token(token: str) -> str:

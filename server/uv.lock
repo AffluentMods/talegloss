@@ -1693,6 +1693,7 @@ dependencies = [
     { name = "pysbd" },
     { name = "python-multipart" },
     { name = "sqlalchemy", extra = ["asyncio"] },
+    { name = "truststore" },
     { name = "uvicorn", extra = ["standard"] },
     { name = "wordfreq" },
 ]
@@ -1722,6 +1723,7 @@ requires-dist = [
     { name = "pysbd", specifier = ">=0.3.4" },
     { name = "python-multipart", specifier = ">=0.0.34" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.36" },
+    { name = "truststore", specifier = ">=0.10.5" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
     { name = "wordfreq", specifier = ">=3.1.1" },
 ]

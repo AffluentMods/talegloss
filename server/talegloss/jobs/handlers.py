@@ -113,6 +113,14 @@ async def book_gloss(ctx: JobContext, job: Job, session: AsyncSession) -> dict:
     return await _generation_step(gloss_chapter, ctx, job, session)
 
 
+@handler("book.illustrations")
+async def book_illustrations(ctx: JobContext, job: Job, session: AsyncSession) -> dict:
+    from talegloss.books.illustrate import plan_chapter_images
+
+    book = await _book(session, job)
+    return {"queued": await plan_chapter_images(session, book, int(job.payload["index"]))}
+
+
 @handler("catalog.refresh")
 async def catalog_refresh(ctx: JobContext, job: Job, session: AsyncSession) -> dict:
     return {"entries": await catalog.refresh(session, ctx.http)}

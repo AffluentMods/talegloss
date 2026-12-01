@@ -1,0 +1,225 @@
+"""GPU worker: runs on the PC with the graphics card, next to ComfyUI.
+
+It only makes outbound HTTPS requests to the TaleGloss server: claim a job, fetch reference
+images, run the job locally, upload the result. ComfyUI stays on localhost.
+
+    uv run python -m talegloss.gpu_worker
+Settings come from %APPDATA%\\TaleGloss\\gpu-worker.env (or ~/.config/talegloss/gpu-worker.env):
+    SERVER=https://talegloss.home.lan
+    TOKEN=<contents of .gpu_worker_token on the server>
+    CA=C:\\path\\to\\rootCA.crt        (optional, for a private certificate authority)
+    COMFYUI=http://127.0.0.1:8188     (optional)
+"""
+
+import argparse
+import asyncio
+import json
+import logging
+import os
+import platform
+import signal
+import time
+from pathlib import Path
+
+import httpx
+
+from talegloss.providers.image import ImageGenerationError, ImageRequest
+from talegloss.providers.image.comfyui import ComfyUIImageProvider
+
+log = logging.getLogger("talegloss.gpu_worker")
+
+
+def config_path() -> Path:
+    base = os.environ.get("APPDATA")
+    return (
+        Path(base) / "TaleGloss" / "gpu-worker.env"
+        if base
+        else Path.home() / ".config" / "talegloss" / "gpu-worker.env"
+    )
+
+
+def load_config(path: Path) -> dict[str, str]:
+    values: dict[str, str] = {}
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                values[k.strip().upper()] = v.strip().strip('"')
+    return values
+
+
+class Worker:
+    def __init__(self, server: str, token: str, ca: str | None, comfy: str, idle: float) -> None:
+        self.server = server.rstrip("/")
+        self.idle = idle
+        # Without an explicit CA file, trust what the operating system trusts (a home CA installed
+        # in Windows works without extra setup).
+        if ca:
+            verify: object = ca
+        else:
+            import ssl
+
+            import truststore
+
+            verify = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        self.http = httpx.AsyncClient(
+            base_url=self.server,
+            headers={"Authorization": f"Bearer {token}", "User-Agent": "TaleGloss-GPU-Worker/0.1"},
+            verify=verify,
+            timeout=httpx.Timeout(60, connect=10),
+        )
+        self.images = ComfyUIImageProvider(comfy)
+        self.name = f"{platform.node()} gpu worker"
+        self.stop = asyncio.Event()
+
+    async def close(self) -> None:
+        await self.http.aclose()
+        await self.images.aclose()
+
+    async def comfy_ready(self) -> bool:
+        try:
+            await self.images.system_stats()
+            return True
+        except Exception:
+            return False
+
+    async def claim(self) -> dict | None:
+        r = await self.http.post(
+            "/api/worker/claim", json={"kinds": ["image.generate"], "worker": self.name}
+        )
+        if r.status_code == 204:
+            return None
+        r.raise_for_status()
+        return r.json()
+
+    async def report_progress(self, job_id: str, progress: float, message: str) -> bool:
+        try:
+            r = await self.http.post(
+                f"/api/worker/jobs/{job_id}/progress",
+                json={"progress": progress, "message": message},
+            )
+            return r.status_code == 200 and r.json().get("continue", True)
+        except httpx.HTTPError:
+            return True
+
+    async def fail(self, job_id: str, error: str, retry: bool = True) -> None:
+        try:
+            await self.http.post(
+                f"/api/worker/jobs/{job_id}/fail", json={"error": error[:3900], "retry": retry}
+            )
+        except httpx.HTTPError:
+            log.exception("could not report failure for %s", job_id)
+
+    async def run_image(self, job: dict) -> None:
+        p = job["payload"]
+        refs = []
+        for ref in job.get("references", []):
+            r = await self.http.get(ref["url"])
+            if r.status_code == 200:
+                refs.append(r.content)
+        if not await self.report_progress(job["id"], 0.1, f"drawing ({p.get('purpose')})"):
+            await self.fail(job["id"], "cancelled", retry=False)
+            return
+        started = time.monotonic()
+        result = await self.images.generate(
+            ImageRequest(
+                prompt=p["prompt"],
+                width=int(p["width"]),
+                height=int(p["height"]),
+                seed=int(p["seed"]),
+                reference_images=tuple(refs),
+            )
+        )
+        meta = {"seconds": round(time.monotonic() - started, 1), "seed": result.seed}
+        r = await self.http.post(
+            f"/api/worker/jobs/{job['id']}/result",
+            files={"file": ("image.png", result.data, "image/png")},
+            data={"meta": json.dumps(meta)},
+            timeout=120,
+        )
+        r.raise_for_status()
+        log.info("job %s %s done in %.1fs", job["id"], p.get("purpose"), meta["seconds"])
+
+    async def loop(self) -> None:
+        log.info("GPU worker for %s started", self.server)
+        waiting_for_comfy = False
+        while not self.stop.is_set():
+            if not await self.comfy_ready():
+                if not waiting_for_comfy:
+                    log.warning("ComfyUI is not reachable; waiting (no jobs are claimed meanwhile)")
+                    waiting_for_comfy = True
+                await self._sleep(30)
+                continue
+            waiting_for_comfy = False
+            try:
+                job = await self.claim()
+            except httpx.HTTPStatusError as e:
+                log.error(
+                    "server refused the claim: %s %s", e.response.status_code, e.response.text[:200]
+                )
+                await self._sleep(60)
+                continue
+            except httpx.HTTPError as e:
+                log.warning("server unreachable: %s", e)
+                await self._sleep(30)
+                continue
+            if job is None:
+                await self._sleep(self.idle)
+                continue
+            try:
+                if job["kind"] == "image.generate":
+                    await self.run_image(job)
+                else:
+                    await self.fail(job["id"], f"this worker cannot run {job['kind']}", retry=True)
+            except ImageGenerationError as e:
+                log.error("job %s failed: %s", job["id"], e)
+                await self.fail(job["id"], str(e))
+            except Exception as e:
+                log.exception("job %s crashed", job["id"])
+                await self.fail(job["id"], f"{type(e).__name__}: {e}")
+
+    async def _sleep(self, seconds: float) -> None:
+        try:
+            await asyncio.wait_for(self.stop.wait(), timeout=seconds)
+        except TimeoutError:
+            pass
+
+
+async def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per poll is noise
+    ap = argparse.ArgumentParser(description="TaleGloss GPU worker")
+    ap.add_argument("--config", type=Path, default=config_path())
+    ap.add_argument("--server")
+    ap.add_argument("--token")
+    ap.add_argument("--ca")
+    ap.add_argument("--comfy")
+    ap.add_argument("--idle", type=float, default=5.0, help="seconds between polls when idle")
+    args = ap.parse_args()
+    cfg = load_config(args.config)
+    server = args.server or cfg.get("SERVER")
+    token = args.token or cfg.get("TOKEN")
+    if not server or not token:
+        raise SystemExit(f"Set SERVER and TOKEN in {args.config} (or pass --server and --token).")
+    worker = Worker(
+        server,
+        token,
+        args.ca or cfg.get("CA"),
+        args.comfy or cfg.get("COMFYUI", "http://127.0.0.1:8188"),
+        args.idle,
+    )
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            loop.add_signal_handler(sig, worker.stop.set)
+        except NotImplementedError:
+            signal.signal(sig, lambda *_: worker.stop.set())
+    try:
+        await worker.loop()
+    finally:
+        await worker.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
