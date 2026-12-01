@@ -1,5 +1,6 @@
 package com.talegloss.app.ui.library
 
+import com.talegloss.app.data.api.language
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -83,7 +84,7 @@ class CreateBookViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             runCatching { account.me() }.onSuccess { me ->
-                val code = me.currentLanguage ?: "es-MX"
+                val code = me.language
                 val level = me.languages.firstOrNull { it.language == code }?.cefrLevel ?: "A1"
                 _state.update { it.copy(language = code, level = level) }
             }

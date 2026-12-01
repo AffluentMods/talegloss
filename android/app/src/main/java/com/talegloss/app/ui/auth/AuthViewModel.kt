@@ -11,14 +11,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class AuthStep { Server, Setup, Login }
+enum class AuthStep { Server, Setup, Languages, Login }
 
 data class AuthState(
     val step: AuthStep = AuthStep.Server,
-    val serverUrl: String = "https://talegloss.home.lan",
+    val serverUrl: String = "",
     val username: String = "",
     val displayName: String = "",
     val password: String = "",
+    /** Languages to learn, in the order picked; the first becomes the current one. */
+    val languages: List<String> = emptyList(),
     val busy: Boolean = false,
     val error: String? = null,
 )
@@ -40,7 +42,14 @@ class AuthViewModel @Inject constructor(private val repo: AccountRepository) : V
 
     fun edit(transform: AuthState.() -> AuthState) = _state.update { it.transform().copy(error = null) }
 
-    fun back() = _state.update { it.copy(step = AuthStep.Server, password = "", error = null) }
+    fun back() = _state.update {
+        if (it.step == AuthStep.Languages) it.copy(step = AuthStep.Setup, error = null)
+        else it.copy(step = AuthStep.Server, password = "", error = null)
+    }
+
+    fun toggleLanguage(code: String) = _state.update {
+        it.copy(languages = if (code in it.languages) it.languages - code else it.languages + code, error = null)
+    }
 
     fun connect() = run {
         val needsSetup = repo.connect(_state.value.serverUrl)
@@ -51,8 +60,14 @@ class AuthViewModel @Inject constructor(private val repo: AccountRepository) : V
         val s = _state.value
         when (s.step) {
             AuthStep.Setup -> {
+                if (s.username.trim().length < 3) throw UserFacingException("Use at least 3 characters for the username.")
                 if (s.password.length < 12) throw UserFacingException("Use at least 12 characters for the password.")
-                repo.setup(s.username.trim(), s.displayName.trim().ifEmpty { s.username.trim() }, s.password)
+                _state.update { it.copy(step = AuthStep.Languages) }
+                return@run
+            }
+            AuthStep.Languages -> {
+                if (s.languages.isEmpty()) throw UserFacingException("Pick at least one language to learn.")
+                repo.setup(s.username.trim(), s.displayName.trim().ifEmpty { s.username.trim() }, s.password, s.languages)
             }
             AuthStep.Login -> repo.login(s.username.trim(), s.password)
             AuthStep.Server -> Unit

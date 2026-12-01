@@ -2,100 +2,178 @@ package com.talegloss.app.ui.profile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.talegloss.app.R
+import com.talegloss.app.data.api.ProfileDto
+import com.talegloss.app.data.api.language
+import com.talegloss.app.ui.components.BackHeader
+import com.talegloss.app.ui.components.CEFR
+import com.talegloss.app.ui.components.ErrorNote
+import com.talegloss.app.ui.components.LanguageSwatch
+import com.talegloss.app.ui.components.ProgressTrack
+import com.talegloss.app.ui.components.SectionHeader
+import com.talegloss.app.ui.components.Tile
+import com.talegloss.app.ui.theme.Languages
 import java.math.BigDecimal
 import java.math.RoundingMode
 
 @Composable
-fun ProfileScreen(vm: ProfileViewModel = hiltViewModel()) {
+fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, vm: ProfileViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        Text(s.me?.displayName ?: stringResource(R.string.tab_profile), style = MaterialTheme.typography.headlineMedium)
-        s.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    var confirmSignOut by rememberSaveable { mutableStateOf(false) }
+    var removing by rememberSaveable { mutableStateOf<String?>(null) }
 
-        val me = s.me
-        if (me != null) {
-            Text(stringResource(R.string.profile_languages), style = MaterialTheme.typography.titleMedium)
-            s.languages.forEach { lang ->
-                val profile = me.languages.firstOrNull { it.language == lang.code }
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(
-                                selected = me.currentLanguage == lang.code,
-                                onClick = { vm.setCurrent(lang.code) },
-                            )
-                            Column {
-                                Text(lang.nativeName, style = MaterialTheme.typography.titleLarge)
-                                Text(
-                                    lang.name,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            lang.levels.forEach { level ->
-                                FilterChip(
-                                    selected = profile?.cefrLevel == level,
-                                    onClick = { vm.setLevel(lang.code, level) },
-                                    label = { Text(level) },
-                                )
-                            }
-                        }
+    Column(Modifier.fillMaxSize()) {
+        BackHeader("Profile", onBack)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp),
+        ) {
+            val me = s.me
+            if (me != null) {
+                Text(me.displayName, style = MaterialTheme.typography.headlineMedium)
+                Text("Signed in as ${me.username}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            ErrorNote(s.error, Modifier.padding(top = 12.dp), onRetry = vm::refresh)
+
+            SectionHeader("Languages you're learning")
+            Text(
+                "Set your level for each. Books, lessons and the tutor adjust to it.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+            val active = me?.languages.orEmpty().filter { it.active }
+            Tile(onClick = null, modifier = Modifier.fillMaxWidth()) {
+                Column {
+                    active.forEachIndexed { i, p ->
+                        if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        LanguageRow(
+                            p,
+                            current = me?.language == p.language,
+                            canRemove = active.size > 1,
+                            onLevel = { vm.setLevel(p.language, it) },
+                            onMakeCurrent = { vm.setCurrent(p.language) },
+                            onRemove = { removing = p.language },
+                        )
                     }
                 }
             }
-        }
+            OutlinedButton(onClick = onLanguages, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp)) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text("Add a language", modifier = Modifier.padding(start = 8.dp))
+            }
 
-        s.usage?.let { u ->
-            Text(stringResource(R.string.profile_usage), style = MaterialTheme.typography.titleMedium)
-            val cost = u.costUsd.toBigDecimalOrNull() ?: BigDecimal.ZERO
-            val budget = u.budgetUsd.toBigDecimalOrNull() ?: BigDecimal.ZERO
-            Text(
-                stringResource(
-                    R.string.profile_usage_line,
-                    cost.setScale(2, RoundingMode.HALF_UP).toPlainString(),
-                    budget.setScale(0, RoundingMode.HALF_UP).toPlainString(),
-                    u.requests,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            if (budget > BigDecimal.ZERO) {
-                LinearProgressIndicator(
-                    progress = { cost.divide(budget, 4, RoundingMode.HALF_UP).toFloat().coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            s.usage?.let { u ->
+                SectionHeader("AI use this month")
+                val cost = u.costUsd.toBigDecimalOrNull() ?: BigDecimal.ZERO
+                val budget = u.budgetUsd.toBigDecimalOrNull() ?: BigDecimal.ZERO
+                Tile(onClick = null, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "$${cost.setScale(2, RoundingMode.HALF_UP).toPlainString()} of your $${budget.setScale(0, RoundingMode.HALF_UP).toPlainString()} budget",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        if (budget > BigDecimal.ZERO) {
+                            ProgressTrack(cost.divide(budget, 4, RoundingMode.HALF_UP).toFloat(), height = 6)
+                        }
+                        Text(
+                            "${u.requests} requests to Claude for translations, explanations, lessons and stories. TaleGloss stops making new requests when the budget runs out.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            SectionHeader("Account")
+            OutlinedButton(onClick = { confirmSignOut = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text("Sign out of this phone")
             }
         }
+    }
 
-        OutlinedButton(onClick = vm::signOut, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.profile_sign_out))
+    if (confirmSignOut) {
+        AlertDialog(
+            onDismissRequest = { confirmSignOut = false },
+            title = { Text("Sign out of this phone?") },
+            text = { Text("Your books, words and progress stay on your server. Sign in again to get them back.") },
+            confirmButton = { TextButton(onClick = { confirmSignOut = false; vm.signOut() }) { Text("Sign out") } },
+            dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text("Stay signed in") } },
+        )
+    }
+    removing?.let { code ->
+        val name = Languages.look(code).englishName
+        AlertDialog(
+            onDismissRequest = { removing = null },
+            title = { Text("Stop learning $name?") },
+            text = { Text("$name leaves the language switcher. Your $name books, saved words and progress are kept, and come back if you add it again.") },
+            confirmButton = { TextButton(onClick = { removing = null; vm.remove(code) }) { Text("Remove $name") } },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text("Keep it") } },
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LanguageRow(
+    p: ProfileDto,
+    current: Boolean,
+    canRemove: Boolean,
+    onLevel: (String) -> Unit,
+    onMakeCurrent: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val look = Languages.look(p.language)
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LanguageSwatch(p.language)
+            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                Text(look.nativeName, style = MaterialTheme.typography.titleMedium.copy(localeList = look.locale))
+                Text(
+                    if (current) "${look.englishName} · current" else look.englishName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (!current) TextButton(onClick = onMakeCurrent) { Text("Switch to it") }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            CEFR.forEach { level ->
+                FilterChip(selected = p.cefrLevel == level, onClick = { onLevel(level) }, label = { Text(level) })
+            }
+        }
+        if (canRemove) {
+            TextButton(onClick = onRemove, modifier = Modifier.align(Alignment.End)) {
+                Text("Remove ${look.englishName}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }

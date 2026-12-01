@@ -5,11 +5,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import com.talegloss.app.data.SharedText
 import com.talegloss.app.ui.TaleGlossRoot
-import com.talegloss.app.ui.theme.TaleGlossTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -22,12 +19,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) handleShare(intent)
         setContent {
-            TaleGlossTheme {
-                // Surface supplies the theme's background and content colour to every screen.
-                Surface(color = MaterialTheme.colorScheme.background) {
-                    TaleGlossRoot()
-                }
-            }
+            // The root applies the theme, because its accent follows the language being learned.
+            TaleGlossRoot()
         }
     }
 

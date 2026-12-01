@@ -50,6 +50,11 @@ class ProfileViewModel @Inject constructor(private val repo: AccountRepository) 
         _state.update { it.copy(me = me) }
     }
 
+    fun remove(code: String) = launch {
+        val me = repo.removeLanguage(code)
+        _state.update { it.copy(me = me) }
+    }
+
     fun signOut() = viewModelScope.launch { repo.logout() }
 
     private fun launch(block: suspend () -> Unit) {

@@ -2,16 +2,14 @@ package com.talegloss.app.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.talegloss.app.R
 import kotlinx.serialization.Serializable
@@ -29,17 +27,15 @@ import kotlinx.serialization.Serializable
 @Serializable data class LessonRoute(val language: String, val level: String, val unit: Int, val index: Int)
 @Serializable data class ReaderRoute(val bookId: String, val chapter: Int = -1)
 
+/** The tabs. Profile is reached from the header on every tab, not from the bar. */
 enum class TopLevel(
     val route: Any,
     @StringRes val label: Int,
     val icon: ImageVector,
     val selectedIcon: ImageVector,
-    /** Milestone in which the screen becomes real. Shown on its placeholder. */
-    val arrives: Int,
 ) {
-    Home(HomeRoute, R.string.tab_home, Icons.Outlined.Home, Icons.Filled.Home, 1),
-    Library(LibraryRoute, R.string.tab_library, Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook, 3),
-    Translate(TranslateRoute, R.string.tab_translate, Icons.Outlined.Translate, Icons.Filled.Translate, 2),
-    Learn(LearnRoute, R.string.tab_learn, Icons.Outlined.School, Icons.Filled.School, 7),
-    Profile(ProfileRoute, R.string.tab_profile, Icons.Outlined.Person, Icons.Filled.Person, 1),
+    Home(HomeRoute, R.string.tab_home, Icons.Outlined.WbSunny, Icons.Filled.WbSunny),
+    Library(LibraryRoute, R.string.tab_library, Icons.AutoMirrored.Outlined.LibraryBooks, Icons.AutoMirrored.Filled.LibraryBooks),
+    Learn(LearnRoute, R.string.tab_learn, Icons.Outlined.AutoStories, Icons.Filled.AutoStories),
+    Translate(TranslateRoute, R.string.tab_translate, Icons.Outlined.Translate, Icons.Filled.Translate),
 }

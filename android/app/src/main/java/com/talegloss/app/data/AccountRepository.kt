@@ -16,6 +16,7 @@ import com.talegloss.app.data.api.TaleGlossApi
 import com.talegloss.app.data.api.TokenSource
 import com.talegloss.app.data.api.TokensDto
 import com.talegloss.app.data.api.UsageDto
+import com.talegloss.app.data.api.language
 import com.talegloss.app.data.api.normalizeServerUrl
 import com.talegloss.app.data.session.Session
 import com.talegloss.app.data.session.SessionStore
@@ -24,6 +25,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import javax.net.ssl.SSLException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import retrofit2.HttpException
@@ -44,6 +48,16 @@ class AccountRepository @Inject constructor(private val store: SessionStore) {
     @Volatile private var cached: ApiHandle? = null
 
     val session: Flow<Session> = store.session
+
+    private val _me = MutableStateFlow<MeDto?>(null)
+
+    /** The signed-in learner, kept current by every call that changes it. Null until first loaded. */
+    val profile: StateFlow<MeDto?> = _me.asStateFlow()
+
+    private val _catalog = MutableStateFlow<List<LanguageInfoDto>>(emptyList())
+
+    /** Every language the server supports. */
+    val catalog: StateFlow<List<LanguageInfoDto>> = _catalog.asStateFlow()
 
     private fun handleFor(url: String): ApiHandle {
         cached?.let { if (it.baseUrl == url) return it }
@@ -71,8 +85,10 @@ class AccountRepository @Inject constructor(private val store: SessionStore) {
         return status.setupRequired
     }
 
-    suspend fun setup(username: String, displayName: String, password: String) {
-        val t = call { api().setup(SetupRequestDto(username, password, displayName, deviceName())) }
+    suspend fun setup(username: String, displayName: String, password: String, languages: List<String>) {
+        val t = call {
+            api().setup(SetupRequestDto(username, password, displayName, deviceName(), languages.ifEmpty { listOf("es-MX") }))
+        }
         save(t)
     }
 
@@ -85,22 +101,45 @@ class AccountRepository @Inject constructor(private val store: SessionStore) {
         val refresh = store.current().refreshToken
         if (refresh != null) runCatching { api().logout(RefreshRequestDto(refresh)) }
         store.clearTokens()
+        _me.value = null
     }
 
-    suspend fun me(): MeDto = call { api().me() }
-    suspend fun languages(): List<LanguageInfoDto> = call { api().languages() }
+    suspend fun me(): MeDto = call { api().me() }.also { _me.value = it }
+
+    suspend fun languages(): List<LanguageInfoDto> =
+        _catalog.value.ifEmpty { call { api().languages() }.also { _catalog.value = it } }
+
     suspend fun usage(): UsageDto = call { api().usage() }
 
     suspend fun setLevel(code: String, level: String): MeDto =
-        call { api().updateLanguage(code, ProfileUpdateDto(cefrLevel = level)) }
+        call { api().updateLanguage(code, ProfileUpdateDto(cefrLevel = level)) }.also { _me.value = it }
 
     suspend fun setCurrentLanguage(code: String): MeDto =
-        call { api().updatePreferences(PreferencesUpdateDto(currentLanguage = code)) }
+        call { api().updatePreferences(PreferencesUpdateDto(currentLanguage = code)) }.also { _me.value = it }
+
+    /** Starts learning a language (or brings one back) and switches to it. */
+    suspend fun addLanguage(code: String, level: String): MeDto {
+        call { api().updateLanguage(code, ProfileUpdateDto(cefrLevel = level, active = true)) }
+        return setCurrentLanguage(code)
+    }
+
+    /** Hides a language from the switcher. Its words, books and progress stay on the server. */
+    suspend fun removeLanguage(code: String): MeDto {
+        var me = call { api().updateLanguage(code, ProfileUpdateDto(active = false)) }.also { _me.value = it }
+        if (me.currentLanguage == code) {
+            me.languages.firstOrNull { it.active && it.language != code }?.let { me = setCurrentLanguage(it.language) }
+        }
+        return me
+    }
+
+    suspend fun setBudget(usd: String): MeDto =
+        call { api().updatePreferences(PreferencesUpdateDto(monthlyBudgetUsd = usd)) }.also { _me.value = it }
 
     /** Runs a call against the signed-in server with the same error handling as everything else. */
     suspend fun <T> request(block: suspend TaleGlossApi.() -> T): T = call { api().block() }
 
-    suspend fun currentLanguage(): String? = runCatching { me().currentLanguage }.getOrNull()
+    suspend fun currentLanguage(): String? =
+        _me.value?.language ?: runCatching { me().language }.getOrNull()
 
     private suspend fun save(t: TokensDto) = store.setTokens(t.accessToken, t.refreshToken)
 

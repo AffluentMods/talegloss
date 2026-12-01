@@ -33,10 +33,10 @@ import com.talegloss.app.data.api.ExpressionDto
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
-        text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
+        text,
+        style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(top = 8.dp),
+        modifier = modifier.padding(top = 12.dp, bottom = 2.dp),
     )
 }
 

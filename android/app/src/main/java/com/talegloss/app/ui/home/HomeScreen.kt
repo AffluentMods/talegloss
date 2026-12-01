@@ -1,52 +1,90 @@
 package com.talegloss.app.ui.home
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Style
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import com.talegloss.app.R
 import com.talegloss.app.data.AccountRepository
 import com.talegloss.app.data.BooksRepository
 import com.talegloss.app.data.LearningRepository
 import com.talegloss.app.data.UserFacingException
 import com.talegloss.app.data.api.BookDto
+import com.talegloss.app.data.api.CourseDto
 import com.talegloss.app.data.api.LearningProgressDto
 import com.talegloss.app.data.api.MeDto
-import com.talegloss.app.ui.components.SectionLabel
-import com.talegloss.app.ui.learn.ProgressCard
+import com.talegloss.app.data.api.language
+import com.talegloss.app.ui.components.ErrorNote
+import com.talegloss.app.ui.components.ProgressTrack
+import com.talegloss.app.ui.components.ScreenHeader
+import com.talegloss.app.ui.components.SectionHeader
+import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.library.BookCover
+import com.talegloss.app.ui.theme.LocalLanguage
+import com.talegloss.app.ui.theme.TaleType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class HomeState(
     val me: MeDto? = null,
+    val language: String? = null,
     val progress: LearningProgressDto? = null,
     val reading: List<BookDto> = emptyList(),
+    val unread: List<BookDto> = emptyList(),
+    val writing: List<BookDto> = emptyList(),
+    val course: CourseDto? = null,
+    val loaded: Boolean = false,
     val error: String? = null,
 )
 
@@ -59,16 +97,37 @@ class HomeViewModel @Inject constructor(
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state
 
+    init {
+        // Reload whenever the learner switches language.
+        viewModelScope.launch {
+            account.profile.filterNotNull().map { it.language }.distinctUntilChanged().collect { refresh() }
+        }
+    }
+
     fun refresh() = viewModelScope.launch {
         try {
-            val me = account.me()
-            _state.update { it.copy(me = me, error = null) }
-            val all = runCatching { books.books() }.getOrDefault(emptyList())
-            val reading = all.filter { it.status == "ready" && it.progress != null && it.progress.percent < 0.98f }.take(3)
-            val progress = runCatching { learning.progress() }.getOrNull()
-            _state.update { it.copy(reading = reading, progress = progress) }
+            val me = account.profile.value ?: account.me()
+            val lang: String? = me.language
+            _state.update { it.copy(me = me, language = lang, error = null) }
+            coroutineScope {
+                val all = async { runCatching { books.books() }.getOrDefault(emptyList()) }
+                val progress = async { runCatching { learning.progress(lang) }.getOrNull() }
+                val course = async { runCatching { learning.course(lang) }.getOrNull() }
+                val mine = all.await().filter { lang == null || it.language == lang }
+                val ready = mine.filter { it.status == "ready" }
+                _state.update {
+                    it.copy(
+                        reading = ready.filter { b -> b.progress != null && b.progress.percent < 0.98f },
+                        unread = ready.filter { b -> b.progress == null },
+                        writing = mine.filter { b -> b.status == "processing" || b.generation.active },
+                        progress = progress.await(),
+                        course = course.await(),
+                        loaded = true,
+                    )
+                }
+            }
         } catch (e: UserFacingException) {
-            _state.update { it.copy(error = e.message) }
+            _state.update { it.copy(error = e.message, loaded = true) }
         }
     }
 
@@ -77,70 +136,255 @@ class HomeViewModel @Inject constructor(
 
 @Composable
 fun HomeScreen(
+    onOpenBook: (String, Int) -> Unit,
+    onBookDetails: (String) -> Unit,
+    onReview: () -> Unit,
+    onLesson: (String, String, Int, Int) -> Unit,
+    onLibrary: () -> Unit,
+    onCreate: () -> Unit,
+    onTutor: (String) -> Unit,
     onTranslate: () -> Unit,
-    onOpenBook: (String, Int) -> Unit = { _, _ -> },
-    onReview: () -> Unit = {},
-    onLibrary: () -> Unit = {},
-    modifier: Modifier = Modifier,
     vm: HomeViewModel = hiltViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.refresh() }
-    val me = s.me
-    Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall)
-        Text(stringResource(R.string.tagline), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        if (me != null) {
-            val current = me.languages.firstOrNull { it.language == me.currentLanguage }
-            Text(
-                stringResource(R.string.home_greeting, me.displayName) + (current?.let { " · ${it.language} ${it.cefrLevel}" } ?: ""),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
-        s.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    val look = LocalLanguage.current
+    val hero = s.reading.firstOrNull()
 
-        s.progress?.let { ProgressCard(it, onReview) }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
+        item { ScreenHeader("Today", subtitle = summary(s, look.englishName)) }
+        item { ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), onRetry = { vm.refresh() }) }
 
-        SectionLabel("Continue reading")
-        if (s.reading.isEmpty()) {
-            ElevatedCard(onClick = onLibrary, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("Start a book", style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        "Have TaleGloss write a story at your level, or pick a free classic.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        item {
+            Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+                if (hero != null) {
+                    ContinueCard(hero, vm.coverUrl(hero), onRead = { onOpenBook(hero.id, hero.progress?.chapterIndex ?: 0) }, onDetails = { onBookDetails(hero.id) })
+                } else if (s.loaded) {
+                    StartCard(look.englishName, onCreate = onCreate, onLibrary = onLibrary)
                 }
             }
         }
-        s.reading.forEach { b ->
-            ElevatedCard(onClick = { onOpenBook(b.id, b.progress?.chapterIndex ?: 0) }, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BookCover(b.title, b.author, vm.coverUrl(b), Modifier.width(56.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(b.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+
+        s.progress?.let { p -> item { GoalStrip(p, Modifier.padding(horizontal = 20.dp)) } }
+
+        item {
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                SectionHeader("Practice")
+                PlanList(
+                    reviewsDue = s.progress?.reviewsDue ?: 0,
+                    course = s.course,
+                    onReview = onReview,
+                    onLesson = { c -> c.nextLesson?.let { onLesson(c.language, c.level, it.unitIndex, it.lessonIndex) } },
+                    onTutor = { onTutor("new") },
+                )
+            }
+        }
+
+        val more = s.reading.drop(1) + s.unread
+        if (more.isNotEmpty() || s.writing.isNotEmpty()) {
+            item {
+                SectionHeader(
+                    "On your shelf",
+                    Modifier.padding(horizontal = 20.dp),
+                    action = "Library",
+                    onAction = onLibrary,
+                )
+            }
+            item {
+                LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    items(s.writing, key = { "w" + it.id }) { b -> ShelfBook(b, vm.coverUrl(b), b.generation.describe() ?: "Preparing…") { onBookDetails(b.id) } }
+                    items(more, key = { it.id }) { b ->
+                        val sub = b.progress?.let { "${(it.percent * 100).toInt()}% read" } ?: listOf(b.level, if (b.hasAudio) "Audio" else "").filter { it.isNotBlank() }.joinToString(" · ")
+                        ShelfBook(b, vm.coverUrl(b), sub) { onBookDetails(b.id) }
+                    }
+                    item { NewStoryTile(onCreate) }
+                }
+            }
+        }
+
+        item {
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                SectionHeader("Look something up")
+                Tile(onClick = onTranslate, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Translate and explain", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Chapter ${(b.progress?.chapterIndex ?: 0) + 1} of ${b.chapterCount}" + if (b.hasAudio) " · 🎧" else "",
-                            style = MaterialTheme.typography.labelMedium,
+                            "Paste anything in ${look.englishName} or English. You get the natural meaning, the literal one, and the slang.",
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        LinearProgressIndicator(progress = { b.progress?.percent ?: 0f }, modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
         }
+    }
+}
 
-        SectionLabel("Quick translate")
-        ElevatedCard(onClick = onTranslate, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.home_translate_title), style = MaterialTheme.typography.titleLarge)
-                Text(stringResource(R.string.home_translate_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun summary(s: HomeState, language: String): String? {
+    if (!s.loaded) return null
+    val due = s.progress?.reviewsDue ?: 0
+    val book = s.reading.firstOrNull()
+    return when {
+        book != null && due > 0 -> "$due ${if (due == 1) "word is" else "words are"} ready to review, and “${book.title}” is waiting."
+        book != null -> "Pick up “${book.title}” where you left off."
+        due > 0 -> "$due ${if (due == 1) "word is" else "words are"} ready to review."
+        else -> "Start reading in $language. A short story at your level takes a few minutes to write."
+    }
+}
+
+@Composable
+private fun ContinueCard(book: BookDto, coverUrl: String?, onRead: () -> Unit, onDetails: () -> Unit) {
+    val p = book.progress
+    Tile(onClick = onDetails, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            BookCover(book.title, book.author, coverUrl, Modifier.width(104.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Continue reading", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(book.title, style = TaleType.bookTitle, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(
+                    "Chapter ${(p?.chapterIndex ?: 0) + 1} of ${book.chapterCount}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                ProgressTrack(p?.percent ?: 0f, Modifier.padding(vertical = 4.dp))
+                Spacer(Modifier.weight(1f))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Button(onClick = onRead, modifier = Modifier.heightIn(min = 44.dp)) { Text("Read") }
+                    if (book.hasAudio) {
+                        FilledTonalButton(onClick = onRead, modifier = Modifier.heightIn(min = 44.dp)) {
+                            Icon(Icons.Filled.Headphones, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text("Listen", modifier = Modifier.padding(start = 6.dp))
+                        }
+                    }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun StartCard(language: String, onCreate: () -> Unit, onLibrary: () -> Unit) {
+    Tile(onClick = null, tonal = true, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Your first book in $language", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                "TaleGloss writes an illustrated story at your level, with a translation for every sentence and audio narration.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onCreate, modifier = Modifier.heightIn(min = 44.dp)) { Text("Write me a story") }
+                OutlinedButton(onClick = onLibrary, modifier = Modifier.heightIn(min = 44.dp)) { Text("Free classics") }
+            }
+        }
+    }
+}
+
+/** Daily goal as a small ring plus a sentence; the streak only when there is one. */
+@Composable
+private fun GoalStrip(p: LearningProgressDto, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val fraction = if (p.dailyGoal > 0) p.todayXp.toFloat() / p.dailyGoal else 0f
+    Row(modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(36.dp)) {
+            val stroke = 5.dp.toPx()
+            val inset = stroke / 2
+            val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
+            drawArc(colors.surfaceContainerHighest, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
+            drawArc(colors.primary, -90f, 360f * fraction.coerceIn(0f, 1f), false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+        }
+        Column(Modifier.padding(start = 12.dp)) {
+            Text(
+                if (p.todayXp >= p.dailyGoal) "Daily goal reached" else "${p.todayXp} of ${p.dailyGoal} points today",
+                style = MaterialTheme.typography.titleSmall,
+            )
+            val bits = buildList {
+                if (p.streakDays > 0) add("${p.streakDays}-day streak")
+                if (p.wordsKnown > 0) add("${p.wordsKnown} words known")
+            }
+            if (bits.isNotEmpty()) {
+                Text(bits.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlanList(
+    reviewsDue: Int,
+    course: CourseDto?,
+    onReview: () -> Unit,
+    onLesson: (CourseDto) -> Unit,
+    onTutor: () -> Unit,
+) {
+    Tile(onClick = null, modifier = Modifier.fillMaxWidth()) {
+        Column {
+            PlanRow(
+                Icons.Outlined.Style,
+                "Review words",
+                if (reviewsDue > 0) "$reviewsDue ready now" else "Nothing due. Save words while you read.",
+                highlight = reviewsDue > 0,
+                onClick = onReview,
+            )
+            val next = course?.nextLesson
+            if (course != null && next != null) {
+                PlanRow(
+                    Icons.Outlined.School,
+                    "Next lesson",
+                    "${next.title} · unit ${next.unitIndex + 1}, ${course.level}",
+                    onClick = { onLesson(course) },
+                )
+            }
+            PlanRow(Icons.Outlined.Forum, "Talk with the tutor", "A relaxed conversation at your level", onClick = onTutor)
+        }
+    }
+}
+
+@Composable
+private fun PlanRow(icon: ImageVector, title: String, sub: String, onClick: () -> Unit, highlight: Boolean = false) {
+    val colors = MaterialTheme.colorScheme
+    Surface(onClick = onClick, color = androidx.compose.ui.graphics.Color.Transparent) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = if (highlight) colors.primary else colors.surfaceContainerHigh,
+                contentColor = if (highlight) colors.onPrimary else colors.onSurface,
+                modifier = Modifier.size(40.dp),
+            ) { Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp)) } }
+            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(sub, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun ShelfBook(book: BookDto, coverUrl: String?, sub: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.width(120.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            BookCover(book.title, book.author, coverUrl, Modifier.fillMaxWidth())
+            Text(book.title, style = TaleType.bookTitleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (sub.isNotBlank()) {
+                Text(sub, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NewStoryTile(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = Modifier.width(120.dp).aspectRatio(2f / 3f),
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Filled.Add, contentDescription = null)
+            Spacer(Modifier.height(8.dp))
+            Text("Write a new story", style = MaterialTheme.typography.labelLarge)
         }
     }
 }

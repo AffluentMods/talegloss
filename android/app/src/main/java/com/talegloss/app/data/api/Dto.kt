@@ -12,6 +12,7 @@ data class SetupRequestDto(
     val password: String,
     @SerialName("display_name") val displayName: String,
     @SerialName("device_name") val deviceName: String,
+    val languages: List<String> = listOf("es-MX"),
 )
 
 @Serializable
@@ -37,6 +38,9 @@ data class LanguageInfoDto(
     val name: String,
     @SerialName("native_name") val nativeName: String,
     val levels: List<String>,
+    val script: String = "latin",
+    @SerialName("has_narration") val hasNarration: Boolean = false,
+    val reading: String = "",
 )
 
 @Serializable
@@ -55,6 +59,10 @@ data class MeDto(
     @SerialName("monthly_budget_usd") val monthlyBudgetUsd: String,
     val languages: List<ProfileDto>,
 )
+
+/** The language the app works in: the chosen one, else the first being learned, else Mexican Spanish. */
+val MeDto.language: String
+    get() = currentLanguage ?: languages.firstOrNull { it.active }?.language ?: "es-MX"
 
 @Serializable
 data class ProfileUpdateDto(
