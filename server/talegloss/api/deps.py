@@ -45,6 +45,17 @@ async def learner(session: AsyncSession, user: User, code: str | None) -> Learne
     if code is None:
         prefs = await session.get(UserPreferences, user.id)
         code = prefs.current_language if prefs else None
+    if code is None:
+        # No current language chosen: use the first language the learner has a profile for.
+        code = (
+            await session.scalar(
+                select(LanguageProfile.language)
+                .where(LanguageProfile.user_id == user.id, LanguageProfile.active.is_(True))
+                .order_by(LanguageProfile.created_at)
+                .limit(1)
+            )
+            or "es-MX"
+        )
     lang = get_language(code or "")
     if lang is None:
         raise HTTPException(404, f"Unsupported language {code}")

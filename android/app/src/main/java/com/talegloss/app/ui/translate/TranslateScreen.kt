@@ -67,6 +67,7 @@ private val LANGS = listOf("es-MX" to "Español (MX)", "de-DE" to "Deutsch")
 fun TranslateScreen(vm: TranslateViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     val clipboard = LocalClipboard.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var openWord by remember { mutableStateOf<VocabItemDto?>(null) }
@@ -111,7 +112,10 @@ fun TranslateScreen(vm: TranslateViewModel = hiltViewModel()) {
                 },
             )
             Button(
-                onClick = vm::translate,
+                onClick = {
+                    keyboard?.hide() // keep the result visible
+                    vm.translate()
+                },
                 enabled = s.input.isNotBlank() && !s.busy,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) {

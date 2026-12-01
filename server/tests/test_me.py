@@ -50,3 +50,32 @@ def test_usage_starts_empty(client, owner):
     assert u["requests"] == 0
     assert float(u["cost_usd"]) == 0
     assert float(u["budget_usd"]) == 100
+
+
+def test_missing_preferences_fall_back_to_a_language(client, owner, settings):
+    """An account without a current language (e.g. created outside setup) still works."""
+    import asyncio
+
+    from sqlalchemy import delete
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from talegloss.db.models import UserPreferences
+
+    async def drop_prefs():
+        engine = create_async_engine(settings.database_url)
+        async with engine.begin() as conn:
+            await conn.execute(delete(UserPreferences))
+        await engine.dispose()
+
+    asyncio.run(drop_prefs())
+    r = client.post(
+        "/api/vocabulary", json={"language": "es-MX", "term": "hola"}, headers=bearer(owner)
+    )
+    assert r.status_code == 200
+    assert client.get("/api/review", headers=bearer(owner)).status_code == 200
+    p = client.get("/api/progress", headers=bearer(owner))
+    assert p.status_code == 200
+    # The course needs a language: it must fall back to es-MX (then 503, no Claude in tests),
+    # not fail with "Unsupported language None".
+    course = client.get("/api/course", headers=bearer(owner))
+    assert course.status_code == 503, course.text

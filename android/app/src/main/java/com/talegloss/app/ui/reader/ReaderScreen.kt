@@ -60,6 +60,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -103,6 +104,22 @@ fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _,
         if (ps.itemId == vm.itemId(c.index)) com.talegloss.app.audio.Narration.sentenceAt(c.audio.segments, ps.positionMs)?.id else null
     }
     val colors = palette(prefs.theme)
+    // Status bar icons readable on the reader's background (light icons on night, dark on paper).
+    val view = androidx.compose.ui.platform.LocalView.current
+    val lightBackground = colors.background.luminance() > 0.5f
+    androidx.compose.runtime.DisposableEffect(lightBackground) {
+        val window = (view.context as? android.app.Activity)?.window
+        val controller = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
+        val before = controller?.isAppearanceLightStatusBars
+        controller?.isAppearanceLightStatusBars = lightBackground
+        controller?.isAppearanceLightNavigationBars = lightBackground
+        onDispose {
+            if (before != null) {
+                controller.isAppearanceLightStatusBars = before
+                controller.isAppearanceLightNavigationBars = before
+            }
+        }
+    }
     val list = rememberLazyListState()
     val snackbar = remember { SnackbarHostState() }
     var settingsOpen by remember { mutableStateOf(false) }
@@ -221,6 +238,9 @@ fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _,
                 }
                 if (ch.audio.available) {
                     AudioBar(
+                        background = colors.background,
+                        content = colors.text,
+                        accent = colors.accent,
                         playing = ps.playing && ps.itemId == vm.itemId(ch.index),
                         positionMs = if (ps.itemId == vm.itemId(ch.index)) ps.positionMs else 0,
                         durationMs = (ch.audio.duration * 1000).toLong(),
@@ -436,6 +456,9 @@ private val SPEEDS = listOf(0.75f, 0.9f, 1f, 1.1f, 1.25f)
 
 @Composable
 private fun AudioBar(
+    background: Color,
+    content: Color,
+    accent: Color,
     playing: Boolean,
     positionMs: Long,
     durationMs: Long,
@@ -445,11 +468,16 @@ private fun AudioBar(
     onNext: () -> Unit,
     onSpeed: (Float) -> Unit,
 ) {
-    androidx.compose.material3.Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
+    val barColor = if (background.luminance() > 0.5f) androidx.compose.ui.graphics.lerp(background, Color.Black, 0.05f)
+    else androidx.compose.ui.graphics.lerp(background, Color.White, 0.07f)
+    androidx.compose.material3.Surface(color = barColor, contentColor = content, modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
             androidx.compose.material3.LinearProgressIndicator(
                 progress = { if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f },
                 modifier = Modifier.fillMaxWidth(),
+                color = accent,
+                trackColor = content.copy(alpha = 0.15f),
+                drawStopIndicator = {},
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -458,7 +486,10 @@ private fun AudioBar(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onPrevious) { Icon(androidx.compose.material.icons.Icons.Filled.SkipPrevious, "Previous sentence") }
-                androidx.compose.material3.FilledIconButton(onClick = onToggle) {
+                androidx.compose.material3.FilledIconButton(
+                    onClick = onToggle,
+                    colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = accent, contentColor = background),
+                ) {
                     Icon(
                         if (playing) androidx.compose.material.icons.Icons.Filled.Pause else androidx.compose.material.icons.Icons.Filled.PlayArrow,
                         if (playing) "Pause" else "Play",
@@ -468,7 +499,7 @@ private fun AudioBar(
                 TextButton(
                     onClick = { onSpeed(SPEEDS[(SPEEDS.indexOf(speed).coerceAtLeast(0) + 1) % SPEEDS.size]) },
                     modifier = Modifier.weight(1f),
-                ) { Text("${speed}×") }
+                ) { Text("${speed}×", color = accent) }
             }
         }
     }

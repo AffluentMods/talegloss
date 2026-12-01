@@ -52,6 +52,9 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel()) {
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination
     val shared by vm.sharedText.collectAsStateWithLifecycle()
+    // Tabs only on the five main screens; the reader draws edge to edge and handles its own insets.
+    val onTopLevel = current == null || TopLevel.entries.any { tab -> current.hasRoute(tab.route::class) }
+    val immersive = current?.hasRoute(ReaderRoute::class) == true
 
     // Text shared from another app opens the translator, which picks it up.
     LaunchedEffect(shared) {
@@ -60,7 +63,7 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel()) {
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            if (onTopLevel) NavigationBar {
                 TopLevel.entries.forEach { tab ->
                     val selected = current?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
                     NavigationBarItem(
@@ -79,7 +82,7 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel()) {
             }
         },
     ) { padding ->
-        NavHost(nav, startDestination = HomeRoute, modifier = Modifier.padding(padding)) {
+        NavHost(nav, startDestination = HomeRoute, modifier = if (immersive) Modifier else Modifier.padding(padding)) {
             composable<HomeRoute> {
                 HomeScreen(
                     onTranslate = { nav.navigate(TranslateRoute) },
