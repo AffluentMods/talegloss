@@ -21,6 +21,7 @@ import com.talegloss.app.data.api.normalizeServerUrl
 import com.talegloss.app.data.session.Session
 import com.talegloss.app.data.session.SessionStore
 import java.io.IOException
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 import javax.net.ssl.SSLException
@@ -78,8 +79,16 @@ class AccountRepository @Inject constructor(private val store: SessionStore) {
 
     /** Checks the address and reports whether the server still needs its owner account. */
     suspend fun connect(rawUrl: String): Boolean {
+        if (rawUrl.isBlank()) throw UserFacingException("Enter your server's address.")
         val url = normalizeServerUrl(rawUrl)
-        val api = apiFor(url)
+        if (url.toHttpUrlOrNull() == null) {
+            throw UserFacingException("That doesn't look like a web address. It should be like https://talegloss.example")
+        }
+        val api = try {
+            apiFor(url)
+        } catch (e: IllegalArgumentException) {
+            throw UserFacingException("That doesn't look like a web address. It should be like https://talegloss.example", e)
+        }
         val status = call { api.setupStatus() }
         store.setServer(url)
         return status.setupRequired
