@@ -8,6 +8,7 @@ from sqlalchemy import (
     JSON,
     Boolean,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     Numeric,
@@ -104,3 +105,90 @@ class AiUsage(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, index=True
     )
+
+
+class AiResult(Base):
+    """Translations and explanations. Doubles as history (kind=translate) and as a cache:
+    an identical request (same cache_key) is answered from here at no cost."""
+
+    __tablename__ = "ai_results"
+    __table_args__ = (UniqueConstraint("user_id", "cache_key"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(16))  # translate, explain
+    language: Mapped[str] = mapped_column(String(16))
+    input_text: Mapped[str] = mapped_column(Text)
+    cache_key: Mapped[str] = mapped_column(String(64))
+    result: Mapped[dict] = mapped_column(JSON)
+    in_history: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )
+
+
+class TutorConversation(Base):
+    __tablename__ = "tutor_conversations"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    language: Mapped[str] = mapped_column(String(16))
+    title: Mapped[str] = mapped_column(String(200), default="")
+    scenario: Mapped[str] = mapped_column(String(64), default="free")  # free, restaurant, ...
+    correction_mode: Mapped[str] = mapped_column(String(16), default="important")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )
+
+
+class TutorMessage(Base):
+    __tablename__ = "tutor_messages"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    conversation_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tutor_conversations.id", ondelete="CASCADE"), index=True
+    )
+    role: Mapped[str] = mapped_column(String(16))  # user, assistant
+    content: Mapped[str] = mapped_column(Text)
+    extra: Mapped[dict] = mapped_column(JSON, default=dict)  # corrections, vocabulary
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class VocabularyItem(Base):
+    """A saved word or phrase with the sentence it came from, plus spaced-repetition state."""
+
+    __tablename__ = "vocabulary"
+    __table_args__ = (UniqueConstraint("user_id", "language", "term"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    language: Mapped[str] = mapped_column(String(16))
+    term: Mapped[str] = mapped_column(String(200))
+    lemma: Mapped[str] = mapped_column(String(200), default="")
+    part_of_speech: Mapped[str] = mapped_column(String(32), default="")
+    meaning: Mapped[str] = mapped_column(Text, default="")
+    notes: Mapped[str] = mapped_column(Text, default="")
+    context_sentence: Mapped[str] = mapped_column(Text, default="")
+    context_translation: Mapped[str] = mapped_column(Text, default="")
+    source_type: Mapped[str] = mapped_column(
+        String(16), default="manual"
+    )  # translate, book, tutor, lesson
+    source_ref: Mapped[str] = mapped_column(String(64), default="")
+    # Spaced repetition (FSRS-style fields; scheduling lives in the learning module).
+    state: Mapped[str] = mapped_column(String(16), default="new")  # new, learning, review, known
+    due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    stability: Mapped[float] = mapped_column(Float, default=0.0)
+    difficulty: Mapped[float] = mapped_column(Float, default=0.0)
+    reps: Mapped[int] = mapped_column(Integer, default=0)
+    lapses: Mapped[int] = mapped_column(Integer, default=0)
+    last_reviewed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

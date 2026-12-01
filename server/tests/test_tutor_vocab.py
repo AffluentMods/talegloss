@@ -1,0 +1,95 @@
+from tests.conftest import OWNER, bearer
+
+
+def test_conversation_round_trip(ai_client, ai_owner, fake_claude):
+    h = bearer(ai_owner)
+    conv = ai_client.post(
+        "/api/tutor/conversations", json={"scenario": "friends"}, headers=h
+    ).json()
+    assert conv["language"] == "es-MX"
+
+    r = ai_client.post(
+        f"/api/tutor/conversations/{conv['id']}/messages",
+        json={"content": "Hola, yo es Ana"},
+        headers=h,
+    )
+    assert r.status_code == 200, r.text
+    msg = r.json()
+    assert msg["role"] == "assistant"
+    assert msg["corrections"][0]["corrected"] == "yo soy"
+
+    detail = ai_client.get(f"/api/tutor/conversations/{conv['id']}", headers=h).json()
+    assert [m["role"] for m in detail["messages"]] == ["user", "assistant"]
+    assert detail["title"] == "Weekend plans"
+
+    # The second turn sends the first turn as history.
+    ai_client.post(
+        f"/api/tutor/conversations/{conv['id']}/messages",
+        json={"content": "Me gusta el cine"},
+        headers=h,
+    )
+    roles = [m["role"] for m in fake_claude.calls[1]["messages"]]
+    assert roles == ["user", "assistant", "user"]
+    assert "Correction mode: important" in fake_claude.calls[1]["messages"][-1]["content"]
+
+
+def test_correction_mode_none_hides_corrections(ai_client, ai_owner):
+    h = bearer(ai_owner)
+    conv = ai_client.post(
+        "/api/tutor/conversations", json={"correction_mode": "none"}, headers=h
+    ).json()
+    msg = ai_client.post(
+        f"/api/tutor/conversations/{conv['id']}/messages", json={"content": "yo es"}, headers=h
+    ).json()
+    assert msg["corrections"] == []
+
+
+def test_conversations_are_private(ai_client, ai_owner, settings):
+    h = bearer(ai_owner)
+    conv = ai_client.post("/api/tutor/conversations", json={}, headers=h).json()
+    # A token for a different (fake) user id cannot read it.
+    other = ai_client.app.state.tokens.access_token(__import__("uuid").uuid4())
+    r = ai_client.get(
+        f"/api/tutor/conversations/{conv['id']}", headers={"Authorization": f"Bearer {other}"}
+    )
+    assert r.status_code == 401  # unknown user
+
+
+def test_unknown_scenario_rejected(ai_client, ai_owner):
+    r = ai_client.post(
+        "/api/tutor/conversations", json={"scenario": "space"}, headers=bearer(ai_owner)
+    )
+    assert r.status_code == 422
+
+
+def test_save_vocabulary_upserts_and_lists(client, owner):
+    h = bearer(owner)
+    word = {
+        "language": "es-MX",
+        "term": "despierta",
+        "lemma": "despertar",
+        "meaning": "wakes up",
+        "context_sentence": "El zorro se despierta temprano.",
+        "source_type": "book",
+    }
+    first = client.post("/api/vocabulary", json=word, headers=h).json()
+    assert first["state"] == "new"
+    again = client.post("/api/vocabulary", json={**word, "meaning": "wakes (up)"}, headers=h).json()
+    assert again["id"] == first["id"]
+    assert again["meaning"] == "wakes (up)"
+
+    items = client.get("/api/vocabulary?language=es-MX", headers=h).json()
+    assert len(items) == 1 and items[0]["context_sentence"].startswith("El zorro")
+    assert client.get("/api/vocabulary?language=de-DE", headers=h).json() == []
+
+    assert client.delete(f"/api/vocabulary/{first['id']}", headers=h).status_code == 204
+    assert client.get("/api/vocabulary", headers=h).json() == []
+
+
+def test_vocabulary_rejects_unknown_language(client, owner):
+    r = client.post("/api/vocabulary", json={"language": "xx", "term": "a"}, headers=bearer(owner))
+    assert r.status_code == 404
+
+
+def test_owner_constant_unchanged():
+    assert OWNER["username"] == "owner"
