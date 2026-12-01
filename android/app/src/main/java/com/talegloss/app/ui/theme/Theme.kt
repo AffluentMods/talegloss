@@ -121,7 +121,7 @@ fun TaleGlossTheme(
     // Switching language glides the accent to the new colour rather than snapping.
     val accent by animateColorAsState(
         if (darkTheme) look.dark else look.light,
-        animationSpec = tween(600),
+        animationSpec = tween(450),
         label = "accent",
     )
     val scheme: ColorScheme = if (darkTheme) darkScheme(accent) else lightScheme(accent)

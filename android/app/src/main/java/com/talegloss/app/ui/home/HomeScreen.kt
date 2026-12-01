@@ -85,6 +85,7 @@ data class HomeState(
     val writing: List<BookDto> = emptyList(),
     val course: CourseDto? = null,
     val loaded: Boolean = false,
+    val refreshing: Boolean = false,
     val error: String? = null,
 )
 
@@ -104,7 +105,8 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun refresh() = viewModelScope.launch {
+    fun refresh(pulled: Boolean = false) = viewModelScope.launch {
+        if (pulled) _state.update { it.copy(refreshing = true) }
         try {
             val me = account.profile.value ?: account.me()
             val lang: String? = me.language
@@ -128,12 +130,15 @@ class HomeViewModel @Inject constructor(
             }
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message, loaded = true) }
+        } finally {
+            _state.update { it.copy(refreshing = false) }
         }
     }
 
     fun coverUrl(b: BookDto): String? = if (b.hasCover) books.fileUrl(b.id, "cover.webp") else null
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onOpenBook: (String, Int) -> Unit,
@@ -151,8 +156,14 @@ fun HomeScreen(
     val look = LocalLanguage.current
     val hero = s.reading.firstOrNull()
 
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = s.refreshing,
+        onRefresh = { vm.refresh(pulled = true) },
+        modifier = Modifier.fillMaxSize(),
+    ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
         item { ScreenHeader("Today", subtitle = summary(s, look.englishName)) }
+        if (!s.loaded) item { TodaySkeleton() }
         item { ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), onRetry = { vm.refresh() }) }
 
         item {
@@ -218,6 +229,7 @@ fun HomeScreen(
             }
         }
     }
+    }
 }
 
 private fun summary(s: HomeState, language: String): String? {
@@ -229,6 +241,20 @@ private fun summary(s: HomeState, language: String): String? {
         book != null -> "Pick up “${book.title}” where you left off."
         due > 0 -> "$due ${if (due == 1) "word is" else "words are"} ready to review."
         else -> "Start reading in $language. A short story at your level takes a few minutes to write."
+    }
+}
+
+@Composable
+private fun TodaySkeleton() {
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Tile(onClick = null, modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                com.talegloss.app.ui.components.Skeleton(Modifier.width(104.dp).aspectRatio(2f / 3f))
+                com.talegloss.app.ui.components.SkeletonLines(4, Modifier.weight(1f).padding(top = 8.dp))
+            }
+        }
+        com.talegloss.app.ui.components.SkeletonLines(2, Modifier.fillMaxWidth(0.7f))
+        com.talegloss.app.ui.components.Skeleton(Modifier.fillMaxWidth().height(150.dp), MaterialTheme.shapes.large)
     }
 }
 

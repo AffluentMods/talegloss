@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 data class LibraryState(
     val books: List<BookDto> = emptyList(),
     val loading: Boolean = true,
+    val refreshing: Boolean = false,
     val importing: Boolean = false,
     val language: String = "es-MX",
     val query: String = "",
@@ -55,7 +56,8 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
-    fun refresh() = viewModelScope.launch {
+    fun refresh(pulled: Boolean = false) = viewModelScope.launch {
+        if (pulled) _state.update { it.copy(refreshing = true) }
         try {
             val books = repo.books()
             _state.update { it.copy(books = books, error = null) }
@@ -63,7 +65,7 @@ class LibraryViewModel @Inject constructor(
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message) }
         } finally {
-            _state.update { it.copy(loading = false) }
+            _state.update { it.copy(loading = false, refreshing = false) }
         }
     }
 

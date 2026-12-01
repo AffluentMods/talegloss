@@ -33,7 +33,6 @@ import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.ShoppingBasket
 import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talegloss.app.data.api.CourseDto
 import com.talegloss.app.data.api.LearningProgressDto
 import com.talegloss.app.data.api.UnitDto
+import com.talegloss.app.ui.components.ChoiceChip
 import com.talegloss.app.ui.components.ErrorNote
 import com.talegloss.app.ui.components.ProgressTrack
 import com.talegloss.app.ui.components.ScreenHeader
@@ -103,6 +103,13 @@ fun LearnScreen(
     val lessons = course?.units?.sumOf { it.lessons.size } ?: 0
     val done = course?.units?.sumOf { u -> u.lessons.count { it.completed } } ?: 0
 
+    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
+    androidx.compose.runtime.LaunchedEffect(s.undo) {
+        val (label, key) = s.undo ?: return@LaunchedEffect
+        val r = snackbar.showSnackbar(label, actionLabel = "Undo", duration = androidx.compose.material3.SnackbarDuration.Short)
+        if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.undo(key)
+    }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
         item {
             ScreenHeader(
@@ -191,6 +198,8 @@ fun LearnScreen(
                 }
             }
         }
+    }
+    androidx.compose.material3.SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -359,7 +368,7 @@ private fun TutorStarter(vm: LearnViewModel, onOpenChat: (String) -> Unit) {
         Column(Modifier.padding(horizontal = 20.dp)) {
             Text("Corrections", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CORRECTION_MODES.forEach { (k, label) -> FilterChip(selected = mode == k, onClick = { mode = k }, label = { Text(label) }) }
+                CORRECTION_MODES.forEach { (k, label) -> ChoiceChip(selected = mode == k, onClick = { mode = k }, label = { Text(label) }) }
             }
             Button(
                 onClick = {

@@ -178,6 +178,7 @@ fun ReviewScreen(onBack: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
                 )
+                val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(1 to "Forgot", 2 to "Hard", 3 to "Good", 4 to "Easy").forEach { (r, label) ->
                         val colors = when (r) {
@@ -185,7 +186,10 @@ fun ReviewScreen(onBack: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
                             3 -> ButtonDefaults.buttonColors()
                             else -> ButtonDefaults.filledTonalButtonColors()
                         }
-                        Button(onClick = { vm.rate(r) }, colors = colors, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(label) }
+                        Button(onClick = {
+                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+                            vm.rate(r)
+                        }, colors = colors, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(label) }
                     }
                 }
             } else {

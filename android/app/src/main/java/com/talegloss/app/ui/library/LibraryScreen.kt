@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -127,6 +128,7 @@ fun LibraryScreen(onOpenBook: (String) -> Unit, onCreate: () -> Unit, vm: Librar
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun MyBooks(
     s: LibraryState,
@@ -137,7 +139,17 @@ private fun MyBooks(
     onImport: () -> Unit,
     language: String,
 ) {
-    if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 20.dp))
+    if (s.loading && books.isEmpty()) {
+        Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            repeat(3) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.talegloss.app.ui.components.Skeleton(Modifier.fillMaxWidth().aspectRatio(2f / 3f))
+                    com.talegloss.app.ui.components.SkeletonLines(2, lineHeight = 12)
+                }
+            }
+        }
+        return
+    }
     if (!s.loading && books.isEmpty()) {
         Column(Modifier.padding(horizontal = 20.dp)) {
             EmptyState(
@@ -155,6 +167,11 @@ private fun MyBooks(
     }
     val reading = books.filter { it.status == "ready" && it.progress != null && it.progress.percent < 0.98f }
     val rest = books - reading.toSet()
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = s.refreshing,
+        onRefresh = { vm.refresh(pulled = true) },
+        modifier = Modifier.fillMaxSize(),
+    ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 104.dp),
         contentPadding = PaddingValues(20.dp, 4.dp, 20.dp, 112.dp),
@@ -174,6 +191,7 @@ private fun MyBooks(
                 Text("Import an EPUB, PDF or text file", modifier = Modifier.padding(start = 8.dp))
             }
         }
+    }
     }
 }
 

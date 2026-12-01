@@ -164,6 +164,17 @@ fun PracticeScreen(onBack: () -> Unit, vm: PracticeViewModel = hiltViewModel()) 
                         Text(w.word, style = sayStyle, color = colour)
                     }
                 }
+                // Colour alone shouldn't carry the result: name the words that need work.
+                val weak = result.words.filter { (it.score ?: 1.0) < 0.6 }.map { it.word }
+                val close = result.words.filter { (it.score ?: 1.0) in 0.6..0.849 }.map { it.word }
+                Text(
+                    when {
+                        weak.isEmpty() && close.isEmpty() -> "Every word sounded right."
+                        weak.isEmpty() -> "Close on: ${close.joinToString(", ")}. Everything else sounded right."
+                        else -> "Needs work: ${weak.joinToString(", ")}." + if (close.isNotEmpty()) " Close on: ${close.joinToString(", ")}." else ""
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
                 Text(
                     "Green sounded right, amber was close, red needs work.",
                     style = MaterialTheme.typography.bodySmall,

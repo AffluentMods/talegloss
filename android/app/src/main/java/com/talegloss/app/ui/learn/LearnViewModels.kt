@@ -29,6 +29,8 @@ data class LearnState(
     val words: List<VocabOutDto> = emptyList(),
     val loading: Boolean = true,
     val error: String? = null,
+    /** A removal that can still be undone: what to say, and the key to undo it. */
+    val undo: Pair<String, String>? = null,
 )
 
 @HiltViewModel
@@ -90,14 +92,63 @@ class LearnViewModel @Inject constructor(
         null
     }
 
-    fun deleteConversation(id: String) = viewModelScope.launch {
-        runCatching { repo.deleteConversation(id) }
-        _state.update { s -> s.copy(conversations = s.conversations.filterNot { it.id == id }) }
+    // Removals wait a few seconds before reaching the server, so Undo can bring them back intact
+    // (a re-saved word would lose its review history).
+    private val pending = mutableMapOf<String, Pair<kotlinx.coroutines.Job, () -> Unit>>()
+
+    private fun removeLater(key: String, label: String, restore: () -> Unit, commit: suspend () -> Unit) {
+        pending.remove(key)?.first?.cancel()
+        val job = viewModelScope.launch {
+            kotlinx.coroutines.delay(6000)
+            pending.remove(key)
+            runCatching { commit() }
+            _state.update { if (it.undo?.second == key) it.copy(undo = null) else it }
+        }
+        pending[key] = job to restore
+        _state.update { it.copy(undo = label to key) }
     }
 
-    fun deleteWord(id: String) = viewModelScope.launch {
-        runCatching { repo.deleteVocabulary(id) }
+    fun undo(key: String) {
+        pending.remove(key)?.let { (job, restore) -> job.cancel(); restore() }
+        _state.update { it.copy(undo = null) }
+    }
+
+    fun deleteConversation(id: String) {
+        val before = _state.value.conversations
+        val c = before.firstOrNull { it.id == id } ?: return
+        _state.update { s -> s.copy(conversations = s.conversations.filterNot { it.id == id }) }
+        removeLater(
+            "c:$id",
+            "Deleted “${c.title.ifBlank { "New conversation" }}”",
+            restore = { _state.update { it.copy(conversations = before) } },
+            commit = { repo.deleteConversation(id) },
+        )
+    }
+
+    fun deleteWord(id: String) {
+        val before = _state.value.words
+        val w = before.firstOrNull { it.id == id } ?: return
         _state.update { s -> s.copy(words = s.words.filterNot { it.id == id }) }
+        removeLater(
+            "w:$id",
+            "Removed “${w.term}” from your words",
+            restore = { _state.update { it.copy(words = before) } },
+            commit = { repo.deleteVocabulary(id) },
+        )
+    }
+
+    @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+    override fun onCleared() {
+        // Leaving the screen commits anything not undone; the screen's own scope is gone by now.
+        val keys = pending.keys.toList()
+        pending.clear()
+        if (keys.isEmpty()) return
+        kotlinx.coroutines.GlobalScope.launch {
+            keys.forEach { key ->
+                val id = key.substringAfter(':')
+                runCatching { if (key.startsWith("w:")) repo.deleteVocabulary(id) else repo.deleteConversation(id) }
+            }
+        }
     }
 
     fun speak(text: String, language: String) = speaker.speak(text, language)

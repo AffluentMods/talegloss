@@ -17,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -38,9 +37,11 @@ import com.talegloss.app.data.BooksRepository
 import com.talegloss.app.data.UserFacingException
 import com.talegloss.app.data.api.GenerateRequestDto
 import com.talegloss.app.data.api.language
+import com.talegloss.app.ui.components.ChoiceChip
 import com.talegloss.app.ui.components.BackHeader
 import com.talegloss.app.ui.components.CEFR
 import com.talegloss.app.ui.components.ErrorNote
+import com.talegloss.app.ui.components.dismissKeyboardOnTap
 import com.talegloss.app.ui.components.LEVEL_HINTS
 import com.talegloss.app.ui.components.OutlinedDot
 import com.talegloss.app.ui.components.SectionHeader
@@ -133,7 +134,7 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
     LaunchedEffect(s.createdId) { s.createdId?.let(onCreated) }
     val look = Languages.look(s.language)
 
-    Column(Modifier.fillMaxSize().imePadding()) {
+    Column(Modifier.fillMaxSize().imePadding().dismissKeyboardOnTap()) {
         BackHeader("Write a story", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Text(
@@ -145,7 +146,7 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
             SectionHeader("Level")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 CEFR.forEach { l ->
-                    FilterChip(selected = s.level == l, onClick = { vm.edit { copy(level = l) } }, label = { Text("$l · ${LEVEL_HINTS[l]}") })
+                    ChoiceChip(selected = s.level == l, onClick = { vm.edit { copy(level = l) } }, label = { Text("$l · ${LEVEL_HINTS[l]}") })
                 }
             }
 
@@ -181,14 +182,14 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
                     modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    range.forEach { n -> FilterChip(selected = s.chapters == n, onClick = { vm.edit { copy(chapters = n) } }, label = { Text("$n") }) }
+                    range.forEach { n -> ChoiceChip(selected = s.chapters == n, onClick = { vm.edit { copy(chapters = n) } }, label = { Text("$n") }) }
                 }
             }
 
             SectionHeader("Genre")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 GENRES.forEach { g ->
-                    FilterChip(selected = s.genre == g, onClick = { vm.edit { copy(genre = g) } }, label = { Text(g.replaceFirstChar { it.uppercase() }) })
+                    ChoiceChip(selected = s.genre == g, onClick = { vm.edit { copy(genre = g) } }, label = { Text(g.replaceFirstChar { it.uppercase() }) })
                 }
             }
 
