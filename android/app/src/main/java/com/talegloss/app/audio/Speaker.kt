@@ -32,6 +32,8 @@ class Speaker @Inject constructor(@ApplicationContext context: Context) {
         }
         tts.language = Locale.forLanguageTag(languageTag)
         tts.setSpeechRate(if (slow) 0.6f else 0.95f)
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, text.hashCode().toString())
+        // Stress marks (Russian) are for reading only; some voices spell them out.
+        val spoken = text.replace("́", "")
+        tts.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, text.hashCode().toString())
     }
 }

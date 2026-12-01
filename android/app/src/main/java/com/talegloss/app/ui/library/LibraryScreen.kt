@@ -85,6 +85,7 @@ fun LibraryScreen(onOpenBook: (String) -> Unit, onCreate: () -> Unit, vm: Librar
 
     Scaffold(
         containerColor = Color.Transparent,
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (tab == 0) {
@@ -163,7 +164,7 @@ private fun MyBooks(
         if (reading.isNotEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) { SectionHeader("Reading now", Modifier.padding(top = 0.dp)) }
             items(reading, key = { it.id }) { book -> BookTile(book, vm.coverUrl(book)) { onOpenBook(book.id) } }
-            item(span = { GridItemSpan(maxLineSpan) }) { SectionHeader("Everything else") }
+            if (rest.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { SectionHeader("Everything else") }
         }
         items(rest, key = { it.id }) { book -> BookTile(book, vm.coverUrl(book)) { onOpenBook(book.id) } }
         item(span = { GridItemSpan(maxLineSpan) }) {

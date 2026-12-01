@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -134,35 +135,45 @@ fun PracticeScreen(onBack: () -> Unit, vm: PracticeViewModel = hiltViewModel()) 
     }
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-            Text("Say it", style = MaterialTheme.typography.titleLarge)
-        }
+        val look = com.talegloss.app.ui.theme.LocalLanguage.current
+        val dark = com.talegloss.app.ui.theme.LocalDark.current
+        val sayStyle = com.talegloss.app.ui.theme.TaleType.studyLarge.copy(localeList = look.locale)
+        com.talegloss.app.ui.components.BackHeader("Say it aloud", onBack)
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(24.dp),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            Text(
+                "Listen first, then record yourself reading it. Your PC compares the sounds you make with the expected ones.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             val result = s.result
             if (result == null) {
-                Text(s.text, style = MaterialTheme.typography.headlineMedium)
+                Text(s.text, style = sayStyle)
             } else {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     result.words.forEach { w ->
                         val score = w.score
                         val colour = when {
                             score == null -> MaterialTheme.colorScheme.onSurface
-                            score >= 0.85 -> Color(0xFF2E7D5B)
-                            score >= 0.6 -> Color(0xFFB7791F)
+                            score >= 0.85 -> if (dark) com.talegloss.app.ui.theme.WordState.KnownDark else com.talegloss.app.ui.theme.WordState.KnownLight
+                            score >= 0.6 -> if (dark) com.talegloss.app.ui.theme.WordState.LearningDark else com.talegloss.app.ui.theme.WordState.LearningLight
                             else -> MaterialTheme.colorScheme.error
                         }
-                        Text(w.word, style = MaterialTheme.typography.headlineMedium, color = colour)
+                        Text(w.word, style = sayStyle, color = colour)
                     }
                 }
+                Text(
+                    "Green sounded right, amber was close, red needs work.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { vm.listen() }) { Text("Listen") }
-                OutlinedButton(onClick = { vm.listen(slow = true) }) { Text("Slowly") }
-                if (s.stage == PracticeStage.Done) OutlinedButton(onClick = vm::playMine) { Text("My recording") }
+                androidx.compose.material3.FilledTonalButton(onClick = { vm.listen() }) { Text("Listen") }
+                OutlinedButton(onClick = { vm.listen(slow = true) }) { Text("Listen slowly") }
+                if (s.stage == PracticeStage.Done) OutlinedButton(onClick = vm::playMine) { Text("Play my recording") }
             }
             s.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (s.stage == PracticeStage.Assessing) {
@@ -172,15 +183,15 @@ fun PracticeScreen(onBack: () -> Unit, vm: PracticeViewModel = hiltViewModel()) 
                 }
             }
             result?.let { r ->
-                Text("${(r.score * 100).toInt()}% of sounds matched", style = MaterialTheme.typography.titleLarge)
+                Text("${(r.score * 100).toInt()}% of sounds matched", style = MaterialTheme.typography.headlineSmall)
                 r.coaching?.let { c ->
                     Text(c.summary, style = MaterialTheme.typography.bodyLarge)
                     c.tips.forEach { tip ->
-                        Card(Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(tip.word, style = MaterialTheme.typography.titleMedium)
+                        com.talegloss.app.ui.components.Tile(onClick = null, modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(tip.word, style = com.talegloss.app.ui.theme.TaleType.study.copy(localeList = look.locale))
                                 Text(tip.issue, style = MaterialTheme.typography.bodyMedium)
-                                Text(tip.howToFix, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                                Text("Try this: ${tip.howToFix}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                             }
                         }
                     }
@@ -191,18 +202,30 @@ fun PracticeScreen(onBack: () -> Unit, vm: PracticeViewModel = hiltViewModel()) 
                 }
             }
         }
-        Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             when (s.stage) {
                 PracticeStage.Recording -> {
-                    LargeFloatingActionButton(onClick = vm::stopAndAssess, containerColor = MaterialTheme.colorScheme.error) {
-                        Icon(Icons.Filled.Stop, "Stop")
-                    }
-                    Text("Recording… tap to stop", modifier = Modifier.padding(top = 8.dp))
+                    LargeFloatingActionButton(
+                        onClick = vm::stopAndAssess,
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                        shape = androidx.compose.foundation.shape.CircleShape,
+                    ) { Icon(Icons.Filled.Stop, "Stop recording") }
+                    Text("Recording. Tap to stop.", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
                 }
                 PracticeStage.Assessing -> Unit
                 else -> {
-                    LargeFloatingActionButton(onClick = ::record) { Icon(Icons.Filled.Mic, "Record") }
-                    Text(if (s.stage == PracticeStage.Done) "Try again" else "Tap and read the sentence aloud", modifier = Modifier.padding(top = 8.dp))
+                    LargeFloatingActionButton(
+                        onClick = ::record,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        shape = androidx.compose.foundation.shape.CircleShape,
+                    ) { Icon(Icons.Filled.Mic, "Record yourself") }
+                    Text(
+                        if (s.stage == PracticeStage.Done) "Record again" else "Tap, then read it aloud",
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
                 }
             }
         }

@@ -1,6 +1,15 @@
 package com.talegloss.app.ui.learn
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material3.HorizontalDivider
+import com.talegloss.app.ui.components.BackHeader
+import com.talegloss.app.ui.components.ErrorNote
+import com.talegloss.app.ui.components.ProgressTrack
+import com.talegloss.app.ui.components.Tile
+import com.talegloss.app.ui.theme.LocalLanguage
+import com.talegloss.app.ui.theme.TaleType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,15 +17,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,7 +43,6 @@ import com.talegloss.app.audio.Speaker
 import com.talegloss.app.data.LearningRepository
 import com.talegloss.app.data.UserFacingException
 import com.talegloss.app.data.api.ReviewCardDto
-import com.talegloss.app.ui.components.SpeakButton
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -105,67 +110,87 @@ class ReviewViewModel @Inject constructor(private val repo: LearningRepository, 
 @Composable
 fun ReviewScreen(onBack: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
+    val look = LocalLanguage.current
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-            Text("Review words", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            if (s.cards.isNotEmpty()) Text("${minOf(s.index + 1, s.cards.size)} / ${s.cards.size}", modifier = Modifier.padding(end = 16.dp))
-        }
-        if (s.cards.isNotEmpty()) LinearProgressIndicator(progress = { s.index.toFloat() / s.cards.size }, modifier = Modifier.fillMaxWidth())
-        if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        s.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
+        BackHeader(
+            if (s.cards.isNotEmpty() && !s.done) "Card ${minOf(s.index + 1, s.cards.size)} of ${s.cards.size}" else "Review",
+            onBack,
+        )
+        if (s.cards.isNotEmpty()) ProgressTrack(s.index.toFloat() / s.cards.size, Modifier.padding(horizontal = 20.dp))
+        if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 20.dp))
+        ErrorNote(s.error, Modifier.padding(16.dp))
 
         if (s.done) {
             Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (s.reviewed > 0) "¡Listo!" else "Nothing to review", style = MaterialTheme.typography.displaySmall)
+                Text(if (s.reviewed > 0) "All done" else "Nothing to review", style = MaterialTheme.typography.headlineLarge)
                 Text(
-                    if (s.reviewed > 0) "You reviewed ${s.reviewed} cards. They'll come back just before you'd forget them."
-                    else "Save words from books, translations and lessons, and they'll show up here.",
+                    if (s.reviewed > 0) "You reviewed ${s.reviewed} ${if (s.reviewed == 1) "card" else "cards"}. Each comes back just before you'd forget it."
+                    else "Save words while you read, translate or chat, and they'll show up here.",
                     textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp),
                 )
-                OutlinedButton(onClick = onBack, modifier = Modifier.padding(top = 24.dp)) { Text("Done") }
+                Button(onClick = onBack, modifier = Modifier.padding(top = 28.dp).heightIn(min = 48.dp)) { Text("Back to Learn") }
             }
             return
         }
 
         val card = s.current ?: return
         Column(Modifier.weight(1f).padding(20.dp), verticalArrangement = Arrangement.Center) {
-            ElevatedCard(Modifier.fillMaxWidth().clickable(enabled = !s.revealed) { vm.reveal() }) {
-                Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(card.term, style = MaterialTheme.typography.displaySmall)
-                        SpeakButton({ vm.speak(card.term, card.language) })
+            Tile(onClick = if (s.revealed) null else vm::reveal, modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 36.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Text(card.term, style = TaleType.studyLarge.copy(localeList = look.locale), textAlign = TextAlign.Center)
+                    IconButton(onClick = { vm.speak(card.term, card.language) }) {
+                        Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Say ${card.term}", tint = MaterialTheme.colorScheme.primary)
                     }
                     if (card.contextSentence.isNotBlank()) {
-                        Text(highlight(card.contextSentence, card.term), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                        Text(
+                            highlight(card.contextSentence, card.term),
+                            style = TaleType.study.copy(localeList = look.locale),
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                     if (s.revealed) {
-                        Text(card.meaning, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
-                        if (card.lemma.isNotBlank() && card.lemma != card.term) Text("(${card.lemma})", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                        Text(card.meaning, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
+                        if (card.lemma.isNotBlank() && card.lemma != card.term) {
+                            Text("Dictionary form: ${card.lemma}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         if (card.contextTranslation.isNotBlank()) {
                             Text(card.contextTranslation, fontStyle = FontStyle.Italic, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (card.notes.isNotBlank()) Text(card.notes, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-                    } else {
-                        Text("Tap to show the meaning", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
         }
-        if (s.revealed) {
-            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(1 to "Again", 2 to "Hard", 3 to "Good", 4 to "Easy").forEach { (r, label) ->
-                    Button(
-                        onClick = { vm.rate(r) },
-                        modifier = Modifier.weight(1f),
-                        colors = if (r == 1) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error) else ButtonDefaults.buttonColors(),
-                    ) { Text(label) }
+        Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            if (s.revealed) {
+                Text(
+                    "How well did you know it?",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(1 to "Forgot", 2 to "Hard", 3 to "Good", 4 to "Easy").forEach { (r, label) ->
+                        val colors = when (r) {
+                            1 -> ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer)
+                            3 -> ButtonDefaults.buttonColors()
+                            else -> ButtonDefaults.filledTonalButtonColors()
+                        }
+                        Button(onClick = { vm.rate(r) }, colors = colors, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(label) }
+                    }
                 }
+            } else {
+                Button(onClick = vm::reveal, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) { Text("Show the meaning") }
             }
-        } else {
-            Button(onClick = vm::reveal, modifier = Modifier.fillMaxWidth().padding(16.dp)) { Text("Show") }
         }
     }
 }

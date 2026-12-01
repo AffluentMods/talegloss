@@ -2,6 +2,8 @@ package com.talegloss.app.ui.learn
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -151,17 +153,21 @@ class LessonViewModel @Inject constructor(
 fun LessonScreen(onClose: () -> Unit, vm: LessonViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().imePadding()) {
-        Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(4.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close lesson") }
             if (s.started && s.total > 0) {
-                LinearProgressIndicator(progress = { (s.index + if (s.feedback != null) 1 else 0).toFloat() / s.total }, modifier = Modifier.weight(1f).padding(end = 16.dp))
+                com.talegloss.app.ui.components.ProgressTrack(
+                    (s.index + if (s.feedback != null) 1 else 0).toFloat() / s.total,
+                    Modifier.weight(1f).padding(end = 20.dp),
+                    height = 8,
+                )
             }
         }
         if (s.loading) {
-            LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text("Preparing your lesson… (the first time takes a few seconds)", modifier = Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 20.dp))
+            Text("Preparing your lesson. The first time takes a few seconds.", modifier = Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        s.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(20.dp)) }
+        com.talegloss.app.ui.components.ErrorNote(s.error, Modifier.padding(20.dp))
         val lesson = s.lesson ?: return
         when {
             s.finished -> Finished(s.correct, s.total, s.xp, onClose)
@@ -174,26 +180,37 @@ fun LessonScreen(onClose: () -> Unit, vm: LessonViewModel = hiltViewModel()) {
 @Composable
 private fun Intro(lesson: LessonDto, vm: LessonViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val look = com.talegloss.app.ui.theme.LocalLanguage.current
+        Text("Unit ${lesson.unitIndex + 1}, lesson ${lesson.lessonIndex + 1}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         Text(lesson.content.title, style = MaterialTheme.typography.headlineMedium)
         Text(lesson.content.intro, style = MaterialTheme.typography.bodyLarge)
-        lesson.content.vocabulary.forEach { v ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(v.target, style = MaterialTheme.typography.titleLarge)
-                    Text(v.english, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (lesson.content.vocabulary.isNotEmpty()) {
+            Text("New words", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            com.talegloss.app.ui.components.Tile(onClick = null, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(vertical = 6.dp)) {
+                    lesson.content.vocabulary.forEach { v ->
+                        Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(v.target, style = com.talegloss.app.ui.theme.TaleType.study.copy(localeList = look.locale))
+                                Text(v.english, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            SpeakButton({ vm.speak(v.target) })
+                        }
+                    }
                 }
-                SpeakButton({ vm.speak(v.target) })
             }
         }
-        Button(onClick = vm::start, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) { Text("Start · ${lesson.content.exercises.size} exercises") }
+        Button(onClick = vm::start, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 54.dp)) {
+            Text("Start the lesson: ${lesson.content.exercises.size} exercises")
+        }
     }
 }
 
 @Composable
 private fun Finished(correct: Int, total: Int, xp: Int, onClose: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(if (correct * 10 >= total * 8) "¡Excelente!" else if (correct * 10 >= total * 6) "¡Bien hecho!" else "Keep going", style = MaterialTheme.typography.displaySmall)
-        Text("$correct of $total correct · +$xp XP", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
+        Text(if (correct * 10 >= total * 8) "Excellent work" else if (correct * 10 >= total * 6) "Well done" else "Keep going", style = MaterialTheme.typography.headlineLarge)
+        Text("$correct of $total correct. $xp points earned.", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
         if (correct * 10 < total * 6) {
             Text("Score 60% or more to complete the lesson.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
         }
@@ -240,14 +257,18 @@ private fun ExerciseView(ex: ExerciseDto, s: LessonState, vm: LessonViewModel) {
             if (s.checking) LinearProgressIndicator(Modifier.fillMaxWidth())
         }
         s.feedback?.let { f ->
-            Card(
-                colors = CardDefaults.cardColors(containerColor = if (f.correct) Color(0xFF1F6F6B) else MaterialTheme.colorScheme.errorContainer),
+            val container = if (f.correct) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer
+            val content = if (f.correct) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer
+            androidx.compose.material3.Surface(
+                color = container,
+                contentColor = content,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(if (f.correct) "Correct" else "Not quite", style = MaterialTheme.typography.titleLarge, color = if (f.correct) Color.White else MaterialTheme.colorScheme.onErrorContainer)
-                    if (f.message.isNotBlank()) Text(f.message, color = if (f.correct) Color.White else MaterialTheme.colorScheme.onErrorContainer)
-                    Button(onClick = vm::next, modifier = Modifier.fillMaxWidth()) { Text("Continue") }
+                Column(Modifier.navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (f.correct) "Correct" else "Not quite", style = MaterialTheme.typography.titleLarge)
+                    if (f.message.isNotBlank()) Text(f.message, style = MaterialTheme.typography.bodyMedium)
+                    Button(onClick = vm::next, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Continue") }
                 }
             }
         }
@@ -257,7 +278,11 @@ private fun ExerciseView(ex: ExerciseDto, s: LessonState, vm: LessonViewModel) {
 @Composable
 private fun Prompt(text: String, onSpeak: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(text, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+        Text(
+            text,
+            style = com.talegloss.app.ui.theme.TaleType.studyLarge.copy(localeList = com.talegloss.app.ui.theme.LocalLanguage.current.locale),
+            modifier = Modifier.weight(1f),
+        )
         SpeakButton(onSpeak)
     }
 }
