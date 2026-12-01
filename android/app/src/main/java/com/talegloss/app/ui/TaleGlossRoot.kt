@@ -27,7 +27,9 @@ import com.talegloss.app.ui.home.HomeScreen
 import com.talegloss.app.ui.learn.LearnScreen
 import com.talegloss.app.ui.learn.TutorChatScreen
 import com.talegloss.app.ui.translate.TranslateScreen
-import com.talegloss.app.ui.placeholder.PlaceholderScreen
+import com.talegloss.app.ui.library.BookScreen
+import com.talegloss.app.ui.library.LibraryScreen
+import com.talegloss.app.ui.reader.ReaderScreen
 import com.talegloss.app.ui.profile.ProfileScreen
 
 @Composable
@@ -75,7 +77,11 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel()) {
     ) { padding ->
         NavHost(nav, startDestination = HomeRoute, modifier = Modifier.padding(padding)) {
             composable<HomeRoute> { HomeScreen(onTranslate = { nav.navigate(TranslateRoute) }) }
-            composable<LibraryRoute> { PlaceholderScreen(TopLevel.Library) }
+            composable<LibraryRoute> { LibraryScreen(onOpenBook = { nav.navigate(BookRoute(it)) }) }
+            composable<BookRoute> {
+                BookScreen(onBack = { nav.popBackStack() }, onRead = { id, ch -> nav.navigate(ReaderRoute(id, ch)) })
+            }
+            composable<ReaderRoute> { ReaderScreen(onBack = { nav.popBackStack() }) }
             composable<TranslateRoute> { TranslateScreen() }
             composable<LearnRoute> { LearnScreen(onOpenChat = { nav.navigate(TutorChatRoute(it)) }) }
             composable<TutorChatRoute> { TutorChatScreen(onBack = { nav.popBackStack() }) }

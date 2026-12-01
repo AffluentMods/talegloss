@@ -2,6 +2,7 @@ package com.talegloss.app.data
 
 import android.os.Build
 import com.talegloss.app.data.api.ApiFactory
+import com.talegloss.app.data.api.ApiHandle
 import com.talegloss.app.data.api.ApiJson
 import com.talegloss.app.data.api.ErrorDto
 import com.talegloss.app.data.api.LanguageInfoDto
@@ -40,14 +41,21 @@ class AccountRepository @Inject constructor(private val store: SessionStore) {
         override fun clear() = store.clearTokensBlocking()
     }
 
-    private var cached: Pair<String, TaleGlossApi>? = null
+    @Volatile private var cached: ApiHandle? = null
 
     val session: Flow<Session> = store.session
 
-    private fun apiFor(url: String): TaleGlossApi {
-        cached?.let { (u, api) -> if (u == url) return api }
-        return ApiFactory.create(url, tokens).also { cached = url to it }
+    private fun handleFor(url: String): ApiHandle {
+        cached?.let { if (it.baseUrl == url) return it }
+        return ApiFactory.handle(url, tokens).also { cached = it }
     }
+
+    private fun apiFor(url: String): TaleGlossApi = handleFor(url).api
+
+    /** Authenticated client and base URL for loading files (covers, illustrations, audio). */
+    suspend fun files(): ApiHandle? = store.current().serverUrl?.let(::handleFor)
+
+    fun filesBlocking(): ApiHandle? = store.currentBlocking().serverUrl?.let(::handleFor)
 
     private suspend fun api(): TaleGlossApi {
         val url = store.current().serverUrl ?: throw UserFacingException("No server set")
