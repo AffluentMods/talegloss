@@ -4,11 +4,14 @@
 
 An open-source Android app for learning languages through stories: illustrated graded readers,
 AI-written short stories and novels, synchronized narration, tap-to-understand translation,
-pronunciation practice and a Claude-powered tutor. Mexican Spanish (es-MX) and Standard German
-(de-DE) first.
+pronunciation practice and a Claude-powered tutor.
 
-TaleGloss is a personal project, built to be self-hosted. It is under active development and most
-features do not exist yet; see [Status](#status).
+Ten languages, each with its own narrators, level guides and tutor guidance: Spanish (Mexico and
+Spain), German, French, Italian, Portuguese (Brazil), Russian, Japanese, Korean and Mandarin
+Chinese. Switch between the ones you're learning from the top of any screen; the app takes on
+that language's colour.
+
+TaleGloss is a personal project, built to be self-hosted; see [Status](#status).
 
 ## How it fits together
 
@@ -29,7 +32,7 @@ Android app ──► FastAPI backend (Docker Compose: API, worker, Postgres) �
 All planned features are built; see [docs/milestones/2-8.md](docs/milestones/2-8.md) for what has
 been verified with real models and devices.
 
-- Translator and tutor (natural vs literal, slang and register, Mexican Spanish and German)
+- Translator and tutor (natural vs literal, slang and register, regional usage)
 - Reader for EPUB, PDF and TXT with tap-a-word and sentence translation; free Gutenberg classics
 - AI-written short stories and novels with consistent characters, illustrated on your own GPU
 - Narration with designed voices and synchronized sentence highlighting
@@ -39,6 +42,11 @@ been verified with real models and devices.
 ## Getting started
 
 See [docs/setup.md](docs/setup.md).
+
+## Fonts
+
+The app bundles Geologica and Literata, both under the SIL Open Font License; the licences are in
+`android/fonts-licenses/`.
 
 ## Models and licences
 

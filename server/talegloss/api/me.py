@@ -91,8 +91,7 @@ async def _me(session: AsyncSession, user: User) -> Me:
         current_language=current,
         monthly_budget_usd=prefs.monthly_budget_usd,
         languages=[
-            Profile(language=p.language, cefr_level=p.cefr_level, active=p.active)
-            for p in profiles
+            Profile(language=p.language, cefr_level=p.cefr_level, active=p.active) for p in profiles
         ],
     )
 
