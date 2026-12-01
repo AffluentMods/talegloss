@@ -1,0 +1,67 @@
+package com.talegloss.app.ui.profile
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.talegloss.app.data.AccountRepository
+import com.talegloss.app.data.UserFacingException
+import com.talegloss.app.data.api.LanguageInfoDto
+import com.talegloss.app.data.api.MeDto
+import com.talegloss.app.data.api.UsageDto
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class ProfileState(
+    val loading: Boolean = true,
+    val me: MeDto? = null,
+    val languages: List<LanguageInfoDto> = emptyList(),
+    val usage: UsageDto? = null,
+    val error: String? = null,
+)
+
+@HiltViewModel
+class ProfileViewModel @Inject constructor(private val repo: AccountRepository) : ViewModel() {
+    private val _state = MutableStateFlow(ProfileState())
+    val state: StateFlow<ProfileState> = _state
+
+    init { refresh() }
+
+    fun refresh() = launch {
+        coroutineScope {
+            val me = async { repo.me() }
+            val langs = async { repo.languages() }
+            val usage = async { repo.usage() }
+            _state.update { it.copy(me = me.await(), languages = langs.await(), usage = usage.await()) }
+        }
+    }
+
+    fun setLevel(code: String, level: String) = launch {
+        val me = repo.setLevel(code, level)
+        _state.update { it.copy(me = me) }
+    }
+
+    fun setCurrent(code: String) = launch {
+        val me = repo.setCurrentLanguage(code)
+        _state.update { it.copy(me = me) }
+    }
+
+    fun signOut() = viewModelScope.launch { repo.logout() }
+
+    private fun launch(block: suspend () -> Unit) {
+        _state.update { it.copy(loading = true, error = null) }
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: UserFacingException) {
+                _state.update { it.copy(error = e.message) }
+            } finally {
+                _state.update { it.copy(loading = false) }
+            }
+        }
+    }
+}

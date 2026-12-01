@@ -1,0 +1,61 @@
+﻿# TaleGloss server stack.
+#   cp .env.example .env   (fill it in, chmod 600)
+#   docker compose up -d --build
+name: talegloss
+
+x-app: &app
+  build: ../server
+  image: talegloss:local
+  env_file: .env
+  environment:
+    TALEGLOSS_DATABASE_URL: postgresql+asyncpg://talegloss:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/talegloss
+    TALEGLOSS_STORAGE_ROOT: /data
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: talegloss
+      POSTGRES_USER: talegloss
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U talegloss -d talegloss"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [internal]
+
+  app:
+    <<: *app
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    # Traefik on the same host reaches this port. Keep it off other interfaces.
+    ports:
+      - "${TALEGLOSS_BIND:-127.0.0.1}:${TALEGLOSS_PORT:-8095}:8080"
+    volumes:
+      - ${TALEGLOSS_MEDIA_DIR:-./data}:/data
+    networks: [internal, default]
+
+networks:
+  internal:
+    internal: true
+
+volumes:
+  pgdata:

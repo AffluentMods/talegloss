@@ -1,0 +1,182 @@
+from datetime import UTC, datetime
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from talegloss.auth import current_user, get_session
+from talegloss.db.models import AiUsage, LanguageProfile, User, UserPreferences
+from talegloss.languages import CEFR_LEVELS, LANGUAGES
+
+router = APIRouter(prefix="/api", tags=["me"])
+
+
+class LanguageInfo(BaseModel):
+    code: str
+    name: str
+    native_name: str
+    levels: list[str]
+
+
+class Profile(BaseModel):
+    language: str
+    cefr_level: str
+    active: bool
+
+
+class Me(BaseModel):
+    username: str
+    display_name: str
+    native_language: str
+    current_language: str | None
+    monthly_budget_usd: Decimal
+    languages: list[Profile]
+
+
+class ProfileUpdate(BaseModel):
+    cefr_level: str | None = None
+    active: bool | None = None
+
+
+class PreferencesUpdate(BaseModel):
+    current_language: str | None = None
+    monthly_budget_usd: Decimal | None = Field(default=None, ge=0, le=10000)
+
+
+class UsagePurpose(BaseModel):
+    purpose: str
+    requests: int
+    cost_usd: Decimal
+
+
+class UsageSummary(BaseModel):
+    month: str
+    cost_usd: Decimal
+    budget_usd: Decimal
+    requests: int
+    by_purpose: list[UsagePurpose]
+
+
+async def _prefs(session: AsyncSession, user: User) -> UserPreferences:
+    prefs = await session.get(UserPreferences, user.id)
+    if prefs is None:
+        prefs = UserPreferences(user_id=user.id, settings={}, monthly_budget_usd=Decimal("100"))
+        session.add(prefs)
+        await session.flush()
+    return prefs
+
+
+async def _me(session: AsyncSession, user: User) -> Me:
+    prefs = await _prefs(session, user)
+    rows = await session.scalars(
+        select(LanguageProfile)
+        .where(LanguageProfile.user_id == user.id)
+        .order_by(LanguageProfile.language)
+    )
+    return Me(
+        username=user.username,
+        display_name=user.display_name,
+        native_language=user.native_language,
+        current_language=prefs.current_language,
+        monthly_budget_usd=prefs.monthly_budget_usd,
+        languages=[
+            Profile(language=p.language, cefr_level=p.cefr_level, active=p.active) for p in rows
+        ],
+    )
+
+
+@router.get("/languages", response_model=list[LanguageInfo])
+async def languages() -> list[LanguageInfo]:
+    return [
+        LanguageInfo(
+            code=lang.code, name=lang.name, native_name=lang.native_name, levels=list(CEFR_LEVELS)
+        )
+        for lang in LANGUAGES.values()
+    ]
+
+
+@router.get("/me", response_model=Me)
+async def me(
+    user: User = Depends(current_user), session: AsyncSession = Depends(get_session)
+) -> Me:
+    result = await _me(session, user)
+    await session.commit()
+    return result
+
+
+@router.put("/me/languages/{code}", response_model=Me)
+async def update_language(
+    code: str,
+    body: ProfileUpdate,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> Me:
+    if code not in LANGUAGES:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Unsupported language {code}")
+    if body.cefr_level is not None and body.cefr_level not in CEFR_LEVELS:
+        raise HTTPException(422, "Level must be one of A1–C1")
+    profile = await session.scalar(
+        select(LanguageProfile).where(
+            LanguageProfile.user_id == user.id, LanguageProfile.language == code
+        )
+    )
+    if profile is None:
+        profile = LanguageProfile(user_id=user.id, language=code, cefr_level="A1", active=True)
+        session.add(profile)
+    if body.cefr_level is not None:
+        profile.cefr_level = body.cefr_level
+    if body.active is not None:
+        profile.active = body.active
+    await session.flush()
+    result = await _me(session, user)
+    await session.commit()
+    return result
+
+
+@router.put("/me/preferences", response_model=Me)
+async def update_preferences(
+    body: PreferencesUpdate,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> Me:
+    prefs = await _prefs(session, user)
+    if body.current_language is not None:
+        if body.current_language not in LANGUAGES:
+            raise HTTPException(
+                status.HTTP_404_NOT_FOUND, f"Unsupported language {body.current_language}"
+            )
+        prefs.current_language = body.current_language
+    if body.monthly_budget_usd is not None:
+        prefs.monthly_budget_usd = body.monthly_budget_usd
+    await session.flush()
+    result = await _me(session, user)
+    await session.commit()
+    return result
+
+
+@router.get("/usage", response_model=UsageSummary)
+async def usage(
+    user: User = Depends(current_user), session: AsyncSession = Depends(get_session)
+) -> UsageSummary:
+    now = datetime.now(UTC)
+    start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    rows = (
+        await session.execute(
+            select(AiUsage.purpose, func.count(), func.coalesce(func.sum(AiUsage.cost_usd), 0))
+            .where(AiUsage.user_id == user.id, AiUsage.created_at >= start)
+            .group_by(AiUsage.purpose)
+            .order_by(func.sum(AiUsage.cost_usd).desc())
+        )
+    ).all()
+    by_purpose = [UsagePurpose(purpose=p, requests=n, cost_usd=Decimal(str(c))) for p, n, c in rows]
+    prefs = await _prefs(session, user)
+    await session.commit()
+    return UsageSummary(
+        month=start.strftime("%Y-%m"),
+        cost_usd=sum((p.cost_usd for p in by_purpose), Decimal(0)),
+        budget_usd=prefs.monthly_budget_usd,
+        requests=sum(p.requests for p in by_purpose),
+        by_purpose=by_purpose,
+    )
