@@ -89,6 +89,11 @@ class AccountRepository @Inject constructor(private val store: SessionStore) {
     suspend fun setCurrentLanguage(code: String): MeDto =
         call { api().updatePreferences(PreferencesUpdateDto(currentLanguage = code)) }
 
+    /** Runs a call against the signed-in server with the same error handling as everything else. */
+    suspend fun <T> request(block: suspend TaleGlossApi.() -> T): T = call { api().block() }
+
+    suspend fun currentLanguage(): String? = runCatching { me().currentLanguage }.getOrNull()
+
     private suspend fun save(t: TokensDto) = store.setTokens(t.accessToken, t.refreshToken)
 
     private fun deviceName() = "${Build.MANUFACTURER} ${Build.MODEL}".take(100)

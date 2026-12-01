@@ -21,6 +21,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object TranslateRoute
 @Serializable data object LearnRoute
 @Serializable data object ProfileRoute
+@Serializable data class TutorChatRoute(val id: String)
 
 enum class TopLevel(
     val route: Any,
