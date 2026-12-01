@@ -46,6 +46,7 @@ class ParagraphLayout(val paragraph: ParagraphDto) {
     fun wordAt(offset: Int): Pair<String, IntRange>? {
         if (text.isEmpty()) return null
         val o = offset.coerceIn(0, text.length - 1)
+        if (isUnspaced(text[o])) return unspacedWordAt(o)
         fun isWordChar(i: Int) = text[i].isLetterOrDigit()
         fun isJoiner(i: Int) = text[i] in "'’-" && i > 0 && i < text.length - 1 && isWordChar(i - 1) && isWordChar(i + 1)
         val at = when {
@@ -58,6 +59,33 @@ class ParagraphLayout(val paragraph: ParagraphDto) {
         var end = at
         while (end < text.length - 1 && (isWordChar(end + 1) || isJoiner(end + 1))) end++
         return text.substring(start, end + 1) to (start..end)
+    }
+
+    /**
+     * Chinese and Japanese have no spaces, so word boundaries come from the sentence's glosses
+     * (AI-written books split every sentence into words). Without glosses, one character is one word.
+     */
+    private fun unspacedWordAt(o: Int): Pair<String, IntRange> {
+        val (sentence, range) = sentenceAt(o) ?: return text[o].toString() to (o..o)
+        var cursor = range.first
+        for (w in sentence.words) {
+            if (w.text.isEmpty()) continue
+            val at = text.indexOf(w.text, cursor)
+            if (at < 0 || at > range.last) continue
+            val end = at + w.text.length - 1
+            if (o in at..end) return w.text to (at..end)
+            cursor = end + 1
+        }
+        return text[o].toString() to (o..o)
+    }
+
+    private fun isUnspaced(c: Char): Boolean {
+        val b = Character.UnicodeBlock.of(c)
+        return b == Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS ||
+            b == Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS_EXTENSION_A ||
+            b == Character.UnicodeBlock.HIRAGANA ||
+            b == Character.UnicodeBlock.KATAKANA ||
+            b == Character.UnicodeBlock.CJK_COMPATIBILITY_IDEOGRAPHS
     }
 }
 
@@ -77,10 +105,10 @@ fun TappableParagraph(
         buildAnnotatedString {
             append(layout.text)
             layout.ranges.firstOrNull { it.first.id == selectedSentence }?.let { (_, r) ->
-                addStyle(SpanStyle(background = highlight.copy(alpha = 0.18f)), r.first, r.last + 1)
+                addStyle(SpanStyle(background = highlight.copy(alpha = 0.14f)), r.first, r.last + 1)
             }
             selectedWord?.let { r ->
-                addStyle(SpanStyle(background = highlight.copy(alpha = 0.35f), textDecoration = TextDecoration.Underline), r.first, r.last + 1)
+                addStyle(SpanStyle(background = highlight.copy(alpha = 0.32f)), r.first, r.last + 1)
             }
         }
     }

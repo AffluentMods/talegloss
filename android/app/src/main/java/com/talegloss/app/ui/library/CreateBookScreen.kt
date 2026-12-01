@@ -1,6 +1,5 @@
 package com.talegloss.app.ui.library
 
-import com.talegloss.app.data.api.language
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -11,19 +10,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +37,14 @@ import com.talegloss.app.data.AccountRepository
 import com.talegloss.app.data.BooksRepository
 import com.talegloss.app.data.UserFacingException
 import com.talegloss.app.data.api.GenerateRequestDto
-import com.talegloss.app.ui.components.SectionLabel
+import com.talegloss.app.data.api.language
+import com.talegloss.app.ui.components.BackHeader
+import com.talegloss.app.ui.components.CEFR
+import com.talegloss.app.ui.components.ErrorNote
+import com.talegloss.app.ui.components.LEVEL_HINTS
+import com.talegloss.app.ui.components.OutlinedDot
+import com.talegloss.app.ui.components.SectionHeader
+import com.talegloss.app.ui.theme.Languages
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,11 +52,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+private data class Format(val key: String, val label: String, val about: String)
+
 private val FORMATS = listOf(
-    "short_story" to "Short story",
-    "collection" to "Story collection",
-    "novella" to "Novella",
-    "novel" to "Novel",
+    Format("short_story", "Short story", "One sitting, about 10 minutes. Ready in a minute or two."),
+    Format("collection", "Story collection", "Several short stories sharing a theme."),
+    Format("novella", "Novella", "A longer story in a handful of chapters."),
+    Format("novel", "Novel", "A full plot across many chapters, with a story bible that keeps it consistent."),
 )
 private val CHAPTER_RANGE = mapOf("collection" to 5..8, "novella" to 5..7, "novel" to 8..15)
 private val GENRES = listOf(
@@ -83,7 +89,7 @@ class CreateBookViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            runCatching { account.me() }.onSuccess { me ->
+            runCatching { account.profile.value ?: account.me() }.onSuccess { me ->
                 val code = me.language
                 val level = me.languages.firstOrNull { it.language == code }?.cefrLevel ?: "A1"
                 _state.update { it.copy(language = code, level = level) }
@@ -125,69 +131,82 @@ class CreateBookViewModel @Inject constructor(
 fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: CreateBookViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(s.createdId) { s.createdId?.let(onCreated) }
+    val look = Languages.look(s.language)
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-            Text("Write a story for me", style = MaterialTheme.typography.titleLarge)
-        }
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            SectionLabel("Language")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = s.language == "es-MX", onClick = { vm.edit { copy(language = "es-MX") } }, label = { Text("Español (México)") })
-                FilterChip(selected = s.language == "de-DE", onClick = { vm.edit { copy(language = "de-DE") } }, label = { Text("Deutsch") })
-            }
-            SectionLabel("Level")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("A1", "A2", "B1", "B2", "C1").forEach { l ->
-                    FilterChip(selected = s.level == l, onClick = { vm.edit { copy(level = l) } }, label = { Text(l) })
+        BackHeader("Write a story", onBack)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+            Text(
+                "TaleGloss writes it in ${look.englishName} for your level, then adds a translation for every sentence. Switch language from the chip on any tab.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            SectionHeader("Level")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                CEFR.forEach { l ->
+                    FilterChip(selected = s.level == l, onClick = { vm.edit { copy(level = l) } }, label = { Text("$l · ${LEVEL_HINTS[l]}") })
                 }
             }
-            SectionLabel("Format")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FORMATS.forEach { (k, label) ->
-                    FilterChip(
-                        selected = s.format == k,
+
+            SectionHeader("Length")
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FORMATS.forEach { f ->
+                    val selected = s.format == f.key
+                    Surface(
                         onClick = {
                             vm.edit {
-                                val range = CHAPTER_RANGE[k]
-                                copy(format = k, chapters = range?.let { chapters.coerceIn(it) } ?: 1)
+                                val range = CHAPTER_RANGE[f.key]
+                                copy(format = f.key, chapters = range?.let { chapters.coerceIn(it) } ?: 1)
                             }
                         },
-                        label = { Text(label) },
-                    )
-                }
-            }
-            CHAPTER_RANGE[s.format]?.let { range ->
-                SectionLabel(if (s.format == "collection") "Stories" else "Chapters")
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    range.forEach { n ->
-                        FilterChip(selected = s.chapters == n, onClick = { vm.edit { copy(chapters = n) } }, label = { Text("$n") })
+                        shape = MaterialTheme.shapes.medium,
+                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(f.label, style = MaterialTheme.typography.titleSmall)
+                                Text(f.about, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            OutlinedDot(selected, Modifier.padding(start = 12.dp))
+                        }
                     }
                 }
             }
-            SectionLabel("Genre")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            CHAPTER_RANGE[s.format]?.let { range ->
+                Text(
+                    if (s.format == "collection") "How many stories" else "How many chapters",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    range.forEach { n -> FilterChip(selected = s.chapters == n, onClick = { vm.edit { copy(chapters = n) } }, label = { Text("$n") }) }
+                }
+            }
+
+            SectionHeader("Genre")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 GENRES.forEach { g ->
                     FilterChip(selected = s.genre == g, onClick = { vm.edit { copy(genre = g) } }, label = { Text(g.replaceFirstChar { it.uppercase() }) })
                 }
             }
-            SectionLabel("What should it be about?")
+
+            SectionHeader("Your idea")
             OutlinedTextField(
                 value = s.prompt,
                 onValueChange = { v -> vm.edit { copy(prompt = v) } },
-                placeholder = { Text("A street-food vendor in Mexico City finds a mysterious letter… (optional)") },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp),
+                placeholder = { Text("Optional. For example: a night-shift baker finds a letter hidden in a bag of flour.") },
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp),
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
+
+            Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Illustrations", style = MaterialTheme.typography.bodyLarge)
+                    Text("Illustrate it", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "Drawn on your PC's image generator when it's on.",
-                        style = MaterialTheme.typography.labelMedium,
+                        "Your PC draws the pictures when its image generator is running.",
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -195,21 +214,24 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
             }
             Text(
                 when (s.format) {
-                    "short_story" -> "Usually ready in a minute or two. Costs a few cents."
-                    else -> "The first chapter is ready in a couple of minutes; the rest follow in the background. " +
-                        "A full novel costs roughly \$1–2 of your Claude budget."
+                    "short_story" -> "A short story costs a few cents of your Claude budget."
+                    else -> "The first chapter is ready in a couple of minutes and the rest follow in the background. A full novel costs about \$1 to \$2 of your Claude budget."
                 },
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 16.dp, bottom = 16.dp),
             )
-            s.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            ErrorNote(s.error)
         }
-        Button(
-            onClick = vm::create,
-            enabled = !s.busy,
-            modifier = Modifier.fillMaxWidth().padding(20.dp).height(52.dp),
-        ) {
-            if (s.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Write it")
+        Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
+            Button(
+                onClick = vm::create,
+                enabled = !s.busy,
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp).height(54.dp),
+            ) {
+                if (s.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                else Text("Write my ${FORMATS.first { it.key == s.format }.label.lowercase()}")
+            }
         }
     }
 }
