@@ -1,8 +1,9 @@
 """Estimates a CEFR level from the text itself, not from a label.
 
-Two measurable signals: average sentence length, and how much of the vocabulary is outside the
-most frequent words of the language (word frequencies from the wordfreq project). The thresholds
-are a heuristic, calibrated to graded readers; the result is reported as an estimate.
+Two measurable signals: average sentence length, and how much of the running text is outside the
+most frequent words of the language (word frequencies from the wordfreq project). Proper names are
+ignored. The thresholds are a heuristic calibrated to graded readers; results are reported as an
+estimate and need a reasonable amount of text to mean anything.
 """
 
 from statistics import mean
@@ -14,6 +15,21 @@ from talegloss.books.segment import words
 # Zipf 4.0 is roughly the 10,000th most common word; 5.0 roughly the 1,000th.
 _COMMON = 4.5
 _LEVELS = ["A1", "A2", "B1", "B2", "C1"]
+MIN_WORDS = 150  # below this, the estimate is too noisy to act on
+
+
+def _content_tokens(sentence: str, base: str) -> list[str]:
+    """Lower-cased words, skipping proper names (capitalised words inside a sentence, and a
+    capitalised first word the language doesn't know in lower case)."""
+    out = []
+    for i, w in enumerate(words(sentence)):
+        if w[:1].isupper():
+            if i > 0:
+                continue
+            if zipf_frequency(w.lower(), base) == 0:
+                continue
+        out.append(w.lower())
+    return out
 
 
 def estimate(sentences: list[str], language: str) -> tuple[str, dict]:
@@ -22,7 +38,7 @@ def estimate(sentences: list[str], language: str) -> tuple[str, dict]:
     lengths = [len(words(s)) for s in sample if words(s)]
     if not lengths:
         return "", {}
-    tokens = [w.lower() for s in sample for w in words(s)]
+    tokens = [t for s in sample for t in _content_tokens(s, base)]
     distinct = set(tokens)
     rare_types = {w for w in distinct if zipf_frequency(w, base) < _COMMON}
     # Share of running words that are rare: stable as a book gets longer, unlike a share of types.
@@ -38,5 +54,7 @@ def estimate(sentences: list[str], language: str) -> tuple[str, dict]:
         "avg_sentence_words": round(avg_len, 1),
         "rare_word_share": round(rare_share, 3),
         "distinct_words": len(distinct),
+        "words": sum(lengths),
+        "reliable": sum(lengths) >= MIN_WORDS,
         "method": "heuristic",
     }

@@ -81,6 +81,38 @@ async def catalog_add(ctx: JobContext, job: Job, session: AsyncSession) -> dict:
     return await _ingest(ctx, session, book, data, "book.epub")
 
 
+async def _generation_step(fn, ctx: JobContext, job: Job, session: AsyncSession) -> dict:
+    from talegloss.ai.claude import ClaudeNotConfigured, ClaudeRefused
+    from talegloss.books.generate import GenerationStopped
+
+    book = await _book(session, job)
+    try:
+        return await fn(ctx, session, book, job)
+    except (GenerationStopped, ClaudeRefused, ClaudeNotConfigured) as e:
+        raise PermanentError(str(e)) from e
+
+
+@handler("book.plan")
+async def book_plan(ctx: JobContext, job: Job, session: AsyncSession) -> dict:
+    from talegloss.books.generate import plan_book
+
+    return await _generation_step(plan_book, ctx, job, session)
+
+
+@handler("book.chapter")
+async def book_chapter(ctx: JobContext, job: Job, session: AsyncSession) -> dict:
+    from talegloss.books.generate import write_chapter
+
+    return await _generation_step(write_chapter, ctx, job, session)
+
+
+@handler("book.gloss")
+async def book_gloss(ctx: JobContext, job: Job, session: AsyncSession) -> dict:
+    from talegloss.books.generate import gloss_chapter
+
+    return await _generation_step(gloss_chapter, ctx, job, session)
+
+
 @handler("catalog.refresh")
 async def catalog_refresh(ctx: JobContext, job: Job, session: AsyncSession) -> dict:
     return {"entries": await catalog.refresh(session, ctx.http)}

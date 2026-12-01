@@ -57,6 +57,12 @@ async def _record_failure(
         if book is not None and book.status == "processing":
             book.status = "failed"
             book.status_message = book.status_message or error[:500]
+        if book is not None and job.kind.startswith("book."):
+            gen = dict(book.meta.get("generation", {}))
+            gen.update(
+                stage="stopped", error=error[:500], failed_step=job.kind, failed_payload=job.payload
+            )
+            book.meta = {**book.meta, "generation": gen}
     if trace:
         log.debug(trace)
     await session.commit()

@@ -24,6 +24,7 @@ from talegloss.db.models import (
     Chapter,
     Job,
     ReadingProgress,
+    StoryBible,
     User,
 )
 from talegloss.jobs.queue import enqueue
@@ -62,6 +63,7 @@ class BookOut(BaseModel):
     license: str
     created_at: datetime
     progress: ProgressOut | None = None
+    generation: dict = {}
 
 
 class ChapterInfo(BaseModel):
@@ -91,6 +93,7 @@ class ChapterOut(BaseModel):
     title: str
     content: ChapterContent
     has_next: bool
+    study: dict = {}
 
 
 class ImportResponse(BaseModel):
@@ -178,6 +181,7 @@ def _book_out(b: Book, p: ReadingProgress | None = None) -> BookOut:
         license=b.license,
         created_at=b.created_at,
         progress=_progress(p),
+        generation=b.meta.get("generation", {}),
     )
 
 
@@ -321,6 +325,7 @@ async def get_chapter(
         title=ch.title,
         content=ChapterContent.model_validate(ch.content),
         has_next=index + 1 < book.chapter_count,
+        study=ch.study or {},
     )
 
 
@@ -404,6 +409,84 @@ async def delete_bookmark(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
     await session.delete(m)
     await session.commit()
+
+
+# ---------- AI-written books ----------
+
+
+class GenerateRequest(BaseModel):
+    language: str | None = None
+    level: str | None = Field(default=None, pattern="^(A1|A2|B1|B2|C1)$")
+    genre: str = Field(default="adventure", max_length=60)
+    format: str = Field(default="short_story", pattern="^(short_story|collection|novella|novel)$")
+    chapters: int | None = Field(default=None, ge=1, le=15)
+    prompt: str = Field(default="", max_length=2000)
+    illustrate: bool = True
+    narrate: bool = False
+    sequel_of: uuid.UUID | None = None
+
+
+@router.post("/books/generate", response_model=ImportResponse, status_code=status.HTTP_202_ACCEPTED)
+async def generate_book(
+    body: GenerateRequest,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> ImportResponse:
+    ctx = await learner(session, user, body.language)
+    await require_budget(session, user)
+    if body.sequel_of is not None:
+        prior = await _owned_book(session, user, body.sequel_of)
+        if prior.kind != "original":
+            raise HTTPException(422, "Only AI-written books can have sequels.")
+    level = body.level or ctx.level
+    book = Book(
+        user_id=user.id,
+        kind="original",
+        title="Writing your book…",
+        language=ctx.language.code,
+        status="processing",
+        level=level,
+        license="Generated for you by TaleGloss",
+        meta={"generation": {"stage": "queued"}, "request": body.model_dump(mode="json")},
+    )
+    session.add(book)
+    await session.flush()
+    session.add(
+        StoryBible(
+            book_id=book.id,
+            request={**body.model_dump(mode="json"), "level": level, "language": ctx.language.code},
+        )
+    )
+    job = await enqueue(
+        session, "book.plan", {"book_id": str(book.id)}, user_id=user.id, max_attempts=3
+    )
+    await session.commit()
+    return ImportResponse(book=_book_out(book), job_id=job.id)
+
+
+@router.post("/books/{book_id}/resume", status_code=status.HTTP_202_ACCEPTED)
+async def resume_generation(
+    book_id: uuid.UUID,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    """Restarts a generation that stopped (for example when the budget ran out)."""
+    book = await _owned_book(session, user, book_id)
+    gen = book.meta.get("generation", {})
+    if book.kind != "original" or gen.get("stage") != "stopped":
+        raise HTTPException(409, "Nothing to resume.")
+    await require_budget(session, user)
+    step = gen.get("failed_step", "book.chapter")
+    payload = gen.get("failed_payload") or {
+        "book_id": str(book.id),
+        "index": int(gen.get("chapters_written", 0)),
+    }
+    if step == "book.plan":
+        book.status = "processing"
+    job = await enqueue(session, step, payload, user_id=user.id, max_attempts=3)
+    book.meta = {**book.meta, "generation": {**gen, "stage": "writing", "error": ""}}
+    await session.commit()
+    return {"job_id": str(job.id)}
 
 
 # ---------- reader translation ----------
