@@ -3,6 +3,8 @@ package com.talegloss.app.ui.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,7 +20,7 @@ import com.talegloss.app.ui.profile.ProfileViewModel
 
 /** Greeting and current language. Continue reading, reviews and quick translate arrive in Milestones 2–3. */
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier, vm: ProfileViewModel = hiltViewModel()) {
+fun HomeScreen(onTranslate: () -> Unit, modifier: Modifier = Modifier, vm: ProfileViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     val me = s.me
     Column(
@@ -47,6 +49,16 @@ fun HomeScreen(modifier: Modifier = Modifier, vm: ProfileViewModel = hiltViewMod
             }
         }
         s.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        ElevatedCard(onClick = onTranslate, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+            Column(Modifier.padding(18.dp)) {
+                Text(stringResource(R.string.home_translate_title), style = MaterialTheme.typography.titleLarge)
+                Text(
+                    stringResource(R.string.home_translate_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Text(
             stringResource(R.string.home_coming_soon),
             style = MaterialTheme.typography.bodyMedium,

@@ -22,7 +22,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.talegloss.app.ui.auth.AuthScreen
+import androidx.compose.runtime.LaunchedEffect
 import com.talegloss.app.ui.home.HomeScreen
+import com.talegloss.app.ui.learn.LearnScreen
+import com.talegloss.app.ui.learn.TutorChatScreen
+import com.talegloss.app.ui.translate.TranslateScreen
 import com.talegloss.app.ui.placeholder.PlaceholderScreen
 import com.talegloss.app.ui.profile.ProfileScreen
 
@@ -37,10 +41,16 @@ fun TaleGlossRoot(vm: AppViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun MainTabs() {
+private fun MainTabs(vm: AppViewModel = hiltViewModel()) {
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination
+    val shared by vm.sharedText.collectAsStateWithLifecycle()
+
+    // Text shared from another app opens the translator, which picks it up.
+    LaunchedEffect(shared) {
+        if (shared != null) nav.navigate(TranslateRoute) { launchSingleTop = true }
+    }
 
     Scaffold(
         bottomBar = {
@@ -64,10 +74,11 @@ private fun MainTabs() {
         },
     ) { padding ->
         NavHost(nav, startDestination = HomeRoute, modifier = Modifier.padding(padding)) {
-            composable<HomeRoute> { HomeScreen() }
+            composable<HomeRoute> { HomeScreen(onTranslate = { nav.navigate(TranslateRoute) }) }
             composable<LibraryRoute> { PlaceholderScreen(TopLevel.Library) }
-            composable<TranslateRoute> { PlaceholderScreen(TopLevel.Translate) }
-            composable<LearnRoute> { PlaceholderScreen(TopLevel.Learn) }
+            composable<TranslateRoute> { TranslateScreen() }
+            composable<LearnRoute> { LearnScreen(onOpenChat = { nav.navigate(TutorChatRoute(it)) }) }
+            composable<TutorChatRoute> { TutorChatScreen(onBack = { nav.popBackStack() }) }
             composable<ProfileRoute> { ProfileScreen() }
         }
     }
