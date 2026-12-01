@@ -44,7 +44,12 @@ EQUIVALENT = {
         {"ç", "x"},
     ],
 }
-CONFIDENT_PROB = 0.7
+# (expected, heard) pairs that are acceptable in one direction only. Spanish: trilling a single r
+# is fine (over-trilling), but a tap where the trill belongs is a real error (perro -> pero).
+ONE_WAY_OK = {"Spanish": {("ɾ", "r")}, "German": set()}
+# Sounds the recogniser often misses when spoken quickly; a "missing" one is never reported as certain.
+WEAK_SOUNDS = {"ɾ", "ə", "ɐ", "h", "ʔ"}
+CONFIDENT_PROB = 0.6
 
 
 def available() -> bool:
@@ -79,6 +84,68 @@ def word_error_rate(expected: str, heard: str) -> float:
             d[j] = min(d[j] + 1, d[j - 1] + 1, prev + (e[i - 1] != h[j - 1]))
             prev = cur
     return d[-1] / len(e)
+
+
+def cuda_dlls() -> None:
+    """On Windows, lets faster-whisper (CTranslate2) find the CUDA 12 libraries PyTorch ships."""
+    import os
+    import sys
+
+    if sys.platform != "win32":
+        return
+    try:
+        import torch
+
+        lib = Path(torch.__file__).parent / "lib"
+        if lib.is_dir():
+            os.add_dll_directory(str(lib))
+            os.environ["PATH"] = str(lib) + os.pathsep + os.environ.get("PATH", "")
+    except Exception:
+        pass
+
+
+def load_audio(data: bytes, rate: int = 16000):
+    """Decodes any audio (M4A/AAC, Ogg, WAV, MP3) to mono float32 at `rate` using ffmpeg."""
+    import shutil
+    import subprocess
+
+    import numpy as np
+
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        import io
+
+        import soundfile as sf
+
+        arr, sr = sf.read(io.BytesIO(data), dtype="float32")
+        if arr.ndim > 1:
+            arr = arr.mean(axis=1)
+        if sr != rate:
+            idx = np.linspace(0, len(arr) - 1, int(len(arr) * rate / sr))
+            arr = np.interp(idx, np.arange(len(arr)), arr).astype(np.float32)
+        return arr
+    with tempfile.TemporaryDirectory() as d:
+        src = Path(d) / "in"
+        src.write_bytes(data)
+        out = subprocess.run(
+            [
+                ffmpeg,
+                "-loglevel",
+                "error",
+                "-i",
+                str(src),
+                "-ac",
+                "1",
+                "-ar",
+                str(rate),
+                "-f",
+                "f32le",
+                "-",
+            ],
+            check=True,
+            capture_output=True,
+        ).stdout
+    return np.frombuffer(out, dtype=np.float32).copy()
 
 
 @dataclass
@@ -161,13 +228,25 @@ class Assessor:
 
     def _load(self) -> None:
         if self._whisper is None:
+            cuda_dlls()
             from faster_whisper import WhisperModel
 
             self._whisper = WhisperModel(WHISPER_MODEL, device="cuda", compute_type="float16")
         if self._phonemes is None:
-            from transformers import AutoModelForCTC, AutoProcessor
+            import json
 
-            self._processor = AutoProcessor.from_pretrained(PHONEME_MODEL)
+            from huggingface_hub import hf_hub_download
+            from transformers import AutoModelForCTC, Wav2Vec2FeatureExtractor
+
+            # The model's own sound vocabulary, read directly: the transformers tokenizer would
+            # demand a phonemizer package for nothing (we only decode ids to sounds).
+            vocab = json.loads(
+                Path(hf_hub_download(PHONEME_MODEL, "vocab.json")).read_text(encoding="utf-8")
+            )
+            self._vocab = vocab
+            self._id_to_sound = {i: s for s, i in vocab.items()}
+            self._blank = vocab.get("<pad>", 0)
+            self._processor = Wav2Vec2FeatureExtractor.from_pretrained(PHONEME_MODEL)
             self._phonemes = AutoModelForCTC.from_pretrained(PHONEME_MODEL).to("cuda").eval()
 
     def _espeak(self, words: list[str], language: str) -> list[str]:
@@ -189,13 +268,9 @@ class Assessor:
     def assess(self, audio_bytes: bytes, text: str, language: str) -> dict:
         import numpy as np
         import torch
-        from faster_whisper.audio import decode_audio
 
         self._load()
-        with tempfile.TemporaryDirectory() as d:
-            path = Path(d) / "rec"
-            path.write_bytes(audio_bytes)
-            audio = decode_audio(str(path), sampling_rate=16000)
+        audio = load_audio(audio_bytes)
         if len(audio) < 16000 * 0.4:
             return {
                 "transcript": "",
@@ -220,25 +295,25 @@ class Assessor:
         probs = torch.softmax(logits, dim=-1)
         best = probs.max(dim=-1)
         ids, confs = best.indices.tolist(), best.values.tolist()
-        tok = self._processor.tokenizer
-        blank = tok.pad_token_id
+        blank = self._blank
+        sound = self._id_to_sound
         heard: list[Phone] = []
         prev = None
         run: list[float] = []
         for i, c in zip(ids, confs, strict=True):
             if i != prev and run and prev is not None and prev != blank:
-                heard.append(Phone(tok.convert_ids_to_tokens(prev), float(np.mean(run))))
+                heard.append(Phone(sound.get(prev, ""), float(np.mean(run))))
             if i != prev:
                 run = []
             run.append(c)
             prev = i
         if run and prev is not None and prev != blank:
-            heard.append(Phone(tok.convert_ids_to_tokens(prev), float(np.mean(run))))
+            heard.append(Phone(sound.get(prev, ""), float(np.mean(run))))
         heard = [h for h in heard if h.p.strip() and h.p not in ("|", "<unk>", "<s>", "</s>")]
 
         # Sounds expected, word by word.
         words = text.split()
-        vocab = set(tok.get_vocab())
+        vocab = set(self._vocab)
         expected: list[Phone] = []
         for wi, ipa in enumerate(
             self._espeak([w.strip('¿¡?!.,;:«»"“”„') for w in words], language)
@@ -247,8 +322,10 @@ class Assessor:
 
         groups = [g for g in EQUIVALENT.get(language, [])]
 
+        one_way = ONE_WAY_OK.get(language, set())
+
         def same(a: str, b: str) -> bool:
-            return a == b or any(a in g and b in g for g in groups)
+            return a == b or (a, b) in one_way or any(a in g and b in g for g in groups)
 
         pairs = align(expected, heard, same)
         per_word = [{"word": w, "phones": 0, "ok": 0} for w in words]
@@ -281,7 +358,12 @@ class Assessor:
         for i in issues:
             pw = per_word[i["word_index"]]
             anchored = pw["phones"] > 0 and pw["ok"] / pw["phones"] >= 0.5
-            i["confident"] = bool(anchored and min(i.pop("probs")) >= CONFIDENT_PROB and wer < 0.5)
+            weak_miss = i["kind"] == "missing" and all(
+                ch in WEAK_SOUNDS for ch in segment(i["expected"], set(WEAK_SOUNDS))
+            )
+            i["confident"] = bool(
+                anchored and not weak_miss and min(i.pop("probs")) >= CONFIDENT_PROB and wer < 0.5
+            )
         total = sum(w["phones"] for w in per_word) or 1
         return {
             "transcript": transcript,

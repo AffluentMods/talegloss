@@ -20,8 +20,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Release signing comes from ~/.gradle/gradle.properties (never from the repository):
+    //   TALEGLOSS_KEYSTORE, TALEGLOSS_KEYSTORE_PASSWORD, TALEGLOSS_KEY_ALIAS
+    val keystore = providers.gradleProperty("TALEGLOSS_KEYSTORE").orNull
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = providers.gradleProperty("TALEGLOSS_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("TALEGLOSS_KEY_ALIAS").getOrElse("talegloss")
+                keyPassword = providers.gradleProperty("TALEGLOSS_KEYSTORE_PASSWORD").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (keystore != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

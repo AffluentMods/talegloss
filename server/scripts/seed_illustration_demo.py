@@ -5,13 +5,16 @@ Used to test the GPU worker and ComfyUI end to end without calling Claude:
 """
 
 import asyncio
+import sys
 import uuid
+
+from sqlalchemy import select
 
 from talegloss.auth import hash_password
 from talegloss.books.generation_schemas import BookPlan, ChapterPlan, Character, Location
 from talegloss.books.illustrate import plan_chapter_images
-from talegloss.books.model import ChapterContent, Paragraph, Sentence, sentence_id
-from talegloss.books.segment import split_sentences
+from talegloss.books.model import ChapterContent, Paragraph, Sentence, WordGloss, sentence_id
+from talegloss.books.segment import split_sentences, words
 from talegloss.config import get_settings
 from talegloss.db.models import Book, Chapter, StoryBible, User
 from talegloss.db.session import make_engine, make_sessionmaker
@@ -72,6 +75,39 @@ TEXT = [
     "Lupita le da un pedazo de pan. El zorro lo come despacio.",
     "Ahora son amigos. El zorro se llama Canelo.",
 ]
+TRANSLATIONS = {
+    "Es invierno en el pueblo.": "It's winter in the village.",
+    "Hay mucha nieve.": "There's a lot of snow.",
+    "Lupita sale de su casa.": "Lupita leaves her house.",
+    "Lleva su suéter amarillo.": "She's wearing her yellow sweater.",
+    "En el bosque ve un zorro pequeño.": "In the forest she sees a small fox.",
+    "El zorro tiene un pañuelo azul.": "The fox has a blue bandana.",
+    "Lupita le da un pedazo de pan.": "Lupita gives it a piece of bread.",
+    "El zorro lo come despacio.": "The fox eats it slowly.",
+    "Ahora son amigos.": "Now they're friends.",
+    "El zorro se llama Canelo.": "The fox is called Canelo.",
+}
+GLOSSES = {
+    "invierno": "winter",
+    "pueblo": "village",
+    "nieve": "snow",
+    "sale": "leaves, goes out",
+    "casa": "house",
+    "lleva": "wears",
+    "suéter": "sweater",
+    "amarillo": "yellow",
+    "bosque": "forest",
+    "zorro": "fox",
+    "pequeño": "small",
+    "pañuelo": "bandana, scarf",
+    "azul": "blue",
+    "pedazo": "piece",
+    "pan": "bread",
+    "come": "eats",
+    "despacio": "slowly",
+    "amigos": "friends",
+    "llama": "is called",
+}
 ILLUSTRATIONS = [
     {
         "after_paragraph": 1,
@@ -132,7 +168,31 @@ async def main() -> None:
             )
         )
         await session.flush()
-        n = await plan_chapter_images(session, book, 0)
+        n = await plan_chapter_images(session, book, 0) if "--no-images" not in sys.argv else 0
+        if "--narrate" in sys.argv:
+            from talegloss.books.narrate import plan_chapter_narration
+
+            # Narrator-only mode needs no Claude call, so this works offline.
+            book.meta = {
+                **book.meta,
+                "narration": {"narrator": "lucia", "mode": "narrator", "status": "narrating"},
+            }
+            await plan_chapter_narration(None, session, book, 0)
+            n += 1
+        if "--glossed" in sys.argv:
+            ch = await session.scalar(select(Chapter).where(Chapter.book_id == book.id))
+            content = ChapterContent.model_validate(ch.content)
+            for p in content.paragraphs:
+                for s in p.sentences:
+                    s.translation = TRANSLATIONS.get(s.text, "")
+                    s.words = [
+                        WordGloss(
+                            text=w, lemma=w.lower(), pos="", meaning=GLOSSES.get(w.lower(), "")
+                        )
+                        for w in words(s.text)
+                    ]
+            ch.content = content.model_dump()
+            book.has_translations = True
         await session.commit()
         print(f"book {book.id}: queued {n} GPU jobs")
     await engine.dispose()
