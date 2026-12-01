@@ -260,6 +260,9 @@ class ReaderViewModel @Inject constructor(
     fun saveWord() {
         val p = _state.value.panel as? Panel.Word ?: return
         val e = p.explanation
+        val key = p.word.lowercase()
+        // Optimistic: show it saved at once, undo if the server says no.
+        _state.update { it.copy(savedWords = it.savedWords + key) }
         viewModelScope.launch {
             try {
                 learning.saveVocabulary(
@@ -276,21 +279,20 @@ class ReaderViewModel @Inject constructor(
                         sourceRef = route.bookId,
                     ),
                 )
-                _state.update { it.copy(savedWords = it.savedWords + p.word.lowercase(), message = "Saved “${p.word}”") }
             } catch (ex: UserFacingException) {
-                _state.update { it.copy(message = ex.message) }
+                _state.update { it.copy(savedWords = it.savedWords - key, message = "Couldn't save “${p.word}”. ${ex.message}") }
             }
         }
     }
 
     fun bookmark(sentence: SentenceDto) {
         val ch = _state.value.chapter ?: return
+        _state.update { it.copy(bookmarked = it.bookmarked + sentence.id) }
         viewModelScope.launch {
             try {
                 books.addBookmark(route.bookId, ch.index, sentence.id, sentence.text)
-                _state.update { it.copy(bookmarked = it.bookmarked + sentence.id, message = "Bookmarked") }
             } catch (e: UserFacingException) {
-                _state.update { it.copy(message = e.message) }
+                _state.update { it.copy(bookmarked = it.bookmarked - sentence.id, message = "Couldn't add the bookmark. ${e.message}") }
             }
         }
     }

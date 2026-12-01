@@ -256,6 +256,15 @@ private fun ExerciseView(ex: ExerciseDto, s: LessonState, vm: LessonViewModel) {
             }
             if (s.checking) LinearProgressIndicator(Modifier.fillMaxWidth())
         }
+        val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+        LaunchedEffect(s.feedback) {
+            s.feedback?.let { f ->
+                haptics.performHapticFeedback(
+                    if (f.correct) androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm
+                    else androidx.compose.ui.hapticfeedback.HapticFeedbackType.Reject,
+                )
+            }
+        }
         s.feedback?.let { f ->
             val container = if (f.correct) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer
             val content = if (f.correct) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer

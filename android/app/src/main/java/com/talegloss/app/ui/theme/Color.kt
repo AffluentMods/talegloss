@@ -39,9 +39,9 @@ internal val ErrorDark = Color(0xFFFFB4AB)
 
 /** Known, learning and new word tints used in the reader and vocabulary. */
 internal object WordState {
-    val KnownLight = Color(0xFF1B7A47)
+    val KnownLight = Color(0xFF17723F)
     val KnownDark = Color(0xFF7FD9A3)
-    val LearningLight = Color(0xFFB26A00)
+    val LearningLight = Color(0xFF985A00)
     val LearningDark = Color(0xFFF5B656)
 }
 

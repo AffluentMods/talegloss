@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talegloss.app.data.api.TranslationResultDto
 import com.talegloss.app.data.api.VocabItemDto
 import com.talegloss.app.ui.components.ErrorNote
+import com.talegloss.app.ui.components.dismissKeyboardOnTap
 import com.talegloss.app.ui.components.ExampleRow
 import com.talegloss.app.ui.components.ExpressionCard
 import com.talegloss.app.ui.components.Pill
@@ -81,14 +82,14 @@ fun TranslateScreen(vm: TranslateViewModel = hiltViewModel()) {
         s.message?.let { snackbar.showSnackbar(it); vm.dismissMessage() }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().dismissKeyboardOnTap()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             ScreenHeader("Translate", subtitle = "Between ${look.englishName} and English. The direction is detected for you.")
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline), // a field: outline at 3:1
                 ) {
                     Column {
                         TextField(

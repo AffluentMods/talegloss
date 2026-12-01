@@ -29,11 +29,11 @@ object Languages {
         LanguageLook("es-ES", "Español (España)", "Spanish (Spain)", "Español ES", Color(0xFFC62828), Color(0xFFFF9A8F), hello = "Saluda para empezar."),
         LanguageLook("de-DE", "Deutsch", "German", "Deutsch", Color(0xFF955800), Color(0xFFF5B656), hello = "Sag Hallo, um anzufangen."),
         LanguageLook("fr-FR", "Français", "French", "Français", Color(0xFF4F46E5), Color(0xFFA9A5FF), hello = "Dis bonjour pour commencer."),
-        LanguageLook("it-IT", "Italiano", "Italian", "Italiano", Color(0xFF1B7A47), Color(0xFF7FD9A3), hello = "Saluta per cominciare."),
+        LanguageLook("it-IT", "Italiano", "Italian", "Italiano", Color(0xFF17723F), Color(0xFF7FD9A3), hello = "Saluta per cominciare."),
         LanguageLook("pt-BR", "Português (Brasil)", "Portuguese (Brazil)", "Português", Color(0xFF00766C), Color(0xFF6FD6CB), hello = "Diga oi para começar."),
         LanguageLook("ru-RU", "Русский", "Russian", "Русский", Color(0xFF1E5BC6), Color(0xFF9DBBFF), hello = "Поздоро́вайся, что́бы нача́ть."),
         LanguageLook("ja-JP", "日本語", "Japanese", "日本語", Color(0xFF0A6C9F), Color(0xFF8ACFF5), unspaced = true, hello = "あいさつから始めましょう。"),
-        LanguageLook("ko-KR", "한국어", "Korean", "한국어", Color(0xFF5A7A0A), Color(0xFFBEDB6B), hello = "인사로 시작해 보세요."),
+        LanguageLook("ko-KR", "한국어", "Korean", "한국어", Color(0xFF4E6B06), Color(0xFFBEDB6B), hello = "인사로 시작해 보세요."),
         LanguageLook("zh-CN", "中文", "Mandarin Chinese", "中文", Color(0xFFA02C8A), Color(0xFFF49AE0), unspaced = true, hello = "打个招呼开始吧。"),
     )
 

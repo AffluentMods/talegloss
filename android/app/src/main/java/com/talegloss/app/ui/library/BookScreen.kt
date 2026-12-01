@@ -22,7 +22,6 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,6 +48,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talegloss.app.data.api.BookDetailDto
 import com.talegloss.app.data.api.NarratorDto
+import com.talegloss.app.ui.components.ChoiceChip
 import com.talegloss.app.ui.components.BackHeader
 import com.talegloss.app.ui.components.ErrorNote
 import com.talegloss.app.ui.components.ProgressTrack
@@ -249,7 +249,7 @@ private fun ListenSection(b: BookDetailDto, narrators: List<NarratorDto>, onNarr
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        narrators.forEach { v -> FilterChip(selected = narrator == v.id, onClick = { narrator = v.id }, label = { Text(v.label) }) }
+                        narrators.forEach { v -> ChoiceChip(selected = narrator == v.id, onClick = { narrator = v.id }, label = { Text(v.label) }) }
                     }
                     if (b.kind == "original") {
                         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -29,10 +29,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -280,4 +284,68 @@ fun OutlinedDot(selected: Boolean, modifier: Modifier = Modifier) {
     ) {
         if (selected) Box(Modifier.size(8.dp).clip(CircleShape).background(c.onPrimary))
     }
+}
+
+/** A placeholder block that pulses gently while content loads. Use instead of a spinner for content. */
+@Composable
+fun Skeleton(modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(10.dp)) {
+    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "skeleton")
+    val alpha by pulse.animateFloat(
+        initialValue = 0.55f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(900),
+            androidx.compose.animation.core.RepeatMode.Reverse,
+        ),
+        label = "alpha",
+    )
+    Box(
+        modifier
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = alpha)),
+    )
+}
+
+/** Lines of placeholder text: the last one shorter, like a real paragraph. */
+@Composable
+fun SkeletonLines(lines: Int, modifier: Modifier = Modifier, lineHeight: Int = 14) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        repeat(lines) { i ->
+            Skeleton(Modifier.fillMaxWidth(if (i == lines - 1) 0.6f else 1f).height(lineHeight.dp))
+        }
+    }
+}
+
+/** Tapping anywhere outside a text field closes the keyboard. */
+@Composable
+fun Modifier.dismissKeyboardOnTap(): Modifier {
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    return this.then(
+        Modifier.pointerInput(Unit) {
+            detectTapGestures(onTap = { focus.clearFocus() })
+        },
+    )
+}
+
+/**
+ * A selectable chip whose outline is the control outline (3:1), not the faint divider colour
+ * Material uses by default.
+ */
+@Composable
+fun ChoiceChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier) {
+    androidx.compose.material3.FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = label,
+        modifier = modifier,
+        border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = selected,
+            borderColor = MaterialTheme.colorScheme.outline,
+        ),
+        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    )
 }

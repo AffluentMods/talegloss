@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -90,7 +91,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import com.talegloss.app.audio.Narration
 import com.talegloss.app.data.ReaderPrefs
 import com.talegloss.app.data.ReaderTheme
@@ -206,11 +206,18 @@ fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _,
                 itemsIndexed(ch.content.paragraphs, key = { _, p -> p.id }) { _, p ->
                     when (p.kind) {
                         "image" -> if (prefs.showImages) {
-                            AsyncImage(
+                            // Illustrations are generated at 4:3; reserving the space stops the text jumping.
+                            coil3.compose.SubcomposeAsyncImage(
                                 model = vm.imageUrl(p.imageKey),
                                 contentDescription = p.caption.ifBlank { null },
-                                contentScale = ContentScale.FillWidth,
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).clip(RoundedCornerShape(16.dp)).heightIn(max = 520.dp),
+                                contentScale = ContentScale.Crop,
+                                loading = { Box(Modifier.fillMaxSize().background(colors.raised)) },
+                                error = { Box(Modifier.fillMaxSize().background(colors.raised)) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 16.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .aspectRatio(4f / 3f),
                             )
                         }
                         "heading" -> Text(
@@ -271,12 +278,15 @@ fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
-                        IconButton(onClick = { vm.updatePrefs { it.copy(showTranslations = !it.showTranslations) } }, enabled = s.book?.hasTranslations == true) {
-                            Icon(
-                                Icons.Outlined.Translate,
-                                contentDescription = if (prefs.showTranslations) "Hide English" else "Show English under each paragraph",
-                                tint = if (prefs.showTranslations) colors.accent else colors.ink.copy(alpha = if (s.book?.hasTranslations == true) 1f else 0.35f),
-                            )
+                        // Only books that come with translations can show English under the text.
+                        if (s.book?.hasTranslations == true) {
+                            IconButton(onClick = { vm.updatePrefs { it.copy(showTranslations = !it.showTranslations) } }) {
+                                Icon(
+                                    Icons.Outlined.Translate,
+                                    contentDescription = if (prefs.showTranslations) "Hide English" else "Show English under each paragraph",
+                                    tint = if (prefs.showTranslations) colors.accent else colors.ink,
+                                )
+                            }
                         }
                         TextButton(onClick = { settingsOpen = true }, modifier = Modifier.semantics { contentDescription = "Reading settings" }) {
                             Text("Aa", style = TaleType.bookTitleSmall, color = colors.ink)
@@ -433,8 +443,12 @@ private fun LookupPanel(
 
             Row(Modifier.padding(top = 6.dp, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (panel is Panel.Word) {
+                    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
                     Button(
-                        onClick = vm::saveWord,
+                        onClick = {
+                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm)
+                            vm.saveWord()
+                        },
                         enabled = !saved && !panel.loading,
                         colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.ground),
                         modifier = Modifier.heightIn(min = 44.dp),

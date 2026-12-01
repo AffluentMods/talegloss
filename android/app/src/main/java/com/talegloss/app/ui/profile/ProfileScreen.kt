@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -15,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +34,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talegloss.app.data.api.ProfileDto
 import com.talegloss.app.data.api.language
+import com.talegloss.app.ui.components.ChoiceChip
 import com.talegloss.app.ui.components.BackHeader
 import com.talegloss.app.ui.components.CEFR
 import com.talegloss.app.ui.components.ErrorNote
@@ -49,8 +50,18 @@ import java.math.RoundingMode
 fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, vm: ProfileViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
-    var removing by rememberSaveable { mutableStateOf<String?>(null) }
+    val snackbar = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
+    androidx.compose.runtime.LaunchedEffect(s.removed) {
+        val (code, _) = s.removed ?: return@LaunchedEffect
+        val r = snackbar.showSnackbar(
+            "Removed ${Languages.look(code).englishName}. Your books and words are kept.",
+            actionLabel = "Undo",
+            duration = androidx.compose.material3.SnackbarDuration.Long,
+        )
+        if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.undoRemove() else vm.clearRemoved()
+    }
 
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         BackHeader("Profile", onBack)
         Column(
@@ -81,7 +92,7 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, vm: ProfileViewMo
                             canRemove = active.size > 1,
                             onLevel = { vm.setLevel(p.language, it) },
                             onMakeCurrent = { vm.setCurrent(p.language) },
-                            onRemove = { removing = p.language },
+                            onRemove = { vm.remove(p.language) },
                         )
                     }
                 }
@@ -120,6 +131,9 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, vm: ProfileViewMo
         }
     }
 
+    androidx.compose.material3.SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+    }
+
     if (confirmSignOut) {
         AlertDialog(
             onDismissRequest = { confirmSignOut = false },
@@ -127,16 +141,6 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, vm: ProfileViewMo
             text = { Text("Your books, words and progress stay on your server. Sign in again to get them back.") },
             confirmButton = { TextButton(onClick = { confirmSignOut = false; vm.signOut() }) { Text("Sign out") } },
             dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text("Stay signed in") } },
-        )
-    }
-    removing?.let { code ->
-        val name = Languages.look(code).englishName
-        AlertDialog(
-            onDismissRequest = { removing = null },
-            title = { Text("Stop learning $name?") },
-            text = { Text("$name leaves the language switcher. Your $name books, saved words and progress are kept, and come back if you add it again.") },
-            confirmButton = { TextButton(onClick = { removing = null; vm.remove(code) }) { Text("Remove $name") } },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text("Keep it") } },
         )
     }
 }
@@ -152,7 +156,7 @@ private fun LanguageRow(
     onRemove: () -> Unit,
 ) {
     val look = Languages.look(p.language)
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             LanguageSwatch(p.language)
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
@@ -167,12 +171,12 @@ private fun LanguageRow(
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             CEFR.forEach { level ->
-                FilterChip(selected = p.cefrLevel == level, onClick = { onLevel(level) }, label = { Text(level) })
+                ChoiceChip(selected = p.cefrLevel == level, onClick = { onLevel(level) }, label = { Text(level) })
             }
         }
         if (canRemove) {
-            TextButton(onClick = onRemove, modifier = Modifier.align(Alignment.End)) {
-                Text("Remove ${look.englishName}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = onRemove, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp)) {
+                Text("Stop learning ${look.englishName}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

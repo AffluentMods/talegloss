@@ -22,6 +22,8 @@ data class ProfileState(
     val languages: List<LanguageInfoDto> = emptyList(),
     val usage: UsageDto? = null,
     val error: String? = null,
+    /** The language just removed and whether it was current, while Undo is offered. */
+    val removed: Pair<String, Boolean>? = null,
 )
 
 @HiltViewModel
@@ -51,9 +53,18 @@ class ProfileViewModel @Inject constructor(private val repo: AccountRepository) 
     }
 
     fun remove(code: String) = launch {
+        val wasCurrent = _state.value.me?.currentLanguage == code
         val me = repo.removeLanguage(code)
-        _state.update { it.copy(me = me) }
+        _state.update { it.copy(me = me, removed = code to wasCurrent) }
     }
+
+    fun undoRemove() {
+        val (code, wasCurrent) = _state.value.removed ?: return
+        _state.update { it.copy(removed = null) }
+        launch { _state.update { it.copy(me = repo.restoreLanguage(code, wasCurrent)) } }
+    }
+
+    fun clearRemoved() = _state.update { it.copy(removed = null) }
 
     fun signOut() = viewModelScope.launch { repo.logout() }
 

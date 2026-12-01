@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -148,6 +147,7 @@ fun LanguageSheet(
 
 @Composable
 private fun Mine(me: MeDto?, busy: Boolean, onSwitch: (String) -> Unit, onAddClick: () -> Unit) {
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     Text("Your languages", style = MaterialTheme.typography.headlineSmall)
     Text(
         "The app follows the language you pick: books, words, lessons and the tutor.",
@@ -161,7 +161,12 @@ private fun Mine(me: MeDto?, busy: Boolean, onSwitch: (String) -> Unit, onAddCli
             val look = Languages.look(p.language)
             val current = me?.language == p.language
             Surface(
-                onClick = { if (!busy) onSwitch(p.language) },
+                onClick = {
+                    if (!busy) {
+                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOn)
+                        onSwitch(p.language)
+                    }
+                },
                 shape = MaterialTheme.shapes.large,
                 color = if (current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth(),
@@ -242,7 +247,7 @@ private fun AddLanguage(
         Text("Your level", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             CEFR.forEach { l ->
-                FilterChip(selected = level == l, onClick = { level = l }, label = { Text("$l · ${LEVEL_HINTS[l]}") })
+                ChoiceChip(selected = level == l, onClick = { level = l }, label = { Text("$l · ${LEVEL_HINTS[l]}") })
             }
         }
         Button(

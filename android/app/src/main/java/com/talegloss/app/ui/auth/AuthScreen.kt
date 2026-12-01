@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talegloss.app.ui.components.LanguageSwatch
+import com.talegloss.app.ui.components.dismissKeyboardOnTap
 import com.talegloss.app.ui.components.OutlinedDot
 import com.talegloss.app.ui.theme.Languages
 import com.talegloss.app.ui.theme.LocalDark
@@ -56,6 +57,7 @@ fun AuthScreen(vm: AuthViewModel = hiltViewModel()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .dismissKeyboardOnTap()
             .safeDrawingPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())

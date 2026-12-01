@@ -141,6 +141,12 @@ class AccountRepository @Inject constructor(private val store: SessionStore) {
         return me
     }
 
+    /** Undoes [removeLanguage]: shows the language again and, if it was current, switches back. */
+    suspend fun restoreLanguage(code: String, makeCurrent: Boolean): MeDto {
+        val me = call { api().updateLanguage(code, ProfileUpdateDto(active = true)) }.also { _me.value = it }
+        return if (makeCurrent) setCurrentLanguage(code) else me
+    }
+
     suspend fun setBudget(usd: String): MeDto =
         call { api().updatePreferences(PreferencesUpdateDto(monthlyBudgetUsd = usd)) }.also { _me.value = it }
 
