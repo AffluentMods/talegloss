@@ -15,6 +15,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import com.talegloss.app.data.api.language
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -40,9 +44,12 @@ class TranslateViewModel @Inject constructor(
     val state: StateFlow<TranslateState> = _state
 
     init {
+        viewModelScope.launch { loadHistory() }
+        // Translate into and out of the language being learned; follow the switcher.
         viewModelScope.launch {
-            account.currentLanguage()?.let { code -> _state.update { it.copy(language = code) } }
-            loadHistory()
+            account.profile.filterNotNull().map { it.language }.distinctUntilChanged().collect { code ->
+                _state.update { it.copy(language = code, response = if (it.language == code) it.response else null) }
+            }
         }
         viewModelScope.launch {
             shared.text.collect { text ->

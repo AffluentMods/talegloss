@@ -12,6 +12,7 @@ import com.talegloss.app.data.api.MessageDto
 import com.talegloss.app.data.api.VocabInDto
 import com.talegloss.app.data.api.VocabItemDto
 import com.talegloss.app.data.api.VocabOutDto
+import com.talegloss.app.data.api.language
 import com.talegloss.app.ui.TutorChatRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -34,16 +35,34 @@ data class LearnState(
 class LearnViewModel @Inject constructor(
     private val repo: LearningRepository,
     private val speaker: Speaker,
+    private val account: com.talegloss.app.data.AccountRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(LearnState())
     val state: StateFlow<LearnState> = _state
+    private var language: String? = null
+
+    init {
+        // Everything on this tab belongs to the current language; reload when it changes.
+        viewModelScope.launch {
+            account.profile.collect { me ->
+                val code = me?.language
+                if (code != null && code != language) {
+                    language = code
+                    _state.update { it.copy(course = null) }
+                    refresh()
+                    loadCourse()
+                }
+            }
+        }
+    }
 
     fun refresh() = viewModelScope.launch {
         _state.update { it.copy(loading = true, error = null) }
         try {
-            val convs = repo.conversations()
-            val words = repo.vocabulary()
-            val progress = runCatching { repo.progress() }.getOrNull()
+            val lang = language
+            val convs = repo.conversations().filter { lang == null || it.language == lang }
+            val words = repo.vocabulary(lang)
+            val progress = runCatching { repo.progress(lang) }.getOrNull()
             _state.update { it.copy(conversations = convs, words = words, progress = progress) }
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message) }
@@ -56,7 +75,7 @@ class LearnViewModel @Inject constructor(
     fun loadCourse() = viewModelScope.launch {
         _state.update { it.copy(courseLoading = true) }
         try {
-            _state.update { it.copy(course = repo.course()) }
+            _state.update { it.copy(course = repo.course(language)) }
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message) }
         } finally {
@@ -65,7 +84,7 @@ class LearnViewModel @Inject constructor(
     }
 
     suspend fun start(scenario: String, correctionMode: String): String? = try {
-        repo.newConversation(scenario, correctionMode).id
+        repo.newConversation(scenario, correctionMode, language).id
     } catch (e: UserFacingException) {
         _state.update { it.copy(error = e.message) }
         null
@@ -101,13 +120,15 @@ class TutorChatViewModel @Inject constructor(
     private val repo: LearningRepository,
     private val speaker: Speaker,
 ) : ViewModel() {
-    private val id = savedState.toRoute<TutorChatRoute>().id
+    /** "new" starts a relaxed free conversation in the current language (used from Today). */
+    private var id = savedState.toRoute<TutorChatRoute>().id
     private val _state = MutableStateFlow(ChatState())
     val state: StateFlow<ChatState> = _state
 
     init {
         viewModelScope.launch {
             try {
+                if (id == "new") id = repo.newConversation("free", "important").id
                 val c = repo.conversation(id)
                 _state.update {
                     it.copy(title = c.title, language = c.language, correctionMode = c.correctionMode, messages = c.messages)
