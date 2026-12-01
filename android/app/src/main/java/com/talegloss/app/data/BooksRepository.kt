@@ -86,6 +86,11 @@ class BooksRepository @Inject constructor(
     suspend fun refreshCatalog(): String = account.request { refreshCatalog() }.jobId
     suspend fun addFromCatalog(id: String): ImportResponseDto = account.request { addFromCatalog(id) }
 
+    suspend fun generate(request: com.talegloss.app.data.api.GenerateRequestDto): ImportResponseDto =
+        account.request { generate(request) }
+
+    suspend fun resume(id: String) = account.request { resume(id) }
+
     /** Absolute URL of a book file (cover, illustration) for the image loader. */
     fun fileUrl(bookId: String, path: String): String? =
         account.filesBlocking()?.baseUrl?.let { "${it}api/books/$bookId/files/$path" }

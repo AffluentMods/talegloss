@@ -40,7 +40,28 @@ data class BookDto(
     @SerialName("source_url") val sourceUrl: String = "",
     val license: String = "",
     val progress: ProgressDto? = null,
+    val generation: GenerationDto = GenerationDto(),
 )
+
+@Serializable
+data class GenerationDto(
+    val stage: String = "",
+    @SerialName("chapters_total") val chaptersTotal: Int = 0,
+    @SerialName("chapters_written") val chaptersWritten: Int = 0,
+    @SerialName("chapters_glossed") val chaptersGlossed: Int = 0,
+    @SerialName("current_chapter") val currentChapter: Int = 0,
+    val error: String = "",
+) {
+    val active: Boolean get() = stage in setOf("queued", "planning", "writing", "finishing")
+    fun describe(): String? = when (stage) {
+        "queued" -> "Waiting to start…"
+        "planning" -> "Planning the story…"
+        "writing" -> "Writing chapter ${chaptersWritten + 1} of ${chaptersTotal.coerceAtLeast(chaptersWritten + 1)}…"
+        "finishing" -> "Adding translations…"
+        "stopped" -> error.ifBlank { "Stopped" }
+        else -> null
+    }
+}
 
 @Serializable
 data class ChapterInfoDto(val index: Int, val title: String, @SerialName("word_count") val wordCount: Int)
@@ -81,13 +102,26 @@ data class BookDetailDto(
     @SerialName("source_url") val sourceUrl: String = "",
     val license: String = "",
     val progress: ProgressDto? = null,
+    val generation: GenerationDto = GenerationDto(),
     val chapters: List<ChapterInfoDto> = emptyList(),
     val bookmarks: List<BookmarkDto> = emptyList(),
     @SerialName("level_detail") val levelDetail: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap(),
 )
 
 @Serializable
-data class SentenceDto(val id: String, val text: String, val translation: String = "")
+data class WordGlossDto(val text: String, val lemma: String = "", val pos: String = "", val meaning: String = "")
+
+@Serializable
+data class ExpressionGlossDto(val text: String, val meaning: String = "")
+
+@Serializable
+data class SentenceDto(
+    val id: String,
+    val text: String,
+    val translation: String = "",
+    val words: List<WordGlossDto> = emptyList(),
+    val expressions: List<ExpressionGlossDto> = emptyList(),
+)
 
 @Serializable
 data class ParagraphDto(
@@ -108,6 +142,35 @@ data class ChapterDto(
     val title: String,
     val content: ChapterContentDto,
     @SerialName("has_next") val hasNext: Boolean,
+    val study: StudyDto = StudyDto(),
+)
+
+@Serializable
+data class StudyVocabDto(val term: String, val meaning: String, val note: String = "")
+
+@Serializable
+data class QuestionDto(val question: String, val answer: String)
+
+@Serializable
+data class StudyDto(
+    val vocabulary: List<StudyVocabDto> = emptyList(),
+    @SerialName("grammar_notes") val grammarNotes: List<String> = emptyList(),
+    val questions: List<QuestionDto> = emptyList(),
+) {
+    val isEmpty: Boolean get() = vocabulary.isEmpty() && grammarNotes.isEmpty() && questions.isEmpty()
+}
+
+@Serializable
+data class GenerateRequestDto(
+    val language: String? = null,
+    val level: String? = null,
+    val genre: String,
+    val format: String,
+    val chapters: Int? = null,
+    val prompt: String = "",
+    val illustrate: Boolean = true,
+    val narrate: Boolean = false,
+    @SerialName("sequel_of") val sequelOf: String? = null,
 )
 
 @Serializable

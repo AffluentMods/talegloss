@@ -39,6 +39,8 @@ sealed interface Panel {
         override val paragraph: ParagraphDto,
         val word: String,
         val loading: Boolean = true,
+        val gloss: com.talegloss.app.data.api.WordGlossDto? = null,
+        val expression: com.talegloss.app.data.api.ExpressionGlossDto? = null,
         val explanation: WordExplanationDto? = null,
         val error: String? = null,
     ) : Panel
@@ -133,13 +135,28 @@ class ReaderViewModel @Inject constructor(
     }
 
     fun tapWord(paragraph: ParagraphDto, sentence: SentenceDto, word: String, range: IntRange) {
+        // AI-written books carry a gloss for every word: show it instantly, offline, at no cost.
+        val gloss = sentence.words.firstOrNull { it.text.equals(word, ignoreCase = true) }
+        val expression = sentence.expressions.firstOrNull { e -> e.text.split(' ').any { it.trim(',', '.', '!', '?', '¡', '¿').equals(word, ignoreCase = true) } }
         _state.update {
             it.copy(
                 selectedSentence = sentence.id,
                 selectedWord = sentence.id to range,
-                panel = Panel.Word(sentence, paragraph, word),
+                panel = Panel.Word(sentence, paragraph, word, loading = gloss == null, gloss = gloss, expression = expression),
             )
         }
+        if (gloss != null) return
+        explainWord(paragraph, sentence, word)
+    }
+
+    /** Full contextual explanation from the tutor (used directly for imported books, on request for glossed ones). */
+    fun explainCurrent() {
+        val p = _state.value.panel as? Panel.Word ?: return
+        updateWordPanel { it.copy(loading = true) }
+        explainWord(p.paragraph, p.sentence, p.word)
+    }
+
+    private fun explainWord(paragraph: ParagraphDto, sentence: SentenceDto, word: String) {
         panelJob?.cancel()
         panelJob = viewModelScope.launch {
             val context = paragraph.sentences.joinToString(" ") { it.text }
@@ -199,9 +216,9 @@ class ReaderViewModel @Inject constructor(
                     VocabInDto(
                         language = language,
                         term = p.word,
-                        lemma = e?.lemma ?: "",
-                        partOfSpeech = e?.partOfSpeech ?: "",
-                        meaning = e?.meaningInContext ?: "",
+                        lemma = e?.lemma ?: p.gloss?.lemma ?: "",
+                        partOfSpeech = e?.partOfSpeech ?: p.gloss?.pos ?: "",
+                        meaning = e?.meaningInContext ?: p.gloss?.meaning ?: "",
                         notes = e?.grammar ?: "",
                         contextSentence = p.sentence.text,
                         contextTranslation = e?.sentenceTranslation ?: p.sentence.translation,

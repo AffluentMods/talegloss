@@ -190,6 +190,9 @@ fun ReaderScreen(onBack: () -> Unit, vm: ReaderViewModel = hiltViewModel()) {
                             }
                         }
                     }
+                    if (!ch.study.isEmpty) {
+                        item { StudySection(ch.study, colors.text, colors.muted, colors.accent, onSpeak = { vm.speak(it) }) }
+                    }
                     item {
                         Row(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             if (ch.index > 0) TextButton(onClick = vm::previous) { Text("← Previous", color = colors.accent) } else Box(Modifier)
@@ -266,6 +269,9 @@ private fun PanelCard(panel: Panel, saved: Boolean, bookmarked: Boolean, vm: Rea
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (panel is Panel.Word) {
                     AssistChip(onClick = vm::saveWord, enabled = !saved && !panel.loading, label = { Text(if (saved) "Saved ✓" else "Save word") })
+                    if (panel.explanation == null && panel.gloss != null && !panel.loading) {
+                        AssistChip(onClick = vm::explainCurrent, label = { Text("More detail") })
+                    }
                     AssistChip(onClick = { vm.translateSentence(panel.paragraph, panel.sentence) }, label = { Text("Translate sentence") })
                 } else if (panel is Panel.Translation && !panel.wholeParagraph) {
                     AssistChip(onClick = { vm.translateParagraph(panel.paragraph, panel.sentence) }, label = { Text("Whole paragraph") })
@@ -286,7 +292,19 @@ private fun PanelCard(panel: Panel, saved: Boolean, bookmarked: Boolean, vm: Rea
 private fun WordBody(panel: Panel.Word) {
     if (panel.loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
     panel.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    val e = panel.explanation ?: return
+    val e = panel.explanation
+    if (e == null) {
+        panel.gloss?.let { g ->
+            val sub = listOf(g.lemma.takeIf { !it.equals(panel.word, ignoreCase = true) }, g.pos).filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
+            if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(g.meaning, style = MaterialTheme.typography.titleLarge)
+        }
+        panel.expression?.let { x -> Text("Part of “${x.text}”: ${x.meaning}", style = MaterialTheme.typography.bodyLarge) }
+        if (panel.gloss != null && panel.sentence.translation.isNotBlank()) {
+            Text(panel.sentence.translation, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
+        }
+        return
+    }
     val sub = listOf(e.lemma.takeIf { !it.equals(panel.word, ignoreCase = true) }, e.partOfSpeech, e.gender, e.pronunciation)
         .filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
     if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -332,6 +350,48 @@ private fun ReaderSettingsMenu(prefs: ReaderPrefs, hasTranslations: Boolean, onC
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Show illustrations", Modifier.weight(1f))
             Switch(checked = prefs.showImages, onCheckedChange = { v -> onChange { it.copy(showImages = v) } })
+        }
+    }
+}
+
+
+@Composable
+private fun StudySection(
+    study: com.talegloss.app.data.api.StudyDto,
+    text: Color,
+    muted: Color,
+    accent: Color,
+    onSpeak: (String) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().padding(top = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        androidx.compose.material3.HorizontalDivider(color = muted.copy(alpha = 0.4f))
+        Text("Study this chapter", color = text, fontFamily = FontFamily.Serif, fontSize = 22.sp)
+        if (study.vocabulary.isNotEmpty()) {
+            Text("WORDS", color = muted, style = MaterialTheme.typography.labelMedium)
+            study.vocabulary.forEach { v ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("${v.term} — ${v.meaning}", color = text, style = MaterialTheme.typography.bodyLarge)
+                        if (v.note.isNotBlank()) Text(v.note, color = muted, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    SpeakButton({ onSpeak(v.term) })
+                }
+            }
+        }
+        if (study.grammarNotes.isNotEmpty()) {
+            Text("GRAMMAR", color = muted, style = MaterialTheme.typography.labelMedium)
+            study.grammarNotes.forEach { Text("• $it", color = text, style = MaterialTheme.typography.bodyMedium) }
+        }
+        if (study.questions.isNotEmpty()) {
+            Text("QUESTIONS", color = muted, style = MaterialTheme.typography.labelMedium)
+            study.questions.forEachIndexed { i, q ->
+                var shown by remember(q) { mutableStateOf(false) }
+                Column {
+                    Text("${i + 1}. ${q.question}", color = text, style = MaterialTheme.typography.bodyLarge)
+                    if (shown) Text(q.answer, color = accent, style = MaterialTheme.typography.bodyMedium)
+                    else TextButton(onClick = { shown = true }) { Text("Show answer", color = accent) }
+                }
+            }
         }
     }
 }

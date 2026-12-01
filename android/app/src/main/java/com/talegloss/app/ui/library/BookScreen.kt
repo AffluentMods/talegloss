@@ -56,9 +56,35 @@ class BookViewModel @Inject constructor(savedState: SavedStateHandle, private va
     private val _state = MutableStateFlow(BookState())
     val state: StateFlow<BookState> = _state
 
+    private var poller: kotlinx.coroutines.Job? = null
+
     fun load() = viewModelScope.launch {
         try {
-            _state.update { it.copy(book = repo.book(id), error = null) }
+            val b = repo.book(id)
+            _state.update { it.copy(book = b, error = null) }
+            if (b.generation.active) follow()
+        } catch (e: UserFacingException) {
+            _state.update { it.copy(error = e.message) }
+        }
+    }
+
+    /** Refreshes while the book is being written, so new chapters appear as they finish. */
+    private fun follow() {
+        if (poller?.isActive == true) return
+        poller = viewModelScope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(4000)
+                val b = runCatching { repo.book(id) }.getOrNull() ?: continue
+                _state.update { it.copy(book = b) }
+                if (!b.generation.active) break
+            }
+        }
+    }
+
+    fun resume() = viewModelScope.launch {
+        try {
+            repo.resume(id)
+            load()
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message) }
         }
@@ -115,8 +141,20 @@ fun BookScreen(onBack: () -> Unit, onRead: (String, Int) -> Unit, vm: BookViewMo
             }
             item {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    b.generation.describe()?.let { status ->
+                        if (b.generation.active) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        Text(
+                            status,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (b.generation.stage == "stopped") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (b.generation.stage == "stopped") {
+                            androidx.compose.material3.OutlinedButton(onClick = vm::resume) { Text("Resume writing") }
+                        }
+                    }
+                    s.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     val p = b.progress
-                    Button(onClick = { onRead(b.id, p?.chapterIndex ?: 0) }, modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = { onRead(b.id, p?.chapterIndex ?: 0) }, enabled = b.chapters.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
                         Text(if (p == null) "Start reading" else "Continue · chapter ${p.chapterIndex + 1}")
                     }
                     if (p != null) LinearProgressIndicator(progress = { p.percent }, modifier = Modifier.fillMaxWidth())

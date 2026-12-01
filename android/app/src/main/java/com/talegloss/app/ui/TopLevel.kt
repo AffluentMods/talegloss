@@ -23,6 +23,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object ProfileRoute
 @Serializable data class TutorChatRoute(val id: String)
 @Serializable data class BookRoute(val id: String)
+@Serializable data object CreateBookRoute
 @Serializable data class ReaderRoute(val bookId: String, val chapter: Int = -1)
 
 enum class TopLevel(

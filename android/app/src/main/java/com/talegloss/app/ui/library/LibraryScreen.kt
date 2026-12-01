@@ -18,7 +18,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
@@ -31,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
@@ -55,7 +57,7 @@ import com.talegloss.app.data.api.CatalogItemDto
 private val IMPORT_TYPES = arrayOf("application/epub+zip", "application/pdf", "text/plain")
 
 @Composable
-fun LibraryScreen(onOpenBook: (String) -> Unit, vm: LibraryViewModel = hiltViewModel()) {
+fun LibraryScreen(onOpenBook: (String) -> Unit, onCreate: () -> Unit, vm: LibraryViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val snackbar = remember { SnackbarHostState() }
@@ -71,11 +73,17 @@ fun LibraryScreen(onOpenBook: (String) -> Unit, vm: LibraryViewModel = hiltViewM
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (tab == 0) {
-                ExtendedFloatingActionButton(
-                    onClick = { picker.launch(IMPORT_TYPES) },
-                    icon = { if (s.importing) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Icon(Icons.Filled.Add, null) },
-                    text = { Text("Import") },
-                )
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SmallFloatingActionButton(onClick = { picker.launch(IMPORT_TYPES) }) {
+                        if (s.importing) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        else Icon(Icons.Filled.FileUpload, contentDescription = "Import a book")
+                    }
+                    ExtendedFloatingActionButton(
+                        onClick = onCreate,
+                        icon = { Icon(Icons.Filled.AutoAwesome, null) },
+                        text = { Text("Write a story") },
+                    )
+                }
             }
         },
     ) { padding ->
@@ -101,7 +109,7 @@ private fun MyBooks(s: LibraryState, vm: LibraryViewModel, onOpenBook: (String) 
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("No books yet", style = MaterialTheme.typography.titleLarge)
             Text(
-                "Import an EPUB, PDF or text file, or find a free classic under Discover.",
+                "Have TaleGloss write a story at your level, import an EPUB, PDF or text file, or find a free classic under Discover.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -123,7 +131,7 @@ private fun BookTile(book: BookDto, coverUrl: String?, onClick: () -> Unit) {
     Column(Modifier.clickable(enabled = book.status == "ready", onClick = onClick), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Box {
             BookCover(book.title, book.author, coverUrl)
-            if (book.status == "processing") {
+            if (book.status == "processing" || book.generation.active) {
                 CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 3.dp)
             }
         }
@@ -131,7 +139,7 @@ private fun BookTile(book: BookDto, coverUrl: String?, onClick: () -> Unit) {
             LinearProgressIndicator(progress = { p.percent.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
         }
         Text(book.title, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        val meta = when (book.status) {
+        val meta = book.generation.describe()?.takeIf { book.generation.active || book.generation.stage == "stopped" } ?: when (book.status) {
             "processing" -> "Preparing…"
             "failed" -> book.statusMessage.ifBlank { "Import failed" }
             else -> listOf(book.level, book.language.substringBefore('-').uppercase()).filter { it.isNotBlank() }.joinToString(" · ")
