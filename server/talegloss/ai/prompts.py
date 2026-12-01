@@ -1,9 +1,9 @@
 """System prompts. Kept byte-stable per language so they cache across requests."""
 
+from talegloss.languages import Language
+
 # Bump when prompts change meaningfully, so cached answers from the old prompts are regenerated.
 PROMPT_VERSION = "2"
-
-from talegloss.languages import Language
 
 _BASE = (
     "You are the language tutor inside TaleGloss, a reading and language-learning app. "
