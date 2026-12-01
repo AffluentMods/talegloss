@@ -91,6 +91,14 @@ class BooksRepository @Inject constructor(
 
     suspend fun resume(id: String) = account.request { resume(id) }
 
+    suspend fun narrators(): List<com.talegloss.app.data.api.NarratorDto> = account.request { narrators() }
+
+    suspend fun narrate(id: String, narrator: String?, mode: String) =
+        account.request { narrate(id, com.talegloss.app.data.api.NarrateRequestDto(narrator, mode)) }
+
+    /** Absolute URL for a server path such as /api/books/<id>/files/audio/... */
+    fun absolute(path: String): String? = account.filesBlocking()?.baseUrl?.let { it.trimEnd('/') + path }
+
     /** Absolute URL of a book file (cover, illustration) for the image loader. */
     fun fileUrl(bookId: String, path: String): String? =
         account.filesBlocking()?.baseUrl?.let { "${it}api/books/$bookId/files/$path" }

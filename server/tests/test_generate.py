@@ -136,6 +136,14 @@ class StoryFake:
                         if "\t" in line
                     ]
                 )
+            elif fmt.__name__ == "SpeakerLabels":
+                lines = [ln for ln in kw["messages"][0]["content"].split("\n") if "\t" in ln]
+                out = fmt(
+                    labels=[
+                        {"id": ln.split("\t")[0], "speaker": "Lupita" if "—" in ln else "narrator"}
+                        for ln in lines
+                    ]
+                )
             else:
                 raise AssertionError(fmt)
             return SimpleNamespace(

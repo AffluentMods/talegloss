@@ -78,7 +78,10 @@ class ReaderViewModel @Inject constructor(
     private val learning: LearningRepository,
     private val speaker: Speaker,
     private val settings: ReaderSettings,
+    private val player: com.talegloss.app.audio.Player,
 ) : ViewModel() {
+    val playerState = player.state
+    private var autoplayNext = false
     private val route = savedState.toRoute<ReaderRoute>()
     private val _state = MutableStateFlow(ReaderState())
     val state: StateFlow<ReaderState> = _state
@@ -87,6 +90,16 @@ class ReaderViewModel @Inject constructor(
     private var panelJob: Job? = null
 
     init {
+        // When a chapter's narration ends, continue with the next chapter.
+        viewModelScope.launch {
+            player.state.collect { ps ->
+                val ch = _state.value.chapter ?: return@collect
+                if (ps.ended && ps.itemId == itemId(ch.index) && ch.hasNext && !_state.value.loading) {
+                    autoplayNext = true
+                    next()
+                }
+            }
+        }
         viewModelScope.launch {
             try {
                 val book = books.book(route.bookId)
@@ -108,6 +121,10 @@ class ReaderViewModel @Inject constructor(
             val para = resumeSentence?.let { sid -> ch.content.paragraphs.indexOfFirst { p -> p.sentences.any { it.id == sid } } }
             _state.update { it.copy(chapter = ch, initialParagraph = (para ?: 0).coerceAtLeast(0)) }
             onVisible(para ?: 0)
+            if (autoplayNext) {
+                autoplayNext = false
+                if (ch.audio.available) playFrom(null)
+            }
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message) }
         } finally {
@@ -134,7 +151,40 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
+    // ---------- narration ----------
+
+    fun itemId(chapterIndex: Int) = "${route.bookId}/$chapterIndex"
+
+    /** Plays this chapter's narration from a sentence (or the start). */
+    fun playFrom(sentenceId: String?) {
+        val ch = _state.value.chapter ?: return
+        val audio = ch.audio.takeIf { it.available } ?: return
+        val url = books.absolute(audio.url) ?: return
+        val start = sentenceId?.let { com.talegloss.app.audio.Narration.startMs(audio.segments, it) } ?: 0L
+        player.play(itemId(ch.index), url, _state.value.book?.title ?: "", ch.title, start)
+    }
+
+    fun togglePlay() {
+        val ps = player.state.value
+        val ch = _state.value.chapter ?: return
+        when {
+            ps.itemId == itemId(ch.index) && ps.playing -> player.pause()
+            ps.itemId == itemId(ch.index) && !ps.ended -> player.resume()
+            else -> playFrom(null)
+        }
+    }
+
+    fun skipSentence(delta: Int) {
+        val ch = _state.value.chapter ?: return
+        com.talegloss.app.audio.Narration.neighbourMs(ch.audio.segments, player.state.value.positionMs, delta)?.let(player::seekTo)
+    }
+
+    fun replaySentence() = skipSentence(-1)
+
+    fun setSpeed(speed: Float) = player.setSpeed(speed)
+
     fun tapWord(paragraph: ParagraphDto, sentence: SentenceDto, word: String, range: IntRange) {
+        if (player.state.value.playing) player.pause() // look up words without losing the place
         // AI-written books carry a gloss for every word: show it instantly, offline, at no cost.
         val gloss = sentence.words.firstOrNull { it.text.equals(word, ignoreCase = true) }
         val expression = sentence.expressions.firstOrNull { e -> e.text.split(' ').any { it.trim(',', '.', '!', '?', '¡', '¿').equals(word, ignoreCase = true) } }

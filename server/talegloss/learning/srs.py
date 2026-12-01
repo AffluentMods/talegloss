@@ -1,0 +1,67 @@
+"""Spaced repetition: a compact stability/difficulty scheduler in the spirit of FSRS.
+
+Each card has a stability (days until recall drops to about 90%) and a difficulty (1 easy .. 10
+hard). Ratings: 1 again, 2 hard, 3 good, 4 easy. New and lapsed cards go through short learning
+steps first; graduated cards are scheduled `stability` days out, with a little fuzz so cards saved
+together don't all come due on the same day.
+"""
+
+import random
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+LEARNING_STEPS = {1: timedelta(minutes=1), 2: timedelta(minutes=6)}
+KNOWN_AFTER_DAYS = 180
+MAX_INTERVAL_DAYS = 3650
+
+
+@dataclass
+class Card:
+    state: str  # new, learning, review, known
+    stability: float
+    difficulty: float
+    reps: int
+    lapses: int
+
+
+@dataclass
+class Scheduled:
+    card: Card
+    due: datetime
+    interval_days: float
+
+
+def _clamp(v: float, lo: float, hi: float) -> float:
+    return max(lo, min(hi, v))
+
+
+def review(card: Card, rating: int, now: datetime, rng: random.Random | None = None) -> Scheduled:
+    if rating not in (1, 2, 3, 4):
+        raise ValueError("rating must be 1-4")
+    rng = rng or random.Random()
+    c = Card(**card.__dict__)
+    c.reps += 1
+    if c.difficulty == 0:
+        c.difficulty = 5.0
+    c.difficulty = _clamp(c.difficulty + (3 - rating) * 0.7, 1.0, 10.0)
+
+    if c.state in ("new", "learning"):
+        if rating in LEARNING_STEPS:
+            c.state = "learning"
+            return Scheduled(c, now + LEARNING_STEPS[rating], 0.0)
+        c.stability = 1.0 if rating == 3 else 4.0
+        c.state = "review"
+    else:
+        if rating == 1:
+            c.lapses += 1
+            c.stability = max(0.5, c.stability * 0.3)
+            c.state = "learning"
+            return Scheduled(c, now + timedelta(minutes=10), 0.0)
+        ease = (10.0 - c.difficulty) / 9.0  # 0 (hardest) .. 1 (easiest)
+        growth = {2: 1.2, 3: 1.8 + 1.4 * ease, 4: 2.6 + 2.0 * ease}[rating]
+        c.stability = c.stability * growth
+        if c.stability >= KNOWN_AFTER_DAYS:
+            c.state = "known"
+
+    interval = _clamp(c.stability * rng.uniform(0.95, 1.05), 1.0, MAX_INTERVAL_DAYS)
+    return Scheduled(c, now + timedelta(days=interval), interval)

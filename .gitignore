@@ -33,3 +33,7 @@ deploy/data/
 Thumbs.db
 .idea/
 .vscode/
+
+# Local text-to-speech environment for the GPU worker
+server/.venv-tts/
+server/tts-cache/

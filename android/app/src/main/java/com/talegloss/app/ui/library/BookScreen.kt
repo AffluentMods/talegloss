@@ -48,7 +48,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class BookState(val book: BookDetailDto? = null, val error: String? = null, val deleted: Boolean = false)
+data class BookState(
+    val book: BookDetailDto? = null,
+    val narrators: List<com.talegloss.app.data.api.NarratorDto> = emptyList(),
+    val error: String? = null,
+    val deleted: Boolean = false,
+)
 
 @HiltViewModel
 class BookViewModel @Inject constructor(savedState: SavedStateHandle, private val repo: BooksRepository) : ViewModel() {
@@ -62,7 +67,10 @@ class BookViewModel @Inject constructor(savedState: SavedStateHandle, private va
         try {
             val b = repo.book(id)
             _state.update { it.copy(book = b, error = null) }
-            if (b.generation.active) follow()
+            if (b.generation.active || b.narration.status in setOf("queued", "narrating")) follow()
+            if (_state.value.narrators.isEmpty()) {
+                runCatching { repo.narrators() }.onSuccess { n -> _state.update { it.copy(narrators = n.filter { v -> v.language == b.language }) } }
+            }
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message) }
         }
@@ -76,8 +84,17 @@ class BookViewModel @Inject constructor(savedState: SavedStateHandle, private va
                 kotlinx.coroutines.delay(4000)
                 val b = runCatching { repo.book(id) }.getOrNull() ?: continue
                 _state.update { it.copy(book = b) }
-                if (!b.generation.active) break
+                if (!b.generation.active && b.narration.status !in setOf("queued", "narrating")) break
             }
+        }
+    }
+
+    fun narrate(narrator: String, mode: String) = viewModelScope.launch {
+        try {
+            repo.narrate(id, narrator, mode)
+            load()
+        } catch (e: UserFacingException) {
+            _state.update { it.copy(error = e.message) }
         }
     }
 
@@ -166,6 +183,7 @@ fun BookScreen(onBack: () -> Unit, onRead: (String, Int) -> Unit, vm: BookViewMo
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    ListenSection(b, s.narrators, onNarrate = vm::narrate)
                     if (b.bookmarks.isNotEmpty()) {
                         SectionLabel("Bookmarks")
                         b.bookmarks.forEach { m ->
@@ -198,5 +216,55 @@ fun BookScreen(onBack: () -> Unit, onRead: (String, Int) -> Unit, vm: BookViewMo
             confirmButton = { TextButton(onClick = { confirmDelete = false; vm.delete() }) { Text("Delete") } },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
         )
+    }
+}
+
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun ListenSection(
+    b: BookDetailDto,
+    narrators: List<com.talegloss.app.data.api.NarratorDto>,
+    onNarrate: (String, String) -> Unit,
+) {
+    var narrator by remember(narrators) { mutableStateOf(narrators.firstOrNull()?.id) }
+    var voices by remember { mutableStateOf(b.kind == "original") }
+    SectionLabel("Listen")
+    val n = b.narration
+    when {
+        n.status == "queued" || n.status == "narrating" -> {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text(
+                "Narrating on your PC: ${n.chaptersDone.size} of ${b.chapterCount} chapters ready. Chapters play as soon as they're done.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        b.hasAudio -> Text(
+            "Narrated${narrators.firstOrNull { it.id == n.narrator }?.let { " by ${it.label}" } ?: ""}" +
+                (if (n.mode == "dialogue") ", with character voices" else "") + ". Press play in the reader.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        narrators.isNotEmpty() -> {
+            Text(
+                "Narration is made once on your PC's graphics card and kept, so listening again costs nothing.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                narrators.forEach { v ->
+                    androidx.compose.material3.FilterChip(selected = narrator == v.id, onClick = { narrator = v.id }, label = { Text(v.label) })
+                }
+            }
+            if (b.kind == "original") {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text("Character voices for dialogue", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    androidx.compose.material3.Switch(checked = voices, onCheckedChange = { voices = it })
+                }
+            }
+            androidx.compose.material3.OutlinedButton(
+                onClick = { narrator?.let { onNarrate(it, if (voices) "dialogue" else "narrator") } },
+                enabled = narrator != null,
+            ) { Text("Narrate this book") }
+        }
     }
 }

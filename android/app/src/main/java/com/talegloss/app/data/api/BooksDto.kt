@@ -64,6 +64,14 @@ data class GenerationDto(
 }
 
 @Serializable
+data class NarrationStatusDto(
+    val narrator: String? = null,
+    val mode: String? = null,
+    val status: String = "",
+    @SerialName("chapters_done") val chaptersDone: List<Int> = emptyList(),
+)
+
+@Serializable
 data class ChapterInfoDto(val index: Int, val title: String, @SerialName("word_count") val wordCount: Int)
 
 @Serializable
@@ -103,6 +111,7 @@ data class BookDetailDto(
     val license: String = "",
     val progress: ProgressDto? = null,
     val generation: GenerationDto = GenerationDto(),
+    val narration: NarrationStatusDto = NarrationStatusDto(),
     val chapters: List<ChapterInfoDto> = emptyList(),
     val bookmarks: List<BookmarkDto> = emptyList(),
     @SerialName("level_detail") val levelDetail: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap(),
@@ -143,7 +152,28 @@ data class ChapterDto(
     val content: ChapterContentDto,
     @SerialName("has_next") val hasNext: Boolean,
     val study: StudyDto = StudyDto(),
+    val audio: ChapterAudioDto = ChapterAudioDto(),
 )
+
+@Serializable
+data class AudioSegmentDto(val id: String, val start: Double, val end: Double)
+
+@Serializable
+data class ChapterAudioDto(
+    val url: String = "",
+    val duration: Double = 0.0,
+    val segments: List<AudioSegmentDto> = emptyList(),
+    val narrator: String? = null,
+    val mode: String? = null,
+) {
+    val available: Boolean get() = url.isNotBlank() && segments.isNotEmpty()
+}
+
+@Serializable
+data class NarratorDto(val id: String, val label: String, val language: String)
+
+@Serializable
+data class NarrateRequestDto(val narrator: String? = null, val mode: String = "narrator")
 
 @Serializable
 data class StudyVocabDto(val term: String, val meaning: String, val note: String = "")

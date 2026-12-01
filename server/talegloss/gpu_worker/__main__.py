@@ -72,6 +72,13 @@ class Worker:
         self.images = ComfyUIImageProvider(comfy)
         self.name = f"{platform.node()} gpu worker"
         self.stop = asyncio.Event()
+        self.comfy_url = comfy.rstrip("/")
+        from talegloss.gpu_worker import tts
+
+        self.tts_available = tts.available()
+        self.narrator = tts.Narrator() if self.tts_available else None
+        self.kinds = ["image.generate"] + (["tts.chapter"] if self.tts_available else [])
+        log.info("job kinds: %s", ", ".join(self.kinds))
 
     async def close(self) -> None:
         await self.http.aclose()
@@ -86,7 +93,7 @@ class Worker:
 
     async def claim(self) -> dict | None:
         r = await self.http.post(
-            "/api/worker/claim", json={"kinds": ["image.generate"], "worker": self.name}
+            "/api/worker/claim", json={"kinds": self.kinds, "worker": self.name}
         )
         if r.status_code == 204:
             return None
@@ -110,6 +117,51 @@ class Worker:
             )
         except httpx.HTTPError:
             log.exception("could not report failure for %s", job_id)
+
+    async def free_comfy_memory(self) -> None:
+        """Asks ComfyUI to unload its models so the TTS models fit on the card."""
+        try:
+            async with httpx.AsyncClient(timeout=30) as c:
+                await c.post(
+                    f"{self.comfy_url}/free", json={"unload_models": True, "free_memory": True}
+                )
+        except httpx.HTTPError:
+            pass
+
+    async def run_tts(self, job: dict) -> None:
+        p = job["payload"]
+        refs: dict[str, bytes] = {}
+        for v in p["voices"].values():
+            if v.get("reference"):
+                r = await self.http.get(v["reference"])
+                r.raise_for_status()
+                refs[v["reference"]] = r.content
+        await self.report_progress(job["id"], 0.05, f"narrating chapter {p['chapter_index'] + 1}")
+        await self.free_comfy_memory()
+        started = time.monotonic()
+        try:
+            audio = await asyncio.to_thread(
+                self.narrator.narrate, p["language"], p["voices"], p["segments"], refs.__getitem__
+            )
+        finally:
+            self.narrator.unload()  # give the card back to ComfyUI
+        meta = {
+            "format": audio.format,
+            "duration": audio.duration,
+            "segments": audio.segments,
+            "references": audio.references,
+            "seconds": round(time.monotonic() - started, 1),
+        }
+        r = await self.http.post(
+            f"/api/worker/jobs/{job['id']}/result",
+            files={"file": (f"chapter.{audio.format}", audio.data, "application/octet-stream")},
+            data={"meta": json.dumps(meta)},
+            timeout=300,
+        )
+        r.raise_for_status()
+        log.info(
+            "job %s narration: %.0fs of audio in %.0fs", job["id"], audio.duration, meta["seconds"]
+        )
 
     async def run_image(self, job: dict) -> None:
         p = job["payload"]
@@ -170,6 +222,8 @@ class Worker:
             try:
                 if job["kind"] == "image.generate":
                     await self.run_image(job)
+                elif job["kind"] == "tts.chapter" and self.narrator is not None:
+                    await self.run_tts(job)
                 else:
                     await self.fail(job["id"], f"this worker cannot run {job['kind']}", retry=True)
             except ImageGenerationError as e:
