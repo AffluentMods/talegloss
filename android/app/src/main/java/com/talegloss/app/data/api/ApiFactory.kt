@@ -19,11 +19,14 @@ fun normalizeServerUrl(input: String): String {
     return url.trimEnd('/') + "/"
 }
 
+data class ApiHandle(val baseUrl: String, val api: TaleGlossApi, val http: OkHttpClient)
+
 object ApiFactory {
     fun client(tokens: TokenSource, refreshApi: () -> RefreshApi): OkHttpClient =
         OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(120, TimeUnit.SECONDS) // book generation and tutoring can be slow
+            .readTimeout(180, TimeUnit.SECONDS) // book generation and tutoring can be slow
+            .writeTimeout(120, TimeUnit.SECONDS) // book uploads
             .addInterceptor(AuthInterceptor(tokens))
             .authenticator(TokenAuthenticator(tokens, refreshApi))
             .build()
@@ -36,9 +39,13 @@ object ApiFactory {
             .build()
 
     /** An API for one server address, with token handling wired in. */
-    fun create(baseUrl: String, tokens: TokenSource): TaleGlossApi {
+    fun create(baseUrl: String, tokens: TokenSource): TaleGlossApi = handle(baseUrl, tokens).api
+
+    /** The API plus its authenticated HTTP client, which also loads book images and audio. */
+    fun handle(baseUrl: String, tokens: TokenSource): ApiHandle {
         val plain = retrofit(baseUrl, OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).build())
         val refreshApi = plain.create(RefreshApi::class.java)
-        return retrofit(baseUrl, client(tokens) { refreshApi }).create(TaleGlossApi::class.java)
+        val http = client(tokens) { refreshApi }
+        return ApiHandle(baseUrl, retrofit(baseUrl, http).create(TaleGlossApi::class.java), http)
     }
 }

@@ -3,6 +3,8 @@ package com.talegloss.app.data.api
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
+import retrofit2.http.Part
 import retrofit2.http.Query
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -80,6 +82,53 @@ interface TaleGlossApi {
 
     @DELETE("api/vocabulary/{id}")
     suspend fun deleteVocabulary(@Path("id") id: String)
+
+    @GET("api/books")
+    suspend fun books(): List<BookDto>
+
+    @GET("api/books/{id}")
+    suspend fun book(@Path("id") id: String): BookDetailDto
+
+    @DELETE("api/books/{id}")
+    suspend fun deleteBook(@Path("id") id: String)
+
+    @Multipart
+    @POST("api/books/import")
+    suspend fun importBook(
+        @Part file: okhttp3.MultipartBody.Part,
+        @Part("language") language: okhttp3.RequestBody?,
+    ): ImportResponseDto
+
+    @GET("api/books/{id}/chapters/{index}")
+    suspend fun chapter(@Path("id") id: String, @Path("index") index: Int): ChapterDto
+
+    @PUT("api/books/{id}/progress")
+    suspend fun saveProgress(@Path("id") id: String, @Body body: ProgressInDto): ProgressDto
+
+    @POST("api/books/{id}/bookmarks")
+    suspend fun addBookmark(@Path("id") id: String, @Body body: BookmarkInDto): BookmarkDto
+
+    @DELETE("api/books/{id}/bookmarks/{mark}")
+    suspend fun deleteBookmark(@Path("id") id: String, @Path("mark") mark: String)
+
+    @POST("api/translate/quick")
+    suspend fun quickTranslate(@Body body: QuickRequestDto): QuickTranslationDto
+
+    @GET("api/jobs/{id}")
+    suspend fun job(@Path("id") id: String): JobDto
+
+    @GET("api/discover")
+    suspend fun discover(
+        @Query("language") language: String?,
+        @Query("q") q: String,
+        @Query("offset") offset: Int = 0,
+    ): CatalogPageDto
+
+    @POST("api/discover/refresh")
+    suspend fun refreshCatalog(): JobRefDto
+
+    @POST("api/discover/{id}/add")
+    suspend fun addFromCatalog(@Path("id") id: String): ImportResponseDto
 }
 
 /** Separate interface so the token authenticator can refresh without recursing through itself. */

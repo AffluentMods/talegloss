@@ -1,7 +1,28 @@
 package com.talegloss.app
 
 import android.app.Application
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.crossfade
+import com.talegloss.app.data.AccountRepository
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
+import okhttp3.OkHttpClient
 
 @HiltAndroidApp
-class TaleGlossApp : Application()
+class TaleGlossApp : Application(), SingletonImageLoader.Factory {
+    @Inject lateinit var account: AccountRepository
+
+    private val fallback by lazy { OkHttpClient() }
+
+    /** Images load through the signed-in client, so book covers and illustrations carry the token. */
+    override fun newImageLoader(context: PlatformContext): ImageLoader =
+        ImageLoader.Builder(context)
+            .components {
+                add(OkHttpNetworkFetcherFactory(callFactory = { account.filesBlocking()?.http ?: fallback }))
+            }
+            .crossfade(true)
+            .build()
+}

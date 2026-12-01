@@ -1,0 +1,236 @@
+package com.talegloss.app.ui.reader
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.talegloss.app.audio.Speaker
+import com.talegloss.app.data.BooksRepository
+import com.talegloss.app.data.LearningRepository
+import com.talegloss.app.data.ReaderPrefs
+import com.talegloss.app.data.ReaderSettings
+import com.talegloss.app.data.UserFacingException
+import com.talegloss.app.data.api.BookDetailDto
+import com.talegloss.app.data.api.ChapterDto
+import com.talegloss.app.data.api.ParagraphDto
+import com.talegloss.app.data.api.SentenceDto
+import com.talegloss.app.data.api.VocabInDto
+import com.talegloss.app.data.api.WordExplanationDto
+import com.talegloss.app.ui.ReaderRoute
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** What the bottom panel is showing. */
+sealed interface Panel {
+    val sentence: SentenceDto
+    val paragraph: ParagraphDto
+
+    /** A tapped word, explained in its sentence. */
+    data class Word(
+        override val sentence: SentenceDto,
+        override val paragraph: ParagraphDto,
+        val word: String,
+        val loading: Boolean = true,
+        val explanation: WordExplanationDto? = null,
+        val error: String? = null,
+    ) : Panel
+
+    /** A sentence or a whole paragraph, translated. */
+    data class Translation(
+        override val sentence: SentenceDto,
+        override val paragraph: ParagraphDto,
+        val wholeParagraph: Boolean,
+        val loading: Boolean = true,
+        val translation: String = "",
+        val note: String = "",
+        val error: String? = null,
+    ) : Panel
+}
+
+data class ReaderState(
+    val book: BookDetailDto? = null,
+    val chapter: ChapterDto? = null,
+    val loading: Boolean = true,
+    val error: String? = null,
+    val panel: Panel? = null,
+    val selectedSentence: String? = null,
+    val selectedWord: Pair<String, IntRange>? = null, // sentence id + range within the paragraph text
+    val savedWords: Set<String> = emptySet(),
+    val bookmarked: Set<String> = emptySet(),
+    val message: String? = null,
+    val initialParagraph: Int = 0,
+)
+
+@HiltViewModel
+class ReaderViewModel @Inject constructor(
+    savedState: SavedStateHandle,
+    private val books: BooksRepository,
+    private val learning: LearningRepository,
+    private val speaker: Speaker,
+    private val settings: ReaderSettings,
+) : ViewModel() {
+    private val route = savedState.toRoute<ReaderRoute>()
+    private val _state = MutableStateFlow(ReaderState())
+    val state: StateFlow<ReaderState> = _state
+    val prefs: StateFlow<ReaderPrefs> = settings.prefs.stateIn(viewModelScope, SharingStarted.Eagerly, ReaderPrefs())
+    private var progressJob: Job? = null
+    private var panelJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            try {
+                val book = books.book(route.bookId)
+                _state.update { it.copy(book = book, bookmarked = book.bookmarks.map { m -> m.sentenceId }.toSet()) }
+                val start = if (route.chapter >= 0) route.chapter else book.progress?.chapterIndex ?: 0
+                loadChapter(start, resumeSentence = book.progress?.takeIf { it.chapterIndex == start }?.sentenceId)
+            } catch (e: UserFacingException) {
+                _state.update { it.copy(error = e.message, loading = false) }
+            }
+        }
+    }
+
+    private val language get() = _state.value.book?.language ?: "es-MX"
+
+    fun loadChapter(index: Int, resumeSentence: String? = null) = viewModelScope.launch {
+        _state.update { it.copy(loading = true, error = null, panel = null, selectedSentence = null, selectedWord = null) }
+        try {
+            val ch = books.chapter(route.bookId, index)
+            val para = resumeSentence?.let { sid -> ch.content.paragraphs.indexOfFirst { p -> p.sentences.any { it.id == sid } } }
+            _state.update { it.copy(chapter = ch, initialParagraph = (para ?: 0).coerceAtLeast(0)) }
+            onVisible(para ?: 0)
+        } catch (e: UserFacingException) {
+            _state.update { it.copy(error = e.message) }
+        } finally {
+            _state.update { it.copy(loading = false) }
+        }
+    }
+
+    fun next() = _state.value.chapter?.let { if (it.hasNext) loadChapter(it.index + 1) }
+    fun previous() = _state.value.chapter?.let { if (it.index > 0) loadChapter(it.index - 1) }
+
+    /** Saves the reading position a moment after scrolling stops. */
+    fun onVisible(paragraphIndex: Int) {
+        val ch = _state.value.chapter ?: return
+        val book = _state.value.book ?: return
+        val para = ch.content.paragraphs.getOrNull(paragraphIndex) ?: return
+        val sid = para.sentences.firstOrNull()?.id ?: ""
+        val total = book.chapterCount.coerceAtLeast(1)
+        val inChapter = paragraphIndex.toFloat() / ch.content.paragraphs.size.coerceAtLeast(1)
+        val percent = ((ch.index + inChapter) / total).coerceIn(0f, 1f)
+        progressJob?.cancel()
+        progressJob = viewModelScope.launch {
+            delay(1500)
+            books.saveProgress(route.bookId, ch.index, sid, percent)
+        }
+    }
+
+    fun tapWord(paragraph: ParagraphDto, sentence: SentenceDto, word: String, range: IntRange) {
+        _state.update {
+            it.copy(
+                selectedSentence = sentence.id,
+                selectedWord = sentence.id to range,
+                panel = Panel.Word(sentence, paragraph, word),
+            )
+        }
+        panelJob?.cancel()
+        panelJob = viewModelScope.launch {
+            val context = paragraph.sentences.joinToString(" ") { it.text }
+            try {
+                val r = learning.explain(word, sentence.text, context.take(3000), language)
+                updateWordPanel { it.copy(loading = false, explanation = r.result) }
+            } catch (e: UserFacingException) {
+                updateWordPanel { it.copy(loading = false, error = e.message) }
+            }
+        }
+    }
+
+    private fun updateWordPanel(f: (Panel.Word) -> Panel.Word) =
+        _state.update { s -> (s.panel as? Panel.Word)?.let { s.copy(panel = f(it)) } ?: s }
+
+    fun translateSentence(paragraph: ParagraphDto, sentence: SentenceDto) = translate(paragraph, sentence, whole = false)
+    fun translateParagraph(paragraph: ParagraphDto, sentence: SentenceDto) = translate(paragraph, sentence, whole = true)
+
+    private fun translate(paragraph: ParagraphDto, sentence: SentenceDto, whole: Boolean) {
+        val precomputed = if (whole) paragraph.sentences.joinToString(" ") { it.translation }.trim() else sentence.translation
+        _state.update {
+            it.copy(
+                selectedSentence = if (whole) null else sentence.id,
+                selectedWord = null,
+                panel = Panel.Translation(sentence, paragraph, whole, loading = precomputed.isBlank(), translation = precomputed),
+            )
+        }
+        if (precomputed.isNotBlank() && (whole && paragraph.sentences.all { it.translation.isNotBlank() } || !whole)) return
+        panelJob?.cancel()
+        panelJob = viewModelScope.launch {
+            val text = if (whole) paragraph.sentences.joinToString(" ") { it.text } else sentence.text
+            val context = if (whole) "" else paragraph.sentences.joinToString(" ") { it.text }
+            try {
+                val r = books.quickTranslate(text, context.take(3000), language)
+                _state.update { s ->
+                    (s.panel as? Panel.Translation)?.let { s.copy(panel = it.copy(loading = false, translation = r.translation, note = r.note)) } ?: s
+                }
+            } catch (e: UserFacingException) {
+                _state.update { s -> (s.panel as? Panel.Translation)?.let { s.copy(panel = it.copy(loading = false, error = e.message)) } ?: s }
+            }
+        }
+    }
+
+    fun closePanel() {
+        panelJob?.cancel()
+        _state.update { it.copy(panel = null, selectedSentence = null, selectedWord = null) }
+    }
+
+    fun speak(text: String, slow: Boolean = false) = speaker.speak(text, language, slow)
+
+    fun saveWord() {
+        val p = _state.value.panel as? Panel.Word ?: return
+        val e = p.explanation
+        viewModelScope.launch {
+            try {
+                learning.saveVocabulary(
+                    VocabInDto(
+                        language = language,
+                        term = p.word,
+                        lemma = e?.lemma ?: "",
+                        partOfSpeech = e?.partOfSpeech ?: "",
+                        meaning = e?.meaningInContext ?: "",
+                        notes = e?.grammar ?: "",
+                        contextSentence = p.sentence.text,
+                        contextTranslation = e?.sentenceTranslation ?: p.sentence.translation,
+                        sourceType = "book",
+                        sourceRef = route.bookId,
+                    ),
+                )
+                _state.update { it.copy(savedWords = it.savedWords + p.word.lowercase(), message = "Saved “${p.word}”") }
+            } catch (ex: UserFacingException) {
+                _state.update { it.copy(message = ex.message) }
+            }
+        }
+    }
+
+    fun bookmark(sentence: SentenceDto) {
+        val ch = _state.value.chapter ?: return
+        viewModelScope.launch {
+            try {
+                books.addBookmark(route.bookId, ch.index, sentence.id, sentence.text)
+                _state.update { it.copy(bookmarked = it.bookmarked + sentence.id, message = "Bookmarked") }
+            } catch (e: UserFacingException) {
+                _state.update { it.copy(message = e.message) }
+            }
+        }
+    }
+
+    fun dismissMessage() = _state.update { it.copy(message = null) }
+
+    fun updatePrefs(f: (ReaderPrefs) -> ReaderPrefs) = viewModelScope.launch { settings.update(f) }
+
+    fun imageUrl(key: String): String? = books.imageUrl(route.bookId, key)
+}

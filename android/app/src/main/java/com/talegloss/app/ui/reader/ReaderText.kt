@@ -1,0 +1,107 @@
+package com.talegloss.app.ui.reader
+
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import com.talegloss.app.data.api.ParagraphDto
+import com.talegloss.app.data.api.SentenceDto
+
+/** A paragraph laid out as one text, with the character range of each sentence. */
+class ParagraphLayout(val paragraph: ParagraphDto) {
+    val text: String
+    val ranges: List<Pair<SentenceDto, IntRange>>
+
+    init {
+        val sb = StringBuilder()
+        val r = mutableListOf<Pair<SentenceDto, IntRange>>()
+        paragraph.sentences.forEachIndexed { i, s ->
+            if (i > 0) sb.append(' ')
+            val start = sb.length
+            sb.append(s.text)
+            r += s to (start until sb.length)
+        }
+        text = sb.toString()
+        ranges = r
+    }
+
+    fun sentenceAt(offset: Int): Pair<SentenceDto, IntRange>? =
+        ranges.firstOrNull { offset in it.second } ?: ranges.minByOrNull { (_, range) ->
+            minOf(kotlin.math.abs(range.first - offset), kotlin.math.abs(range.last - offset))
+        }
+
+    /** The word under [offset], as text and range, or null when the tap hit punctuation or space. */
+    fun wordAt(offset: Int): Pair<String, IntRange>? {
+        if (text.isEmpty()) return null
+        val o = offset.coerceIn(0, text.length - 1)
+        fun isWordChar(i: Int) = text[i].isLetterOrDigit()
+        fun isJoiner(i: Int) = text[i] in "'’-" && i > 0 && i < text.length - 1 && isWordChar(i - 1) && isWordChar(i + 1)
+        val at = when {
+            isWordChar(o) -> o
+            o > 0 && isWordChar(o - 1) -> o - 1
+            else -> return null
+        }
+        var start = at
+        while (start > 0 && (isWordChar(start - 1) || isJoiner(start - 1))) start--
+        var end = at
+        while (end < text.length - 1 && (isWordChar(end + 1) || isJoiner(end + 1))) end++
+        return text.substring(start, end + 1) to (start..end)
+    }
+}
+
+@Composable
+fun TappableParagraph(
+    layout: ParagraphLayout,
+    style: TextStyle,
+    selectedSentence: String?,
+    selectedWord: IntRange?,
+    highlight: Color,
+    onWord: (SentenceDto, String, IntRange) -> Unit,
+    onSentence: (SentenceDto) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val annotated: AnnotatedString = remember(layout, selectedSentence, selectedWord, highlight) {
+        buildAnnotatedString {
+            append(layout.text)
+            layout.ranges.firstOrNull { it.first.id == selectedSentence }?.let { (_, r) ->
+                addStyle(SpanStyle(background = highlight.copy(alpha = 0.18f)), r.first, r.last + 1)
+            }
+            selectedWord?.let { r ->
+                addStyle(SpanStyle(background = highlight.copy(alpha = 0.35f), textDecoration = TextDecoration.Underline), r.first, r.last + 1)
+            }
+        }
+    }
+    Text(
+        text = annotated,
+        style = style,
+        onTextLayout = { textLayout = it },
+        modifier = modifier.pointerInput(layout) {
+            detectTapGestures(
+                onTap = { pos ->
+                    val tl = textLayout ?: return@detectTapGestures
+                    val offset = tl.getOffsetForPosition(pos)
+                    val (sentence, _) = layout.sentenceAt(offset) ?: return@detectTapGestures
+                    val word = layout.wordAt(offset)
+                    if (word != null) onWord(sentence, word.first, word.second) else onSentence(sentence)
+                },
+                onLongPress = { pos ->
+                    val tl = textLayout ?: return@detectTapGestures
+                    layout.sentenceAt(tl.getOffsetForPosition(pos))?.let { onSentence(it.first) }
+                },
+            )
+        },
+    )
+}
