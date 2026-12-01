@@ -21,6 +21,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class LearnState(
+    val progress: com.talegloss.app.data.api.LearningProgressDto? = null,
+    val course: com.talegloss.app.data.api.CourseDto? = null,
+    val courseLoading: Boolean = false,
     val conversations: List<ConversationDto> = emptyList(),
     val words: List<VocabOutDto> = emptyList(),
     val loading: Boolean = true,
@@ -40,11 +43,24 @@ class LearnViewModel @Inject constructor(
         try {
             val convs = repo.conversations()
             val words = repo.vocabulary()
-            _state.update { it.copy(conversations = convs, words = words) }
+            val progress = runCatching { repo.progress() }.getOrNull()
+            _state.update { it.copy(conversations = convs, words = words, progress = progress) }
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message) }
         } finally {
             _state.update { it.copy(loading = false) }
+        }
+    }
+
+    /** The course outline is generated the first time, which takes a few seconds. */
+    fun loadCourse() = viewModelScope.launch {
+        _state.update { it.copy(courseLoading = true) }
+        try {
+            _state.update { it.copy(course = repo.course()) }
+        } catch (e: UserFacingException) {
+            _state.update { it.copy(error = e.message) }
+        } finally {
+            _state.update { it.copy(courseLoading = false) }
         }
     }
 

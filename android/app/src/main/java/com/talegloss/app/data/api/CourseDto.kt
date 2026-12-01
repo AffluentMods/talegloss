@@ -1,0 +1,123 @@
+package com.talegloss.app.data.api
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class ReviewCardDto(
+    val id: String,
+    val language: String,
+    val term: String,
+    val lemma: String = "",
+    val meaning: String = "",
+    val notes: String = "",
+    @SerialName("context_sentence") val contextSentence: String = "",
+    @SerialName("context_translation") val contextTranslation: String = "",
+    val state: String,
+)
+
+@Serializable
+data class ReviewQueueDto(
+    val cards: List<ReviewCardDto>,
+    @SerialName("due_total") val dueTotal: Int,
+    @SerialName("new_available") val newAvailable: Int,
+)
+
+@Serializable
+data class RatingInDto(val rating: Int)
+
+@Serializable
+data class RatingOutDto(val state: String, @SerialName("due_at") val dueAt: String, @SerialName("interval_days") val intervalDays: Double)
+
+@Serializable
+data class LessonSummaryDto(
+    @SerialName("unit_index") val unitIndex: Int,
+    @SerialName("lesson_index") val lessonIndex: Int,
+    val title: String,
+    val focus: String = "",
+    val completed: Boolean = false,
+    @SerialName("best_score") val bestScore: Double = 0.0,
+)
+
+@Serializable
+data class UnitDto(
+    val index: Int,
+    val title: String,
+    val situation: String = "",
+    val grammar: String = "",
+    val lessons: List<LessonSummaryDto>,
+)
+
+@Serializable
+data class CourseDto(
+    val language: String,
+    val level: String,
+    val units: List<UnitDto>,
+    @SerialName("next_lesson") val nextLesson: LessonSummaryDto? = null,
+)
+
+@Serializable
+data class PairDto(val target: String, val english: String)
+
+@Serializable
+data class ExerciseDto(
+    val type: String,
+    val instruction: String,
+    val target: String,
+    val english: String,
+    val options: List<String> = emptyList(),
+    val answer: String,
+    val accepted: List<String> = emptyList(),
+    val pairs: List<PairDto> = emptyList(),
+    val explanation: String = "",
+)
+
+@Serializable
+data class LessonContentDto(
+    val title: String,
+    val intro: String = "",
+    val vocabulary: List<PairDto> = emptyList(),
+    val exercises: List<ExerciseDto>,
+)
+
+@Serializable
+data class LessonDto(
+    val id: String,
+    val language: String,
+    val level: String,
+    @SerialName("unit_index") val unitIndex: Int,
+    @SerialName("lesson_index") val lessonIndex: Int,
+    val content: LessonContentDto,
+)
+
+@Serializable
+data class CheckInDto(val exercise: Int, val answer: String)
+
+@Serializable
+data class AnswerCheckDto(val correct: Boolean, val feedback: String = "")
+
+@Serializable
+data class CompleteInDto(val correct: Int, val total: Int)
+
+@Serializable
+data class CompleteOutDto(val xp: Int, @SerialName("best_score") val bestScore: Double)
+
+@Serializable
+data class DayDto(val day: String, val xp: Int = 0, val reviews: Int = 0, val lessons: Int = 0)
+
+@Serializable
+data class LearningProgressDto(
+    @SerialName("today_xp") val todayXp: Int = 0,
+    @SerialName("daily_goal") val dailyGoal: Int = 30,
+    @SerialName("streak_days") val streakDays: Int = 0,
+    @SerialName("reviews_due") val reviewsDue: Int = 0,
+    @SerialName("words_total") val wordsTotal: Int = 0,
+    @SerialName("words_known") val wordsKnown: Int = 0,
+    @SerialName("words_learning") val wordsLearning: Int = 0,
+    @SerialName("lessons_completed") val lessonsCompleted: Int = 0,
+    @SerialName("books_in_progress") val booksInProgress: Int = 0,
+    @SerialName("last_7_days") val last7Days: List<DayDto> = emptyList(),
+)
+
+@Serializable
+data class ActivityInDto(@SerialName("words_read") val wordsRead: Int = 0, @SerialName("seconds_listened") val secondsListened: Int = 0)
