@@ -99,7 +99,8 @@ async def claim(body: ClaimRequest, session: AsyncSession = Depends(get_session)
 
 @router.get("/files/{key:path}", dependencies=[Depends(require_worker)])
 async def worker_file(key: str, request: Request) -> FileResponse:
-    if not key.startswith("books/") or "/refs/" not in key:
+    allowed = (key.startswith("books/") and "/refs/" in key) or key.startswith("recordings/")
+    if not allowed:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
     try:
         path = request.app.state.storage.path(key)
@@ -160,9 +161,11 @@ async def result(
 
 @router.post("/jobs/{job_id}/fail", dependencies=[Depends(require_worker)])
 async def fail(
-    job_id: uuid.UUID, body: FailIn, session: AsyncSession = Depends(get_session)
+    job_id: uuid.UUID, body: FailIn, request: Request, session: AsyncSession = Depends(get_session)
 ) -> dict:
     job = await _running(session, job_id)
     await queue.fail(session, job, body.error, retry=body.retry)
+    if job.status in ("failed", "cancelled") and job.payload.get("recording_key"):
+        request.app.state.storage.delete(job.payload["recording_key"])  # don't keep recordings
     await session.commit()
     return {"status": job.status}

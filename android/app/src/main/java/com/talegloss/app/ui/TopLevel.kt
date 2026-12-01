@@ -25,6 +25,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class BookRoute(val id: String)
 @Serializable data object CreateBookRoute
 @Serializable data object ReviewRoute
+@Serializable data class PracticeRoute(val text: String, val language: String)
 @Serializable data class LessonRoute(val language: String, val level: String, val unit: Int, val index: Int)
 @Serializable data class ReaderRoute(val bookId: String, val chapter: Int = -1)
 

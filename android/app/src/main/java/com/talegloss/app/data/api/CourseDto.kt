@@ -121,3 +121,40 @@ data class LearningProgressDto(
 
 @Serializable
 data class ActivityInDto(@SerialName("words_read") val wordsRead: Int = 0, @SerialName("seconds_listened") val secondsListened: Int = 0)
+
+
+@Serializable
+data class WordScoreDto(val word: String, val score: Double? = null)
+
+@Serializable
+data class SpeechIssueDto(
+    val word: String,
+    val kind: String,
+    val expected: String,
+    val heard: String = "",
+    val confident: Boolean = false,
+)
+
+@Serializable
+data class TipDto(val word: String, val issue: String, @SerialName("how_to_fix") val howToFix: String)
+
+@Serializable
+data class CoachingDto(val summary: String = "", val tips: List<TipDto> = emptyList(), @SerialName("uncertain_note") val uncertainNote: String = "")
+
+@Serializable
+data class AssessmentResultDto(
+    val transcript: String = "",
+    @SerialName("matched_text") val matchedText: Boolean = true,
+    val score: Double = 0.0,
+    val words: List<WordScoreDto> = emptyList(),
+    val issues: List<SpeechIssueDto> = emptyList(),
+    val coaching: CoachingDto? = null,
+)
+
+@Serializable
+data class AssessmentDto(
+    @SerialName("job_id") val jobId: String,
+    val status: String,
+    val message: String = "",
+    val result: AssessmentResultDto? = null,
+)

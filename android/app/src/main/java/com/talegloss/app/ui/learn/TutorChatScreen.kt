@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,6 +51,13 @@ fun TutorChatScreen(onBack: () -> Unit, vm: TutorChatViewModel = hiltViewModel()
     val s by vm.state.collectAsStateWithLifecycle()
     val list = rememberLazyListState()
     var openWord by remember { mutableStateOf<Pair<VocabItemDto, String>?>(null) }
+    val dictation = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { r ->
+        r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { heard ->
+            vm.setDraft((s.draft + " " + heard).trim())
+        }
+    }
 
     LaunchedEffect(s.messages.size) { if (s.messages.isNotEmpty()) list.animateScrollToItem(s.messages.lastIndex) }
 
@@ -92,6 +100,13 @@ fun TutorChatScreen(onBack: () -> Unit, vm: TutorChatViewModel = hiltViewModel()
                 modifier = Modifier.weight(1f),
                 maxLines = 5,
             )
+            IconButton(onClick = {
+                val intent = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, s.language)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Speak")
+                runCatching { dictation.launch(intent) }
+            }) { Icon(androidx.compose.material.icons.Icons.Filled.Mic, "Dictate") }
             IconButton(onClick = vm::send, enabled = s.draft.isNotBlank() && !s.sending) {
                 Icon(Icons.AutoMirrored.Filled.Send, "Send")
             }

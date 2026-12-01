@@ -77,7 +77,14 @@ class Worker:
 
         self.tts_available = tts.available()
         self.narrator = tts.Narrator() if self.tts_available else None
-        self.kinds = ["image.generate"] + (["tts.chapter"] if self.tts_available else [])
+        from talegloss.gpu_worker import speech
+
+        self.assessor = speech.Assessor() if speech.available() else None
+        self.kinds = (
+            ["image.generate"]
+            + (["tts.chapter"] if self.tts_available else [])
+            + (["speech.assess"] if self.assessor else [])
+        )
         log.info("job kinds: %s", ", ".join(self.kinds))
 
     async def close(self) -> None:
@@ -163,6 +170,30 @@ class Worker:
             "job %s narration: %.0fs of audio in %.0fs", job["id"], audio.duration, meta["seconds"]
         )
 
+    async def run_speech(self, job: dict) -> None:
+        p = job["payload"]
+        r = await self.http.get(f"/api/worker/files/{p['recording_key']}")
+        r.raise_for_status()
+        await self.report_progress(job["id"], 0.1, "listening")
+        await self.free_comfy_memory()
+        started = time.monotonic()
+        try:
+            result = await asyncio.to_thread(
+                self.assessor.assess, r.content, p["text"], p["language"]
+            )
+        finally:
+            self.assessor.unload()
+        result["seconds"] = round(time.monotonic() - started, 1)
+        up = await self.http.post(
+            f"/api/worker/jobs/{job['id']}/result",
+            files={"file": ("result.json", b"{}", "application/json")},
+            data={"meta": json.dumps(result)},
+        )
+        up.raise_for_status()
+        log.info(
+            "job %s assessed: score %s in %.1fs", job["id"], result.get("score"), result["seconds"]
+        )
+
     async def run_image(self, job: dict) -> None:
         p = job["payload"]
         refs = []
@@ -224,6 +255,8 @@ class Worker:
                     await self.run_image(job)
                 elif job["kind"] == "tts.chapter" and self.narrator is not None:
                     await self.run_tts(job)
+                elif job["kind"] == "speech.assess" and self.assessor is not None:
+                    await self.run_speech(job)
                 else:
                     await self.fail(job["id"], f"this worker cannot run {job['kind']}", retry=True)
             except ImageGenerationError as e:

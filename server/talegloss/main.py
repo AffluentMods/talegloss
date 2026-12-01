@@ -16,7 +16,18 @@ from talegloss.ai.claude import (
     ClaudeUnavailable,
 )
 from talegloss.ai.models import ModelRegistry
-from talegloss.api import auth, books, health, learn, me, translate, tutor, vocabulary, worker
+from talegloss.api import (
+    auth,
+    books,
+    health,
+    learn,
+    me,
+    speech,
+    translate,
+    tutor,
+    vocabulary,
+    worker,
+)
 from talegloss.auth import LoginLimiter, TokenService, load_jwt_secret, load_worker_token
 from talegloss.books.narrate import store_narration
 from talegloss.config import Settings, get_settings
@@ -54,7 +65,10 @@ def create_app(
     app.state.login_limiter = LoginLimiter()
     app.state.storage = LocalStorage(settings.storage_root)
     app.state.worker_token = load_worker_token(settings)
-    app.state.gpu_result_handlers = {"tts.chapter": store_narration}  # non-image GPU results
+    app.state.gpu_result_handlers = {  # non-image GPU results
+        "tts.chapter": store_narration,
+        "speech.assess": speech.store_assessment,
+    }
 
     @app.exception_handler(ClaudeError)
     async def claude_error(_: Request, exc: ClaudeError) -> JSONResponse:
@@ -69,6 +83,7 @@ def create_app(
     app.include_router(books.router)
     app.include_router(worker.router)
     app.include_router(learn.router)
+    app.include_router(speech.router)
     return app
 
 

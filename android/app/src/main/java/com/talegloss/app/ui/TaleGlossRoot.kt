@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import com.talegloss.app.ui.home.HomeScreen
 import com.talegloss.app.ui.learn.LearnScreen
 import com.talegloss.app.ui.learn.LessonScreen
+import com.talegloss.app.ui.learn.PracticeScreen
 import com.talegloss.app.ui.learn.ReviewScreen
 import com.talegloss.app.ui.learn.TutorChatScreen
 import com.talegloss.app.ui.translate.TranslateScreen
@@ -106,7 +107,10 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel()) {
             composable<BookRoute> {
                 BookScreen(onBack = { nav.popBackStack() }, onRead = { id, ch -> nav.navigate(ReaderRoute(id, ch)) })
             }
-            composable<ReaderRoute> { ReaderScreen(onBack = { nav.popBackStack() }) }
+            composable<ReaderRoute> {
+                ReaderScreen(onBack = { nav.popBackStack() }, onPractice = { text, lang -> nav.navigate(PracticeRoute(text, lang)) })
+            }
+            composable<PracticeRoute> { PracticeScreen(onBack = { nav.popBackStack() }) }
             composable<TranslateRoute> { TranslateScreen() }
             composable<LearnRoute> {
                 LearnScreen(
