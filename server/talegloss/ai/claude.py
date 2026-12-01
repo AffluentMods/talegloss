@@ -1,0 +1,191 @@
+"""The one place that calls Claude.
+
+Every request asks for a role (not a model), returns a validated Pydantic object, and is
+recorded in ai_usage with its token counts and cost, whether it succeeded or not.
+"""
+
+import logging
+import uuid
+from decimal import Decimal
+from typing import Any, TypeVar
+
+import anthropic
+from pydantic import BaseModel, ValidationError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from talegloss.ai.models import ModelRegistry, ModelRole, UnknownModelPrice, Usage
+from talegloss.config import Settings
+from talegloss.db.models import AiUsage
+
+log = logging.getLogger(__name__)
+
+T = TypeVar("T", bound=BaseModel)
+
+# Models that accept the server-side refusal fallback. Haiku has none.
+FALLBACK_BETA = "server-side-fallback-2026-07-01"
+FALLBACK_MODELS = frozenset({"claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2"})
+MAX_ATTEMPTS = 2
+
+
+class ClaudeError(RuntimeError):
+    """Base for errors the API turns into a user-facing message."""
+
+
+class ClaudeNotConfigured(ClaudeError):
+    pass
+
+
+class ClaudeRefused(ClaudeError):
+    def __init__(self, category: str | None) -> None:
+        super().__init__(f"Claude declined this request ({category or 'no category'})")
+        self.category = category
+
+
+class ClaudeOutputInvalid(ClaudeError):
+    pass
+
+
+class ClaudeUnavailable(ClaudeError):
+    pass
+
+
+def _usage(resp: Any) -> Usage:
+    u = getattr(resp, "usage", None)
+    if u is None:
+        return Usage()
+    return Usage(
+        input_tokens=getattr(u, "input_tokens", 0) or 0,
+        output_tokens=getattr(u, "output_tokens", 0) or 0,
+        cache_read_input_tokens=getattr(u, "cache_read_input_tokens", 0) or 0,
+        cache_creation_input_tokens=getattr(u, "cache_creation_input_tokens", 0) or 0,
+    )
+
+
+class ClaudeService:
+    def __init__(
+        self,
+        settings: Settings,
+        registry: ModelRegistry,
+        sessionmaker: async_sessionmaker[AsyncSession],
+        client: Any | None = None,
+    ) -> None:
+        self._registry = registry
+        self._sessionmaker = sessionmaker
+        if client is not None:
+            self._client = client
+        elif settings.anthropic_api_key is not None:
+            self._client = anthropic.AsyncAnthropic(
+                api_key=settings.anthropic_api_key.get_secret_value(), max_retries=2
+            )
+        else:
+            self._client = None
+
+    @property
+    def configured(self) -> bool:
+        return self._client is not None
+
+    async def structured(
+        self,
+        *,
+        role: ModelRole,
+        purpose: str,
+        system: str,
+        messages: list[dict[str, Any]],
+        output_model: type[T],
+        user_id: uuid.UUID | None = None,
+        max_tokens: int = 8000,
+        effort: str | None = None,
+    ) -> T:
+        if self._client is None:
+            raise ClaudeNotConfigured("Claude is not configured on the server")
+
+        model = self._registry.model_for(role)
+        kwargs: dict[str, Any] = {
+            "model": model,
+            "max_tokens": max_tokens,
+            # Stable system prompt first so it can be cached across requests.
+            "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+            "messages": messages,
+            "output_format": output_model,
+        }
+        if effort:
+            kwargs["output_config"] = {"effort": effort}
+
+        last_problem = ""
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            try:
+                if model in FALLBACK_MODELS:
+                    resp = await self._client.beta.messages.parse(
+                        **kwargs, betas=[FALLBACK_BETA], fallbacks="default"
+                    )
+                else:
+                    resp = await self._client.messages.parse(**kwargs)
+            except (ValidationError, ValueError) as e:
+                # The SDK could not parse the model's output into the schema.
+                last_problem = f"unparseable output: {e}"[:500]
+                await self._record(user_id, purpose, role, model, None, "invalid", last_problem)
+                continue
+            except anthropic.APIError as e:
+                await self._record(user_id, purpose, role, model, None, "error", str(e)[:500])
+                raise ClaudeUnavailable(
+                    "Claude is unavailable right now. Try again shortly."
+                ) from e
+
+            served_by = getattr(resp, "model", None) or model
+            if resp.stop_reason == "refusal":
+                details = getattr(resp, "stop_details", None)
+                category = getattr(details, "category", None)
+                await self._record(
+                    user_id, purpose, role, served_by, resp, "refused", category or ""
+                )
+                raise ClaudeRefused(category)
+
+            parsed = getattr(resp, "parsed_output", None)
+            if resp.stop_reason == "max_tokens" or parsed is None:
+                last_problem = f"stop_reason={resp.stop_reason}, attempt {attempt}"
+                await self._record(user_id, purpose, role, served_by, resp, "invalid", last_problem)
+                continue
+
+            await self._record(user_id, purpose, role, served_by, resp, "ok", "")
+            return parsed
+
+        raise ClaudeOutputInvalid(f"Claude did not return a valid answer ({last_problem})")
+
+    async def _record(
+        self,
+        user_id: uuid.UUID | None,
+        purpose: str,
+        role: ModelRole,
+        model: str,
+        resp: Any,
+        outcome: str,
+        detail: str,
+    ) -> None:
+        usage = _usage(resp)
+        try:
+            cost = ModelRegistry.cost_usd(model, usage)
+        except UnknownModelPrice:
+            log.warning("no price for model %s; usage recorded at zero cost", model)
+            cost = Decimal(0)
+            detail = (detail + f" [no price for {model}]").strip()
+        try:
+            async with self._sessionmaker() as session:
+                session.add(
+                    AiUsage(
+                        user_id=user_id,
+                        purpose=purpose,
+                        role=role.value,
+                        model=model,
+                        input_tokens=usage.input_tokens,
+                        output_tokens=usage.output_tokens,
+                        cache_read_input_tokens=usage.cache_read_input_tokens,
+                        cache_creation_input_tokens=usage.cache_creation_input_tokens,
+                        cost_usd=cost,
+                        outcome=outcome,
+                        detail=detail,
+                    )
+                )
+                await session.commit()
+        except Exception:
+            # Usage logging must never turn a good answer into an error.
+            log.exception("failed to record AI usage")

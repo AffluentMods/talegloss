@@ -1,0 +1,14 @@
+# Optional: join an existing Traefik network so Traefik reaches the API as http://talegloss:8080.
+# Set the network name to your Traefik stack's network.
+#   cp compose.override.example.yaml compose.override.yaml
+services:
+  app:
+    networks:
+      default: {}
+      internal: {}
+      traefik:
+        aliases: [talegloss]
+networks:
+  traefik:
+    external: true
+    name: traefik_traefik-net

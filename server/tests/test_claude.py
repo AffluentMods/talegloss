@@ -1,0 +1,153 @@
+from decimal import Decimal
+from types import SimpleNamespace
+
+import pytest
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import create_async_engine
+
+from talegloss.ai.claude import (
+    ClaudeNotConfigured,
+    ClaudeOutputInvalid,
+    ClaudeRefused,
+    ClaudeService,
+)
+from talegloss.ai.models import ModelRegistry, ModelRole
+from talegloss.db.models import AiUsage
+from talegloss.db.session import make_sessionmaker
+
+
+class Answer(BaseModel):
+    text: str
+
+
+HOLA = Answer(text="hola")
+
+
+def resp(stop="end_turn", parsed=HOLA, model="claude-haiku-5-5", category=None):
+    return SimpleNamespace(
+        stop_reason=stop,
+        parsed_output=parsed,
+        model=model,
+        stop_details=SimpleNamespace(category=category) if category else None,
+        usage=SimpleNamespace(
+            input_tokens=1000,
+            output_tokens=200,
+            cache_read_input_tokens=0,
+            cache_creation_input_tokens=0,
+        ),
+    )
+
+
+class FakeMessages:
+    def __init__(self, replies):
+        self.replies = list(replies)
+        self.calls: list[dict] = []
+
+    async def parse(self, **kwargs):
+        self.calls.append(kwargs)
+        return self.replies.pop(0)
+
+
+class FakeClient:
+    def __init__(self, replies=(), beta_replies=()):
+        self.messages = FakeMessages(replies)
+        self.beta = SimpleNamespace(messages=FakeMessages(beta_replies))
+
+
+@pytest.fixture
+async def maker(settings):
+    engine = create_async_engine(settings.database_url)
+    yield make_sessionmaker(engine)
+    await engine.dispose()
+
+
+async def _usage_rows(maker):
+    async with maker() as s:
+        return list(await s.scalars(select(AiUsage).order_by(AiUsage.created_at)))
+
+
+def service(settings, maker, client):
+    return ClaudeService(settings, ModelRegistry(settings), maker, client=client)
+
+
+async def test_fast_role_uses_plain_parse_and_records_cost(settings, maker):
+    client = FakeClient([resp()])
+    out = await service(settings, maker, client).structured(
+        role=ModelRole.FAST,
+        purpose="translate",
+        system="s",
+        messages=[{"role": "user", "content": "hi"}],
+        output_model=Answer,
+    )
+    assert out.text == "hola"
+    call = client.messages.calls[0]
+    assert call["model"] == "claude-haiku-5-5"
+    assert call["output_format"] is Answer
+    assert call["system"][0]["cache_control"] == {"type": "ephemeral"}
+    (row,) = await _usage_rows(maker)
+    assert (row.outcome, row.purpose, row.input_tokens) == ("ok", "translate", 1000)
+    assert row.cost_usd == Decimal("0.0002")  # 1000*0.10/1M + 200*0.50/1M
+
+
+async def test_standard_role_uses_server_side_fallback(settings, maker):
+    client = FakeClient(beta_replies=[resp(model="claude-sonnet-5-5")])
+    await service(settings, maker, client).structured(
+        role=ModelRole.STANDARD,
+        purpose="tutor",
+        system="s",
+        messages=[{"role": "user", "content": "hi"}],
+        output_model=Answer,
+    )
+    call = client.beta.messages.calls[0]
+    assert call["fallbacks"] == "default"
+    assert call["betas"] == ["server-side-fallback-2026-07-01"]
+
+
+async def test_refusal_is_recorded_and_raised(settings, maker):
+    client = FakeClient([resp(stop="refusal", parsed=None, category="cyber")])
+    with pytest.raises(ClaudeRefused) as e:
+        await service(settings, maker, client).structured(
+            role=ModelRole.FAST,
+            purpose="translate",
+            system="s",
+            messages=[{"role": "user", "content": "x"}],
+            output_model=Answer,
+        )
+    assert e.value.category == "cyber"
+    (row,) = await _usage_rows(maker)
+    assert row.outcome == "refused"
+
+
+async def test_truncated_output_retries_once_then_succeeds(settings, maker):
+    client = FakeClient([resp(stop="max_tokens", parsed=None), resp()])
+    out = await service(settings, maker, client).structured(
+        role=ModelRole.FAST,
+        purpose="translate",
+        system="s",
+        messages=[{"role": "user", "content": "x"}],
+        output_model=Answer,
+    )
+    assert out.text == "hola"
+    assert [r.outcome for r in await _usage_rows(maker)] == ["invalid", "ok"]
+
+
+async def test_gives_up_after_two_invalid_answers(settings, maker):
+    client = FakeClient([resp(parsed=None), resp(parsed=None)])
+    with pytest.raises(ClaudeOutputInvalid):
+        await service(settings, maker, client).structured(
+            role=ModelRole.FAST,
+            purpose="translate",
+            system="s",
+            messages=[{"role": "user", "content": "x"}],
+            output_model=Answer,
+        )
+
+
+async def test_not_configured_without_key(settings, maker):
+    svc = ClaudeService(settings, ModelRegistry(settings), maker)
+    assert not svc.configured
+    with pytest.raises(ClaudeNotConfigured):
+        await svc.structured(
+            role=ModelRole.FAST, purpose="x", system="s", messages=[], output_model=Answer
+        )

@@ -1,0 +1,92 @@
+package com.talegloss.app.data.api
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class SetupStatusDto(@SerialName("setup_required") val setupRequired: Boolean)
+
+@Serializable
+data class SetupRequestDto(
+    val username: String,
+    val password: String,
+    @SerialName("display_name") val displayName: String,
+    @SerialName("device_name") val deviceName: String,
+)
+
+@Serializable
+data class LoginRequestDto(
+    val username: String,
+    val password: String,
+    @SerialName("device_name") val deviceName: String,
+)
+
+@Serializable
+data class RefreshRequestDto(@SerialName("refresh_token") val refreshToken: String)
+
+@Serializable
+data class TokensDto(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("refresh_token") val refreshToken: String,
+    @SerialName("expires_in") val expiresIn: Int,
+)
+
+@Serializable
+data class LanguageInfoDto(
+    val code: String,
+    val name: String,
+    @SerialName("native_name") val nativeName: String,
+    val levels: List<String>,
+)
+
+@Serializable
+data class ProfileDto(
+    val language: String,
+    @SerialName("cefr_level") val cefrLevel: String,
+    val active: Boolean,
+)
+
+@Serializable
+data class MeDto(
+    val username: String,
+    @SerialName("display_name") val displayName: String,
+    @SerialName("native_language") val nativeLanguage: String,
+    @SerialName("current_language") val currentLanguage: String?,
+    @SerialName("monthly_budget_usd") val monthlyBudgetUsd: String,
+    val languages: List<ProfileDto>,
+)
+
+@Serializable
+data class ProfileUpdateDto(
+    @SerialName("cefr_level") val cefrLevel: String? = null,
+    val active: Boolean? = null,
+)
+
+@Serializable
+data class PreferencesUpdateDto(
+    @SerialName("current_language") val currentLanguage: String? = null,
+    @SerialName("monthly_budget_usd") val monthlyBudgetUsd: String? = null,
+)
+
+@Serializable
+data class UsagePurposeDto(val purpose: String, val requests: Int, @SerialName("cost_usd") val costUsd: String)
+
+@Serializable
+data class UsageDto(
+    val month: String,
+    @SerialName("cost_usd") val costUsd: String,
+    @SerialName("budget_usd") val budgetUsd: String,
+    val requests: Int,
+    @SerialName("by_purpose") val byPurpose: List<UsagePurposeDto>,
+)
+
+@Serializable
+data class HealthDto(
+    val status: String,
+    val version: String,
+    val database: Boolean,
+    @SerialName("claude_configured") val claudeConfigured: Boolean,
+)
+
+@Serializable
+data class ErrorDto(val detail: kotlinx.serialization.json.JsonElement? = null)

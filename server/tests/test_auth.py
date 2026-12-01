@@ -1,0 +1,86 @@
+import os
+
+from fastapi.testclient import TestClient
+
+from talegloss.main import create_app
+from tests.conftest import OWNER, bearer
+
+
+def test_setup_once_then_login(client):
+    assert client.get("/api/auth/status").json() == {"setup_required": True}
+    r = client.post("/api/auth/setup", json=OWNER)
+    assert r.status_code == 201
+    assert client.get("/api/auth/status").json() == {"setup_required": False}
+
+    again = client.post("/api/auth/setup", json={**OWNER, "username": "intruder"})
+    assert again.status_code == 409
+
+    r = client.post(
+        "/api/auth/login", json={"username": OWNER["username"], "password": OWNER["password"]}
+    )
+    assert r.status_code == 200
+    assert client.get("/api/me", headers=bearer(r.json())).status_code == 200
+
+
+def test_setup_rejects_short_password(client):
+    r = client.post("/api/auth/setup", json={**OWNER, "password": "short"})
+    assert r.status_code == 422
+
+
+def test_wrong_password_and_unknown_user_look_the_same(client, owner):
+    a = client.post(
+        "/api/auth/login", json={"username": OWNER["username"], "password": "nope nope nope"}
+    )
+    b = client.post("/api/auth/login", json={"username": "nobody", "password": "nope nope nope"})
+    assert a.status_code == b.status_code == 401
+    assert a.json() == b.json()
+
+
+def test_login_rate_limited_after_repeated_failures(client, owner):
+    for _ in range(10):
+        client.post(
+            "/api/auth/login", json={"username": OWNER["username"], "password": "wrong password"}
+        )
+    r = client.post(
+        "/api/auth/login", json={"username": OWNER["username"], "password": OWNER["password"]}
+    )
+    assert r.status_code == 429
+
+
+def test_me_requires_a_valid_token(client, owner):
+    assert client.get("/api/me").status_code == 401
+    assert client.get("/api/me", headers={"Authorization": "Bearer junk"}).status_code == 401
+
+
+def test_refresh_rotates_and_reuse_revokes_everything(client, owner):
+    first = owner["refresh_token"]
+    r = client.post("/api/auth/refresh", json={"refresh_token": first})
+    assert r.status_code == 200
+    second = r.json()["refresh_token"]
+    assert second != first
+
+    # Replaying the used token is treated as theft: every session ends.
+    assert client.post("/api/auth/refresh", json={"refresh_token": first}).status_code == 401
+    assert client.post("/api/auth/refresh", json={"refresh_token": second}).status_code == 401
+
+
+def test_logout_revokes_refresh_token(client, owner):
+    r = client.post(
+        "/api/auth/logout", json={"refresh_token": owner["refresh_token"]}, headers=bearer(owner)
+    )
+    assert r.status_code == 204
+    assert (
+        client.post("/api/auth/refresh", json={"refresh_token": owner["refresh_token"]}).status_code
+        == 401
+    )
+
+
+def test_jwt_secret_persists_across_restarts(settings):
+    with TestClient(create_app(settings)) as c:
+        tokens = c.post("/api/auth/setup", json=OWNER).json()
+    secret_file = settings.storage_root / ".jwt_secret"
+    assert secret_file.is_file()
+    if os.name != "nt":
+        assert oct(secret_file.stat().st_mode & 0o777) == "0o600"
+    with TestClient(create_app(settings)) as c:
+        assert c.get("/api/me", headers=bearer(tokens)).status_code == 200

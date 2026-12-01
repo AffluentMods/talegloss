@@ -1,0 +1,21 @@
+# Traefik file-provider route. Copy into Traefik's dynamic config folder and edit the host name
+# and the allow-list to match your network. The app has its own login; the allow-list keeps the
+# API reachable from your home network only.
+http:
+  routers:
+    talegloss:
+      rule: "Host(`talegloss.home.lan`)"
+      entryPoints: [websecure]
+      tls: {}
+      middlewares: [talegloss-allow]
+      service: talegloss-svc
+  middlewares:
+    talegloss-allow:
+      ipAllowList:
+        sourceRange:
+          - "192.168.1.0/24" # your LAN; add your VPN range if you use one
+  services:
+    talegloss-svc:
+      loadBalancer:
+        servers:
+          - url: "http://talegloss:8080"
