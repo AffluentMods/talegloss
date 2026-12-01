@@ -29,6 +29,11 @@ EXPLAIN = (
     "`expression` and keep the word-level fields about the selection itself.\n"
 )
 
+QUICK = (
+    "\nTask: give a natural English translation of a sentence or paragraph from a book the learner "
+    "is reading. Translate it as meant in the surrounding passage. Keep the author's tone.\n"
+)
+
 TUTOR = (
     "\nTask: you are having a conversation with the learner in {name}.\n"
     "- Reply mostly in {name}, at the learner's level. Keep replies short and conversational "
@@ -62,6 +67,10 @@ def translate_system(lang: Language) -> str:
 
 def explain_system(lang: Language) -> str:
     return _base(lang) + EXPLAIN
+
+
+def quick_system(lang: Language) -> str:
+    return _base(lang) + QUICK
 
 
 def tutor_system(lang: Language) -> str:

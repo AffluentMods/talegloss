@@ -53,6 +53,20 @@ services:
       - ${TALEGLOSS_MEDIA_DIR:-./data}:/data
     networks: [internal, default]
 
+  # Background jobs: book imports, catalog downloads, book generation, narration.
+  worker:
+    <<: *app
+    command: ["python", "-m", "talegloss.worker"]
+    restart: unless-stopped
+    healthcheck:
+      disable: true  # the image's check probes the web port, which the worker doesn't serve
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    volumes:
+      - ${TALEGLOSS_MEDIA_DIR:-./data}:/data
+    networks: [internal, default]  # default: outbound access to Claude and Project Gutenberg
+
 networks:
   internal:
     internal: true

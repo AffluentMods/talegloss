@@ -49,3 +49,15 @@ class LocalStorage:
 
     def delete(self, key: str) -> None:
         self._path(key).unlink(missing_ok=True)
+
+    def delete_prefix(self, prefix: str) -> None:
+        """Removes a whole folder of keys, e.g. everything under books/<id>."""
+        import shutil
+
+        path = self._path(prefix.rstrip("/"))
+        if path.is_dir():
+            shutil.rmtree(path)
+
+    def path(self, key: str) -> Path:
+        """Filesystem path for serving a key directly."""
+        return self._path(key)

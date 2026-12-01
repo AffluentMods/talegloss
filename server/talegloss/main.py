@@ -16,10 +16,11 @@ from talegloss.ai.claude import (
     ClaudeUnavailable,
 )
 from talegloss.ai.models import ModelRegistry
-from talegloss.api import auth, health, me, translate, tutor, vocabulary
+from talegloss.api import auth, books, health, me, translate, tutor, vocabulary
 from talegloss.auth import LoginLimiter, TokenService, load_jwt_secret
 from talegloss.config import Settings, get_settings
 from talegloss.db.session import make_engine, make_sessionmaker, ping
+from talegloss.providers.storage import LocalStorage
 
 _CLAUDE_STATUS = {ClaudeNotConfigured: 503, ClaudeUnavailable: 503, ClaudeRefused: 422}
 
@@ -50,6 +51,7 @@ def create_app(
     app.state.models = ModelRegistry(settings)
     app.state.tokens = TokenService(load_jwt_secret(settings))
     app.state.login_limiter = LoginLimiter()
+    app.state.storage = LocalStorage(settings.storage_root)
 
     @app.exception_handler(ClaudeError)
     async def claude_error(_: Request, exc: ClaudeError) -> JSONResponse:
@@ -61,6 +63,7 @@ def create_app(
     app.include_router(translate.router)
     app.include_router(tutor.router)
     app.include_router(vocabulary.router)
+    app.include_router(books.router)
     return app
 
 

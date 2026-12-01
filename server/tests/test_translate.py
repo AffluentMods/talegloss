@@ -3,7 +3,7 @@ from tests.conftest import bearer
 
 def test_translate_calls_claude_once_then_caches(ai_client, ai_owner, fake_claude):
     h = bearer(ai_owner)
-    r = ai_client.post("/api/translate", json={"text": "EstÃ¡ bien guapo."}, headers=h)
+    r = ai_client.post("/api/translate", json={"text": "Está bien guapo."}, headers=h)
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["cached"] is False
@@ -11,7 +11,7 @@ def test_translate_calls_claude_once_then_caches(ai_client, ai_owner, fake_claud
     assert body["result"]["natural_translation"] == "He's really handsome."
 
     # Same text, different spacing: served from cache, no new Claude call.
-    again = ai_client.post("/api/translate", json={"text": "EstÃ¡  bien guapo. "}, headers=h).json()
+    again = ai_client.post("/api/translate", json={"text": "Está  bien guapo. "}, headers=h).json()
     assert again["cached"] is True
     assert len(fake_claude.calls) == 1
 
@@ -44,7 +44,7 @@ def test_budget_blocks_new_requests_but_not_cached_ones(ai_client, ai_owner, fak
     ai_client.post("/api/translate", json={"text": "hola"}, headers=h)
     ai_client.put("/api/me/preferences", json={"monthly_budget_usd": "0"}, headers=h)
 
-    blocked = ai_client.post("/api/translate", json={"text": "adiÃ³s"}, headers=h)
+    blocked = ai_client.post("/api/translate", json={"text": "adiós"}, headers=h)
     assert blocked.status_code == 402
     assert "budget" in blocked.json()["detail"]
 
@@ -74,7 +74,7 @@ def test_history_list_get_hide_clear(ai_client, ai_owner):
 
 def test_explain_word_in_context_is_cached(ai_client, ai_owner, fake_claude):
     h = bearer(ai_owner)
-    body = {"selection": "da", "sentence": "Me da dos mÃ¡s, por favor."}
+    body = {"selection": "da", "sentence": "Me da dos más, por favor."}
     r = ai_client.post("/api/tutor/explain", json=body, headers=h)
     assert r.status_code == 200
     assert r.json()["result"]["lemma"] == "dar"
