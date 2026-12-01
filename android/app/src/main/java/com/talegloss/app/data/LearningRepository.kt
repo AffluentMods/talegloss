@@ -12,7 +12,12 @@ import com.talegloss.app.data.api.TranslateRequestDto
 import com.talegloss.app.data.api.TranslateResponseDto
 import com.talegloss.app.data.api.VocabInDto
 import com.talegloss.app.data.api.VocabOutDto
+import com.talegloss.app.data.api.AssessmentDto
+import java.io.File
 import javax.inject.Inject
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Singleton
 
 @Singleton
@@ -51,4 +56,12 @@ class LearningRepository @Inject constructor(private val account: AccountReposit
     suspend fun progress(language: String? = null) = account.request { learningProgress(language) }
     suspend fun recordActivity(wordsRead: Int, secondsListened: Int) =
         runCatching { account.request { recordActivity(com.talegloss.app.data.api.ActivityInDto(wordsRead, secondsListened)) } }
+
+    suspend fun assess(file: File, text: String, language: String?): AssessmentDto {
+        val audio = MultipartBody.Part.createFormData("file", "practice.m4a", file.readBytes().toRequestBody("audio/mp4".toMediaType()))
+        val plain = "text/plain".toMediaType()
+        return account.request { assess(audio, text.toRequestBody(plain), language?.toRequestBody(plain)) }
+    }
+
+    suspend fun assessment(id: String): AssessmentDto = account.request { assessment(id) }
 }

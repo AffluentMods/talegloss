@@ -95,7 +95,7 @@ private fun palette(theme: ReaderTheme): Palette {
 }
 
 @Composable
-fun ReaderScreen(onBack: () -> Unit, vm: ReaderViewModel = hiltViewModel()) {
+fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _, _ -> }, vm: ReaderViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val ps by vm.playerState.collectAsStateWithLifecycle()
@@ -243,6 +243,7 @@ fun ReaderScreen(onBack: () -> Unit, vm: ReaderViewModel = hiltViewModel()) {
             s.panel?.let { panel ->
                 PanelCard(
                     panel = panel,
+                    onPractice = { onPractice(panel.sentence.text, s.book?.language ?: "es-MX") },
                     saved = (panel as? Panel.Word)?.word?.lowercase() in s.savedWords,
                     bookmarked = panel.sentence.id in s.bookmarked,
                     vm = vm,
@@ -255,7 +256,7 @@ fun ReaderScreen(onBack: () -> Unit, vm: ReaderViewModel = hiltViewModel()) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PanelCard(panel: Panel, saved: Boolean, bookmarked: Boolean, vm: ReaderViewModel) {
+private fun PanelCard(panel: Panel, saved: Boolean, bookmarked: Boolean, vm: ReaderViewModel, onPractice: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(8.dp).navigationBarsPadding(),
         shape = RoundedCornerShape(20.dp),
@@ -310,6 +311,7 @@ private fun PanelCard(panel: Panel, saved: Boolean, bookmarked: Boolean, vm: Rea
                 if (vm.state.value.chapter?.audio?.available == true) {
                     AssistChip(onClick = { vm.closePanel(); vm.playFrom(panel.sentence.id) }, label = { Text("Play from here") })
                 }
+                AssistChip(onClick = onPractice, label = { Text("Practice saying it") })
                 AssistChip(
                     onClick = { vm.bookmark(panel.sentence) },
                     enabled = !bookmarked,

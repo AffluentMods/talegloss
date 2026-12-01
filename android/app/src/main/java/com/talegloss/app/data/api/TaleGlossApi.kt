@@ -170,6 +170,17 @@ interface TaleGlossApi {
 
     @POST("api/activity")
     suspend fun recordActivity(@Body body: ActivityInDto)
+
+    @Multipart
+    @POST("api/speech/assess")
+    suspend fun assess(
+        @Part file: okhttp3.MultipartBody.Part,
+        @Part("text") text: okhttp3.RequestBody,
+        @Part("language") language: okhttp3.RequestBody?,
+    ): AssessmentDto
+
+    @GET("api/speech/assess/{id}")
+    suspend fun assessment(@Path("id") id: String): AssessmentDto
 }
 
 /** Separate interface so the token authenticator can refresh without recursing through itself. */
