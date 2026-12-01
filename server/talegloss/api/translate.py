@@ -7,7 +7,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from talegloss.ai.models import ModelRole
-from talegloss.ai.prompts import explain_system, translate_system
+from talegloss.ai.prompts import PROMPT_VERSION, explain_system, translate_system
 from talegloss.ai.schemas import TranslationResult, WordExplanation
 from talegloss.api.deps import cache_key, claude, learner, require_budget
 from talegloss.auth import current_user, get_session
@@ -57,7 +57,9 @@ async def translate(
     session: AsyncSession = Depends(get_session),
 ) -> TranslateResponse:
     ctx = await learner(session, user, body.language)
-    key = cache_key("translate", ctx.language.code, ctx.level, body.text, body.context)
+    key = cache_key(
+        "translate", PROMPT_VERSION, ctx.language.code, ctx.level, body.text, body.context
+    )
     row = await _cached(session, user, key)
     if row is not None:
         row.in_history = True
@@ -115,7 +117,9 @@ async def explain(
     session: AsyncSession = Depends(get_session),
 ) -> ExplainResponse:
     ctx = await learner(session, user, body.language)
-    key = cache_key("explain", ctx.language.code, ctx.level, body.selection, body.sentence)
+    key = cache_key(
+        "explain", PROMPT_VERSION, ctx.language.code, ctx.level, body.selection, body.sentence
+    )
     row = await _cached(session, user, key)
     if row is not None:
         return ExplainResponse(cached=True, result=WordExplanation.model_validate(row.result))

@@ -1,5 +1,8 @@
 """System prompts. Kept byte-stable per language so they cache across requests."""
 
+# Bump when prompts change meaningfully, so cached answers from the old prompts are regenerated.
+PROMPT_VERSION = "2"
+
 from talegloss.languages import Language
 
 _BASE = (
@@ -16,10 +19,14 @@ TRANSLATE = (
     "- If it is in {name} or any variety of that language, translate it into natural English.\n"
     "- If it is in English, translate it into natural {name} as people speak it in {region}.\n"
     "- natural_translation is what a native speaker would really say, not a calque.\n"
-    "- literal_translation keeps the original structure so the learner can see how it works.\n"
+    "- literal_translation is word for word, keeping each word's basic meaning and the original word "
+    'order even when the English is awkward ("Está bien guapo" -> "He is well handsome"). It must '
+    "differ from natural_translation whenever the structure differs.\n"
     "- Find every multi-word expression, idiom or slang phrase and explain it as a unit.\n"
     "- vocabulary and examples are always on the {name} side, whichever direction you translated.\n"
     "- If context is given, translate the text as it is meant in that context.\n"
+    "- regional_notes only when they change what a learner of this variety should say or understand; "
+    "no trivia about dialects the learner isn't studying.\n"
 )
 
 EXPLAIN = (
@@ -27,6 +34,9 @@ EXPLAIN = (
     "used in this sentence. If it belongs to a larger expression or construction (for example a "
     "verb with its clitic, a separable verb, or an idiom), explain the whole expression in "
     "`expression` and keep the word-level fields about the selection itself.\n"
+    "Keep grammar notes about the form used in this sentence. Don't generalise about other tenses or "
+    "moods unless you are certain (for example, a verb regular in the present may be irregular in the "
+    "preterite or subjunctive).\n"
 )
 
 QUICK = (
