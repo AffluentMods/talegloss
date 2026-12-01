@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 from pathlib import Path
 
 import pytest
@@ -58,3 +58,113 @@ def owner(client) -> dict:
 
 def bearer(tokens: dict) -> dict:
     return {"Authorization": f"Bearer {tokens['access_token']}"}
+
+
+# ---------- fake Claude for route tests ----------
+
+from types import SimpleNamespace  # noqa: E402
+
+from talegloss.ai.schemas import (  # noqa: E402
+    Correction,
+    TranslationResult,
+    TutorReply,
+    VocabItem,
+    WordExplanation,
+)
+
+CANNED = {
+    TranslationResult: TranslationResult(
+        detected_language="es-MX",
+        natural_translation="He's really handsome.",
+        literal_translation="He is well handsome.",
+        explanation="Bien works as an informal intensifier.",
+        formality="casual",
+        tone="admiring",
+        naturalness="natural",
+        naturalness_note="",
+        vocabulary=[
+            VocabItem(
+                text="guapo",
+                lemma="guapo",
+                part_of_speech="adjective",
+                meaning="handsome",
+                notes="",
+            )
+        ],
+        expressions=[],
+        alternatives=[],
+        examples=[],
+        regional_notes=[],
+        confidence="high",
+    ),
+    WordExplanation: WordExplanation(
+        selection="da",
+        lemma="dar",
+        part_of_speech="verb",
+        meaning_in_context="give (me)",
+        other_meanings=[],
+        grammar="3rd person singular present, usted",
+        gender="",
+        plural="",
+        expression=None,
+        sentence_translation="Can I get two more?",
+        formality="neutral",
+        pronunciation="DA",
+        examples=[],
+        confidence="high",
+    ),
+    TutorReply: TutorReply(
+        reply="¡Qué padre! ¿Y tú qué haces el fin de semana?",
+        corrections=[
+            Correction(
+                original="yo es",
+                corrected="yo soy",
+                explanation="ser: yo soy",
+                importance="important",
+            )
+        ],
+        new_vocabulary=[],
+        suggested_title="Weekend plans",
+    ),
+}
+
+
+class FakeClaudeClient:
+    def __init__(self):
+        self.calls: list[dict] = []
+
+        async def parse(**kwargs):
+            self.calls.append(kwargs)
+            return SimpleNamespace(
+                stop_reason="end_turn",
+                parsed_output=CANNED[kwargs["output_format"]],
+                model=kwargs["model"],
+                stop_details=None,
+                usage=SimpleNamespace(
+                    input_tokens=1500,
+                    output_tokens=500,
+                    cache_read_input_tokens=0,
+                    cache_creation_input_tokens=0,
+                ),
+            )
+
+        self.messages = SimpleNamespace(parse=parse)
+        self.beta = SimpleNamespace(messages=SimpleNamespace(parse=parse))
+
+
+@pytest.fixture
+def fake_claude() -> FakeClaudeClient:
+    return FakeClaudeClient()
+
+
+@pytest.fixture
+def ai_client(settings, fake_claude):
+    with TestClient(create_app(settings, claude_client=fake_claude)) as c:
+        yield c
+
+
+@pytest.fixture
+def ai_owner(ai_client) -> dict:
+    r = ai_client.post("/api/auth/setup", json=OWNER)
+    assert r.status_code == 201, r.text
+    return r.json()

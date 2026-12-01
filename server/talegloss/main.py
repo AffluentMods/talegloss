@@ -16,7 +16,7 @@ from talegloss.ai.claude import (
     ClaudeUnavailable,
 )
 from talegloss.ai.models import ModelRegistry
-from talegloss.api import auth, health, me
+from talegloss.api import auth, health, me, translate, tutor, vocabulary
 from talegloss.auth import LoginLimiter, TokenService, load_jwt_secret
 from talegloss.config import Settings, get_settings
 from talegloss.db.session import make_engine, make_sessionmaker, ping
@@ -58,6 +58,9 @@ def create_app(
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(me.router)
+    app.include_router(translate.router)
+    app.include_router(tutor.router)
+    app.include_router(vocabulary.router)
     return app
 
 
