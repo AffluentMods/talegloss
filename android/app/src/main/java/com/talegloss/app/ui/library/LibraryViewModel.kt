@@ -52,7 +52,7 @@ class LibraryViewModel @Inject constructor(
         try {
             val books = repo.books()
             _state.update { it.copy(books = books, error = null) }
-            if (books.any { it.status == "processing" }) startPolling()
+            if (books.any { it.status == "processing" || it.generation.active }) startPolling()
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message) }
         } finally {
@@ -67,7 +67,7 @@ class LibraryViewModel @Inject constructor(
                 delay(3000)
                 val books = runCatching { repo.books() }.getOrNull() ?: continue
                 _state.update { it.copy(books = books) }
-                if (books.none { it.status == "processing" }) break
+                if (books.none { it.status == "processing" || it.generation.active }) break
             }
         }
     }
@@ -162,6 +162,9 @@ class LibraryViewModel @Inject constructor(
             _state.update { it.copy(adding = it.adding - item.id) }
         }
     }
+
+    /** Called when returning from the create screen, so the new book shows up and is followed. */
+    fun followNewBook() = refresh()
 
     fun dismissMessage() = _state.update { it.copy(message = null) }
 

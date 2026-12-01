@@ -129,6 +129,12 @@ interface TaleGlossApi {
 
     @POST("api/discover/{id}/add")
     suspend fun addFromCatalog(@Path("id") id: String): ImportResponseDto
+
+    @POST("api/books/generate")
+    suspend fun generate(@Body body: GenerateRequestDto): ImportResponseDto
+
+    @POST("api/books/{id}/resume")
+    suspend fun resume(@Path("id") id: String): JobRefDto
 }
 
 /** Separate interface so the token authenticator can refresh without recursing through itself. */
