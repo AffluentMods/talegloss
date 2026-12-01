@@ -260,7 +260,7 @@ CSV = (
 def test_parse_catalog_keeps_spanish_and_german_text_only():
     entries = parse_catalog(CSV)
     assert sorted(e.id for e in entries) == ["gutenberg:2000", "gutenberg:7"]
-    assert {e.language for e in entries} == {"es-MX", "de-DE"}
+    assert {e.language for e in entries} == {"es", "de"}
 
 
 def test_catalog_refresh_search_and_add(client, owner, settings):

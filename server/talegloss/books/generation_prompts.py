@@ -39,7 +39,8 @@ def _level_rules(lang: Language, level: str) -> str:
     )
     return (
         f"Level {level} rules (enforced by measurement afterwards):\n"
-        f"- Average sentence length at most about {g.max_avg_sentence_words} words.\n"
+        f"- Average sentence length at most about {g.max_avg_sentence_words} "
+        f"{'characters' if lang.unspaced else 'words'}.\n"
         f"- Tenses and structures: {', '.join(g.tenses)}.\n"
         f"- About {g.new_words_per_1000} words per 1000 outside the most common vocabulary.\n"
         f"- Illustrations: {pics}.\n"
@@ -147,8 +148,15 @@ def gloss_system(lang: Language) -> str:
         f"You annotate {lang.name} sentences for English-speaking learners. For each sentence give a "
         "natural English translation, a gloss for every word (lemma, part of speech, meaning in this "
         "sentence) and the multi-word expressions it contains. Keep sentence ids unchanged and return "
-        "every sentence you were given, in order.\n\n"
-        f"Language: {lang.tutor_guidance}"
+        "every sentence you were given, in order.\n"
+        + (
+            "This language is written without spaces: split each sentence into words yourself, and "
+            "give each word's text exactly as it appears so it can be found in the sentence.\n"
+            if lang.unspaced
+            else ""
+        )
+        + (f"Give each word's reading: {lang.reading}.\n" if lang.reading else "")
+        + f"\nLanguage: {lang.tutor_guidance}"
     )
 
 

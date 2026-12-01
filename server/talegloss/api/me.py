@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from talegloss.auth import current_user, get_session
 from talegloss.db.models import AiUsage, LanguageProfile, User, UserPreferences
 from talegloss.languages import CEFR_LEVELS, LANGUAGES
+from talegloss.voices import NARRATORS
 
 router = APIRouter(prefix="/api", tags=["me"])
 
@@ -18,6 +19,9 @@ class LanguageInfo(BaseModel):
     name: str
     native_name: str
     levels: list[str]
+    script: str
+    has_narration: bool
+    reading: str
 
 
 class Profile(BaseModel):
@@ -91,7 +95,13 @@ async def _me(session: AsyncSession, user: User) -> Me:
 async def languages() -> list[LanguageInfo]:
     return [
         LanguageInfo(
-            code=lang.code, name=lang.name, native_name=lang.native_name, levels=list(CEFR_LEVELS)
+            code=lang.code,
+            name=lang.name,
+            native_name=lang.native_name,
+            levels=list(CEFR_LEVELS),
+            script=lang.script,
+            has_narration=lang.code in NARRATORS,
+            reading=lang.reading,
         )
         for lang in LANGUAGES.values()
     ]

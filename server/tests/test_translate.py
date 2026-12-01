@@ -90,7 +90,7 @@ def test_translate_validates_input(ai_client, ai_owner):
     assert ai_client.post("/api/translate", json={"text": "x" * 2001}, headers=h).status_code == 422
     assert (
         ai_client.post(
-            "/api/translate", json={"text": "hi", "language": "fr-FR"}, headers=h
+            "/api/translate", json={"text": "hi", "language": "xx-XX"}, headers=h
         ).status_code
         == 404
     )

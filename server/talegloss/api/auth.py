@@ -26,6 +26,8 @@ class SetupRequest(BaseModel):
     password: str = Field(min_length=12, max_length=256)
     display_name: str = Field(min_length=1, max_length=100)
     device_name: str = Field(default="", max_length=100)
+    # Languages to learn, first one current. More can be added later from the app.
+    languages: list[str] = Field(default=["es-MX", "de-DE"], min_length=1, max_length=20)
 
 
 class LoginRequest(BaseModel):
@@ -73,6 +75,10 @@ async def setup(
     """Create the owner account. Only works while no account exists."""
     if await _user_count(session) > 0:
         raise HTTPException(status.HTTP_409_CONFLICT, "Setup is already done")
+    unknown = [c for c in body.languages if c not in LANGUAGES]
+    if unknown:
+        raise HTTPException(422, f"Unsupported language {unknown[0]}")
+    chosen = list(dict.fromkeys(body.languages))
     user = User(
         username=body.username,
         password_hash=hash_password(body.password),
@@ -80,9 +86,9 @@ async def setup(
     )
     session.add(user)
     await session.flush()
-    for code in LANGUAGES:
+    for code in chosen:
         session.add(LanguageProfile(user_id=user.id, language=code))
-    session.add(UserPreferences(user_id=user.id, current_language=next(iter(LANGUAGES))))
+    session.add(UserPreferences(user_id=user.id, current_language=chosen[0]))
     pair = await request.app.state.tokens.issue(session, user.id, body.device_name)
     await session.commit()
     return Tokens.of(pair)

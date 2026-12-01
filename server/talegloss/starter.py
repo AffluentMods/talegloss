@@ -10,6 +10,7 @@ appear in the library as they finish and respect the monthly budget.
 
 import argparse
 import asyncio
+import sys
 
 from sqlalchemy import select
 
@@ -147,4 +148,5 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     asyncio.run(main())

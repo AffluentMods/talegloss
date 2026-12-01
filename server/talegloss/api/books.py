@@ -27,9 +27,10 @@ from talegloss.db.models import (
     ReadingProgress,
     StoryBible,
     User,
+    UserPreferences,
 )
 from talegloss.jobs.queue import enqueue
-from talegloss.languages import LANGUAGES
+from talegloss.languages import LANGUAGES, for_base
 
 router = APIRouter(prefix="/api", tags=["books"])
 
@@ -657,13 +658,20 @@ async def discover(
             select(Book.source_url).where(Book.user_id == user.id, Book.kind == "catalog")
         )
     )
+    prefs = await session.get(UserPreferences, user.id)
+    prefer = language or (prefs.current_language if prefs else None)
+
+    def variant(code: str) -> str:
+        lang = for_base(code.split("-")[0], prefer)
+        return lang.code if lang else code
+
     return CatalogPage(
         items=[
             CatalogItem(
                 id=e.id,
                 title=e.title,
                 authors=e.authors,
-                language=e.language,
+                language=variant(e.language),
                 subjects=e.subjects[:300],
                 in_library=catalog.BOOK_PAGE.format(id=e.source_id) in have,
             )
@@ -692,12 +700,14 @@ async def add_from_catalog(
     entry = await session.get(CatalogEntry, entry_id)
     if entry is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not in the catalog")
+    prefs = await session.get(UserPreferences, user.id)
+    variant = for_base(entry.language.split("-")[0], prefs.current_language if prefs else None)
     book = Book(
         user_id=user.id,
         kind="catalog",
         title=entry.title[:300],
         author=entry.authors[:300],
-        language=entry.language,
+        language=variant.code if variant else entry.language,
         status="processing",
         source_url=catalog.BOOK_PAGE.format(id=entry.source_id),
         license=catalog.LICENSE,

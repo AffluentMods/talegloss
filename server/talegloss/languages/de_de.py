@@ -6,6 +6,10 @@ GERMAN = Language(
     native_name="Deutsch (Deutschland)",
     region="Germany",
     tts_locale="de-DE",
+    speech_name="German",
+    espeak="de",
+    whisper="de",
+    catalog="de",
     tutor_guidance=(
         "The learner studies Standard German (Hochdeutsch) as used in Germany. Use idiomatic, "
         "natural German, not word-for-word translations of English. When explaining, cover gender "

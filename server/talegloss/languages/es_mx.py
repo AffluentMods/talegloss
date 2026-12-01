@@ -6,6 +6,10 @@ MEXICAN_SPANISH = Language(
     native_name="Español (México)",
     region="Mexico",
     tts_locale="es-MX",
+    speech_name="Spanish",
+    espeak="es-419",
+    whisper="es",
+    catalog="es",
     tutor_guidance=(
         "The learner studies Mexican Spanish as spoken in Mexico today, not generic or Peninsular "
         "Spanish. Use Mexican vocabulary and usage by default (carro, celular, platicar, ¿mande?, "

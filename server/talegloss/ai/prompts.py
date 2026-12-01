@@ -3,7 +3,7 @@
 from talegloss.languages import Language
 
 # Bump when prompts change meaningfully, so cached answers from the old prompts are regenerated.
-PROMPT_VERSION = "2"
+PROMPT_VERSION = "3"
 
 _BASE = (
     "You are the language tutor inside TaleGloss, a reading and language-learning app. "
@@ -11,7 +11,7 @@ _BASE = (
     "Their current level is given with each request; pitch explanations to it. "
     "Explanations are always in English. Be accurate before anything else: never invent "
     "meanings, usages or regional facts. When you are unsure, say so and lower confidence.\n\n"
-    "Language guidance:\n{guidance}\n"
+    "Language guidance:\n{guidance}\n{reading}"
 )
 
 TRANSLATE = (
@@ -68,7 +68,16 @@ SCENARIOS = {
 
 
 def _base(lang: Language) -> str:
-    return _BASE.format(name=lang.name, region=lang.region, guidance=lang.tutor_guidance)
+    return _BASE.format(
+        name=lang.name, region=lang.region, guidance=lang.tutor_guidance, reading=reading_rule(lang)
+    )
+
+
+def reading_rule(lang: Language) -> str:
+    """How pronunciation and reading fields are written for this language."""
+    if not lang.reading:
+        return ""
+    return f"Pronunciation and reading fields give {lang.reading}.\n"
 
 
 def translate_system(lang: Language) -> str:

@@ -44,14 +44,20 @@ def default_narrator(language: str) -> str:
     return next(iter(NARRATORS.get(language, NARRATORS["es-MX"])))
 
 
+def accent(language: str) -> str:
+    lang = get_language(language)
+    if lang is None:
+        return "natural accent"
+    return f"natural {lang.name} accent as spoken in {lang.region}"
+
+
 def character_instruct(plan: BookPlan, name: str, language: str) -> str:
     c = next((c for c in plan.characters if c.name == name), None)
     if c is None:
         return ""
-    accent = "natural Mexican Spanish accent" if language == "es-MX" else "standard German"
     return (
         f"Voice of {c.name}, {c.age} years old, {c.role}. Personality: {c.personality}. "
-        f"Speech: {c.speech_style}. {accent}. Natural, expressive, not exaggerated."
+        f"Speech: {c.speech_style}. {accent(language)}. Natural, expressive, not exaggerated."
     )
 
 

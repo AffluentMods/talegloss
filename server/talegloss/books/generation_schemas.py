@@ -128,6 +128,10 @@ class WordGloss(BaseModel):
     lemma: str
     pos: str
     meaning: str = Field(description="English meaning in this sentence")
+    reading: str = Field(
+        default="",
+        description="How the word is read when the language guidance asks for readings; else empty",
+    )
 
 
 class ExpressionGloss(BaseModel):
