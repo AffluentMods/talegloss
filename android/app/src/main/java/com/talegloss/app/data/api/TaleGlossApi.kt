@@ -141,6 +141,35 @@ interface TaleGlossApi {
 
     @POST("api/books/{id}/narrate")
     suspend fun narrate(@Path("id") id: String, @Body body: NarrateRequestDto)
+
+    @GET("api/review")
+    suspend fun reviewQueue(@Query("language") language: String? = null, @Query("limit") limit: Int = 30): ReviewQueueDto
+
+    @POST("api/review/{id}")
+    suspend fun rate(@Path("id") id: String, @Body body: RatingInDto): RatingOutDto
+
+    @GET("api/course")
+    suspend fun course(@Query("language") language: String? = null, @Query("level") level: String? = null): CourseDto
+
+    @GET("api/lessons/{language}/{level}/{unit}/{index}")
+    suspend fun lesson(
+        @Path("language") language: String,
+        @Path("level") level: String,
+        @Path("unit") unit: Int,
+        @Path("index") index: Int,
+    ): LessonDto
+
+    @POST("api/lessons/{id}/check")
+    suspend fun checkAnswer(@Path("id") id: String, @Body body: CheckInDto): AnswerCheckDto
+
+    @POST("api/lessons/{id}/complete")
+    suspend fun completeLesson(@Path("id") id: String, @Body body: CompleteInDto): CompleteOutDto
+
+    @GET("api/progress")
+    suspend fun learningProgress(@Query("language") language: String? = null): LearningProgressDto
+
+    @POST("api/activity")
+    suspend fun recordActivity(@Body body: ActivityInDto)
 }
 
 /** Separate interface so the token authenticator can refresh without recursing through itself. */

@@ -39,4 +39,16 @@ class LearningRepository @Inject constructor(private val account: AccountReposit
     suspend fun vocabulary(language: String? = null): List<VocabOutDto> = account.request { vocabulary(language) }
     suspend fun saveVocabulary(item: VocabInDto): VocabOutDto = account.request { saveVocabulary(item) }
     suspend fun deleteVocabulary(id: String) = account.request { deleteVocabulary(id) }
+
+    suspend fun reviewQueue(language: String? = null) = account.request { reviewQueue(language) }
+    suspend fun rate(id: String, rating: Int) = account.request { rate(id, com.talegloss.app.data.api.RatingInDto(rating)) }
+    suspend fun course(language: String? = null) = account.request { course(language) }
+    suspend fun lesson(language: String, level: String, unit: Int, index: Int) = account.request { lesson(language, level, unit, index) }
+    suspend fun checkAnswer(lessonId: String, exercise: Int, answer: String) =
+        account.request { checkAnswer(lessonId, com.talegloss.app.data.api.CheckInDto(exercise, answer)) }
+    suspend fun completeLesson(lessonId: String, correct: Int, total: Int) =
+        account.request { completeLesson(lessonId, com.talegloss.app.data.api.CompleteInDto(correct, total)) }
+    suspend fun progress(language: String? = null) = account.request { learningProgress(language) }
+    suspend fun recordActivity(wordsRead: Int, secondsListened: Int) =
+        runCatching { account.request { recordActivity(com.talegloss.app.data.api.ActivityInDto(wordsRead, secondsListened)) } }
 }

@@ -1,6 +1,8 @@
 package com.talegloss.app.ui.learn
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -58,14 +60,22 @@ val CORRECTION_MODES = listOf(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun LearnScreen(onOpenChat: (String) -> Unit, vm: LearnViewModel = hiltViewModel()) {
+fun LearnScreen(
+    onOpenChat: (String) -> Unit,
+    onReview: () -> Unit,
+    onLesson: (String, String, Int, Int) -> Unit,
+    vm: LearnViewModel = hiltViewModel(),
+) {
     val s by vm.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var scenario by remember { mutableStateOf("free") }
     var mode by remember { mutableStateOf("important") }
     var showAllWords by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) { vm.refresh() }
+    LaunchedEffect(Unit) {
+        vm.refresh()
+        vm.loadCourse()
+    }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -74,6 +84,10 @@ fun LearnScreen(onOpenChat: (String) -> Unit, vm: LearnViewModel = hiltViewModel
         Text("Learn", style = MaterialTheme.typography.headlineMedium)
         if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         s.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+
+        s.progress?.let { p -> ProgressCard(p, onReview) }
+
+        CourseSection(s, onLesson)
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -146,6 +160,89 @@ fun LearnScreen(onOpenChat: (String) -> Unit, vm: LearnViewModel = hiltViewModel
         }
         if (s.words.size > 15) {
             TextButton(onClick = { showAllWords = !showAllWords }) { Text(if (showAllWords) "Show fewer" else "Show all") }
+        }
+    }
+}
+
+
+@Composable
+fun ProgressCard(p: com.talegloss.app.data.api.LearningProgressDto, onReview: () -> Unit) {
+    androidx.compose.material3.ElevatedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("🔥 ${p.streakDays}-day streak", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        "${p.todayXp} / ${p.dailyGoal} XP today · ${p.wordsKnown} words known · ${p.lessonsCompleted} lessons",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            LinearProgressIndicator(progress = { (p.todayXp.toFloat() / p.dailyGoal.coerceAtLeast(1)).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
+                val max = (p.last7Days.maxOfOrNull { it.xp } ?: 1).coerceAtLeast(1)
+                p.last7Days.forEach { d ->
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.padding(horizontal = 4.dp)
+                                .height((8 + 40 * d.xp / max).dp)
+                                .fillMaxWidth()
+                                .background(if (d.xp > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant),
+                        )
+                        Text(d.day.takeLast(2), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            Button(onClick = onReview, modifier = Modifier.fillMaxWidth()) {
+                Text(if (p.reviewsDue > 0) "Review ${p.reviewsDue} words" else "Review words")
+            }
+        }
+    }
+}
+
+@Composable
+private fun CourseSection(s: LearnState, onLesson: (String, String, Int, Int) -> Unit) {
+    val course = s.course
+    SectionLabel(course?.let { "Course · ${it.language} · level ${it.level}" } ?: "Course")
+    if (course == null) {
+        if (s.courseLoading) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text("Preparing your course…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
+    course.nextLesson?.let { n ->
+        val unit = course.units.getOrNull(n.unitIndex)
+        androidx.compose.material3.ElevatedCard(
+            onClick = { onLesson(course.language, course.level, n.unitIndex, n.lessonIndex) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Next: ${n.title}", style = MaterialTheme.typography.titleLarge)
+                Text("Unit ${n.unitIndex + 1} · ${unit?.title ?: ""} · ${n.focus}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+    var expanded by remember { mutableStateOf<Int?>(course.nextLesson?.unitIndex) }
+    course.units.forEach { u ->
+        val done = u.lessons.count { it.completed }
+        Row(
+            Modifier.fillMaxWidth().clickable { expanded = if (expanded == u.index) null else u.index }.padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("${u.index + 1}. ${u.title}", style = MaterialTheme.typography.bodyLarge)
+                Text("${u.grammar} · $done/${u.lessons.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (done == u.lessons.size) Text("✓", color = MaterialTheme.colorScheme.secondary)
+        }
+        if (expanded == u.index) {
+            u.lessons.forEach { l ->
+                TextButton(onClick = { onLesson(course.language, course.level, u.index, l.lessonIndex) }, modifier = Modifier.padding(start = 16.dp)) {
+                    Text((if (l.completed) "✓ " else "○ ") + l.title)
+                }
+            }
         }
     }
 }

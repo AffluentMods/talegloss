@@ -28,6 +28,10 @@ object ApiFactory {
             .readTimeout(180, TimeUnit.SECONDS) // book generation and tutoring can be slow
             .writeTimeout(120, TimeUnit.SECONDS) // book uploads
             .addInterceptor(AuthInterceptor(tokens))
+            .addInterceptor { chain ->
+                // Streaks and the daily goal follow the phone's local day.
+                chain.proceed(chain.request().newBuilder().header("X-Timezone", java.util.TimeZone.getDefault().id).build())
+            }
             .authenticator(TokenAuthenticator(tokens, refreshApi))
             .build()
 

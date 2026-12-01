@@ -25,6 +25,8 @@ import com.talegloss.app.ui.auth.AuthScreen
 import androidx.compose.runtime.LaunchedEffect
 import com.talegloss.app.ui.home.HomeScreen
 import com.talegloss.app.ui.learn.LearnScreen
+import com.talegloss.app.ui.learn.LessonScreen
+import com.talegloss.app.ui.learn.ReviewScreen
 import com.talegloss.app.ui.learn.TutorChatScreen
 import com.talegloss.app.ui.translate.TranslateScreen
 import com.talegloss.app.ui.library.BookScreen
@@ -77,7 +79,19 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel()) {
         },
     ) { padding ->
         NavHost(nav, startDestination = HomeRoute, modifier = Modifier.padding(padding)) {
-            composable<HomeRoute> { HomeScreen(onTranslate = { nav.navigate(TranslateRoute) }) }
+            composable<HomeRoute> {
+                HomeScreen(
+                    onTranslate = { nav.navigate(TranslateRoute) },
+                    onOpenBook = { id, ch -> nav.navigate(ReaderRoute(id, ch)) },
+                    onReview = { nav.navigate(ReviewRoute) },
+                    onLibrary = {
+                        nav.navigate(LibraryRoute) {
+                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
             composable<LibraryRoute> {
                 LibraryScreen(onOpenBook = { nav.navigate(BookRoute(it)) }, onCreate = { nav.navigate(CreateBookRoute) })
             }
@@ -94,7 +108,15 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel()) {
             }
             composable<ReaderRoute> { ReaderScreen(onBack = { nav.popBackStack() }) }
             composable<TranslateRoute> { TranslateScreen() }
-            composable<LearnRoute> { LearnScreen(onOpenChat = { nav.navigate(TutorChatRoute(it)) }) }
+            composable<LearnRoute> {
+                LearnScreen(
+                    onOpenChat = { nav.navigate(TutorChatRoute(it)) },
+                    onReview = { nav.navigate(ReviewRoute) },
+                    onLesson = { lang, level, unit, index -> nav.navigate(LessonRoute(lang, level, unit, index)) },
+                )
+            }
+            composable<ReviewRoute> { ReviewScreen(onBack = { nav.popBackStack() }) }
+            composable<LessonRoute> { LessonScreen(onClose = { nav.popBackStack() }) }
             composable<TutorChatRoute> { TutorChatScreen(onBack = { nav.popBackStack() }) }
             composable<ProfileRoute> { ProfileScreen() }
         }
