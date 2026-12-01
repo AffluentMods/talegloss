@@ -79,14 +79,20 @@ async def _me(session: AsyncSession, user: User) -> Me:
         .where(LanguageProfile.user_id == user.id)
         .order_by(LanguageProfile.language)
     )
+    profiles = list(rows)
+    # Same fallback as the learner context: the first active language when none is chosen.
+    current = prefs.current_language or next(
+        (p.language for p in profiles if p.active and p.language in LANGUAGES), None
+    )
     return Me(
         username=user.username,
         display_name=user.display_name,
         native_language=user.native_language,
-        current_language=prefs.current_language,
+        current_language=current,
         monthly_budget_usd=prefs.monthly_budget_usd,
         languages=[
-            Profile(language=p.language, cefr_level=p.cefr_level, active=p.active) for p in rows
+            Profile(language=p.language, cefr_level=p.cefr_level, active=p.active)
+            for p in profiles
         ],
     )
 
