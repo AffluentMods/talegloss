@@ -65,6 +65,11 @@ def test_journal_entry_check_tags_and_cards(ai_client, ai_owner, fake_claude):
     assert checked["title"] == "A day at the beach"
     assert checked["tags"] == ["travel", "past tense"]
     assert set(checked["cards_added"]) == {"fui", "la playa"}
+    # Cards made from the journal show up in the word list and the review queue.
+    words = ai_client.get("/api/vocabulary", headers=h)
+    assert words.status_code == 200, words.text
+    assert {w["source_type"] for w in words.json()} == {"journal"}
+    assert ai_client.get("/api/review", headers=h).status_code == 200
     assert ("fact", "has a sister") in {
         (m["kind"], m["text"]) for m in ai_client.get("/api/memory", headers=h).json()
     }
