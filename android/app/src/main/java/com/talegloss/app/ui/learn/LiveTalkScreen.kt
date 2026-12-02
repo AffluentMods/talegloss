@@ -232,6 +232,16 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
 
         // The orb, and what it will do if tapped.
         Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            // The mascot acts out the conversation, once its artwork exists.
+            val pose = when (s.phase) {
+                TalkPhase.Listening -> "mascot_listen"
+                TalkPhase.Speaking -> "mascot_talk"
+                TalkPhase.Thinking, TalkPhase.Starting -> "mascot_think"
+                TalkPhase.Ready -> "mascot_wave"
+            }
+            AnimatedContent(pose, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "pose") { p ->
+                com.talegloss.app.ui.components.Art(p, Modifier.size(150.dp))
+            }
             Orb(s.phase, level, onTap = ::tap)
             AnimatedContent(
                 targetState = s.notice ?: phaseText(s.phase, s.handsFree),

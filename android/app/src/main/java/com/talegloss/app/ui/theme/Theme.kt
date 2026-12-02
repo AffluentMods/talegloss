@@ -19,33 +19,33 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 internal val TaleGlossShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
     medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(30.dp),
 )
 
-private fun lightScheme(accent: Color) = lightColorScheme(
-    primary = accent,
-    onPrimary = Color.White,
-    primaryContainer = mix(Color.White, accent, 0.13f),
-    onPrimaryContainer = mix(accent, Color.Black, 0.35f),
+private fun lightScheme(c: Candy) = lightColorScheme(
+    primary = c.accent,
+    onPrimary = c.onAccent,
+    primaryContainer = c.accentTint,
+    onPrimaryContainer = mix(c.accentEdge, Color.Black, 0.15f),
     secondary = Neutral.InkSoft,
     onSecondary = Color.White,
-    secondaryContainer = mix(Neutral.Container, accent, 0.10f),
+    secondaryContainer = c.accentTint,
     onSecondaryContainer = Neutral.Ink,
-    tertiary = WordState.KnownLight,
+    tertiary = c.correct,
     onTertiary = Color.White,
-    tertiaryContainer = mix(Color.White, WordState.KnownLight, 0.14f),
-    onTertiaryContainer = mix(WordState.KnownLight, Color.Black, 0.35f),
+    tertiaryContainer = c.correctTint,
+    onTertiaryContainer = c.onCorrectTint,
     background = Neutral.Ground,
     onBackground = Neutral.Ink,
     surface = Neutral.Ground,
     onSurface = Neutral.Ink,
     surfaceVariant = Neutral.Container,
     onSurfaceVariant = Neutral.InkSoft,
-    surfaceTint = accent,
+    surfaceTint = c.accent,
     surfaceBright = Neutral.Surface,
     surfaceDim = Neutral.ContainerHigh,
     surfaceContainerLowest = Neutral.ContainerLowest,
@@ -54,37 +54,37 @@ private fun lightScheme(accent: Color) = lightColorScheme(
     surfaceContainerHigh = Neutral.ContainerHigh,
     surfaceContainerHighest = Neutral.ContainerHighest,
     outline = Neutral.Outline,
-    outlineVariant = Neutral.OutlineSoft,
+    outlineVariant = Neutral.Line,
     inverseSurface = Neutral.Ink,
-    inverseOnSurface = Neutral.Ground,
-    inversePrimary = mix(Color.White, accent, 0.55f),
-    error = ErrorLight,
+    inverseOnSurface = Color.White,
+    inversePrimary = mix(Color.White, c.accent, 0.45f),
+    error = c.wrong,
     onError = Color.White,
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF410002),
+    errorContainer = c.wrongTint,
+    onErrorContainer = c.onWrongTint,
     scrim = Color.Black,
 )
 
-private fun darkScheme(accent: Color) = darkColorScheme(
-    primary = accent,
-    onPrimary = mix(accent, Color.Black, 0.78f),
-    primaryContainer = mix(Neutral.NightSurface, accent, 0.22f),
-    onPrimaryContainer = mix(accent, Color.White, 0.55f),
+private fun darkScheme(c: Candy) = darkColorScheme(
+    primary = c.accent,
+    onPrimary = c.onAccent,
+    primaryContainer = c.accentTint,
+    onPrimaryContainer = mix(c.accent, Color.White, 0.35f),
     secondary = Neutral.MoonSoft,
     onSecondary = Neutral.NightGround,
-    secondaryContainer = mix(Neutral.NightContainerHigh, accent, 0.10f),
+    secondaryContainer = c.accentTint,
     onSecondaryContainer = Neutral.Moon,
-    tertiary = WordState.KnownDark,
-    onTertiary = Color(0xFF00391F),
-    tertiaryContainer = mix(Neutral.NightSurface, WordState.KnownDark, 0.2f),
-    onTertiaryContainer = mix(WordState.KnownDark, Color.White, 0.5f),
+    tertiary = c.correct,
+    onTertiary = Color(0xFF0D2A0A),
+    tertiaryContainer = c.correctTint,
+    onTertiaryContainer = c.onCorrectTint,
     background = Neutral.NightGround,
     onBackground = Neutral.Moon,
     surface = Neutral.NightGround,
     onSurface = Neutral.Moon,
     surfaceVariant = Neutral.NightContainer,
     onSurfaceVariant = Neutral.MoonSoft,
-    surfaceTint = accent,
+    surfaceTint = c.accent,
     surfaceBright = Neutral.NightContainerHigh,
     surfaceDim = Neutral.NightGround,
     surfaceContainerLowest = Neutral.NightContainerLowest,
@@ -93,14 +93,14 @@ private fun darkScheme(accent: Color) = darkColorScheme(
     surfaceContainerHigh = Neutral.NightContainerHigh,
     surfaceContainerHighest = Neutral.NightContainerHighest,
     outline = Neutral.NightOutline,
-    outlineVariant = Neutral.NightOutlineSoft,
+    outlineVariant = Neutral.NightLine,
     inverseSurface = Neutral.Moon,
     inverseOnSurface = Neutral.NightGround,
-    inversePrimary = mix(accent, Color.Black, 0.4f),
-    error = ErrorDark,
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
+    inversePrimary = mix(c.accent, Color.Black, 0.4f),
+    error = c.wrong,
+    onError = Color(0xFF3B0A07),
+    errorContainer = c.wrongTint,
+    onErrorContainer = c.onWrongTint,
     scrim = Color.Black,
 )
 
@@ -110,6 +110,9 @@ val LocalLanguage = staticCompositionLocalOf { Languages.look("es-MX") }
 /** True when the app theme is dark (independent of the reader's page theme). */
 val LocalDark = staticCompositionLocalOf { false }
 
+/** Candy colours for chunky components. */
+val LocalCandy = staticCompositionLocalOf { lightCandy(Color(0xFF0F72EE), Color(0xFF0056BC), Color(0xFFE7F1FF)) }
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TaleGlossTheme(
@@ -118,14 +121,14 @@ fun TaleGlossTheme(
     content: @Composable () -> Unit,
 ) {
     val look = Languages.look(language)
-    // Switching language glides the accent to the new colour rather than snapping.
-    val accent by animateColorAsState(
-        if (darkTheme) look.dark else look.light,
-        animationSpec = tween(450),
-        label = "accent",
-    )
-    val scheme: ColorScheme = if (darkTheme) darkScheme(accent) else lightScheme(accent)
-    CompositionLocalProvider(LocalLanguage provides look, LocalDark provides darkTheme) {
+    // Switching language glides the colours to the new language rather than snapping.
+    val spec = tween<Color>(450)
+    val accent by animateColorAsState(if (darkTheme) look.dark else look.light, spec, label = "accent")
+    val edge by animateColorAsState(if (darkTheme) look.darkEdge else look.lightEdge, spec, label = "edge")
+    val tint by animateColorAsState(if (darkTheme) look.darkTint else look.lightTint, spec, label = "tint")
+    val candy = if (darkTheme) darkCandy(accent, edge, tint) else lightCandy(accent, edge, tint)
+    val scheme: ColorScheme = if (darkTheme) darkScheme(candy) else lightScheme(candy)
+    CompositionLocalProvider(LocalLanguage provides look, LocalDark provides darkTheme, LocalCandy provides candy) {
         MaterialExpressiveTheme(
             colorScheme = scheme,
             motionScheme = MotionScheme.expressive(),

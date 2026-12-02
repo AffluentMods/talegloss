@@ -16,7 +16,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.talegloss.app.ui.components.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -137,6 +137,7 @@ fun MemoryScreen(onBack: () -> Unit, vm: MemoryViewModel = hiltViewModel()) {
                     EmptyState(
                         "Nothing yet in ${look.englishName}",
                         "Talk with the tutor or check a journal entry, and what TaleGloss learns about you shows up here.",
+                        art = "mascot_think",
                     )
                 }
             }

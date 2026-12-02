@@ -26,7 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFloatingActionButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.talegloss.app.ui.components.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -182,7 +182,7 @@ fun PracticeScreen(onBack: () -> Unit, vm: PracticeViewModel = hiltViewModel()) 
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.FilledTonalButton(onClick = { vm.listen() }) { Text("Listen") }
+                com.talegloss.app.ui.components.FilledTonalButton(onClick = { vm.listen() }) { Text("Listen") }
                 OutlinedButton(onClick = { vm.listen(slow = true) }) { Text("Listen slowly") }
                 if (s.stage == PracticeStage.Done) OutlinedButton(onClick = vm::playMine) { Text("Play my recording") }
             }

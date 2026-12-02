@@ -3,38 +3,41 @@ package com.talegloss.app.ui.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
-// Neutral, slightly cool surfaces. The only strong colour in the app is the accent of the
-// language being learned (see Languages.kt), so switching language visibly recolours the app.
+// A bright, playful look: white ground, chunky outlined cards, and vivid colour. The main colour
+// is the accent of the language being learned (see Languages.kt); a small fixed set of candy
+// colours marks rewards and right-or-wrong.
 
 internal object Neutral {
     // Light
-    val Ground = Color(0xFFF5F6F8)
+    val Ground = Color(0xFFFFFFFF)
     val Surface = Color(0xFFFFFFFF)
     val ContainerLowest = Color(0xFFFFFFFF)
-    val ContainerLow = Color(0xFFF0F1F4)
-    val Container = Color(0xFFEAECF0)
-    val ContainerHigh = Color(0xFFE3E6EA)
-    val ContainerHighest = Color(0xFFDCDFE4)
-    val Ink = Color(0xFF15171C)
-    val InkSoft = Color(0xFF555B66) // 6.3:1 on Ground
-    val Outline = Color(0xFF858B95) // 3.3:1 on Ground, for control borders
-    val OutlineSoft = Color(0xFFDADDE2) // dividers only
+    val ContainerLow = Color(0xFFF7F7F8)
+    val Container = Color(0xFFF0F1F3)
+    val ContainerHigh = Color(0xFFE9EBEE)
+    val ContainerHighest = Color(0xFFDFE2E6)
+    val Ink = Color(0xFF2B2D33)
+    val InkSoft = Color(0xFF5F6673) // 5.8:1 on white, 4.9:1 on ContainerHigh
+    val Outline = Color(0xFF8A909B) // 3.2:1 on white, for field and chip outlines
+    val Line = Color(0xFFE2E5EA) // card borders and dividers
+    val LineEdge = Color(0xFFCFD4DB) // the lip under white cards and buttons
 
     // Dark
-    val NightGround = Color(0xFF0E1013)
-    val NightSurface = Color(0xFF14171B)
-    val NightContainerLowest = Color(0xFF0B0D10)
-    val NightContainerLow = Color(0xFF181B20)
-    val NightContainer = Color(0xFF1D2026)
-    val NightContainerHigh = Color(0xFF252930)
-    val NightContainerHighest = Color(0xFF2E323A)
-    val Moon = Color(0xFFE8EAEE)
-    val MoonSoft = Color(0xFFA2A8B2) // 7.6:1 on NightGround
-    val NightOutline = Color(0xFF6E747E)
-    val NightOutlineSoft = Color(0xFF2B2F36)
+    val NightGround = Color(0xFF131519)
+    val NightSurface = Color(0xFF1B1E24)
+    val NightContainerLowest = Color(0xFF1B1E24)
+    val NightContainerLow = Color(0xFF1F2229)
+    val NightContainer = Color(0xFF242830)
+    val NightContainerHigh = Color(0xFF2B2F38)
+    val NightContainerHighest = Color(0xFF343944)
+    val Moon = Color(0xFFECEEF2)
+    val MoonSoft = Color(0xFFA9B0BA)
+    val NightOutline = Color(0xFF737A86)
+    val NightLine = Color(0xFF333843)
+    val NightLineEdge = Color(0xFF262A32)
 }
 
-internal val ErrorLight = Color(0xFFBA1A1A)
+internal val ErrorLight = Color(0xFFE8182C)
 internal val ErrorDark = Color(0xFFFFB4AB)
 
 /** Known, learning and new word tints used in the reader and vocabulary. */
@@ -44,6 +47,60 @@ internal object WordState {
     val LearningLight = Color(0xFF985A00)
     val LearningDark = Color(0xFFF5B656)
 }
+
+/**
+ * The fixed candy colours and the current language's button colours, for chunky components.
+ * `accent` fills, `accentEdge` is the lip beneath, `accentText` is accent-coloured text that
+ * stays readable on tints.
+ */
+data class Candy(
+    val accent: Color,
+    val onAccent: Color,
+    val accentEdge: Color,
+    val accentTint: Color,
+    val accentText: Color,
+    val card: Color,
+    val line: Color,
+    val lineEdge: Color,
+    val correct: Color,
+    val correctEdge: Color,
+    val correctTint: Color,
+    val onCorrectTint: Color,
+    val wrong: Color,
+    val wrongEdge: Color,
+    val wrongTint: Color,
+    val onWrongTint: Color,
+    val sun: Color,
+    val sunEdge: Color,
+    val onSun: Color,
+    val flame: Color,
+    val gem: Color,
+    val gemEdge: Color,
+    val gemTint: Color,
+    val violet: Color,
+    val violetEdge: Color,
+    val violetTint: Color,
+)
+
+internal fun lightCandy(accent: Color, edge: Color, tint: Color) = Candy(
+    accent = accent, onAccent = Color.White, accentEdge = edge, accentTint = tint, accentText = edge,
+    card = Neutral.Surface, line = Neutral.Line, lineEdge = Neutral.LineEdge,
+    correct = Color(0xFF19890E), correctEdge = Color(0xFF066800), correctTint = Color(0xFFE3F7E1), onCorrectTint = Color(0xFF066800),
+    wrong = Color(0xFFE8182C), wrongEdge = Color(0xFFB9001C), wrongTint = Color(0xFFFFE8E4), onWrongTint = Color(0xFFB9001C),
+    sun = Color(0xFFFFC800), sunEdge = Color(0xFFE0A800), onSun = Color(0xFF2B2D33), flame = Color(0xFFFF9600),
+    gem = Color(0xFF117BC0), gemEdge = Color(0xFF005E96), gemTint = Color(0xFFDDF3FF),
+    violet = Color(0xFF9A47FA), violetEdge = Color(0xFF7D1BD7), violetTint = Color(0xFFF3EBFF),
+)
+
+internal fun darkCandy(accent: Color, edge: Color, tint: Color) = Candy(
+    accent = accent, onAccent = Color(0xFF14161A), accentEdge = edge, accentTint = tint, accentText = accent,
+    card = Neutral.NightSurface, line = Neutral.NightLine, lineEdge = Neutral.NightLineEdge,
+    correct = Color(0xFF79D76B), correctEdge = Color(0xFF4AA63F), correctTint = Color(0xFF172E15), onCorrectTint = Color(0xFF9BE58F),
+    wrong = Color(0xFFFF8A80), wrongEdge = Color(0xFFCC5F57), wrongTint = Color(0xFF3B1917), onWrongTint = Color(0xFFFFB0A8),
+    sun = Color(0xFFFFC800), sunEdge = Color(0xFFC79B00), onSun = Color(0xFF2B2D33), flame = Color(0xFFFFA733),
+    gem = Color(0xFF76C8F9), gemEdge = Color(0xFF499CCA), gemTint = Color(0xFF082A3B),
+    violet = Color(0xFFC6A6FF), violetEdge = Color(0xFF9478CC), violetTint = Color(0xFF2A1F3F),
+)
 
 /** Reading page themes. Each is a ground and an ink; the reader keeps them independent of the app theme. */
 enum class PageTheme(val ground: Color, val ink: Color, val soft: Color, val dark: Boolean) {
