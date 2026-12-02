@@ -421,3 +421,58 @@ class LessonProgress(Base):
     best_score: Mapped[float] = mapped_column(Float, default=0.0)  # 0..1
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class LearnerMemory(Base):
+    """Something TaleGloss remembers about the learner, per language, so the tutor can recall it.
+
+    kinds: fact (about the learner's life), interest, word (being learned), mistake (a pattern
+    they keep making), grammar (a point they have studied). Repeats strengthen a memory rather
+    than duplicating it.
+    """
+
+    __tablename__ = "learner_memories"
+    __table_args__ = (UniqueConstraint("user_id", "language", "kind", "key"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    language: Mapped[str] = mapped_column(String(16))
+    kind: Mapped[str] = mapped_column(String(16))
+    key: Mapped[str] = mapped_column(String(200))  # normalised text, for de-duplication
+    text: Mapped[str] = mapped_column(Text)
+    detail: Mapped[str] = mapped_column(Text, default="")
+    times: Mapped[int] = mapped_column(Integer, default=1)
+    source: Mapped[str] = mapped_column(String(16), default="")  # tutor, voice, journal, reader
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )
+
+
+class NotebookEntry(Base):
+    """A journal entry, a note, or a study sheet made from notes.
+
+    Handwritten entries keep their strokes in `ink` so the page can be shown as written.
+    `extra` holds the AI's check of the writing and the suggested flashcards.
+    """
+
+    __tablename__ = "notebook_entries"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    language: Mapped[str] = mapped_column(String(16))
+    kind: Mapped[str] = mapped_column(String(16), default="journal")  # journal, note, study
+    title: Mapped[str] = mapped_column(String(200), default="")
+    body: Mapped[str] = mapped_column(Text, default="")
+    ink: Mapped[dict] = mapped_column(JSON, default=dict)
+    tags: Mapped[list] = mapped_column(JSON, default=list)
+    extra: Mapped[dict] = mapped_column(JSON, default=dict)
+    source_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )

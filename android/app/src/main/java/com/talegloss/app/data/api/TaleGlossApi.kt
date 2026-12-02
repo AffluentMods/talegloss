@@ -41,6 +41,44 @@ interface TaleGlossApi {
     @GET("api/usage")
     suspend fun usage(): UsageDto
 
+    @GET("api/notebook")
+    suspend fun notebook(
+        @Query("language") language: String? = null,
+        @Query("kind") kind: String? = null,
+        @Query("tag") tag: String? = null,
+        @Query("q") q: String = "",
+    ): List<EntrySummaryDto>
+
+    @GET("api/notebook/tags")
+    suspend fun notebookTags(@Query("language") language: String? = null): List<TagCountDto>
+
+    @POST("api/notebook")
+    suspend fun createEntry(@Body body: EntryInDto): EntryDto
+
+    @GET("api/notebook/{id}")
+    suspend fun entry(@Path("id") id: String): EntryDto
+
+    @PUT("api/notebook/{id}")
+    suspend fun updateEntry(@Path("id") id: String, @Body body: EntryUpdateDto): EntryDto
+
+    @DELETE("api/notebook/{id}")
+    suspend fun deleteEntry(@Path("id") id: String)
+
+    @POST("api/notebook/{id}/check")
+    suspend fun checkEntry(@Path("id") id: String): EntryDto
+
+    @POST("api/notebook/{id}/study")
+    suspend fun studySheet(@Path("id") id: String): EntryDto
+
+    @GET("api/memory")
+    suspend fun memories(@Query("language") language: String? = null): List<MemoryDto>
+
+    @DELETE("api/memory/{id}")
+    suspend fun forget(@Path("id") id: String)
+
+    @DELETE("api/memory")
+    suspend fun forgetAll(@Query("language") language: String? = null)
+
     @POST("api/translate")
     suspend fun translate(@Body body: TranslateRequestDto): TranslateResponseDto
 

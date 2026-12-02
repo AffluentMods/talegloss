@@ -58,6 +58,8 @@ data class MeDto(
     @SerialName("current_language") val currentLanguage: String?,
     @SerialName("monthly_budget_usd") val monthlyBudgetUsd: String,
     val languages: List<ProfileDto>,
+    val remember: Boolean = true,
+    @SerialName("auto_cards") val autoCards: Boolean = true,
 )
 
 /** The language the app works in: the chosen one, else the first being learned, else Mexican Spanish. */
@@ -74,6 +76,8 @@ data class ProfileUpdateDto(
 data class PreferencesUpdateDto(
     @SerialName("current_language") val currentLanguage: String? = null,
     @SerialName("monthly_budget_usd") val monthlyBudgetUsd: String? = null,
+    val remember: Boolean? = null,
+    @SerialName("auto_cards") val autoCards: Boolean? = null,
 )
 
 @Serializable

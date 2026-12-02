@@ -65,12 +65,17 @@ def bearer(tokens: dict) -> dict:
 from types import SimpleNamespace  # noqa: E402
 
 from talegloss.ai.schemas import (  # noqa: E402
+    CardSuggestion,
     Correction,
+    QuizQuestion,
+    SheetSection,
+    StudySheet,
     TranslationResult,
     TutorReply,
     VocabItem,
     VoiceCheck,
     WordExplanation,
+    WritingCheck,
 )
 
 CANNED = {
@@ -126,6 +131,7 @@ CANNED = {
         ],
         new_vocabulary=[],
         suggested_title="Weekend plans",
+        learner_facts=["has a dog called Toby"],
     ),
     VoiceCheck: VoiceCheck(
         corrections=[
@@ -137,6 +143,33 @@ CANNED = {
             )
         ],
         new_vocabulary=[],
+    ),
+    WritingCheck: WritingCheck(
+        corrected_text="Ayer fui a la playa con mi hermana.",
+        natural_version="Ayer me fui a la playa con mi hermana.",
+        corrections=[
+            Correction(
+                original="fue",
+                corrected="fui",
+                explanation="yo: fui",
+                importance="important",
+            )
+        ],
+        praise="Clear and well ordered.",
+        title="A day at the beach",
+        tags=["Travel", "past tense"],
+        cards=[CardSuggestion(term="la playa", meaning="the beach", example="Vamos a la playa.")],
+        learner_facts=["has a sister"],
+    ),
+    StudySheet: StudySheet(
+        title="Ser and estar",
+        summary="When to use each verb.",
+        sections=[SheetSection(heading="Ser", points=["identity: soy Ana"])],
+        vocabulary=[
+            CardSuggestion(term="estar cansado", meaning="to be tired", example="Estoy cansado.")
+        ],
+        questions=[QuizQuestion(question="Soy or estoy cansado?", answer="Estoy")],
+        tags=["grammar"],
     ),
 }
 

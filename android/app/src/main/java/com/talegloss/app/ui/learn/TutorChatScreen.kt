@@ -206,6 +206,14 @@ private fun Bubble(m: MessageDto, locale: androidx.compose.ui.text.intl.LocaleLi
                     Text(c.explanation, style = MaterialTheme.typography.bodySmall, color = colors.onSurface)
                 }
             }
+            if (m.cardsAdded.isNotEmpty()) {
+                Text(
+                    "Added to your flashcards: ${m.cardsAdded.joinToString(", ")}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
             if (m.newVocabulary.isNotEmpty()) {
                 FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     m.newVocabulary.forEach { w ->

@@ -50,6 +50,9 @@ import com.talegloss.app.ui.learn.TutorChatScreen
 import com.talegloss.app.ui.library.BookScreen
 import com.talegloss.app.ui.library.CreateBookScreen
 import com.talegloss.app.ui.library.LibraryScreen
+import com.talegloss.app.ui.notebook.EntryScreen
+import com.talegloss.app.ui.notebook.NotebookScreen
+import com.talegloss.app.ui.profile.MemoryScreen
 import com.talegloss.app.ui.profile.ProfileScreen
 import com.talegloss.app.ui.reader.ReaderScreen
 import com.talegloss.app.ui.theme.TaleGlossTheme
@@ -183,7 +186,26 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                         onType = { id -> nav.navigate(TutorChatRoute(id)) { popUpTo<LiveTalkRoute> { inclusive = true } } },
                     )
                 }
-                composable<ProfileRoute> { ProfileScreen(onBack = { nav.popBackStack() }, onLanguages = actions.openLanguages) }
+                composable<ProfileRoute> {
+                    ProfileScreen(
+                        onBack = { nav.popBackStack() },
+                        onLanguages = actions.openLanguages,
+                        onMemory = { nav.navigate(MemoryRoute) },
+                    )
+                }
+                composable<MemoryRoute> { MemoryScreen(onBack = { nav.popBackStack() }) }
+                composable<NotebookRoute> {
+                    NotebookScreen(
+                        onOpen = { nav.navigate(EntryRoute(it)) },
+                        onNew = { kind, hand -> nav.navigate(EntryRoute("new", kind, hand)) },
+                    )
+                }
+                composable<EntryRoute> {
+                    EntryScreen(
+                        onBack = { nav.popBackStack() },
+                        onOpen = { id -> nav.navigate(EntryRoute(id)) },
+                    )
+                }
             }
         }
 

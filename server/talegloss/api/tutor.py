@@ -16,6 +16,7 @@ from talegloss.ai.schemas import Correction, TutorReply, VocabItem, VoiceCheck
 from talegloss.api.deps import claude, learner, require_budget
 from talegloss.auth import current_user, get_session
 from talegloss.db.models import TutorConversation, TutorMessage, User
+from talegloss.learning import memory
 
 router = APIRouter(prefix="/api/tutor/conversations", tags=["tutor"])
 
@@ -44,6 +45,7 @@ class Message(BaseModel):
     content: str
     corrections: list[Correction] = []
     new_vocabulary: list[VocabItem] = []
+    cards_added: list[str] = []
     created_at: datetime
 
 
@@ -73,6 +75,7 @@ def _msg(m: TutorMessage) -> Message:
         content=m.content,
         corrections=m.extra.get("corrections", []),
         new_vocabulary=m.extra.get("new_vocabulary", []),
+        cards_added=m.extra.get("cards_added", []),
         created_at=m.created_at,
     )
 
@@ -163,12 +166,15 @@ async def send(
         )
     )[::-1]
     messages = [{"role": m.role, "content": m.content} for m in recent]
+    remembered = await memory.summary(session, user.id, ctx.language.code)
     messages.append(
         {
             "role": "user",
             "content": (
                 f"[Level {ctx.level}. Correction mode: {conv.correction_mode}. "
-                f"Scenario: {SCENARIOS[conv.scenario]}]\n{body.content.strip()}"
+                f"Scenario: {SCENARIOS[conv.scenario]}]\n"
+                + (f"[What you remember about the learner:\n{remembered}]\n" if remembered else "")
+                + body.content.strip()
             ),
         }
     )
@@ -191,6 +197,17 @@ async def send(
         )
     )
     corrections = [] if conv.correction_mode == "none" else reply.corrections
+    added = await memory.learn_from_turn(
+        session,
+        user.id,
+        ctx.language.code,
+        said=body.content.strip(),
+        corrections=corrections,
+        vocabulary=reply.new_vocabulary,
+        facts=reply.learner_facts,
+        source="tutor",
+        source_ref=str(conv.id),
+    )
     out = TutorMessage(
         conversation_id=conv.id,
         role="assistant",
@@ -198,6 +215,7 @@ async def send(
         extra={
             "corrections": [c.model_dump() for c in corrections],
             "new_vocabulary": [v.model_dump() for v in reply.new_vocabulary],
+            "cards_added": added,
         },
         created_at=now + timedelta(milliseconds=1),  # always sorts after the question
     )
@@ -241,16 +259,22 @@ async def voice_turn(
     )[::-1]
     history = [{"role": m.role, "content": m.content} for m in recent]
     previous = recent[-1].content if recent and recent[-1].role == "assistant" else ""
+    remembered = await memory.summary(session, user.id, ctx.language.code)
     messages = [
         *history,
         {
             "role": "user",
-            "content": f"[Level {ctx.level}. Spoken aloud. Scenario: {SCENARIOS[conv.scenario]}]\n{said}",
+            "content": (
+                f"[Level {ctx.level}. Spoken aloud. Scenario: {SCENARIOS[conv.scenario]}]\n"
+                + (f"[What you remember about the learner:\n{remembered}]\n" if remembered else "")
+                + said
+            ),
         },
     ]
     service = claude(request)
     sessionmaker = request.app.state.sessionmaker
     lang, level, mode, scenario_title = ctx.language, ctx.level, conv.correction_mode, conv.title
+    remembering = (await memory.settings_for(session, user.id)).remember
 
     async def events():
         parts: list[str] = []
@@ -273,7 +297,8 @@ async def voice_turn(
 
         corrections: list[Correction] = []
         vocabulary: list[VocabItem] = []
-        if mode in ("every", "important"):
+        facts: list[str] = []
+        if mode in ("every", "important") or remembering:
             try:
                 check = await service.structured(
                     role=ModelRole.FAST,
@@ -294,19 +319,23 @@ async def voice_turn(
                     user_id=user.id,
                     max_tokens=1500,
                 )
-                corrections, vocabulary = check.corrections, check.new_vocabulary
+                corrections = check.corrections if mode in ("every", "important") else []
+                vocabulary, facts = check.new_vocabulary, check.learner_facts
             except ClaudeError:
                 pass  # feedback is optional; the conversation goes on without it
-        yield _sse(
-            "feedback",
-            {
-                "corrections": [c.model_dump() for c in corrections],
-                "new_vocabulary": [v.model_dump() for v in vocabulary],
-            },
-        )
-
         now = datetime.now(UTC)
         async with sessionmaker() as s:
+            added = await memory.learn_from_turn(
+                s,
+                user.id,
+                lang.code,
+                said=said,
+                corrections=corrections,
+                vocabulary=vocabulary,
+                facts=facts,
+                source="voice",
+                source_ref=str(conv_id),
+            )
             c = await s.get(TutorConversation, conv_id)
             s.add(TutorMessage(conversation_id=conv_id, role="user", content=said, created_at=now))
             out = TutorMessage(
@@ -316,6 +345,7 @@ async def voice_turn(
                 extra={
                     "corrections": [x.model_dump() for x in corrections],
                     "new_vocabulary": [v.model_dump() for v in vocabulary],
+                    "cards_added": added,
                     "voice": True,
                 },
                 created_at=now + timedelta(milliseconds=1),
@@ -327,7 +357,15 @@ async def voice_turn(
                     c.title = (" ".join(words[:6]) + ("…" if len(words) > 6 else ""))[:200]
                 c.updated_at = out.created_at
             await s.commit()
-            yield _sse("done", {"message": _msg(out).model_dump(mode="json")})
+        yield _sse(
+            "feedback",
+            {
+                "corrections": [c.model_dump() for c in corrections],
+                "new_vocabulary": [v.model_dump() for v in vocabulary],
+                "cards_added": added,
+            },
+        )
+        yield _sse("done", {"message": _msg(out).model_dump(mode="json")})
 
     return StreamingResponse(
         events(),

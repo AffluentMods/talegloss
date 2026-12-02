@@ -95,29 +95,90 @@ class _FakeClaude:
             async def get_final_message(self):
                 return final
 
+        correction = {
+            "original": "yo es",
+            "corrected": "yo soy",
+            "explanation": "With yo, ser is soy.",
+            "importance": "important",
+        }
+        canned = {
+            "VoiceCheck": {
+                "corrections": [correction],
+                "new_vocabulary": [
+                    {
+                        "text": "gusto",
+                        "lemma": "gusto",
+                        "part_of_speech": "noun",
+                        "meaning": "pleasure",
+                        "notes": "",
+                    }
+                ],
+                "learner_facts": ["likes the beach"],
+            },
+            "WritingCheck": {
+                "corrected_text": "Ayer fui a la playa con mi hermana. Hacía mucho sol.",
+                "natural_version": "Ayer me fui a la playa con mi hermana; hacía un solazo.",
+                "corrections": [
+                    {
+                        "original": "fue",
+                        "corrected": "fui",
+                        "explanation": "With yo, the past of ir is fui.",
+                        "importance": "important",
+                    },
+                    {
+                        "original": "hizo mucho sol",
+                        "corrected": "hacía mucho sol",
+                        "explanation": "Describing the weather in the past uses the imperfect.",
+                        "importance": "minor",
+                    },
+                ],
+                "praise": "Clear and well ordered, and you used the past tense throughout.",
+                "title": "A day at the beach",
+                "tags": ["travel", "past tense"],
+                "cards": [
+                    {"term": "la playa", "meaning": "the beach", "example": "Vamos a la playa."},
+                    {"term": "hacía sol", "meaning": "it was sunny", "example": "Ayer hacía sol."},
+                ],
+                "learner_facts": ["has a sister"],
+            },
+            "StudySheet": {
+                "title": "Ser and estar",
+                "summary": "Both mean 'to be'. Ser is for what something is; estar for how or where it is.",
+                "sections": [
+                    {
+                        "heading": "Ser",
+                        "points": [
+                            "Identity and origin: Soy Ana. Soy de México.",
+                            "Time: Son las tres.",
+                        ],
+                    },
+                    {
+                        "heading": "Estar",
+                        "points": [
+                            "Feelings: Estoy cansada.",
+                            "Location: El libro está en la mesa.",
+                        ],
+                    },
+                ],
+                "vocabulary": [
+                    {
+                        "term": "estar cansado",
+                        "meaning": "to be tired",
+                        "example": "Estoy muy cansado hoy.",
+                    },
+                    {"term": "ser de", "meaning": "to be from", "example": "Soy de Guadalajara."},
+                ],
+                "questions": [
+                    {"question": "Yo ___ cansado. (ser / estar)", "answer": "estoy"},
+                    {"question": "Ella ___ de Monterrey.", "answer": "es"},
+                ],
+                "tags": ["grammar", "ser and estar"],
+            },
+        }
+
         async def parse(**kwargs):
             model = kwargs["output_format"]
-            parsed = model.model_validate(
-                {
-                    "corrections": [
-                        {
-                            "original": "yo es",
-                            "corrected": "yo soy",
-                            "explanation": "With yo, ser is soy.",
-                            "importance": "important",
-                        }
-                    ],
-                    "new_vocabulary": [
-                        {
-                            "text": "gusto",
-                            "lemma": "gusto",
-                            "part_of_speech": "noun",
-                            "meaning": "pleasure",
-                            "notes": "",
-                        }
-                    ],
-                }
-            )
+            parsed = model.model_validate(canned[model.__name__])
             return SimpleNamespace(**vars(final), parsed_output=parsed)
 
         self.messages = SimpleNamespace(stream=lambda **kw: Stream(), parse=parse)

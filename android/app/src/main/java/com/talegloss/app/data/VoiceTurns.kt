@@ -31,7 +31,11 @@ sealed interface VoiceEvent {
     data class Reply(val text: String) : VoiceEvent
 
     /** Mistakes in what the learner said, and words in the reply they may not know. */
-    data class Feedback(val corrections: List<CorrectionDto>, val vocabulary: List<VocabItemDto>) : VoiceEvent
+    data class Feedback(
+        val corrections: List<CorrectionDto>,
+        val vocabulary: List<VocabItemDto>,
+        val cardsAdded: List<String>,
+    ) : VoiceEvent
 
     /** The stored reply. */
     data class Done(val message: MessageDto) : VoiceEvent
@@ -43,6 +47,7 @@ sealed interface VoiceEvent {
 private data class FeedbackData(
     val corrections: List<CorrectionDto> = emptyList(),
     @SerialName("new_vocabulary") val newVocabulary: List<VocabItemDto> = emptyList(),
+    @SerialName("cards_added") val cardsAdded: List<String> = emptyList(),
 )
 
 @Serializable private data class DoneData(val message: MessageDto)
@@ -94,7 +99,7 @@ class VoiceTurns @Inject constructor(private val account: AccountRepository) {
     private fun parse(event: String, data: String): VoiceEvent? = when (event) {
         "delta" -> VoiceEvent.Delta(ApiJson.decodeFromString(TextData.serializer(), data).text)
         "reply" -> VoiceEvent.Reply(ApiJson.decodeFromString(TextData.serializer(), data).text)
-        "feedback" -> ApiJson.decodeFromString(FeedbackData.serializer(), data).let { VoiceEvent.Feedback(it.corrections, it.newVocabulary) }
+        "feedback" -> ApiJson.decodeFromString(FeedbackData.serializer(), data).let { VoiceEvent.Feedback(it.corrections, it.newVocabulary, it.cardsAdded) }
         "done" -> VoiceEvent.Done(ApiJson.decodeFromString(DoneData.serializer(), data).message)
         "error" -> throw UserFacingException(ApiJson.decodeFromString(ErrorData.serializer(), data).detail.ifBlank { "The tutor couldn't answer." })
         else -> null

@@ -3,7 +3,7 @@
 from talegloss.languages import Language
 
 # Bump when prompts change meaningfully, so cached answers from the old prompts are regenerated.
-PROMPT_VERSION = "3"
+PROMPT_VERSION = "4"
 
 _BASE = (
     "You are the language tutor inside TaleGloss, a reading and language-learning app. "
@@ -78,6 +78,26 @@ VOICE_CHECK = (
     "probably recognition errors. Explanations are short and in English.\n"
 )
 
+MEMORY = (
+    "- Requests may include what you remember about the learner from earlier: facts about them, "
+    "words they are learning and mistakes they have made. Use it the way a good teacher would: "
+    "bring up their life and interests, work words they are learning into what you say, and "
+    "give them chances to get past mistakes right. Don't recite the list. If they ask what "
+    "they've learned or what you remember, answer from it.\n"
+)
+
+WRITING = (
+    "\nTask: the learner wrote this in {name} (a journal entry or notes). Mark it like a kind, "
+    "precise teacher. Correct real mistakes only; don't rewrite their style in corrected_text. "
+    "Explanations are short and in English. Pitch the natural version a little above their level.\n"
+)
+
+STUDY = (
+    "\nTask: turn the learner's rough notes into a clean study sheet. Keep everything that is "
+    "useful, fix errors, group related points, and add short {name} examples where they help. "
+    "Write explanations in English.\n"
+)
+
 SCENARIOS = {
     "free": "Chat about whatever the learner wants.",
     "restaurant": "You are a waiter at a restaurant; the learner is the customer.",
@@ -115,11 +135,19 @@ def quick_system(lang: Language) -> str:
 
 
 def tutor_system(lang: Language) -> str:
-    return _base(lang) + TUTOR.format(name=lang.name)
+    return _base(lang) + TUTOR.format(name=lang.name) + MEMORY
 
 
 def voice_system(lang: Language) -> str:
-    return _base(lang) + VOICE.format(name=lang.name)
+    return _base(lang) + VOICE.format(name=lang.name) + MEMORY
+
+
+def writing_system(lang: Language) -> str:
+    return _base(lang) + WRITING.format(name=lang.name)
+
+
+def study_system(lang: Language) -> str:
+    return _base(lang) + STUDY.format(name=lang.name)
 
 
 def voice_check_system(lang: Language) -> str:

@@ -31,6 +31,7 @@ data class TalkTurn(
     val tutor: String = "",
     val corrections: List<CorrectionDto> = emptyList(),
     val vocabulary: List<VocabItemDto> = emptyList(),
+    val cardsAdded: List<String> = emptyList(),
 )
 
 data class TalkState(
@@ -149,7 +150,7 @@ class LiveTalkViewModel @Inject constructor(
                             replyEnded = true
                             if (!v.speaking.value) onSpokenAll()
                         }
-                        is VoiceEvent.Feedback -> updateLast { it.copy(corrections = e.corrections, vocabulary = e.vocabulary) }
+                        is VoiceEvent.Feedback -> updateLast { it.copy(corrections = e.corrections, vocabulary = e.vocabulary, cardsAdded = e.cardsAdded) }
                         is VoiceEvent.Done -> Unit
                     }
                 }

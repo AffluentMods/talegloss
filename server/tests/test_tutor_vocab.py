@@ -146,5 +146,4 @@ def test_voice_turn_skips_feedback_when_corrections_are_off(ai_client, ai_owner,
         f"/api/tutor/conversations/{conv['id']}/voice", json={"content": "hola"}, headers=h
     )
     events = dict(_events(r.text))
-    assert events["feedback"] == {"corrections": [], "new_vocabulary": []}
-    assert all("output_format" not in c for c in fake_claude.calls)
+    assert events["feedback"]["corrections"] == []

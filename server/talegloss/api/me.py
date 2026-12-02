@@ -37,6 +37,10 @@ class Me(BaseModel):
     current_language: str | None
     monthly_budget_usd: Decimal
     languages: list[Profile]
+    # Remember facts, words and mistakes from conversations and the journal.
+    remember: bool = True
+    # Turn corrections and new words into flashcards automatically.
+    auto_cards: bool = True
 
 
 class ProfileUpdate(BaseModel):
@@ -47,6 +51,8 @@ class ProfileUpdate(BaseModel):
 class PreferencesUpdate(BaseModel):
     current_language: str | None = None
     monthly_budget_usd: Decimal | None = Field(default=None, ge=0, le=10000)
+    remember: bool | None = None
+    auto_cards: bool | None = None
 
 
 class UsagePurpose(BaseModel):
@@ -90,6 +96,8 @@ async def _me(session: AsyncSession, user: User) -> Me:
         native_language=user.native_language,
         current_language=current,
         monthly_budget_usd=prefs.monthly_budget_usd,
+        remember=(prefs.settings or {}).get("remember", True),
+        auto_cards=(prefs.settings or {}).get("auto_cards", True),
         languages=[
             Profile(language=p.language, cefr_level=p.cefr_level, active=p.active) for p in profiles
         ],
@@ -165,6 +173,13 @@ async def update_preferences(
         prefs.current_language = body.current_language
     if body.monthly_budget_usd is not None:
         prefs.monthly_budget_usd = body.monthly_budget_usd
+    if body.remember is not None or body.auto_cards is not None:
+        s = dict(prefs.settings or {})
+        if body.remember is not None:
+            s["remember"] = body.remember
+        if body.auto_cards is not None:
+            s["auto_cards"] = body.auto_cards
+        prefs.settings = s
     await session.flush()
     result = await _me(session, user)
     await session.commit()
