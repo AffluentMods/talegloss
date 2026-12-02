@@ -102,8 +102,9 @@ fun TutorChatScreen(onBack: () -> Unit, onTalk: (String) -> Unit = {}, vm: Tutor
             item {
                 if (s.messages.isEmpty()) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        com.talegloss.app.ui.components.Art("mascot_wave", Modifier.size(132.dp).padding(bottom = 12.dp))
                         Text(look.hello.ifBlank { "Say hello to begin." }, style = MaterialTheme.typography.headlineSmall.copy(localeList = look.locale))
-                        Text("Say hello to begin. Write or speak in ${look.englishName}, or ask in English.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Say hello to begin. Write or speak in ${look.englishName}, or ask in English.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 4.dp, start = 12.dp, end = 12.dp))
                     }
                 }
             }

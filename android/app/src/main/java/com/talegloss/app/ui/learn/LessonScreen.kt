@@ -186,8 +186,14 @@ fun LessonScreen(onClose: () -> Unit, vm: LessonViewModel = hiltViewModel()) {
 private fun Intro(lesson: LessonDto, vm: LessonViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val look = com.talegloss.app.ui.theme.LocalLanguage.current
-        Text("Unit ${lesson.unitIndex + 1}, lesson ${lesson.lessonIndex + 1}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Text(lesson.content.title, style = MaterialTheme.typography.headlineMedium)
+        // The title beside the reading mascot; without the art it is just the two lines.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Unit ${lesson.unitIndex + 1}, lesson ${lesson.lessonIndex + 1}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(lesson.content.title, style = MaterialTheme.typography.headlineMedium)
+            }
+            com.talegloss.app.ui.components.Art("mascot_read", Modifier.size(104.dp))
+        }
         Text(lesson.content.intro, style = MaterialTheme.typography.bodyLarge)
         if (lesson.content.vocabulary.isNotEmpty()) {
             Text("New words", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
@@ -223,7 +229,7 @@ private fun Finished(correct: Int, total: Int, xp: Int, onClose: () -> Unit) {
             Text(
                 if (correct * 10 >= total * 8) "Excellent work!" else if (passed) "Well done!" else "Keep going!",
                 style = MaterialTheme.typography.displaySmall,
-                color = if (passed) candy.sunEdge else MaterialTheme.colorScheme.onSurface,
+                color = if (passed) candy.correct else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = 8.dp),
             )
             Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

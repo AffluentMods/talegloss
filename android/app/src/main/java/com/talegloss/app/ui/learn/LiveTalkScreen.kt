@@ -240,9 +240,10 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
                 TalkPhase.Ready -> "mascot_wave"
             }
             AnimatedContent(pose, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "pose") { p ->
-                com.talegloss.app.ui.components.Art(p, Modifier.size(150.dp))
+                com.talegloss.app.ui.components.Art(p, Modifier.size(124.dp))
             }
-            Orb(s.phase, level, onTap = ::tap)
+            // With the mascot on screen, the button can be smaller and leave room for captions.
+            Orb(s.phase, level, onTap = ::tap, compact = com.talegloss.app.ui.components.rememberArt("mascot_wave") != null)
             AnimatedContent(
                 targetState = s.notice ?: phaseText(s.phase, s.handsFree),
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -302,7 +303,9 @@ private fun phaseText(phase: TalkPhase, handsFree: Boolean): String = when (phas
 
 /** A circle in the language's colour that breathes with the voice: your volume while listening, a pulse while the tutor speaks. */
 @Composable
-private fun Orb(phase: TalkPhase, level: Float, onTap: () -> Unit) {
+private fun Orb(phase: TalkPhase, level: Float, onTap: () -> Unit, compact: Boolean = false) {
+    val box = if (compact) 150.dp else 220.dp
+    val button = if (compact) 96.dp else 136.dp
     val colors = MaterialTheme.colorScheme
     val pulse = rememberInfiniteTransition(label = "pulse")
     val breath by pulse.animateFloat(1f, 1.08f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "breath")
@@ -319,10 +322,10 @@ private fun Orb(phase: TalkPhase, level: Float, onTap: () -> Unit) {
         TalkPhase.Speaking -> "Interrupt the tutor"
         else -> "Please wait"
     }
-    Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(box), contentAlignment = Alignment.Center) {
         if (phase == TalkPhase.Listening || phase == TalkPhase.Speaking) {
             // An expanding ring that fades, so the circle feels alive even in silence.
-            Canvas(Modifier.size(220.dp)) {
+            Canvas(Modifier.size(box)) {
                 val r = size.minDimension / 2 * (0.62f + 0.38f * ring)
                 drawCircle(colors.primary.copy(alpha = 0.22f * (1f - ring)), radius = r)
             }
@@ -334,7 +337,7 @@ private fun Orb(phase: TalkPhase, level: Float, onTap: () -> Unit) {
             color = if (phase == TalkPhase.Listening) colors.primary else colors.primaryContainer,
             contentColor = if (phase == TalkPhase.Listening) colors.onPrimary else colors.onPrimaryContainer,
             shadowElevation = 6.dp,
-            modifier = Modifier.size(136.dp).scale(scale).semantics { contentDescription = label },
+            modifier = Modifier.size(button).scale(scale).semantics { contentDescription = label },
         ) {
             Box(contentAlignment = Alignment.Center) {
                 when (phase) {
