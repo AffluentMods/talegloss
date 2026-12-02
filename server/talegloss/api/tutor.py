@@ -1,15 +1,18 @@
+import json
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from talegloss.ai.claude import ClaudeError
 from talegloss.ai.models import ModelRole
-from talegloss.ai.prompts import SCENARIOS, tutor_system
-from talegloss.ai.schemas import Correction, TutorReply, VocabItem
+from talegloss.ai.prompts import SCENARIOS, tutor_system, voice_check_system, voice_system
+from talegloss.ai.schemas import Correction, TutorReply, VocabItem, VoiceCheck
 from talegloss.api.deps import claude, learner, require_budget
 from talegloss.auth import current_user, get_session
 from talegloss.db.models import TutorConversation, TutorMessage, User
@@ -204,3 +207,130 @@ async def send(
     conv.updated_at = out.created_at
     await session.commit()
     return _msg(out)
+
+
+def _sse(event: str, data: dict) -> str:
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False, default=str)}\n\n"
+
+
+@router.post("/{conv_id}/voice")
+async def voice_turn(
+    conv_id: uuid.UUID,
+    body: SendMessage,
+    request: Request,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> StreamingResponse:
+    """One spoken turn. Streams the tutor's reply as server-sent events while it is written:
+
+    `delta` {text} pieces of the reply, as they arrive, for speaking sentence by sentence;
+    `reply` {text} the whole reply; `feedback` {corrections, new_vocabulary} on what the learner
+    said; `done` {message} the stored reply; or `error` {detail}.
+    """
+    conv = await _owned(session, user, conv_id)
+    await require_budget(session, user)
+    ctx = await learner(session, user, conv.language)
+    said = body.content.strip()
+    recent = list(
+        await session.scalars(
+            select(TutorMessage)
+            .where(TutorMessage.conversation_id == conv.id)
+            .order_by(TutorMessage.created_at.desc())
+            .limit(HISTORY_MESSAGES)
+        )
+    )[::-1]
+    history = [{"role": m.role, "content": m.content} for m in recent]
+    previous = recent[-1].content if recent and recent[-1].role == "assistant" else ""
+    messages = [
+        *history,
+        {
+            "role": "user",
+            "content": f"[Level {ctx.level}. Spoken aloud. Scenario: {SCENARIOS[conv.scenario]}]\n{said}",
+        },
+    ]
+    service = claude(request)
+    sessionmaker = request.app.state.sessionmaker
+    lang, level, mode, scenario_title = ctx.language, ctx.level, conv.correction_mode, conv.title
+
+    async def events():
+        parts: list[str] = []
+        try:
+            async for piece in service.stream_text(
+                role=ModelRole.FAST,
+                purpose="tutor.voice",
+                system=voice_system(lang),
+                messages=messages,
+                user_id=user.id,
+                max_tokens=600,
+            ):
+                parts.append(piece)
+                yield _sse("delta", {"text": piece})
+        except ClaudeError as e:
+            yield _sse("error", {"detail": str(e)})
+            return
+        reply = "".join(parts).strip()
+        yield _sse("reply", {"text": reply})
+
+        corrections: list[Correction] = []
+        vocabulary: list[VocabItem] = []
+        if mode in ("every", "important"):
+            try:
+                check = await service.structured(
+                    role=ModelRole.FAST,
+                    purpose="tutor.voice_check",
+                    system=voice_check_system(lang),
+                    messages=[
+                        {
+                            "role": "user",
+                            "content": (
+                                f"[Level {level}. Correction mode: {mode}]\n"
+                                f"Tutor said before: {previous or '(start of conversation)'}\n"
+                                f"Learner said: {said}\n"
+                                f"Tutor replied: {reply}"
+                            ),
+                        }
+                    ],
+                    output_model=VoiceCheck,
+                    user_id=user.id,
+                    max_tokens=1500,
+                )
+                corrections, vocabulary = check.corrections, check.new_vocabulary
+            except ClaudeError:
+                pass  # feedback is optional; the conversation goes on without it
+        yield _sse(
+            "feedback",
+            {
+                "corrections": [c.model_dump() for c in corrections],
+                "new_vocabulary": [v.model_dump() for v in vocabulary],
+            },
+        )
+
+        now = datetime.now(UTC)
+        async with sessionmaker() as s:
+            c = await s.get(TutorConversation, conv_id)
+            s.add(TutorMessage(conversation_id=conv_id, role="user", content=said, created_at=now))
+            out = TutorMessage(
+                conversation_id=conv_id,
+                role="assistant",
+                content=reply,
+                extra={
+                    "corrections": [x.model_dump() for x in corrections],
+                    "new_vocabulary": [v.model_dump() for v in vocabulary],
+                    "voice": True,
+                },
+                created_at=now + timedelta(milliseconds=1),
+            )
+            s.add(out)
+            if c is not None:
+                if not scenario_title:
+                    words = said.split()
+                    c.title = (" ".join(words[:6]) + ("…" if len(words) > 6 else ""))[:200]
+                c.updated_at = out.created_at
+            await s.commit()
+            yield _sse("done", {"message": _msg(out).model_dump(mode="json")})
+
+    return StreamingResponse(
+        events(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )

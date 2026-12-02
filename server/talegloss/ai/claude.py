@@ -6,6 +6,7 @@ recorded in ai_usage with its token counts and cost, whether it succeeded or not
 
 import logging
 import uuid
+from collections.abc import AsyncIterator
 from decimal import Decimal
 from typing import Any, TypeVar
 
@@ -150,6 +151,43 @@ class ClaudeService:
             return parsed
 
         raise ClaudeOutputInvalid(f"Claude did not return a valid answer ({last_problem})")
+
+    async def stream_text(
+        self,
+        *,
+        role: ModelRole,
+        purpose: str,
+        system: str,
+        messages: list[dict[str, Any]],
+        user_id: uuid.UUID | None = None,
+        max_tokens: int = 1000,
+    ) -> AsyncIterator[str]:
+        """Plain text, yielded as it is generated (for replies spoken aloud while they arrive)."""
+        if self._client is None:
+            raise ClaudeNotConfigured("Claude is not configured on the server")
+        model = self._registry.model_for(role)
+        kwargs: dict[str, Any] = {
+            "model": model,
+            "max_tokens": max_tokens,
+            "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+            "messages": messages,
+        }
+        final = None
+        try:
+            async with self._client.messages.stream(**kwargs) as stream:
+                async for text in stream.text_stream:
+                    yield text
+                final = await stream.get_final_message()
+        except anthropic.APIError as e:
+            await self._record(user_id, purpose, role, model, None, "error", str(e)[:500])
+            raise ClaudeUnavailable("Claude is unavailable right now. Try again shortly.") from e
+        served_by = getattr(final, "model", None) or model
+        if getattr(final, "stop_reason", None) == "refusal":
+            details = getattr(final, "stop_details", None)
+            category = getattr(details, "category", None)
+            await self._record(user_id, purpose, role, served_by, final, "refused", category or "")
+            raise ClaudeRefused(category)
+        await self._record(user_id, purpose, role, served_by, final, "ok", "")
 
     async def _record(
         self,

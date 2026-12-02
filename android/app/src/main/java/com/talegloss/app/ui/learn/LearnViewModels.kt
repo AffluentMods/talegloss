@@ -173,6 +173,8 @@ class TutorChatViewModel @Inject constructor(
 ) : ViewModel() {
     /** "new" starts a relaxed free conversation in the current language (used from Today). */
     private var id = savedState.toRoute<TutorChatRoute>().id
+    /** The conversation's id once it exists (a "new" one is created when the screen opens). */
+    val conversationId: String? get() = id.takeIf { it != "new" }
     private val _state = MutableStateFlow(ChatState())
     val state: StateFlow<ChatState> = _state
 

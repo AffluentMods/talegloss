@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.Favorite
@@ -92,6 +93,7 @@ val CORRECTION_MODES = listOf(
 @Composable
 fun LearnScreen(
     onOpenChat: (String) -> Unit,
+    onTalk: (scenario: String, correctionMode: String) -> Unit,
     onReview: () -> Unit,
     onLesson: (String, String, Int, Int) -> Unit,
     vm: LearnViewModel = hiltViewModel(),
@@ -136,7 +138,7 @@ fun LearnScreen(
         }
 
         item { SectionHeader("Talk with the tutor", Modifier.padding(horizontal = 20.dp)) }
-        item { TutorStarter(vm, onOpenChat) }
+        item { TutorStarter(vm, onOpenChat, onTalk) }
         if (s.conversations.isNotEmpty()) {
             item {
                 Text(
@@ -342,7 +344,7 @@ private fun Stop(n: Int, done: Boolean, next: Boolean) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TutorStarter(vm: LearnViewModel, onOpenChat: (String) -> Unit) {
+private fun TutorStarter(vm: LearnViewModel, onOpenChat: (String) -> Unit, onTalk: (String, String) -> Unit) {
     val scope = rememberCoroutineScope()
     var scenario by rememberSaveable { mutableStateOf("free") }
     var mode by rememberSaveable { mutableStateOf("important") }
@@ -371,13 +373,20 @@ private fun TutorStarter(vm: LearnViewModel, onOpenChat: (String) -> Unit) {
                 CORRECTION_MODES.forEach { (k, label) -> ChoiceChip(selected = mode == k, onClick = { mode = k }, label = { Text(label) }) }
             }
             Button(
+                onClick = { onTalk(scenario, mode) },
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 52.dp),
+            ) {
+                Icon(androidx.compose.material.icons.Icons.Filled.Mic, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text("Talk out loud", modifier = Modifier.padding(start = 8.dp))
+            }
+            androidx.compose.material3.OutlinedButton(
                 onClick = {
                     starting = true
                     scope.launch { vm.start(scenario, mode)?.let(onOpenChat); starting = false }
                 },
                 enabled = !starting,
-                modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 52.dp),
-            ) { Text("Start the conversation") }
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp),
+            ) { Text("Chat by text") }
         }
     }
 }

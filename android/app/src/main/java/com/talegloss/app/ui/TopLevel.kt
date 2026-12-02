@@ -20,6 +20,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object LearnRoute
 @Serializable data object ProfileRoute
 @Serializable data class TutorChatRoute(val id: String)
+/** A spoken conversation; id "new" starts one with the given scenario and corrections. */
+@Serializable data class LiveTalkRoute(val id: String, val scenario: String = "free", val correctionMode: String = "important")
 @Serializable data class BookRoute(val id: String)
 @Serializable data object CreateBookRoute
 @Serializable data object ReviewRoute

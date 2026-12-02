@@ -93,3 +93,58 @@ def test_vocabulary_rejects_unknown_language(client, owner):
 
 def test_owner_constant_unchanged():
     assert OWNER["username"] == "owner"
+
+
+def _events(body: str) -> list[tuple[str, dict]]:
+    import json
+
+    out = []
+    for block in body.strip().split("\n\n"):
+        lines = dict(line.split(": ", 1) for line in block.splitlines())
+        out.append((lines["event"], json.loads(lines["data"])))
+    return out
+
+
+def test_voice_turn_streams_the_reply_then_feedback(ai_client, ai_owner, fake_claude):
+    h = bearer(ai_owner)
+    conv = ai_client.post("/api/tutor/conversations", json={"scenario": "free"}, headers=h).json()
+    r = ai_client.post(
+        f"/api/tutor/conversations/{conv['id']}/voice",
+        json={"content": "hola yo es Ana"},
+        headers=h,
+    )
+    assert r.status_code == 200, r.text
+    assert r.headers["content-type"].startswith("text/event-stream")
+    events = _events(r.text)
+    kinds = [k for k, _ in events]
+    assert kinds[:3] == ["delta", "delta", "delta"]
+    assert kinds[3:] == ["reply", "feedback", "done"]
+    assert events[3][1]["text"] == "¡Hola, Ana! Mucho gusto. ¿De dónde eres?"
+    assert events[4][1]["corrections"][0]["corrected"] == "yo soy"
+
+    # The spoken reply uses the fast model and the voice prompt.
+    stream_call = next(c for c in fake_claude.calls if "output_format" not in c)
+    assert stream_call["model"] == "claude-haiku-5-5"
+    assert "out loud" in stream_call["system"][0]["text"]
+
+    # Both turns are stored, so the text chat shows the conversation too.
+    detail = ai_client.get(f"/api/tutor/conversations/{conv['id']}", headers=h).json()
+    assert [m["content"] for m in detail["messages"]] == [
+        "hola yo es Ana",
+        "¡Hola, Ana! Mucho gusto. ¿De dónde eres?",
+    ]
+    assert detail["messages"][1]["corrections"][0]["corrected"] == "yo soy"
+    assert detail["title"] == "hola yo es Ana"
+
+
+def test_voice_turn_skips_feedback_when_corrections_are_off(ai_client, ai_owner, fake_claude):
+    h = bearer(ai_owner)
+    conv = ai_client.post(
+        "/api/tutor/conversations", json={"correction_mode": "none"}, headers=h
+    ).json()
+    r = ai_client.post(
+        f"/api/tutor/conversations/{conv['id']}/voice", json={"content": "hola"}, headers=h
+    )
+    events = dict(_events(r.text))
+    assert events["feedback"] == {"corrections": [], "new_vocabulary": []}
+    assert all("output_format" not in c for c in fake_claude.calls)

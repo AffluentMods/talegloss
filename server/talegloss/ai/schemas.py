@@ -123,3 +123,15 @@ class TutorReply(BaseModel):
         description="Words in the reply the learner may not know; up to 5"
     )
     suggested_title: str = Field(description="A short title for this conversation (under 6 words)")
+
+
+class VoiceCheck(BaseModel):
+    """Feedback on one thing the learner said aloud, shown under it while the talk continues."""
+
+    corrections: list[Correction] = Field(
+        description="Mistakes in what the learner said, filtered by the correction mode. Ignore "
+        "punctuation, capitalisation and spelling: this was transcribed from speech."
+    )
+    new_vocabulary: list[VocabItem] = Field(
+        description="Words in the tutor's reply the learner may not know at their level; up to 3"
+    )

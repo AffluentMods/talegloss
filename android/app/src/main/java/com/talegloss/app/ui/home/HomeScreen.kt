@@ -360,7 +360,7 @@ private fun PlanList(
                     onClick = { onLesson(course) },
                 )
             }
-            PlanRow(Icons.Outlined.Forum, "Talk with the tutor", "A relaxed conversation at your level", onClick = onTutor)
+            PlanRow(Icons.Outlined.Forum, "Talk with the tutor", "A spoken conversation at your level", onClick = onTutor)
         }
     }
 }

@@ -33,6 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -61,7 +62,7 @@ import com.talegloss.app.ui.components.WordSheet
 import com.talegloss.app.ui.theme.Languages
 
 @Composable
-fun TutorChatScreen(onBack: () -> Unit, vm: TutorChatViewModel = hiltViewModel()) {
+fun TutorChatScreen(onBack: () -> Unit, onTalk: (String) -> Unit = {}, vm: TutorChatViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     val list = rememberLazyListState()
     val look = Languages.look(s.language)
@@ -78,7 +79,14 @@ fun TutorChatScreen(onBack: () -> Unit, vm: TutorChatViewModel = hiltViewModel()
     }
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        BackHeader(s.title.ifBlank { "Conversation" }, onBack)
+        BackHeader(s.title.ifBlank { "Conversation" }, onBack) {
+            vm.conversationId?.let { id ->
+                TextButton(onClick = { onTalk(id) }) {
+                    Icon(Icons.Outlined.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text("Talk out loud", modifier = Modifier.padding(start = 6.dp))
+                }
+            }
+        }
         Text(
             "${look.englishName} · corrections: ${CORRECTION_MODES.toMap()[s.correctionMode]?.lowercase() ?: s.correctionMode}",
             style = MaterialTheme.typography.bodySmall,
