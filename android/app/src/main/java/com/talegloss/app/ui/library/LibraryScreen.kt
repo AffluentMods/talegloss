@@ -27,12 +27,12 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilledTonalButton
+import com.talegloss.app.ui.components.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.talegloss.app.ui.components.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -157,6 +157,7 @@ private fun MyBooks(
                 "Have TaleGloss write a story at your level, import an EPUB, PDF or text file, or add a free classic.",
                 action = "Write a story",
                 onAction = onCreate,
+                art = "mascot_read",
             )
             OutlinedButton(onClick = onImport, modifier = Modifier.heightIn(min = 44.dp)) {
                 Icon(Icons.Outlined.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))

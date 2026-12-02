@@ -17,16 +17,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
+import com.talegloss.app.ui.components.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
+import com.talegloss.app.ui.components.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFloatingActionButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.talegloss.app.ui.components.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +37,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import com.talegloss.app.ui.theme.LocalCandy
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
@@ -156,10 +161,10 @@ fun LessonScreen(onClose: () -> Unit, vm: LessonViewModel = hiltViewModel()) {
         Row(Modifier.padding(4.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close lesson") }
             if (s.started && s.total > 0) {
-                com.talegloss.app.ui.components.ProgressTrack(
+                com.talegloss.app.ui.components.ChunkyProgress(
                     (s.index + if (s.feedback != null) 1 else 0).toFloat() / s.total,
                     Modifier.weight(1f).padding(end = 20.dp),
-                    height = 8,
+                    color = LocalCandy.current.correct,
                 )
             }
         }
@@ -208,14 +213,30 @@ private fun Intro(lesson: LessonDto, vm: LessonViewModel) {
 
 @Composable
 private fun Finished(correct: Int, total: Int, xp: Int, onClose: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(if (correct * 10 >= total * 8) "Excellent work" else if (correct * 10 >= total * 6) "Well done" else "Keep going", style = MaterialTheme.typography.headlineLarge)
-        Text("$correct of $total correct. $xp points earned.", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
-        if (correct * 10 < total * 6) {
-            Text("Score 60% or more to complete the lesson.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+    val candy = LocalCandy.current
+    val passed = correct * 10 >= total * 6
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            com.talegloss.app.ui.components.PopIn {
+                com.talegloss.app.ui.components.Art(if (passed) "mascot_cheer" else "mascot_think", Modifier.size(200.dp))
+            }
+            Text(
+                if (correct * 10 >= total * 8) "Excellent work!" else if (passed) "Well done!" else "Keep going!",
+                style = MaterialTheme.typography.displaySmall,
+                color = if (passed) candy.sunEdge else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Stat("Points", "+$xp", candy.sun, candy.sunEdge, candy.onSun, Modifier.weight(1f))
+                Stat("Correct", "$correct of $total", candy.correct, candy.correctEdge, if (com.talegloss.app.ui.theme.LocalDark.current) candy.onAccent else Color.White, Modifier.weight(1f))
+            }
+            if (!passed) {
+                Text("Score 60% or more to complete the lesson.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 14.dp))
+            }
+            Text("New words from this lesson were added to your reviews.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 14.dp))
+            Button(onClick = onClose, modifier = Modifier.fillMaxWidth().padding(top = 24.dp)) { Text("Continue") }
         }
-        Text("New words from this lesson were added to your reviews.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
-        Button(onClick = onClose, modifier = Modifier.padding(top = 24.dp)) { Text("Continue") }
+        if (passed) com.talegloss.app.ui.components.Confetti()
     }
 }
 
@@ -265,19 +286,39 @@ private fun ExerciseView(ex: ExerciseDto, s: LessonState, vm: LessonViewModel) {
                 )
             }
         }
-        s.feedback?.let { f ->
-            val container = if (f.correct) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer
-            val content = if (f.correct) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer
-            androidx.compose.material3.Surface(
-                color = container,
-                contentColor = content,
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(Modifier.navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(if (f.correct) "Correct" else "Not quite", style = MaterialTheme.typography.titleLarge)
+        androidx.compose.animation.AnimatedVisibility(
+            visible = s.feedback != null,
+            enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 500f)) { it },
+        ) {
+            val f = s.feedback ?: return@AnimatedVisibility
+            val candy = LocalCandy.current
+            val container = if (f.correct) candy.correctTint else candy.wrongTint
+            val content = if (f.correct) candy.onCorrectTint else candy.onWrongTint
+            androidx.compose.material3.Surface(color = container, contentColor = content, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (f.correct) candy.correct else candy.wrong),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                if (f.correct) Icons.Filled.Check else Icons.Filled.Close,
+                                contentDescription = null,
+                                tint = if (com.talegloss.app.ui.theme.LocalDark.current) candy.onAccent else Color.White,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                        Text(if (f.correct) "Correct!" else "Not quite", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 12.dp))
+                    }
                     if (f.message.isNotBlank()) Text(f.message, style = MaterialTheme.typography.bodyMedium)
-                    Button(onClick = vm::next, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Continue") }
+                    Button(
+                        onClick = vm::next,
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = if (f.correct) candy.correct else candy.wrong,
+                            contentColor = if (com.talegloss.app.ui.theme.LocalDark.current) candy.onAccent else Color.White,
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Continue") }
                 }
             }
         }
@@ -298,8 +339,33 @@ private fun Prompt(text: String, onSpeak: () -> Unit) {
 
 @Composable
 private fun Choice(text: String, enabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-        Text(text, style = MaterialTheme.typography.bodyLarge)
+    val candy = LocalCandy.current
+    com.talegloss.app.ui.components.Chunky(
+        face = candy.card,
+        edge = candy.lineEdge,
+        border = candy.line,
+        onClick = onClick,
+        enabled = enabled,
+        contentAlignment = Alignment.CenterStart,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleMedium.copy(localeList = com.talegloss.app.ui.theme.LocalLanguage.current.locale),
+            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+        )
+    }
+}
+
+/** One number from the lesson, as a coloured tile. */
+@Composable
+private fun Stat(label: String, value: String, face: Color, edge: Color, on: Color, modifier: Modifier = Modifier) {
+    com.talegloss.app.ui.components.Chunky(face = face, edge = edge, radius = 18.dp, modifier = modifier) {
+        Column(Modifier.padding(vertical = 14.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = on.copy(alpha = 0.85f))
+            Text(value, style = MaterialTheme.typography.headlineSmall, color = on)
+        }
     }
 }
 

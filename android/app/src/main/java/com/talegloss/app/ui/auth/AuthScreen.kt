@@ -22,7 +22,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import com.talegloss.app.ui.components.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
@@ -106,7 +106,8 @@ fun AuthScreen(vm: AuthViewModel = hiltViewModel()) {
 @Composable
 private fun Wordmark() {
     val dark = LocalDark.current
-    Text("TaleGloss", style = MaterialTheme.typography.displayMedium)
+    com.talegloss.app.ui.components.PopIn { com.talegloss.app.ui.components.Art("mascot_wave", Modifier.size(168.dp)) }
+    Text("TaleGloss", style = MaterialTheme.typography.displayMedium, color = com.talegloss.app.ui.theme.LocalCandy.current.accentText)
     Text(
         "Read stories in the language you're learning. Tap any word to understand it, and listen as it's read to you.",
         style = MaterialTheme.typography.bodyLarge,

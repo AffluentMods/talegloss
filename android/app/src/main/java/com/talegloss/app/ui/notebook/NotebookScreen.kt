@@ -220,6 +220,7 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
                             else "Write a few lines about your day, or jot down notes from a lesson. Write by hand with a stylus or your finger, or type.",
                             action = if (s.query.isBlank() && s.tag == null) "Write your first entry" else null,
                             onAction = { choosing = true },
+                            art = "mascot_write",
                         )
                     }
                 }

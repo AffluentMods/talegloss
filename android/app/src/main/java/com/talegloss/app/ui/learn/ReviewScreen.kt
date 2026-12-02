@@ -1,6 +1,7 @@
 package com.talegloss.app.ui.learn
 
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.HorizontalDivider
@@ -17,7 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.Button
+import com.talegloss.app.ui.components.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -122,7 +123,10 @@ fun ReviewScreen(onBack: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
 
         if (s.done) {
             Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (s.reviewed > 0) "All done" else "Nothing to review", style = MaterialTheme.typography.headlineLarge)
+                com.talegloss.app.ui.components.PopIn {
+                    com.talegloss.app.ui.components.Art(if (s.reviewed > 0) "mascot_cheer" else "mascot_sleep", Modifier.size(180.dp))
+                }
+                Text(if (s.reviewed > 0) "All done!" else "Nothing to review", style = MaterialTheme.typography.headlineLarge)
                 Text(
                     if (s.reviewed > 0) "You reviewed ${s.reviewed} ${if (s.reviewed == 1) "card" else "cards"}. Each comes back just before you'd forget it."
                     else "Save words while you read, translate or chat, and they'll show up here.",

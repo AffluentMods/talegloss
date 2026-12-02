@@ -20,9 +20,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.style.TextAlign
+import com.talegloss.app.ui.theme.LocalCandy
+import com.talegloss.app.ui.theme.mix
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,19 +52,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.talegloss.app.ui.theme.LocalLanguage
 
-/** App-wide actions any screen header can trigger. Provided by the root. */
+/** App-wide actions and facts any screen header can use. Provided by the root. */
 data class AppActions(
     val openLanguages: () -> Unit = {},
     val openProfile: () -> Unit = {},
     val currentLevel: String? = null,
     val initials: String = "",
+    /** Days in a row with some learning; shown as a flame in the header. */
+    val streak: Int = 0,
 )
 
 val LocalAppActions = staticCompositionLocalOf { AppActions() }
 
 /**
- * Header for the top-level screens: a large title on the left, the language chip and profile
- * button on the right. One plain sentence under the title says what needs attention.
+ * Header for the top-level screens: a big title on the left; the streak, the language chip and
+ * the profile button on the right. One plain sentence under the title says what needs attention.
  */
 @Composable
 fun ScreenHeader(
@@ -64,75 +74,109 @@ fun ScreenHeader(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     showLanguage: Boolean = true,
+    /** Puts the title on its own line under the buttons, for long titles such as a greeting. */
+    stacked: Boolean = false,
 ) {
     val actions = LocalAppActions.current
     Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            if (stacked) Spacer(Modifier.weight(1f))
+            else Text(
                 title,
                 style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (actions.streak > 0) {
+                StreakBadge(actions.streak)
+                Spacer(Modifier.width(8.dp))
+            }
             // Until the learner has loaded (offline at launch), there is no language to show.
             if (showLanguage && LocalLanguage.current.code.isNotEmpty()) {
                 LanguageChip(onClick = actions.openLanguages, level = actions.currentLevel)
             }
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
             ProfileButton(actions.initials, actions.openProfile)
+        }
+        if (stacked) {
+            Text(
+                title,
+                style = MaterialTheme.typography.displaySmall.copy(localeList = LocalLanguage.current.locale),
+                modifier = Modifier.padding(top = 10.dp, end = 8.dp),
+            )
         }
         if (!subtitle.isNullOrBlank()) {
             Text(
                 subtitle,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp, end = 8.dp),
+                modifier = Modifier.padding(top = 4.dp, end = 8.dp),
             )
         }
     }
 }
 
-/** The current learning language and level. Tapping opens the language switcher. */
+/** The streak: a flame and the number of days. */
+@Composable
+fun StreakBadge(days: Int, modifier: Modifier = Modifier) {
+    val candy = LocalCandy.current
+    Row(
+        modifier.semantics(mergeDescendants = true) { contentDescription = "$days-day streak" },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (rememberArt("flame") != null) Art("flame", Modifier.size(26.dp))
+        else Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = candy.flame, modifier = Modifier.size(26.dp))
+        Text("$days", style = MaterialTheme.typography.titleMedium, color = candy.flame, modifier = Modifier.padding(start = 2.dp))
+    }
+}
+
+/** The current learning language and level, as a chunky key. Tapping opens the language switcher. */
 @Composable
 fun LanguageChip(onClick: () -> Unit, level: String?, modifier: Modifier = Modifier) {
     val look = LocalLanguage.current
-    Surface(
+    val candy = LocalCandy.current
+    Chunky(
+        face = candy.accentTint,
+        edge = mix(candy.accentTint, candy.accentEdge, 0.3f),
         onClick = onClick,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        radius = 14.dp,
+        lip = 3.dp,
         modifier = modifier.semantics { contentDescription = "Learning ${look.englishName}${level?.let { ", level $it" } ?: ""}. Switch language" },
     ) {
         Row(
-            Modifier.padding(start = 12.dp, end = 6.dp).height(36.dp),
+            Modifier.padding(start = 12.dp, end = 6.dp).height(38.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
-            Text(look.short, style = MaterialTheme.typography.labelLarge.copy(localeList = look.locale), maxLines = 1)
+            val ink = MaterialTheme.colorScheme.onPrimaryContainer
+            Text(look.short, style = MaterialTheme.typography.labelLarge.copy(localeList = look.locale), color = ink, maxLines = 1)
             if (level != null) {
-                Text(level, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Box(Modifier.clip(RoundedCornerShape(8.dp)).background(candy.accent).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                    Text(level, style = MaterialTheme.typography.labelMedium, color = candy.onAccent)
+                }
             }
-            Icon(Icons.Filled.ExpandMore, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(Icons.Filled.ExpandMore, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
         }
     }
 }
 
 @Composable
 fun ProfileButton(initials: String, onClick: () -> Unit) {
-    Surface(
+    val candy = LocalCandy.current
+    Chunky(
+        face = candy.card,
+        edge = candy.lineEdge,
+        border = candy.line,
         onClick = onClick,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.size(40.dp).semantics { contentDescription = "Profile and settings" },
+        radius = 14.dp,
+        lip = 3.dp,
+        modifier = Modifier.size(width = 42.dp, height = 41.dp).semantics { contentDescription = "Profile and settings" },
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            if (initials.isBlank()) {
-                Icon(Icons.Outlined.Person, contentDescription = null, modifier = Modifier.size(22.dp))
-            } else {
-                Text(initials, style = MaterialTheme.typography.titleSmall)
-            }
+        if (initials.isBlank()) {
+            Icon(Icons.Outlined.Person, contentDescription = null, modifier = Modifier.size(22.dp))
+        } else {
+            Text(initials, style = MaterialTheme.typography.titleSmall)
         }
     }
 }
@@ -170,17 +214,22 @@ fun SectionHeader(
     onAction: () -> Unit = {},
 ) {
     Row(
-        modifier.fillMaxWidth().padding(top = 20.dp, bottom = 6.dp),
+        modifier.fillMaxWidth().padding(top = 22.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
         if (action != null) {
-            TextButton(onClick = onAction, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(action) }
+            TextButton(onClick = onAction, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                Text(action, color = LocalCandy.current.accentText)
+            }
         }
     }
 }
 
-/** A calm empty state: what this place is for and the one thing to do next. */
+/**
+ * An empty state: what this place is for and the one thing to do next. Shows the mascot when its
+ * artwork has been added ([art] names the pose).
+ */
 @Composable
 fun EmptyState(
     title: String,
@@ -188,15 +237,24 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     action: String? = null,
     onAction: () -> Unit = {},
+    art: String = "mascot_sleep",
 ) {
+    val hasArt = rememberArt(art) != null
     Column(
         modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = if (hasArt) Alignment.CenterHorizontally else Alignment.Start,
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge)
-        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (hasArt) Art(art, Modifier.size(160.dp))
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = if (hasArt) TextAlign.Center else TextAlign.Start)
+        Text(
+            body,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = if (hasArt) TextAlign.Center else TextAlign.Start,
+        )
         if (action != null) {
-            Button(onClick = onAction, modifier = Modifier.padding(top = 8.dp)) { Text(action) }
+            Button(onClick = onAction, modifier = Modifier.padding(top = 10.dp)) { Text(action) }
         }
     }
 }
@@ -204,21 +262,19 @@ fun EmptyState(
 /** An error message with an optional retry, shown inline where the failed content would be. */
 @Composable
 fun ErrorNote(message: String?, modifier: Modifier = Modifier, onRetry: (() -> Unit)? = null) {
+    val candy = LocalCandy.current
     AnimatedVisibility(message != null, modifier = modifier) {
-        Surface(
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
+        Chunky(face = candy.wrongTint, edge = mix(candy.wrongTint, candy.wrongEdge, 0.3f), modifier = Modifier.fillMaxWidth(), radius = 18.dp) {
             Row(Modifier.padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.ErrorOutline, contentDescription = null, modifier = Modifier.size(20.dp))
+                if (rememberArt("mascot_sad") != null) Art("mascot_sad", Modifier.size(44.dp))
+                else Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = candy.onWrongTint, modifier = Modifier.size(22.dp))
                 Text(
                     message.orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
+                    color = candy.onWrongTint,
                     modifier = Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp),
                 )
-                if (onRetry != null) TextButton(onClick = onRetry) { Text("Try again") }
+                if (onRetry != null) TextButton(onClick = onRetry) { Text("Try again", color = candy.onWrongTint) }
             }
         }
     }
@@ -234,9 +290,9 @@ fun Pill(
     val colors = MaterialTheme.colorScheme
     Box(
         modifier
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(10.dp))
             .background(if (strong) colors.primary else colors.surfaceContainerHigh)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = 9.dp, vertical = 4.dp),
     ) {
         Text(
             text,
@@ -247,7 +303,10 @@ fun Pill(
     }
 }
 
-/** A tappable card surface with the app's shape and quiet outline. */
+/**
+ * A card: a white sticker with an outline and a lip underneath. Tappable cards press down.
+ * [tonal] tints it in the language's colour for the one thing on a screen that matters most.
+ */
 @Composable
 fun Tile(
     onClick: (() -> Unit)?,
@@ -255,21 +314,27 @@ fun Tile(
     tonal: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val color = if (tonal) colors.primaryContainer else colors.surfaceContainerLowest
-    val border = if (tonal) null else BorderStroke(1.dp, colors.outlineVariant)
-    if (onClick != null) {
-        Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = color, border = border, modifier = modifier) { content() }
-    } else {
-        Surface(shape = MaterialTheme.shapes.large, color = color, border = border, modifier = modifier) { content() }
+    val candy = LocalCandy.current
+    Chunky(
+        face = if (tonal) candy.accentTint else candy.card,
+        edge = if (tonal) mix(candy.accentTint, candy.accentEdge, 0.28f) else candy.lineEdge,
+        border = if (tonal) null else candy.line,
+        onClick = onClick,
+        radius = 20.dp,
+        contentAlignment = Alignment.TopStart,
+        modifier = modifier,
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides if (tonal) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+        ) { content() }
     }
 }
 
-/** A thin rounded progress track. */
+/** A slim rounded progress track, for small places (under a book cover). */
 @Composable
-fun ProgressTrack(progress: Float, modifier: Modifier = Modifier, height: Int = 4) {
+fun ProgressTrack(progress: Float, modifier: Modifier = Modifier, height: Int = 6) {
     val colors = MaterialTheme.colorScheme
-    Box(modifier.fillMaxWidth().height(height.dp).clip(CircleShape).background(colors.surfaceContainerHighest)) {
+    Box(modifier.fillMaxWidth().height(height.dp).clip(CircleShape).background(colors.surfaceContainerHigh)) {
         Box(
             Modifier
                 .fillMaxWidth(progress.coerceIn(0f, 1f))
@@ -285,12 +350,12 @@ fun OutlinedDot(selected: Boolean, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     Box(
         modifier
-            .size(22.dp)
+            .size(24.dp)
             .clip(CircleShape)
             .then(if (selected) Modifier.background(c.primary) else Modifier.border(2.dp, c.outline, CircleShape)),
         contentAlignment = Alignment.Center,
     ) {
-        if (selected) Box(Modifier.size(8.dp).clip(CircleShape).background(c.onPrimary))
+        if (selected) Icon(Icons.Filled.Check, contentDescription = null, tint = c.onPrimary, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -341,19 +406,20 @@ fun Modifier.dismissKeyboardOnTap(): Modifier {
  */
 @Composable
 fun ChoiceChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier) {
-    androidx.compose.material3.FilterChip(
-        selected = selected,
+    val candy = LocalCandy.current
+    Chunky(
+        face = if (selected) candy.accentTint else candy.card,
+        edge = if (selected) candy.accent else candy.lineEdge,
+        border = if (selected) candy.accent else MaterialTheme.colorScheme.outline,
         onClick = onClick,
-        label = label,
-        modifier = modifier,
-        border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(
-            enabled = true,
-            selected = selected,
-            borderColor = MaterialTheme.colorScheme.outline,
-        ),
-        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-    )
+        radius = 14.dp,
+        lip = 3.dp,
+        modifier = modifier.semantics { this.selected = selected },
+    ) {
+        CompositionLocalProvider(LocalContentColor provides if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface) {
+            ProvideTextStyle(MaterialTheme.typography.labelLarge) {
+                Box(Modifier.padding(horizontal = 14.dp, vertical = 9.dp)) { label() }
+            }
+        }
+    }
 }

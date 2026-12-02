@@ -1,6 +1,19 @@
 package com.talegloss.app.ui.home
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Style
+import androidx.compose.ui.draw.clip
+import com.talegloss.app.ui.components.Art
+import com.talegloss.app.ui.components.Chunky
+import com.talegloss.app.ui.components.ChunkyProgress
+import com.talegloss.app.ui.components.PopIn
+import com.talegloss.app.ui.components.rememberArt
+import com.talegloss.app.ui.theme.LocalCandy
+import com.talegloss.app.ui.theme.LocalDark
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,11 +38,11 @@ import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.School
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
+import com.talegloss.app.ui.components.Button
+import com.talegloss.app.ui.components.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.talegloss.app.ui.components.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -162,7 +175,25 @@ fun HomeScreen(
         modifier = Modifier.fillMaxSize(),
     ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item { ScreenHeader("Today", subtitle = summary(s, look.englishName)) }
+        item {
+            val name = s.me?.displayName?.trim()?.substringBefore(' ').orEmpty()
+            val hasMascot = rememberArt("mascot_wave") != null
+            ScreenHeader(
+                if (name.isNotEmpty() && look.greeting.isNotEmpty()) "${look.greeting}, $name!" else "Today",
+                subtitle = if (hasMascot) null else summary(s, look.englishName),
+                stacked = name.isNotEmpty(),
+            )
+            // With the mascot's artwork, it says the day's summary in a speech bubble.
+            val line = summary(s, look.englishName)
+            if (hasMascot && line != null) {
+                Row(Modifier.padding(start = 12.dp, end = 20.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    PopIn { Art("mascot_wave", Modifier.size(104.dp)) }
+                    Tile(onClick = null, modifier = Modifier.weight(1f).padding(start = 4.dp)) {
+                        Text(line, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(14.dp))
+                    }
+                }
+            }
+        }
         if (!s.loaded) item { TodaySkeleton() }
         item { ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), onRetry = { vm.refresh() }) }
 
@@ -176,7 +207,7 @@ fun HomeScreen(
             }
         }
 
-        s.progress?.let { p -> item { GoalStrip(p, Modifier.padding(horizontal = 20.dp)) } }
+        s.progress?.let { p -> item { GoalCard(p, Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) } }
 
         item {
             Column(Modifier.padding(horizontal = 20.dp)) {
@@ -272,7 +303,7 @@ private fun ContinueCard(book: BookDto, coverUrl: String?, onRead: () -> Unit, o
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                ProgressTrack(p?.percent ?: 0f, Modifier.padding(vertical = 4.dp))
+                ChunkyProgress(p?.percent ?: 0f, Modifier.padding(vertical = 4.dp), height = 12.dp)
                 Spacer(Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = onRead, modifier = Modifier.heightIn(min = 44.dp)) { Text("Read") }
@@ -305,35 +336,41 @@ private fun StartCard(language: String, onCreate: () -> Unit, onLibrary: () -> U
     }
 }
 
-/** Daily goal as a small ring plus a sentence; the streak only when there is one. */
+/** Today's goal: a fat glossy bar that fills as points come in, and turns green when it's done. */
 @Composable
-private fun GoalStrip(p: LearningProgressDto, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
+private fun GoalCard(p: LearningProgressDto, modifier: Modifier = Modifier) {
+    val candy = LocalCandy.current
+    val done = p.dailyGoal > 0 && p.todayXp >= p.dailyGoal
     val fraction = if (p.dailyGoal > 0) p.todayXp.toFloat() / p.dailyGoal else 0f
-    Row(modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(36.dp)) {
-            val stroke = 5.dp.toPx()
-            val inset = stroke / 2
-            val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
-            drawArc(colors.surfaceContainerHighest, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
-            drawArc(colors.primary, -90f, 360f * fraction.coerceIn(0f, 1f), false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
-        }
-        Column(Modifier.padding(start = 12.dp)) {
-            Text(
-                if (p.todayXp >= p.dailyGoal) "Daily goal reached" else "${p.todayXp} of ${p.dailyGoal} points today",
-                style = MaterialTheme.typography.titleSmall,
-            )
-            val bits = buildList {
-                if (p.streakDays > 0) add("${p.streakDays}-day streak")
-                if (p.wordsKnown > 0) add("${p.wordsKnown} words known")
+    Tile(onClick = null, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(candy.sun), contentAlignment = Alignment.Center) {
+                    if (rememberArt("star") != null) Art("star", Modifier.size(28.dp))
+                    else Icon(Icons.Filled.Star, contentDescription = null, tint = candy.onSun, modifier = Modifier.size(22.dp))
+                }
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(if (done) "Daily goal reached!" else "Daily goal", style = MaterialTheme.typography.titleMedium)
+                    val bits = buildList {
+                        if (p.streakDays > 0) add("${p.streakDays}-day streak")
+                        if (p.wordsKnown > 0) add("${p.wordsKnown} words known")
+                    }
+                    if (bits.isNotEmpty()) {
+                        Text(bits.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Text(
+                    "${p.todayXp} / ${p.dailyGoal}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (done) candy.correct else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            if (bits.isNotEmpty()) {
-                Text(bits.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            }
+            ChunkyProgress(fraction, color = if (done) candy.correct else candy.sun)
         }
     }
 }
 
+/** The day's practice as quests, each with its own colour so they're easy to tell apart. */
 @Composable
 private fun PlanList(
     reviewsDue: Int,
@@ -342,45 +379,61 @@ private fun PlanList(
     onLesson: (CourseDto) -> Unit,
     onTutor: () -> Unit,
 ) {
-    Tile(onClick = null, modifier = Modifier.fillMaxWidth()) {
-        Column {
-            PlanRow(
-                Icons.Outlined.Style,
-                "Review words",
-                if (reviewsDue > 0) "$reviewsDue ready now" else "Nothing due. Save words while you read.",
-                highlight = reviewsDue > 0,
-                onClick = onReview,
+    val candy = LocalCandy.current
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val next = course?.nextLesson
+        if (course != null && next != null) {
+            Quest(
+                Icons.Filled.School, candy.accent, candy.accentEdge, candy.onAccent,
+                "Next lesson",
+                "${next.title} · unit ${next.unitIndex + 1}",
+                onClick = { onLesson(course) },
             )
-            val next = course?.nextLesson
-            if (course != null && next != null) {
-                PlanRow(
-                    Icons.Outlined.School,
-                    "Next lesson",
-                    "${next.title} · unit ${next.unitIndex + 1}, ${course.level}",
-                    onClick = { onLesson(course) },
-                )
-            }
-            PlanRow(Icons.Outlined.Forum, "Talk with the tutor", "A spoken conversation at your level", onClick = onTutor)
         }
+        Quest(
+            Icons.Filled.Style, candy.sun, candy.sunEdge, candy.onSun,
+            "Review words",
+            if (reviewsDue > 0) "$reviewsDue ready now" else "Nothing due. Save words while you read.",
+            badge = reviewsDue.takeIf { it > 0 }?.toString(),
+            onClick = onReview,
+        )
+        Quest(
+            Icons.Filled.Mic, candy.gem, candy.gemEdge, if (LocalDark.current) candy.onAccent else androidx.compose.ui.graphics.Color.White,
+            "Talk with the tutor",
+            "A spoken conversation at your level",
+            onClick = onTutor,
+        )
     }
 }
 
 @Composable
-private fun PlanRow(icon: ImageVector, title: String, sub: String, onClick: () -> Unit, highlight: Boolean = false) {
+private fun Quest(
+    icon: ImageVector,
+    color: androidx.compose.ui.graphics.Color,
+    edge: androidx.compose.ui.graphics.Color,
+    onColor: androidx.compose.ui.graphics.Color,
+    title: String,
+    sub: String,
+    onClick: () -> Unit,
+    badge: String? = null,
+) {
     val colors = MaterialTheme.colorScheme
-    Surface(onClick = onClick, color = androidx.compose.ui.graphics.Color.Transparent) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = if (highlight) colors.primary else colors.surfaceContainerHigh,
-                contentColor = if (highlight) colors.onPrimary else colors.onSurface,
-                modifier = Modifier.size(40.dp),
-            ) { Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp)) } }
+    Tile(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Chunky(face = color, edge = edge, radius = 14.dp, lip = 3.dp, modifier = Modifier.size(width = 48.dp, height = 51.dp)) {
+                Icon(icon, contentDescription = null, tint = onColor, modifier = Modifier.size(26.dp))
+            }
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(sub, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
+            if (badge != null) {
+                Box(Modifier.clip(RoundedCornerShape(10.dp)).background(LocalCandy.current.wrong).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                    Text(badge, style = MaterialTheme.typography.labelMedium, color = androidx.compose.ui.graphics.Color.White)
+                }
+            } else {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
+            }
         }
     }
 }

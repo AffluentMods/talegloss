@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +20,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.talegloss.app.ui.components.Art
+import com.talegloss.app.ui.components.rememberArt
+import com.talegloss.app.ui.theme.LocalCandy
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -91,6 +111,9 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
     val busy by languages.busy.collectAsStateWithLifecycle()
     val langError by languages.error.collectAsStateWithLifecycle()
     var sheet by rememberSaveable { mutableStateOf(false) }
+    val streak by vm.streak.collectAsStateWithLifecycle()
+    // Coming back to a tab is a good moment to refresh the flame.
+    LaunchedEffect(current?.route) { vm.refreshStreak() }
 
     val onTopLevel = current == null || TopLevel.entries.any { tab -> current.hasRoute(tab.route::class) }
     val immersive = current?.hasRoute(ReaderRoute::class) == true
@@ -105,6 +128,7 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
         openLanguages = { languages.load(); sheet = true },
         openProfile = { nav.navigate(ProfileRoute) { launchSingleTop = true } },
         currentLevel = level,
+        streak = streak,
         initials = me?.displayName?.split(' ')?.filter { it.isNotBlank() }?.take(2)?.joinToString("") { it.take(1).uppercase() }.orEmpty(),
     )
 
@@ -116,17 +140,10 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                     enter = slideInVertically { it } + fadeIn(),
                     exit = slideOutVertically { it } + fadeOut(),
                 ) {
-                    ShortNavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        TopLevel.entries.forEach { tab ->
-                            val selected = current?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
-                            ShortNavigationBarItem(
-                                selected = selected,
-                                onClick = { nav.toTab(tab.route) },
-                                icon = { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
-                                label = { Text(stringResource(tab.label)) },
-                            )
-                        }
-                    }
+                    TabBar(
+                        isSelected = { tab -> current?.hierarchy?.any { it.hasRoute(tab.route::class) } == true },
+                        onSelect = { nav.toTab(it.route) },
+                    )
                 }
             },
         ) { padding ->
@@ -219,6 +236,64 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                 onAdd = languages::add,
                 onDismiss = { sheet = false },
             )
+        }
+    }
+}
+
+/**
+ * The tab bar: each tab is a key that lights up in the language's colour when chosen. Uses the
+ * supplied tab artwork (art_tab_today, ...) when it exists, icons otherwise.
+ */
+@Composable
+private fun TabBar(isSelected: (TopLevel) -> Boolean, onSelect: (TopLevel) -> Unit) {
+    val candy = LocalCandy.current
+    Column(Modifier.background(MaterialTheme.colorScheme.background)) {
+        Box(Modifier.fillMaxWidth().height(2.dp).background(candy.line))
+        Row(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 6.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            TopLevel.entries.forEach { tab ->
+                val selected = isSelected(tab)
+                val label = stringResource(tab.label)
+                val art = rememberArt("tab_" + tab.name.lowercase())
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) })
+                        .padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    val pop by animateFloatAsState(if (selected) 1f else 0.9f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium), label = "tab")
+                    Box(
+                        Modifier
+                            .scale(pop)
+                            .size(width = 56.dp, height = 40.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .then(
+                                if (selected) Modifier.background(candy.accentTint).border(2.dp, candy.accent, RoundedCornerShape(14.dp))
+                                else Modifier,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (art != null) Art("tab_" + tab.name.lowercase(), Modifier.size(30.dp))
+                        else Icon(
+                            if (selected) tab.selectedIcon else tab.icon,
+                            contentDescription = null,
+                            tint = if (selected) candy.accentText else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(26.dp),
+                        )
+                    }
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (selected) candy.accentText else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
         }
     }
 }
