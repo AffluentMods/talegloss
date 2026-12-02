@@ -176,6 +176,77 @@ class _FakeClaude:
             },
         }
 
+        unit_titles = ["Saying hello", "At the taquería", "Getting around", "My family"]
+        canned["Outline"] = {
+            "units": [
+                {
+                    "index": u,
+                    "title": title,
+                    "situation": "Everyday life",
+                    "grammar": ["ser and estar", "querer + noun", "ir a + place", "tener"][u],
+                    "vocabulary_theme": "basics",
+                    "lessons": [
+                        {"index": i, "title": t, "focus": f}
+                        for i, (t, f) in enumerate(
+                            [
+                                ("First words", "greetings"),
+                                ("Who are you?", "ser"),
+                                ("How are you?", "estar"),
+                                ("Putting it together", "review"),
+                            ]
+                        )
+                    ],
+                }
+                for u, title in enumerate(unit_titles)
+            ]
+        }
+        canned["LessonContent"] = {
+            "title": "First words",
+            "intro": "Say hello and goodbye, and ask how someone is. Spanish greetings change with the time of day.",
+            "vocabulary": [
+                {"target": "hola", "english": "hello"},
+                {"target": "buenos días", "english": "good morning"},
+                {"target": "¿cómo estás?", "english": "how are you?"},
+                {"target": "gracias", "english": "thank you"},
+            ],
+            "exercises": [
+                {
+                    "type": "choose_translation",
+                    "instruction": "What does this mean?",
+                    "target": "Buenos días",
+                    "english": "Good morning",
+                    "options": ["Good night", "Good morning", "Goodbye", "Thank you"],
+                    "answer": "Good morning",
+                    "accepted": [],
+                    "pairs": [],
+                    "explanation": "Buenos días is used until about noon.",
+                },
+                {
+                    "type": "fill_gap",
+                    "instruction": "Fill the gap",
+                    "target": "¿Cómo ___?",
+                    "english": "How are you?",
+                    "options": ["estás", "eres", "tienes", "vas"],
+                    "answer": "estás",
+                    "accepted": [],
+                    "pairs": [],
+                    "explanation": "Feelings and states use estar.",
+                },
+                {
+                    "type": "build_sentence",
+                    "instruction": "Build the sentence",
+                    "target": "Hola, buenos días",
+                    "english": "Hello, good morning",
+                    "options": ["días", "Hola,", "noches", "buenos", "gracias"],
+                    "answer": "Hola, buenos días",
+                    "accepted": [],
+                    "pairs": [],
+                    "explanation": "Greeting first, then the time of day.",
+                },
+            ],
+        }
+        canned["AnswerCheck"] = {"correct": True, "feedback": "That works too."}
+
         async def parse(**kwargs):
             model = kwargs["output_format"]
             parsed = model.model_validate(canned[model.__name__])
