@@ -69,6 +69,7 @@ from talegloss.ai.schemas import (  # noqa: E402
     TranslationResult,
     TutorReply,
     VocabItem,
+    VoiceCheck,
     WordExplanation,
 )
 
@@ -126,7 +127,21 @@ CANNED = {
         new_vocabulary=[],
         suggested_title="Weekend plans",
     ),
+    VoiceCheck: VoiceCheck(
+        corrections=[
+            Correction(
+                original="yo es",
+                corrected="yo soy",
+                explanation="ser: yo soy",
+                importance="important",
+            )
+        ],
+        new_vocabulary=[],
+    ),
 }
+
+
+STREAMED_REPLY = ["¡Hola, Ana! ", "Mucho gusto. ", "¿De dónde eres?"]
 
 
 class FakeClaudeClient:
@@ -148,7 +163,43 @@ class FakeClaudeClient:
                 ),
             )
 
-        self.messages = SimpleNamespace(parse=parse)
+        client = self
+
+        class _Stream:
+            """Mimics `async with client.messages.stream(...) as s`: text pieces, then the message."""
+
+            def __init__(self, kwargs):
+                self.kwargs = kwargs
+
+            async def __aenter__(self):
+                client.calls.append(self.kwargs)
+                return self
+
+            async def __aexit__(self, *exc):
+                return False
+
+            @property
+            def text_stream(self):
+                async def gen():
+                    for piece in STREAMED_REPLY:
+                        yield piece
+
+                return gen()
+
+            async def get_final_message(self):
+                return SimpleNamespace(
+                    stop_reason="end_turn",
+                    model=self.kwargs["model"],
+                    stop_details=None,
+                    usage=SimpleNamespace(
+                        input_tokens=800,
+                        output_tokens=60,
+                        cache_read_input_tokens=0,
+                        cache_creation_input_tokens=0,
+                    ),
+                )
+
+        self.messages = SimpleNamespace(parse=parse, stream=lambda **kw: _Stream(kw))
         self.beta = SimpleNamespace(messages=SimpleNamespace(parse=parse))
 
 

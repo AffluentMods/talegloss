@@ -33,6 +33,8 @@ All planned features are built; see [docs/milestones/2-8.md](docs/milestones/2-8
 been verified with real models and devices.
 
 - Translator and tutor (natural vs literal, slang and register, regional usage)
+- Live spoken conversations with the tutor: hands-free turns, a reply spoken while it streams in,
+  interruptible, with corrections shown on screen
 - Reader for EPUB, PDF and TXT with tap-a-word and sentence translation; free Gutenberg classics
 - AI-written short stories and novels with consistent characters, illustrated on your own GPU
 - Narration with designed voices and synchronized sentence highlighting

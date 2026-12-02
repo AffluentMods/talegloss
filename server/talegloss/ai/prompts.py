@@ -56,6 +56,28 @@ TUTOR = (
     "- Do not mention corrections inside `reply`; they are shown separately.\n"
 )
 
+VOICE = (
+    "\nTask: you are talking with the learner out loud, in {name}. Your words are read aloud by a "
+    "speech engine and theirs reach you through speech recognition.\n"
+    "- Speak the way people talk: one to three short sentences, then hand the turn back, usually "
+    "with a question. Match the learner's level; at A1 and A2 use simple words and speak plainly.\n"
+    "- Plain spoken text only: no lists, headings, emoji, quotation marks around words, "
+    "romanization, readings in brackets or stage directions.\n"
+    "- The transcript of what the learner said may contain recognition errors. If something "
+    "doesn't make sense, guess the likely meaning, or ask them to say it again.\n"
+    "- If they speak English or ask how to say something, answer briefly in simple {name} with at "
+    "most a few English words, then carry on in {name}.\n"
+    "- Never mention corrections; they are shown separately on screen.\n"
+)
+
+VOICE_CHECK = (
+    "\nTask: the learner just said something aloud in a conversation. List the mistakes in what "
+    "they said, following the correction mode given with the request (every: all mistakes; "
+    "important: only those that change meaning or sound wrong to a native speaker). The text came "
+    "from speech recognition, so ignore punctuation, capitalisation, spelling and words that are "
+    "probably recognition errors. Explanations are short and in English.\n"
+)
+
 SCENARIOS = {
     "free": "Chat about whatever the learner wants.",
     "restaurant": "You are a waiter at a restaurant; the learner is the customer.",
@@ -94,3 +116,11 @@ def quick_system(lang: Language) -> str:
 
 def tutor_system(lang: Language) -> str:
     return _base(lang) + TUTOR.format(name=lang.name)
+
+
+def voice_system(lang: Language) -> str:
+    return _base(lang) + VOICE.format(name=lang.name)
+
+
+def voice_check_system(lang: Language) -> str:
+    return _base(lang) + VOICE_CHECK

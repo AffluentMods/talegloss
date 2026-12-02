@@ -43,6 +43,7 @@ import com.talegloss.app.ui.components.LocalAppActions
 import com.talegloss.app.ui.home.HomeScreen
 import com.talegloss.app.ui.learn.LearnScreen
 import com.talegloss.app.ui.learn.LessonScreen
+import com.talegloss.app.ui.learn.LiveTalkScreen
 import com.talegloss.app.ui.learn.PracticeScreen
 import com.talegloss.app.ui.learn.ReviewScreen
 import com.talegloss.app.ui.learn.TutorChatScreen
@@ -139,7 +140,7 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                         onLesson = { lang, lvl, unit, index -> nav.navigate(LessonRoute(lang, lvl, unit, index)) },
                         onLibrary = { nav.toTab(LibraryRoute) },
                         onCreate = { nav.navigate(CreateBookRoute) },
-                        onTutor = { nav.navigate(TutorChatRoute(it)) },
+                        onTutor = { nav.navigate(LiveTalkRoute(it)) },
                         onTranslate = { nav.toTab(TranslateRoute) },
                     )
                 }
@@ -163,13 +164,25 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                 composable<LearnRoute> {
                     LearnScreen(
                         onOpenChat = { nav.navigate(TutorChatRoute(it)) },
+                        onTalk = { scenario, mode -> nav.navigate(LiveTalkRoute("new", scenario, mode)) },
                         onReview = { nav.navigate(ReviewRoute) },
                         onLesson = { lang, lvl, unit, index -> nav.navigate(LessonRoute(lang, lvl, unit, index)) },
                     )
                 }
                 composable<ReviewRoute> { ReviewScreen(onBack = { nav.popBackStack() }) }
                 composable<LessonRoute> { LessonScreen(onClose = { nav.popBackStack() }) }
-                composable<TutorChatRoute> { TutorChatScreen(onBack = { nav.popBackStack() }) }
+                composable<TutorChatRoute> {
+                    TutorChatScreen(
+                        onBack = { nav.popBackStack() },
+                        onTalk = { id -> nav.navigate(LiveTalkRoute(id)) { popUpTo<TutorChatRoute> { inclusive = true } } },
+                    )
+                }
+                composable<LiveTalkRoute> {
+                    LiveTalkScreen(
+                        onEnd = { nav.popBackStack() },
+                        onType = { id -> nav.navigate(TutorChatRoute(id)) { popUpTo<LiveTalkRoute> { inclusive = true } } },
+                    )
+                }
                 composable<ProfileRoute> { ProfileScreen(onBack = { nav.popBackStack() }, onLanguages = actions.openLanguages) }
             }
         }
