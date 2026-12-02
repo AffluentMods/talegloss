@@ -33,6 +33,10 @@ All planned features are built; see [docs/milestones/2-8.md](docs/milestones/2-8
 been verified with real models and devices.
 
 - Translator and tutor (natural vs literal, slang and register, regional usage)
+- Memory: the tutor remembers facts about you, words you're learning and mistakes you make,
+  and corrections and new words become flashcards automatically (both can be turned off)
+- A notebook for journal entries and notes, typed or handwritten with a stylus (converted to
+  text on the phone), marked by the AI, sorted by topic and turned into study sheets
 - Live spoken conversations with the tutor: hands-free turns, a reply spoken while it streams in,
   interruptible, with corrections shown on screen
 - Reader for EPUB, PDF and TXT with tap-a-word and sentence translation; free Gutenberg classics

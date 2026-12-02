@@ -22,6 +22,8 @@ from talegloss.api import (
     health,
     learn,
     me,
+    memory,
+    notebook,
     speech,
     translate,
     tutor,
@@ -84,6 +86,8 @@ def create_app(
     app.include_router(worker.router)
     app.include_router(learn.router)
     app.include_router(speech.router)
+    app.include_router(memory.router)
+    app.include_router(notebook.router)
     return app
 
 

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -47,7 +48,7 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 
 @Composable
-fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, vm: ProfileViewModel = hiltViewModel()) {
+fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, onMemory: () -> Unit = {}, vm: ProfileViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     val snackbar = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
@@ -100,6 +101,22 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, vm: ProfileViewMo
             OutlinedButton(onClick = onLanguages, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp)) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text("Add a language", modifier = Modifier.padding(start = 8.dp))
+            }
+
+            SectionHeader("Memory and flashcards")
+            Tile(onClick = onMemory, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("What TaleGloss remembers", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (me?.remember != false) "Facts about you, words you've met and mistakes you're working on. See or forget any of it."
+                            else "Remembering is off. Turn it on so your tutor can recall what you've learned.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                }
             }
 
             s.usage?.let { u ->

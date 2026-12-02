@@ -123,6 +123,12 @@ class TutorReply(BaseModel):
         description="Words in the reply the learner may not know; up to 5"
     )
     suggested_title: str = Field(description="A short title for this conversation (under 6 words)")
+    learner_facts: list[str] = Field(
+        default_factory=list,
+        description="New things the learner said about themselves worth remembering for later "
+        "conversations (job, family, pets, plans, likes), as short English notes like 'works as a "
+        "nurse' or 'has a dog called Toby'; empty if none",
+    )
 
 
 class VoiceCheck(BaseModel):
@@ -135,3 +141,70 @@ class VoiceCheck(BaseModel):
     new_vocabulary: list[VocabItem] = Field(
         description="Words in the tutor's reply the learner may not know at their level; up to 3"
     )
+    learner_facts: list[str] = Field(
+        default_factory=list,
+        description="New things the learner said about themselves worth remembering for later "
+        "conversations (job, family, pets, plans, likes), as short English notes like 'works as a "
+        "nurse' or 'has a dog called Toby'; empty if none",
+    )
+
+
+class CardSuggestion(BaseModel):
+    term: str = Field(
+        description="The word or phrase in the target language, as it should be learned"
+    )
+    meaning: str = Field(description="English meaning")
+    example: str = Field(description="A short example sentence in the target language")
+
+
+class WritingCheck(BaseModel):
+    """A teacher's marking of something the learner wrote."""
+
+    corrected_text: str = Field(
+        description="The learner's text with only the mistakes fixed, keeping their words and style"
+    )
+    natural_version: str = Field(
+        description="How a native speaker would write the same thing naturally, at a level a "
+        "little above the learner's"
+    )
+    corrections: list[Correction] = Field(description="Every mistake, in order of appearance")
+    praise: str = Field(description="One honest, specific sentence about what they did well")
+    title: str = Field(description="A short title for the entry in English (under 6 words)")
+    tags: list[str] = Field(
+        description="1 to 3 short lowercase English topic tags for sorting, e.g. 'travel', "
+        "'family', 'past tense'"
+    )
+    cards: list[CardSuggestion] = Field(
+        description="Up to 6 flashcards worth making from this text: corrected forms of their "
+        "mistakes and useful words or phrases from the natural version"
+    )
+    learner_facts: list[str] = Field(
+        default_factory=list,
+        description="Things the text says about the learner's life worth remembering, as short "
+        "English notes; empty if none",
+    )
+
+
+class QuizQuestion(BaseModel):
+    question: str
+    answer: str
+
+
+class SheetSection(BaseModel):
+    heading: str
+    points: list[str] = Field(description="Short, clear points; target-language examples inline")
+
+
+class StudySheet(BaseModel):
+    """Messy notes turned into something to study from."""
+
+    title: str = Field(description="A clear title in English")
+    summary: str = Field(description="Two or three sentences on what this sheet covers")
+    sections: list[SheetSection] = Field(
+        description="The notes reorganised into logical sections; fix any errors in them"
+    )
+    vocabulary: list[CardSuggestion] = Field(description="Key words and phrases, up to 15")
+    questions: list[QuizQuestion] = Field(
+        description="3 to 6 short questions to test yourself, with answers"
+    )
+    tags: list[str] = Field(description="1 to 3 short lowercase English topic tags")

@@ -188,6 +188,14 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
                             Text(c.explanation, style = MaterialTheme.typography.bodySmall)
                         }
                     }
+                    if (last.cardsAdded.isNotEmpty()) {
+                        Text(
+                            "Added to your flashcards: ${last.cardsAdded.joinToString(", ")}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                    }
                     if (last.tutor.isNotBlank()) {
                         Text("Tutor", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 20.dp))
                         Text(last.tutor, style = TaleType.study.copy(localeList = look.locale), modifier = Modifier.padding(top = 2.dp))

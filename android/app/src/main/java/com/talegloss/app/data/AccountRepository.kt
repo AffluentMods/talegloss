@@ -147,6 +147,9 @@ class AccountRepository @Inject constructor(private val store: SessionStore) {
         return if (makeCurrent) setCurrentLanguage(code) else me
     }
 
+    suspend fun setMemorySettings(remember: Boolean? = null, autoCards: Boolean? = null): MeDto =
+        call { api().updatePreferences(PreferencesUpdateDto(remember = remember, autoCards = autoCards)) }.also { _me.value = it }
+
     suspend fun setBudget(usd: String): MeDto =
         call { api().updatePreferences(PreferencesUpdateDto(monthlyBudgetUsd = usd)) }.also { _me.value = it }
 

@@ -117,6 +117,7 @@ data class MessageDto(
     val content: String,
     val corrections: List<CorrectionDto> = emptyList(),
     @SerialName("new_vocabulary") val newVocabulary: List<VocabItemDto> = emptyList(),
+    @SerialName("cards_added") val cardsAdded: List<String> = emptyList(),
     @SerialName("created_at") val createdAt: String,
 )
 
