@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -74,7 +75,10 @@ fun ScreenHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (showLanguage) LanguageChip(onClick = actions.openLanguages, level = actions.currentLevel)
+            // Until the learner has loaded (offline at launch), there is no language to show.
+            if (showLanguage && LocalLanguage.current.code.isNotEmpty()) {
+                LanguageChip(onClick = actions.openLanguages, level = actions.currentLevel)
+            }
             Spacer(Modifier.width(6.dp))
             ProfileButton(actions.initials, actions.openProfile)
         }
@@ -124,7 +128,11 @@ fun ProfileButton(initials: String, onClick: () -> Unit) {
         modifier = Modifier.size(40.dp).semantics { contentDescription = "Profile and settings" },
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(initials.ifBlank { "?" }, style = MaterialTheme.typography.titleSmall)
+            if (initials.isBlank()) {
+                Icon(Icons.Outlined.Person, contentDescription = null, modifier = Modifier.size(22.dp))
+            } else {
+                Text(initials, style = MaterialTheme.typography.titleSmall)
+            }
         }
     }
 }
