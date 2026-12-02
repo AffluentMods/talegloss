@@ -170,7 +170,7 @@ fun HomeScreen(
             Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
                 if (hero != null) {
                     ContinueCard(hero, vm.coverUrl(hero), onRead = { onOpenBook(hero.id, hero.progress?.chapterIndex ?: 0) }, onDetails = { onBookDetails(hero.id) })
-                } else if (s.loaded) {
+                } else if (s.loaded && s.me != null) {
                     StartCard(look.englishName, onCreate = onCreate, onLibrary = onLibrary)
                 }
             }
@@ -233,7 +233,7 @@ fun HomeScreen(
 }
 
 private fun summary(s: HomeState, language: String): String? {
-    if (!s.loaded) return null
+    if (!s.loaded || s.me == null || language.isBlank()) return null
     val due = s.progress?.reviewsDue ?: 0
     val book = s.reading.firstOrNull()
     return when {
