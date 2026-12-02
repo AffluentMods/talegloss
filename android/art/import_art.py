@@ -74,6 +74,13 @@ def remove_background(im: Image.Image, tol: int = 46) -> tuple[Image.Image, tupl
             queue.append((x, y - 1))
         if y < h - 1:
             queue.append((x, y + 1))
+    # Pockets of backdrop the flood can't reach (between an arm and the body, inside a notebook's
+    # rings) are cleared too, but only when they are the backdrop colour itself.
+    for y in range(h):
+        for x in range(w):
+            p = px[x, y]
+            if p[3] and close(p, bg, tol):
+                px[x, y] = (p[0], p[1], p[2], 0)
     # Soften the cut edge: pixels next to cleared ones that are still close to the backdrop.
     for y in range(1, h - 1):
         for x in range(1, w - 1):
@@ -82,7 +89,31 @@ def remove_background(im: Image.Image, tol: int = 46) -> tuple[Image.Image, tupl
                 px[x - 1, y][3] == 0 or px[x + 1, y][3] == 0 or px[x, y - 1][3] == 0 or px[x, y + 1][3] == 0
             ):
                 px[x, y] = (p[0], p[1], p[2], 90)
+    despill(im, bg)
     return im, bg
+
+
+def despill(im: Image.Image, bg: tuple[int, int, int]) -> None:
+    """Takes the backdrop's tint out of anti-aliased edge pixels (green fringes on a green screen).
+
+    Only the backdrop's dominant channel is limited, and only where it stands out over the other
+    two, so the subject's own colours are left alone.
+    """
+    main = max(range(3), key=lambda i: bg[i])
+    if bg[main] < 150 or bg[main] - sorted(bg)[1] < 80:
+        return  # not a saturated key colour (white or grey backdrops need no despill)
+    others = [i for i in range(3) if i != main]
+    px = im.load()
+    w, h = im.size
+    for y in range(h):
+        for x in range(w):
+            p = list(px[x, y])
+            if not p[3]:
+                continue
+            cap = max(p[others[0]], p[others[1]]) + 10
+            if p[main] > cap:
+                p[main] = cap
+                px[x, y] = tuple(p)
 
 
 def erase_corner_mark(im: Image.Image) -> Image.Image:
@@ -112,11 +143,27 @@ def square(im: Image.Image, size: int, fill: float = 0.94) -> Image.Image:
     return out
 
 
+def fit_safe_circle(im: Image.Image, size: int) -> Image.Image:
+    """Centres the subject so its whole box fits inside the adaptive icon's safe circle.
+
+    Adaptive icons are 108dp and launchers may mask them to a 66dp circle, so the subject's
+    diagonal (not just its width) has to fit in 66/108 of the canvas, with a little margin.
+    """
+    bbox = im.getchannel("A").getbbox()
+    if bbox:
+        im = im.crop(bbox)
+    diagonal = (im.width**2 + im.height**2) ** 0.5
+    scale = size * (66 / 108) * 0.96 / diagonal
+    im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    out.paste(im, ((size - im.width) // 2, (size - im.height) // 2), im)
+    return out
+
+
 def import_logo(src: Path, icon_bg: str | None) -> None:
     im, bg = remove_background(Image.open(src))
     im = erase_corner_mark(im)
-    # Adaptive icons are 108dp with a 66dp safe circle: keep the subject inside about 58%.
-    fg = square(im, 432, fill=0.58)
+    fg = fit_safe_circle(im, 432)
     out = RES / "drawable-nodpi"
     out.mkdir(parents=True, exist_ok=True)
     fg.save(out / "ic_launcher_art.webp", "WEBP", quality=95, method=6)

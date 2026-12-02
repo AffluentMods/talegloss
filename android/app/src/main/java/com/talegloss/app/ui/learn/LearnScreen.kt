@@ -389,11 +389,11 @@ private fun TutorStarter(vm: LearnViewModel, onOpenChat: (String) -> Unit, onTal
                     shape = MaterialTheme.shapes.medium,
                     color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                     border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
-                    modifier = Modifier.width(116.dp).height(108.dp),
+                    modifier = Modifier.width(120.dp).height(124.dp),
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.SpaceBetween) {
                         // A small scene for the situation, once its artwork exists; an icon until then.
-                        if (rememberArt("scene_" + sc.key) != null) Art("scene_" + sc.key, Modifier.size(44.dp))
+                        if (rememberArt("scene_" + sc.key) != null) Art("scene_" + sc.key, Modifier.size(60.dp))
                         else Icon(sc.icon, contentDescription = null, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(sc.label, style = MaterialTheme.typography.labelLarge, maxLines = 2)
                     }

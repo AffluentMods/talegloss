@@ -43,6 +43,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -79,25 +82,51 @@ fun ScreenHeader(
 ) {
     val actions = LocalAppActions.current
     Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (stacked) Spacer(Modifier.weight(1f))
-            else Text(
-                title,
-                style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (actions.streak > 0) {
-                StreakBadge(actions.streak)
+        val buttons: @Composable () -> Unit = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (actions.streak > 0) {
+                    StreakBadge(actions.streak)
+                    Spacer(Modifier.width(8.dp))
+                }
+                // Until the learner has loaded (offline at launch), there is no language to show.
+                if (showLanguage && LocalLanguage.current.code.isNotEmpty()) {
+                    LanguageChip(onClick = actions.openLanguages, level = actions.currentLevel)
+                }
                 Spacer(Modifier.width(8.dp))
+                ProfileButton(actions.initials, actions.openProfile)
             }
-            // Until the learner has loaded (offline at launch), there is no language to show.
-            if (showLanguage && LocalLanguage.current.code.isNotEmpty()) {
-                LanguageChip(onClick = actions.openLanguages, level = actions.currentLevel)
+        }
+        if (stacked) {
+            Row { Spacer(Modifier.weight(1f)); buttons() }
+        } else {
+            // The title sits beside the buttons when it fits, and moves to its own line under them
+            // when it doesn't (a long streak and language name leave little room), never cut off.
+            val gap = with(LocalDensity.current) { 12.dp.roundToPx() }
+            val below = with(LocalDensity.current) { 6.dp.roundToPx() }
+            Layout(
+                contents = listOf(
+                    { Text(title, style = MaterialTheme.typography.headlineLarge, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    buttons,
+                ),
+            ) { (titlePart, buttonPart), c ->
+                val b = buttonPart.first().measure(c.copy(minWidth = 0, minHeight = 0))
+                val t = titlePart.first()
+                val room = c.maxWidth - b.width - gap
+                if (t.maxIntrinsicWidth(b.height) <= room) {
+                    val tp = t.measure(Constraints(maxWidth = room.coerceAtLeast(0)))
+                    val h = maxOf(b.height, tp.height)
+                    layout(c.maxWidth, h) {
+                        tp.place(0, (h - tp.height) / 2)
+                        b.place(c.maxWidth - b.width, (h - b.height) / 2)
+                    }
+                } else {
+                    val tp = t.measure(Constraints(maxWidth = c.maxWidth))
+                    layout(c.maxWidth, b.height + below + tp.height) {
+                        b.place(c.maxWidth - b.width, 0)
+                        tp.place(0, b.height + below)
+                    }
+                }
             }
-            Spacer(Modifier.width(8.dp))
-            ProfileButton(actions.initials, actions.openProfile)
         }
         if (stacked) {
             Text(
