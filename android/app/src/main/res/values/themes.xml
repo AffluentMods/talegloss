@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Window theme only. Compose draws the UI with TaleGlossTheme. -->
+    <!-- Window theme only. Compose draws the UI with TaleGlossTheme; these match its grounds so
+         launch doesn't flash a different colour. -->
     <style name="Theme.TaleGloss" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:windowBackground">@color/ground</item>
     </style>
-    <color name="paper">#FAF6EF</color>
-    <color name="terracotta">#B4532A</color>
-    <color name="night">#16130F</color>
+    <color name="ground">#F5F6F8</color>
+    <color name="icon_ground">#15171C</color>
 </resources>

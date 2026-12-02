@@ -224,7 +224,7 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
             )
             ErrorNote(s.error)
         }
-        Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
             Button(
                 onClick = vm::create,
                 enabled = !s.busy,

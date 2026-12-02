@@ -120,7 +120,7 @@ fun LearnScreen(
         item { ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), onRetry = { vm.refresh(); vm.loadCourse() }) }
         item { ReviewCard(s.progress, s.words.size, onReview, Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) }
 
-        item { SectionHeader("Course", Modifier.padding(horizontal = 20.dp)) }
+        if (course != null || s.courseLoading) item { SectionHeader("Course", Modifier.padding(horizontal = 20.dp)) }
         when {
             course != null -> item { CoursePath(course, onLesson, Modifier.padding(horizontal = 20.dp)) }
             s.courseLoading -> item {
