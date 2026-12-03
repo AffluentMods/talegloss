@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -88,17 +90,6 @@ fun LibraryScreen(onOpenBook: (String) -> Unit, onCreate: () -> Unit, vm: Librar
         containerColor = Color.Transparent,
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar) },
-        floatingActionButton = {
-            if (tab == 0) {
-                ExtendedFloatingActionButton(
-                    onClick = onCreate,
-                    icon = { Icon(Icons.Filled.AutoAwesome, null) },
-                    text = { Text("Write a story") },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                )
-            }
-        },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             ScreenHeader(
@@ -151,18 +142,16 @@ private fun MyBooks(
         return
     }
     if (!s.loading && books.isEmpty()) {
-        Column(Modifier.padding(horizontal = 20.dp)) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             EmptyState(
                 "No $language books yet",
                 "Have TaleGloss write a story at your level, import an EPUB, PDF or text file, or add a free classic.",
-                action = "Write a story",
-                onAction = onCreate,
                 art = "mascot_read",
             )
-            OutlinedButton(onClick = onImport, modifier = Modifier.heightIn(min = 44.dp)) {
-                Icon(Icons.Outlined.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("Import a file", modifier = Modifier.padding(start = 8.dp))
-            }
+            ShelfActions(importing = s.importing, onCreate = onCreate, onImport = onImport)
         }
         return
     }
@@ -174,25 +163,45 @@ private fun MyBooks(
         modifier = Modifier.fillMaxSize(),
     ) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 104.dp),
-        contentPadding = PaddingValues(20.dp, 4.dp, 20.dp, 112.dp),
+        // 100dp gives three covers across on a 384dp phone; 104dp fell back to two oversized ones.
+        columns = GridCells.Adaptive(minSize = 100.dp),
+        contentPadding = PaddingValues(20.dp, 4.dp, 20.dp, 32.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
+        item(span = { GridItemSpan(maxLineSpan) }) { ShelfActions(importing = s.importing, onCreate = onCreate, onImport = onImport) }
         if (reading.isNotEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) { SectionHeader("Reading now", Modifier.padding(top = 0.dp)) }
             items(reading, key = { it.id }) { book -> BookTile(book, vm.coverUrl(book)) { onOpenBook(book.id) } }
             if (rest.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { SectionHeader("Everything else") }
         }
         items(rest, key = { it.id }) { book -> BookTile(book, vm.coverUrl(book)) { onOpenBook(book.id) } }
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            TextButton(onClick = onImport, enabled = !s.importing) {
-                if (s.importing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                else Icon(Icons.Outlined.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("Import an EPUB, PDF or text file", modifier = Modifier.padding(start = 8.dp))
-            }
-        }
     }
+    }
+}
+
+/** The two ways to add a book of your own, side by side at the top of the shelf. */
+@Composable
+private fun ShelfActions(importing: Boolean, onCreate: () -> Unit, onImport: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        com.talegloss.app.ui.components.Button(
+            onClick = onCreate,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+        ) {
+            Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text("Write a story", modifier = Modifier.padding(start = 6.dp), maxLines = 1)
+        }
+        OutlinedButton(
+            onClick = onImport,
+            enabled = !importing,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+        ) {
+            if (importing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            else Icon(Icons.Outlined.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text("Import a file", modifier = Modifier.padding(start = 6.dp), maxLines = 1)
+        }
     }
 }
 
@@ -208,7 +217,6 @@ private fun BookTile(book: BookDto, coverUrl: String?, onClick: () -> Unit) {
                         Box(contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp) }
                     }
                 }
-                if (book.level.isNotBlank() && !busy) Pill(book.level, Modifier.align(Alignment.TopEnd).padding(6.dp))
             }
             book.progress?.let { p -> ProgressTrack(p.percent, height = 3) }
             Text(book.title, style = TaleType.bookTitleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -216,6 +224,7 @@ private fun BookTile(book: BookDto, coverUrl: String?, onClick: () -> Unit) {
                 "processing" -> "Preparing…"
                 "failed" -> book.statusMessage.ifBlank { "Import failed" }
                 else -> listOfNotNull(
+                    book.level.takeIf { it.isNotBlank() },
                     book.author.takeIf { it.isNotBlank() && book.kind != "original" },
                     "Audio".takeIf { book.hasAudio },
                 ).joinToString(" · ")
@@ -253,7 +262,7 @@ private fun Discover(s: LibraryState, vm: LibraryViewModel, language: String) {
         )
         if (s.searching) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
         if (s.catalogSize == 0) {
-            Column(Modifier.padding(horizontal = 20.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 EmptyState(
                     "Download the free-books catalog",
                     "TaleGloss keeps Project Gutenberg's list of public-domain books on your server, so you can search it here. It takes about a minute.",

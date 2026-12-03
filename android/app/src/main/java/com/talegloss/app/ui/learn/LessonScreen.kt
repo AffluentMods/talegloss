@@ -147,9 +147,10 @@ class LessonViewModel @Inject constructor(
             _state.update { it.copy(index = it.index + 1, feedback = null) }
             return
         }
+        _state.update { it.copy(finished = true, xp = -1) }
         viewModelScope.launch {
             val r = runCatching { repo.completeLesson(s.lesson!!.id, s.correct, s.total) }.getOrNull()
-            _state.update { it.copy(finished = true, xp = r?.xp ?: 0) }
+            _state.update { it.copy(xp = r?.xp ?: 0) }
         }
     }
 }
@@ -233,7 +234,7 @@ private fun Finished(correct: Int, total: Int, xp: Int, onClose: () -> Unit) {
                 modifier = Modifier.padding(top = 8.dp),
             )
             Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Stat("Points", "+$xp", candy.sun, candy.sunEdge, candy.onSun, Modifier.weight(1f))
+                Stat("Points", if (xp < 0) "…" else "+$xp", candy.sun, candy.sunEdge, candy.onSun, Modifier.weight(1f))
                 Stat("Correct", "$correct of $total", candy.correct, candy.correctEdge, if (com.talegloss.app.ui.theme.LocalDark.current) candy.onAccent else Color.White, Modifier.weight(1f))
             }
             if (!passed) {

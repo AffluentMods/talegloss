@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -77,7 +78,16 @@ fun EntryScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: EntryViewModel
     val s by vm.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var confirmDelete by remember { mutableStateOf(false) }
-    val leave: () -> Unit = { scope.launch { vm.saveNow(); onBack() } }
+    // Leaving saves, but waits only a moment for it: on a slow connection the save carries on
+    // in the background and the screen closes anyway.
+    var leaving by remember { mutableStateOf(false) }
+    val leave: () -> Unit = {
+        if (!leaving) {
+            leaving = true
+            val saving = vm.saveForLeaving()
+            scope.launch { kotlinx.coroutines.withTimeoutOrNull(1200) { saving.join() }; onBack() }
+        }
+    }
     BackHandler(onBack = leave)
     LaunchedEffect(s.deleted) { if (s.deleted) onBack() }
     LaunchedEffect(s.openId) { s.openId?.let { vm.opened(); onOpen(it) } }
@@ -129,7 +139,7 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
             onValueChange = vm::setTitle,
             placeholder = { Text("Title (optional)") },
             textStyle = TaleType.bookTitle,
-            singleLine = true,
+            maxLines = 3,
             colors = clearField(),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
         )
@@ -144,12 +154,8 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = ink::undo, enabled = !ink.isEmpty) { Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo the last stroke") }
                 TextButton(onClick = ink::clear, enabled = !ink.isEmpty) { Text("Clear page") }
-                ChoiceChip(selected = stylusOnly, onClick = { stylusOnly = !stylusOnly }, label = { Text("Stylus only") })
                 Box(Modifier.weight(1f))
-                Button(onClick = vm::convert, enabled = !ink.isEmpty && !working) {
-                    if (s.busy == Busy.Converting || s.busy == Busy.Downloading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                    else Text("Turn into text")
-                }
+                ChoiceChip(selected = stylusOnly, onClick = { stylusOnly = !stylusOnly }, label = { Text("Stylus only") })
             }
             if (s.busy == Busy.Downloading) {
                 Text(
@@ -164,7 +170,7 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .fillMaxWidth()
                     .weight(1f, fill = true)
-                    .heightIn(min = 360.dp)
+                    .heightIn(min = 240.dp)
                     .clip(RoundedCornerShape(18.dp)),
             ) {
                 InkCanvas(
@@ -182,6 +188,15 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
                         modifier = Modifier.align(Alignment.TopStart).padding(16.dp),
                     )
                 }
+            }
+            // The main action gets the full width under the page, where a thumb reaches it.
+            Button(
+                onClick = vm::convert,
+                enabled = !ink.isEmpty && !working,
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).heightIn(min = 52.dp),
+            ) {
+                if (s.busy == Busy.Converting || s.busy == Busy.Downloading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                else Text("Turn into text")
             }
             return@Column
         }

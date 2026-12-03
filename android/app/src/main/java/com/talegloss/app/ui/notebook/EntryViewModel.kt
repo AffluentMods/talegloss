@@ -18,6 +18,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 enum class Busy { None, Loading, Saving, Converting, Downloading, Checking, Studying }
@@ -108,6 +112,14 @@ class EntryViewModel @Inject constructor(
     }
 
     fun save() = viewModelScope.launch { saveNow() }
+
+    /**
+     * Saves on the way out. The save finishes even after the screen has closed, so the screen
+     * can leave without waiting for a slow server.
+     */
+    fun saveForLeaving(): Job = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+        withContext(NonCancellable) { runCatching { saveNow() } }
+    }
 
     /** Reads the handwriting and adds it to the text, keeping the written page. */
     fun convert() = viewModelScope.launch {

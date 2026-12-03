@@ -170,7 +170,8 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                 composable<CreateBookRoute> {
                     CreateBookScreen(
                         onBack = { nav.popBackStack() },
-                        onCreated = { id -> nav.navigate(BookRoute(id)) { popUpTo(LibraryRoute) } },
+                        // The form leaves the back stack, so Back from the new book never returns to it.
+                        onCreated = { id -> nav.navigate(BookRoute(id)) { popUpTo<CreateBookRoute> { inclusive = true } } },
                     )
                 }
                 composable<BookRoute> {
