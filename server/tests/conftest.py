@@ -180,6 +180,7 @@ STREAMED_REPLY = ["¡Hola, Ana! ", "Mucho gusto. ", "¿De dónde eres?"]
 class FakeClaudeClient:
     def __init__(self):
         self.calls: list[dict] = []
+        self.stream_pieces: list[str] = list(STREAMED_REPLY)  # what messages.stream yields
 
         async def parse(**kwargs):
             self.calls.append(kwargs)
@@ -214,7 +215,7 @@ class FakeClaudeClient:
             @property
             def text_stream(self):
                 async def gen():
-                    for piece in STREAMED_REPLY:
+                    for piece in client.stream_pieces:
                         yield piece
 
                 return gen()

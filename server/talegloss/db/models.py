@@ -140,6 +140,9 @@ class TutorConversation(Base):
     title: Mapped[str] = mapped_column(String(200), default="")
     scenario: Mapped[str] = mapped_column(String(64), default="free")  # free, restaurant, ...
     correction_mode: Mapped[str] = mapped_column(String(16), default="important")
+    # Voice session: speaking speed, the current exercise note and the last spoken turn.
+    # Reassign the dict to save changes (JSON columns don't track edits in place).
+    state: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, index=True

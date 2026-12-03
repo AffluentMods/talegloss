@@ -58,7 +58,13 @@ def main() -> None:
 class _FakeClaude:
     """Just enough of the Anthropic client to try the live conversation screen offline."""
 
-    REPLY = "¡Qué gusto escucharte! Yo estoy muy bien, gracias. ¿Y tú qué hiciste hoy?"
+    # Written in the voice tutor's markup: English for the English voice, <t> for the target one.
+    REPLY = (
+        "<exercise>Ordering tacos: vendor asked ¿con todo?</exercise>"
+        "Nice. Here is how a taco vendor greets you: <t>¡Buenas! ¿Qué le damos?</t> "
+        "It means, what can we get you. Now you try ordering: "
+        "<t>Dos tacos al pastor, por favor.</t>"
+    )
 
     def __init__(self) -> None:
         from types import SimpleNamespace

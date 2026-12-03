@@ -9,6 +9,7 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
@@ -24,7 +25,16 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 /** What the server sends back during one spoken turn. */
 sealed interface VoiceEvent {
-    /** A piece of the reply, as it is written. */
+    /** Speak this next: [target] picks the target-language voice, otherwise English. */
+    data class Say(val text: String, val target: Boolean, val pace: String?) : VoiceEvent
+
+    /**
+     * Something for the app to do. [kind] is "speed" (value normal/slow/slower), "corrections"
+     * (the new mode), "save" (value is the word, [meaning] its meaning) or "wait".
+     */
+    data class Control(val kind: String, val value: String, val meaning: String = "") : VoiceEvent
+
+    /** A piece of the reply as shown on screen, as it is written. */
     data class Delta(val text: String) : VoiceEvent
 
     /** The whole reply. */
@@ -37,11 +47,15 @@ sealed interface VoiceEvent {
         val cardsAdded: List<String>,
     ) : VoiceEvent
 
-    /** The stored reply. */
-    data class Done(val message: MessageDto) : VoiceEvent
+    /** The stored reply (none when the learner only asked for a moment). */
+    data class Done(val message: MessageDto?) : VoiceEvent
 }
 
 @Serializable private data class TextData(val text: String = "")
+
+@Serializable private data class SayData(val text: String = "", val lang: String = "native", val pace: String? = null)
+
+@Serializable private data class ControlData(val kind: String = "", val value: String = "", val meaning: String = "")
 
 @Serializable
 private data class FeedbackData(
@@ -50,11 +64,11 @@ private data class FeedbackData(
     @SerialName("cards_added") val cardsAdded: List<String> = emptyList(),
 )
 
-@Serializable private data class DoneData(val message: MessageDto)
+@Serializable private data class DoneData(val message: MessageDto? = null)
 
 @Serializable private data class ErrorData(val detail: String = "")
 
-@Serializable private data class Said(val content: String)
+@Serializable private data class Said(val content: String, val confidence: Float? = null, val speed: String? = null)
 
 /**
  * Spoken turns with the tutor. The reply streams as server-sent events, so it can be spoken
@@ -63,16 +77,23 @@ private data class FeedbackData(
 @Singleton
 class VoiceTurns @Inject constructor(private val account: AccountRepository) {
 
-    fun turn(conversationId: String, said: String): Flow<VoiceEvent> = flow {
+    /**
+     * Sends what the learner said and streams the reply. Cancelling the collection closes the
+     * connection at once, so an interrupted reply stops being written on the server too.
+     */
+    fun turn(conversationId: String, said: String, confidence: Float? = null, speed: String? = null): Flow<VoiceEvent> = flow {
         val handle = account.files() ?: throw UserFacingException("No server set")
         val request = Request.Builder()
             .url(handle.baseUrl + "api/tutor/conversations/$conversationId/voice")
             .header("Accept", "text/event-stream")
-            .post(ApiJson.encodeToString(Said.serializer(), Said(said)).toRequestBody("application/json".toMediaType()))
+            .post(ApiJson.encodeToString(Said.serializer(), Said(said, confidence, speed)).toRequestBody("application/json".toMediaType()))
             .build()
+        val call = handle.http.newCall(request)
+        currentCoroutineContext()[Job]?.invokeOnCompletion { if (it != null) call.cancel() }
         val response = try {
-            handle.http.newCall(request).execute()
+            call.execute()
         } catch (e: IOException) {
+            currentCoroutineContext().ensureActive() // cancelled on purpose: not an error
             throw UserFacingException("Can't reach the server. Check that you're on your home network.", e)
         }
         response.use { r ->
@@ -82,7 +103,12 @@ class VoiceTurns @Inject constructor(private val account: AccountRepository) {
             val data = StringBuilder()
             while (true) {
                 currentCoroutineContext().ensureActive()
-                val line = source.readUtf8Line() ?: break
+                val line = try {
+                    source.readUtf8Line() ?: break
+                } catch (e: IOException) {
+                    currentCoroutineContext().ensureActive() // cancelled on purpose: not an error
+                    throw UserFacingException("Lost the connection to the server mid-reply.", e)
+                }
                 when {
                     line.startsWith("event:") -> event = line.removePrefix("event:").trim()
                     line.startsWith("data:") -> data.append(line.removePrefix("data:").trim())
@@ -97,6 +123,8 @@ class VoiceTurns @Inject constructor(private val account: AccountRepository) {
     }.flowOn(Dispatchers.IO)
 
     private fun parse(event: String, data: String): VoiceEvent? = when (event) {
+        "say" -> ApiJson.decodeFromString(SayData.serializer(), data).let { VoiceEvent.Say(it.text, it.lang == "target", it.pace) }
+        "control" -> ApiJson.decodeFromString(ControlData.serializer(), data).let { VoiceEvent.Control(it.kind, it.value, it.meaning) }
         "delta" -> VoiceEvent.Delta(ApiJson.decodeFromString(TextData.serializer(), data).text)
         "reply" -> VoiceEvent.Reply(ApiJson.decodeFromString(TextData.serializer(), data).text)
         "feedback" -> ApiJson.decodeFromString(FeedbackData.serializer(), data).let { VoiceEvent.Feedback(it.corrections, it.newVocabulary, it.cardsAdded) }

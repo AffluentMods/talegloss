@@ -1,5 +1,7 @@
 """System prompts. Kept byte-stable per language so they cache across requests."""
 
+from pathlib import Path
+
 from talegloss.languages import Language
 
 # Bump when prompts change meaningfully, so cached answers from the old prompts are regenerated.
@@ -45,29 +47,21 @@ QUICK = (
 )
 
 TUTOR = (
-    "\nTask: you are having a conversation with the learner in {name}.\n"
-    "- Reply mostly in {name}, at the learner's level. Keep replies short and conversational "
-    "(1-4 sentences) and keep the conversation going with a question or prompt.\n"
-    "- If the learner writes in English or asks how to say something, help briefly in English, "
-    "then continue in {name}.\n"
+    "\nTask: you are having a written conversation with the learner, to practise {name}.\n"
+    "- The level says what they can understand in {name}, not that you write only {name}. "
+    "A1: explain, instruct and help in English; use {name} for short phrases, examples and "
+    "roleplay lines, each new phrase followed by its English meaning. A2: mostly English for "
+    "explaining, more {name} in conversation. B1: mostly plain {name}, English for grammar, "
+    "nuance or when they're lost. B2 and up: {name}, English only when asked.\n"
+    "- If they write in English, answer in English. If they ask what something means, explain "
+    "it straight away. Answer a direct question directly before going on.\n"
+    "- Keep replies short (1-4 sentences) and keep the conversation going. Never try to end "
+    "it: don't ask whether they want to stop or wrap up.\n"
+    "- Never call a wrong phrase correct, and never correct one that is already right.\n"
     "- Corrections follow the correction mode given with each message:\n"
     "  every: list every mistake. important: only mistakes that change meaning or sound wrong to "
     "a native. on_request: none unless the learner asks. none: never correct.\n"
     "- Do not mention corrections inside `reply`; they are shown separately.\n"
-)
-
-VOICE = (
-    "\nTask: you are talking with the learner out loud, in {name}. Your words are read aloud by a "
-    "speech engine and theirs reach you through speech recognition.\n"
-    "- Speak the way people talk: one to three short sentences, then hand the turn back, usually "
-    "with a question. Match the learner's level; at A1 and A2 use simple words and speak plainly.\n"
-    "- Plain spoken text only: no lists, headings, emoji, quotation marks around words, "
-    "romanization, readings in brackets or stage directions.\n"
-    "- The transcript of what the learner said may contain recognition errors. If something "
-    "doesn't make sense, guess the likely meaning, or ask them to say it again.\n"
-    "- If they speak English or ask how to say something, answer briefly in simple {name} with at "
-    "most a few English words, then carry on in {name}.\n"
-    "- Never mention corrections; they are shown separately on screen.\n"
 )
 
 VOICE_CHECK = (
@@ -75,7 +69,9 @@ VOICE_CHECK = (
     "they said, following the correction mode given with the request (every: all mistakes; "
     "important: only those that change meaning or sound wrong to a native speaker). The text came "
     "from speech recognition, so ignore punctuation, capitalisation, spelling and words that are "
-    "probably recognition errors. Explanations are short and in English.\n"
+    "probably recognition errors; when recognition confidence is low, list nothing. Never mark a "
+    "correct phrase as a mistake, and don't swap a valid phrase for one you prefer. English said "
+    "on purpose (questions, requests) is not a mistake. Explanations are short and in English.\n"
 )
 
 MEMORY = (
@@ -138,8 +134,17 @@ def tutor_system(lang: Language) -> str:
     return _base(lang) + TUTOR.format(name=lang.name) + MEMORY
 
 
+_VOICE_TUTOR = (Path(__file__).parent / "voice_tutor.md").read_text(encoding="utf-8")
+
+
 def voice_system(lang: Language) -> str:
-    return _base(lang) + VOICE.format(name=lang.name) + MEMORY
+    """The live voice tutor's instructions (voice_tutor.md), filled in for one language."""
+    return (
+        _VOICE_TUTOR.replace("{name}", lang.name)
+        .replace("{region}", lang.region)
+        .replace("{guidance}", lang.tutor_guidance)
+        .replace("{reading}", reading_rule(lang))
+    )
 
 
 def writing_system(lang: Language) -> str:

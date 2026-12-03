@@ -117,15 +117,15 @@ def test_voice_turn_streams_the_reply_then_feedback(ai_client, ai_owner, fake_cl
     assert r.headers["content-type"].startswith("text/event-stream")
     events = _events(r.text)
     kinds = [k for k, _ in events]
-    assert kinds[:3] == ["delta", "delta", "delta"]
-    assert kinds[3:] == ["reply", "feedback", "done"]
-    assert events[3][1]["text"] == "¡Hola, Ana! Mucho gusto. ¿De dónde eres?"
-    assert events[4][1]["corrections"][0]["corrected"] == "yo soy"
+    assert kinds[-3:] == ["reply", "feedback", "done"]
+    assert "say" in kinds and "delta" in kinds
+    assert dict(events)["reply"]["text"] == "¡Hola, Ana! Mucho gusto. ¿De dónde eres?"
+    assert dict(events)["feedback"]["corrections"][0]["corrected"] == "yo soy"
 
-    # The spoken reply uses the fast model and the voice prompt.
+    # The spoken reply uses the standard model and the bilingual voice prompt.
     stream_call = next(c for c in fake_claude.calls if "output_format" not in c)
-    assert stream_call["model"] == "claude-haiku-5-5"
-    assert "out loud" in stream_call["system"][0]["text"]
+    assert stream_call["model"] == "claude-sonnet-5-5"
+    assert "teach bilingually" in stream_call["system"][0]["text"]
 
     # Both turns are stored, so the text chat shows the conversation too.
     detail = ai_client.get(f"/api/tutor/conversations/{conv['id']}", headers=h).json()
