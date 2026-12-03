@@ -167,17 +167,26 @@ private fun Actions(b: BookDetailDto, error: String?, narrators: List<NarratorDt
                     Text(if (b.generation.stage == "stopped") "Writing stopped" else "Writing your book", style = MaterialTheme.typography.titleSmall)
                     if (b.generation.active) LinearProgressIndicator(Modifier.fillMaxWidth())
                     Text(status, style = MaterialTheme.typography.bodyMedium)
+                    if (b.generation.active) {
+                        Text(
+                            "You don't need to wait here. It keeps writing while you do something else, and the book shows up in your Library.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     if (b.generation.stage == "stopped") OutlinedButton(onClick = vm::resume) { Text("Resume writing") }
                 }
             }
         }
         ErrorNote(error)
         val p = b.progress
-        Button(
-            onClick = { onRead(b.id, p?.chapterIndex ?: 0) },
-            enabled = b.chapters.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-        ) { Text(if (p == null) "Start reading" else "Continue chapter ${p.chapterIndex + 1}") }
+        // Nothing to read or narrate until the first chapter exists.
+        if (b.chapters.isNotEmpty()) {
+            Button(
+                onClick = { onRead(b.id, p?.chapterIndex ?: 0) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) { Text(if (p == null) "Start reading" else "Continue chapter ${p.chapterIndex + 1}") }
+        }
         if (p != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ProgressTrack(p.percent, Modifier.weight(1f))
@@ -192,7 +201,7 @@ private fun Actions(b: BookDetailDto, error: String?, narrators: List<NarratorDt
         if (b.description.isNotBlank()) {
             Text(b.description, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp))
         }
-        ListenSection(b, narrators, onNarrate = vm::narrate)
+        if (b.chapters.isNotEmpty()) ListenSection(b, narrators, onNarrate = vm::narrate)
         if (b.bookmarks.isNotEmpty()) {
             SectionHeader("Bookmarks")
             b.bookmarks.forEach { m ->
@@ -204,7 +213,7 @@ private fun Actions(b: BookDetailDto, error: String?, narrators: List<NarratorDt
                 }
             }
         }
-        SectionHeader("Chapters")
+        if (b.chapters.isNotEmpty()) SectionHeader("Chapters")
     }
 }
 

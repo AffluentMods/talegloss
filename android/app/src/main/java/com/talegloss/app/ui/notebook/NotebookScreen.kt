@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -109,6 +111,11 @@ class NotebookViewModel @Inject constructor(
         }
     }
 
+    init {
+        // An entry saved after its screen closed (a slow connection) still shows up here.
+        viewModelScope.launch { repo.changes.collect { refresh() } }
+    }
+
     fun refresh() = viewModelScope.launch {
         val s = _state.value
         try {
@@ -153,22 +160,22 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
     Scaffold(
         containerColor = Color.Transparent,
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { choosing = true },
-                icon = { Icon(Icons.Filled.Edit, null) },
-                text = { Text("New entry") },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            )
-        },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 112.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 32.dp)) {
             item {
                 ScreenHeader(
                     "Notebook",
                     subtitle = "Write in ${look.englishName} by keyboard or by hand. TaleGloss marks it, makes flashcards and sorts it by topic.",
                 )
+            }
+            item {
+                com.talegloss.app.ui.components.Button(
+                    onClick = { choosing = true },
+                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp),
+                ) {
+                    Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text("New entry", modifier = Modifier.padding(start = 8.dp))
+                }
             }
             item {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
@@ -218,8 +225,6 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
                             if (s.query.isNotBlank() || s.tag != null) "Nothing matches" else "Your notebook is empty",
                             if (s.query.isNotBlank() || s.tag != null) "Try another word or topic."
                             else "Write a few lines about your day, or jot down notes from a lesson. Write by hand with a stylus or your finger, or type.",
-                            action = if (s.query.isBlank() && s.tag == null) "Write your first entry" else null,
-                            onAction = { choosing = true },
                             art = "mascot_write",
                         )
                     }
@@ -232,8 +237,14 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
     }
 
     if (choosing) {
-        ModalBottomSheet(onDismissRequest = { choosing = false }) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ModalBottomSheet(
+            onDismissRequest = { choosing = false },
+            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Text("New entry", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 8.dp))
                 NewOption(Icons.Outlined.Keyboard, "Journal entry, typed", "Write about your day in ${look.englishName}. TaleGloss marks it like a teacher.") { choosing = false; onNew("journal", false) }
                 NewOption(Icons.Outlined.Draw, "Journal entry, handwritten", "Write with a stylus or your finger, then turn it into text.") { choosing = false; onNew("journal", true) }

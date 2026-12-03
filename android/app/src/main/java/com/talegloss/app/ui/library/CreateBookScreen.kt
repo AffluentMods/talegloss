@@ -100,6 +100,9 @@ class CreateBookViewModel @Inject constructor(
 
     fun edit(f: CreateState.() -> CreateState) = _state.update { it.f().copy(error = null) }
 
+    /** The screen has moved on to the new book; don't send it there a second time. */
+    fun opened() = _state.update { it.copy(createdId = null) }
+
     fun create() {
         val s = _state.value
         if (s.busy) return
@@ -131,7 +134,7 @@ class CreateBookViewModel @Inject constructor(
 @Composable
 fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: CreateBookViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
-    LaunchedEffect(s.createdId) { s.createdId?.let(onCreated) }
+    LaunchedEffect(s.createdId) { s.createdId?.let { vm.opened(); onCreated(it) } }
     val look = Languages.look(s.language)
 
     Column(Modifier.fillMaxSize().imePadding().dismissKeyboardOnTap()) {

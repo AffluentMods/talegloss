@@ -233,24 +233,23 @@ private fun stateLabel(state: String) = when (state) {
 private fun ReviewCard(p: LearningProgressDto?, saved: Int, onReview: () -> Unit, modifier: Modifier = Modifier) {
     val due = p?.reviewsDue ?: 0
     Tile(onClick = null, tonal = due > 0, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    if (due > 0) "$due ${if (due == 1) "word" else "words"} to review" else "Reviews are done for now",
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                Text(
-                    buildList {
-                        if (saved > 0) add("$saved saved")
-                        if ((p?.wordsKnown ?: 0) > 0) add("${p?.wordsKnown} known")
-                        if ((p?.streakDays ?: 0) > 0) add("${p?.streakDays}-day streak")
-                    }.joinToString(" · ").ifBlank { "Save words while you read to start reviewing." },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (due > 0) Button(onClick = onReview, modifier = Modifier.heightIn(min = 48.dp)) { Text("Review") }
-            else TextButton(onClick = onReview) { Text("Practice anyway") }
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                if (due > 0) "$due ${if (due == 1) "word" else "words"} to review" else "Reviews are done for now",
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(
+                buildList {
+                    if (saved > 0) add("$saved saved")
+                    if ((p?.wordsKnown ?: 0) > 0) add("${p?.wordsKnown} known")
+                    if ((p?.streakDays ?: 0) > 0) add("${p?.streakDays}-day streak")
+                }.joinToString(" · ").ifBlank { "Save words while you read to start reviewing." },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            // With nothing saved there is nothing to practise, so the action only shows when it works.
+            if (due > 0) Button(onClick = onReview, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { Text("Review now") }
+            else if (saved > 0) com.talegloss.app.ui.components.OutlinedButton(onClick = onReview, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { Text("Practice anyway") }
         }
     }
 }

@@ -346,7 +346,10 @@ fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _,
     }
 
     if (settingsOpen) {
-        ModalBottomSheet(onDismissRequest = { settingsOpen = false }) {
+        ModalBottomSheet(
+            onDismissRequest = { settingsOpen = false },
+            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
             ReadingSettings(prefs, hasTranslations = s.book?.hasTranslations == true, onChange = vm::updatePrefs)
         }
     }

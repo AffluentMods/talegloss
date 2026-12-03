@@ -120,12 +120,12 @@ fun TutorChatScreen(onBack: () -> Unit, onTalk: (String) -> Unit = {}, vm: Tutor
         ErrorNote(s.error, Modifier.padding(horizontal = 16.dp))
         Row(
             Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.Bottom,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             TextField(
                 value = s.draft,
                 onValueChange = vm::setDraft,
-                placeholder = { Text("Message in ${look.englishName} or English") },
+                placeholder = { Text("Message", maxLines = 1) },
                 shape = RoundedCornerShape(26.dp),
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color.Transparent,

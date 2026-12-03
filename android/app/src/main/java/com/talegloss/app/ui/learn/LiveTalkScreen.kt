@@ -135,11 +135,18 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
         // Header: who you're talking with, and how to leave.
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Talking in ${look.englishName}", style = MaterialTheme.typography.titleMedium)
                 Text(
                     SCENARIOS.firstOrNull { it.key == s.scenario }?.label ?: "Free chat",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+                Text(
+                    look.englishName,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
             s.conversationId?.let { id -> TextButton(onClick = { vm.pause(); onType(id) }) { Text("Type instead") } }
