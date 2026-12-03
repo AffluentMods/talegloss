@@ -23,7 +23,9 @@ class VocabIn(BaseModel):
     notes: str = Field(default="", max_length=4000)
     context_sentence: str = Field(default="", max_length=2000)
     context_translation: str = Field(default="", max_length=2000)
-    source_type: Literal["manual", "translate", "book", "tutor", "lesson", "voice", "journal"] = "manual"
+    source_type: Literal["manual", "translate", "book", "tutor", "lesson", "voice", "journal"] = (
+        "manual"
+    )
     source_ref: str = Field(default="", max_length=64)
 
 
