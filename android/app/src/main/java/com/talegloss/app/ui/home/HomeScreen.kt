@@ -98,6 +98,8 @@ data class HomeState(
     val writing: List<BookDto> = emptyList(),
     val course: CourseDto? = null,
     val loaded: Boolean = false,
+    /** The book list couldn't be fetched, so an empty shelf means "unknown", not "no books yet". */
+    val booksFailed: Boolean = false,
     val refreshing: Boolean = false,
     val error: String? = null,
 )
@@ -125,18 +127,24 @@ class HomeViewModel @Inject constructor(
             val lang: String? = me.language
             _state.update { it.copy(me = me, language = lang, error = null) }
             coroutineScope {
-                val all = async { runCatching { books.books() }.getOrDefault(emptyList()) }
+                val all = async { runCatching { books.books() } }
                 val progress = async { runCatching { learning.progress(lang) }.getOrNull() }
                 val course = async { runCatching { learning.course(lang) }.getOrNull() }
-                val mine = all.await().filter { lang == null || it.language == lang }
-                val ready = mine.filter { it.status == "ready" }
+                val fetched = all.await()
+                val failure = fetched.exceptionOrNull()
+                if (failure != null && failure !is UserFacingException) throw failure
+                val list = fetched.getOrNull()
                 _state.update {
+                    val shelf = list?.let { l -> shelves(l, lang) }
                     it.copy(
-                        reading = ready.filter { b -> b.progress != null && b.progress.percent < 0.98f },
-                        unread = ready.filter { b -> b.progress == null },
-                        writing = mine.filter { b -> b.status == "processing" || b.generation.active },
-                        progress = progress.await(),
-                        course = course.await(),
+                        // On failure keep what was showing rather than an empty shelf.
+                        reading = shelf?.reading ?: it.reading,
+                        unread = shelf?.unread ?: it.unread,
+                        writing = shelf?.writing ?: it.writing,
+                        booksFailed = list == null,
+                        error = failure?.message ?: it.error,
+                        progress = progress.await() ?: it.progress,
+                        course = course.await() ?: it.course,
                         loaded = true,
                     )
                 }
@@ -151,10 +159,27 @@ class HomeViewModel @Inject constructor(
     fun coverUrl(b: BookDto): String? = books.coverUrl(b.id, b.hasCover, b.coverPath)
 }
 
+internal data class Shelves(val reading: List<BookDto>, val unread: List<BookDto>, val writing: List<BookDto>)
+
+internal fun shelves(all: List<BookDto>, language: String?): Shelves {
+    val mine = all.filter { language == null || it.language == language }
+    val ready = mine.filter { it.status == "ready" }
+    return Shelves(
+        reading = ready.filter { b -> b.progress != null && b.progress.percent < 0.98f },
+        unread = ready.filter { b -> b.progress == null },
+        writing = mine.filter { b -> b.status == "processing" || b.generation.active },
+    )
+}
+
+/** The "first book" card is only true when the list loaded and really is empty. */
+internal fun showStartCard(s: HomeState): Boolean =
+    s.loaded && s.me != null && !s.booksFailed && s.reading.isEmpty() && s.unread.isEmpty() && s.writing.isEmpty()
+
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onOpenBook: (String, Int) -> Unit,
+    onListen: (String, Int) -> Unit,
     onBookDetails: (String) -> Unit,
     onReview: () -> Unit,
     onLesson: (String, String, Int, Int) -> Unit,
@@ -200,8 +225,15 @@ fun HomeScreen(
         item {
             Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
                 if (hero != null) {
-                    ContinueCard(hero, vm.coverUrl(hero), onRead = { onOpenBook(hero.id, hero.progress?.chapterIndex ?: 0) }, onDetails = { onBookDetails(hero.id) })
-                } else if (s.loaded && s.me != null) {
+                    val chapter = hero.progress?.chapterIndex ?: 0
+                    ContinueCard(
+                        hero,
+                        vm.coverUrl(hero),
+                        onRead = { onOpenBook(hero.id, chapter) },
+                        onListen = { onListen(hero.id, chapter) },
+                        onDetails = { onBookDetails(hero.id) },
+                    )
+                } else if (showStartCard(s)) {
                     StartCard(look.englishName, onCreate = onCreate, onLibrary = onLibrary)
                 }
             }
@@ -271,6 +303,7 @@ private fun summary(s: HomeState, language: String): String? {
         book != null && due > 0 -> "$due ${if (due == 1) "word is" else "words are"} ready to review, and “${book.title}” is waiting."
         book != null -> "Pick up “${book.title}” where you left off."
         due > 0 -> "$due ${if (due == 1) "word is" else "words are"} ready to review."
+        s.booksFailed -> null // the shelf didn't load; don't suggest a first book
         else -> "Start reading in $language. A short story at your level takes a few minutes to write."
     }
 }
@@ -290,7 +323,7 @@ private fun TodaySkeleton() {
 }
 
 @Composable
-private fun ContinueCard(book: BookDto, coverUrl: String?, onRead: () -> Unit, onDetails: () -> Unit) {
+private fun ContinueCard(book: BookDto, coverUrl: String?, onRead: () -> Unit, onListen: () -> Unit, onDetails: () -> Unit) {
     val p = book.progress
     Tile(onClick = onDetails, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -308,7 +341,7 @@ private fun ContinueCard(book: BookDto, coverUrl: String?, onRead: () -> Unit, o
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = onRead, modifier = Modifier.heightIn(min = 44.dp)) { Text("Read") }
                     if (book.hasAudio) {
-                        FilledTonalButton(onClick = onRead, modifier = Modifier.heightIn(min = 44.dp)) {
+                        FilledTonalButton(onClick = onListen, modifier = Modifier.heightIn(min = 44.dp)) {
                             Icon(Icons.Filled.Headphones, contentDescription = null, modifier = Modifier.size(18.dp))
                             Text("Listen", modifier = Modifier.padding(start = 6.dp))
                         }

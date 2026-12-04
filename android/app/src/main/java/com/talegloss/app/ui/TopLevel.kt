@@ -33,7 +33,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object ReviewRoute
 @Serializable data class PracticeRoute(val text: String, val language: String)
 @Serializable data class LessonRoute(val language: String, val level: String, val unit: Int, val index: Int)
-@Serializable data class ReaderRoute(val bookId: String, val chapter: Int = -1)
+/** [listen] starts the narration from the saved position as soon as the chapter opens. */
+@Serializable data class ReaderRoute(val bookId: String, val chapter: Int = -1, val listen: Boolean = false)
 
 /** The tabs. Profile is reached from the header on every tab, not from the bar. */
 enum class TopLevel(

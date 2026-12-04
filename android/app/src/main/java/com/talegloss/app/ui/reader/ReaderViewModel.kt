@@ -105,6 +105,7 @@ class ReaderViewModel @Inject constructor(
                 val book = books.book(route.bookId)
                 _state.update { it.copy(book = book, bookmarked = book.bookmarks.map { m -> m.sentenceId }.toSet()) }
                 val start = if (route.chapter >= 0) route.chapter else book.progress?.chapterIndex ?: 0
+                autoplayNext = route.listen
                 loadChapter(start, resumeSentence = book.progress?.takeIf { it.chapterIndex == start }?.sentenceId)
             } catch (e: UserFacingException) {
                 _state.update { it.copy(error = e.message, loading = false) }
@@ -123,7 +124,8 @@ class ReaderViewModel @Inject constructor(
             onVisible(para ?: 0)
             if (autoplayNext) {
                 autoplayNext = false
-                if (ch.audio.available) playFrom(null)
+                // Opened with Listen: start where the learner left off. After a chapter ends: from the top.
+                if (ch.audio.available) playFrom(resumeSentence)
             }
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message) }
