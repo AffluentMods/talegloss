@@ -1,6 +1,7 @@
 package com.talegloss.app.ui.notebook
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,6 +40,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,7 +71,10 @@ import com.talegloss.app.ui.components.Pill
 import com.talegloss.app.ui.components.SectionHeader
 import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.components.dismissKeyboardOnTap
+import com.talegloss.app.R
 import com.talegloss.app.ui.theme.Languages
+import com.talegloss.app.ui.theme.LocalCandy
+import androidx.compose.ui.res.stringResource
 import com.talegloss.app.ui.theme.TaleType
 import kotlinx.coroutines.launch
 
@@ -127,7 +132,8 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
     val look = Languages.look(s.language)
     val ink = rememberInkState(s.ink)
     var stylusOnly by rememberSaveable { mutableStateOf(false) }
-    vm.currentInk = { ink.page() }
+    // Handing the page to the view model is a side effect, not part of composing the screen.
+    SideEffect { vm.currentInk = { ink.page() } }
     LaunchedEffect(ink) { snapshotFlow { ink.strokes.size }.collect { if (it != s.ink.strokes.size) vm.inkChanged() } }
     val working = s.busy != Busy.None
 
@@ -354,10 +360,23 @@ private fun StudySheetView(sheet: StudySheetDto, e: EntryDto, vm: EntryViewModel
             SectionHeader("Test yourself")
             sheet.questions.forEachIndexed { i, q ->
                 var shown by rememberSaveable(q.question) { mutableStateOf(false) }
-                Column {
-                    Text("${i + 1}. ${q.question}", style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale))
-                    if (shown) Text(q.answer, style = MaterialTheme.typography.bodyMedium.copy(localeList = look.locale), color = MaterialTheme.colorScheme.primary)
-                    else TextButton(onClick = { shown = true }) { Text("Show answer") }
+                // Each question is a card; the answer can be hidden again to test yourself twice.
+                Tile(onClick = { shown = !shown }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("${i + 1}. ${q.question}", style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale))
+                        if (shown) {
+                            Text(
+                                q.answer,
+                                style = MaterialTheme.typography.bodyMedium.copy(localeList = look.locale),
+                                color = LocalCandy.current.accentText,
+                            )
+                        }
+                        Text(
+                            stringResource(if (shown) R.string.notebook_hide_answer else R.string.notebook_show_answer),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = LocalCandy.current.accentText,
+                        )
+                    }
                 }
             }
         }

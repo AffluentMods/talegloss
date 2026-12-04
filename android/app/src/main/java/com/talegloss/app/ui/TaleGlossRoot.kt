@@ -36,7 +36,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -87,7 +89,11 @@ fun TaleGlossRoot(vm: AppViewModel = hiltViewModel()) {
         // Surface supplies the theme's background and content colour to every screen.
         Surface(color = MaterialTheme.colorScheme.background) {
             when (signedIn) {
-                null -> Box(Modifier.fillMaxSize()) // reading the stored session; avoids flashing sign-in
+                // Reading the stored session: the mascot waits in the middle instead of a blank
+                // frame, and the sign-in screen never flashes.
+                null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Art("mascot_wave", Modifier.size(160.dp))
+                }
                 false -> AuthScreen()
                 true -> MainTabs()
             }
@@ -119,9 +125,10 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
     val onTopLevel = current == null || TopLevel.entries.any { tab -> current.hasRoute(tab.route::class) }
     val immersive = current?.hasRoute(ReaderRoute::class) == true
 
-    // Text shared from another app opens the translator, which picks it up.
+    // Text shared from another app switches to the Translate tab, which picks it up, rather than
+    // stacking a second translator on whatever tab was open.
     LaunchedEffect(shared) {
-        if (shared != null) nav.navigate(TranslateRoute) { launchSingleTop = true }
+        if (shared != null) nav.toTab(TranslateRoute)
     }
 
     val level = me?.languages?.firstOrNull { it.language == me?.language }?.cefrLevel
@@ -237,8 +244,9 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                 catalog = catalog,
                 busy = busy,
                 error = langError,
-                onSwitch = languages::switchTo,
-                onAdd = languages::add,
+                // Closed only once the change went through, so a failure stays visible in the sheet.
+                onSwitch = { code -> languages.switchTo(code) { sheet = false } },
+                onAdd = { code, level -> languages.add(code, level) { sheet = false } },
                 onDismiss = { sheet = false },
             )
         }
@@ -282,7 +290,8 @@ private fun TabBar(isSelected: (TopLevel) -> Boolean, onSelect: (TopLevel) -> Un
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (art != null) Art("tab_" + tab.name.lowercase(), Modifier.size(30.dp))
+                        // Unselected art is dimmed so the chosen tab stands out.
+                        if (art != null) Art("tab_" + tab.name.lowercase(), Modifier.size(30.dp).alpha(if (selected) 1f else 0.6f))
                         else Icon(
                             if (selected) tab.selectedIcon else tab.icon,
                             contentDescription = null,
@@ -295,7 +304,9 @@ private fun TabBar(isSelected: (TopLevel) -> Boolean, onSelect: (TopLevel) -> Un
                         style = MaterialTheme.typography.labelSmall,
                         color = if (selected) candy.accentText else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
-                        modifier = Modifier.padding(top = 2.dp),
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 2.dp, start = 2.dp, end = 2.dp),
                     )
                 }
             }
