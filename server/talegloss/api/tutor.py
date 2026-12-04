@@ -486,7 +486,9 @@ async def voice_turn(
                 with anyio.CancelScope(shield=True):
                     partial = parser.plain_text
                     if partial:
-                        new_state["last_turn"] = [s.as_dict() for s in parser.says]
+                        # Only a finished segment can be repeated; keep the last turn otherwise.
+                        if parser.says:
+                            new_state["last_turn"] = [s.as_dict() for s in parser.says]
                         await save(
                             partial + " …",
                             parser.marked_text,

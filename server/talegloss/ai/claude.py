@@ -231,6 +231,7 @@ class ClaudeService:
                         cost_usd=cost,
                         outcome=outcome,
                         detail=detail,
+                        stop_reason=str(getattr(resp, "stop_reason", None) or "")[:32],
                     )
                 )
                 await session.commit()
