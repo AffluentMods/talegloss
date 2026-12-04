@@ -432,14 +432,18 @@ private fun LazyListScope.coursePath(
                 val isNext = key == next
                 // No trail from the banner, nor across an open lesson card.
                 val trailFrom = prevShift?.takeIf { prev != null && selected != (u.index to prev.lessonIndex) }
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (isNext) StartFlag(shift, colors)
-                    StopRow(
+                // The trail is drawn behind the whole item, so the START flag sits on top of it.
+                Column(
+                    Modifier.fillMaxWidth().pathTrail(
                         shift = shift,
                         trailFrom = trailFrom,
                         trailDone = prev?.completed == true,
                         trailGap = if (isNext) FLAG_ROOM else 0.dp,
-                    ) {
+                    ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (isNext) StartFlag(shift, colors)
+                    StopRow(shift = shift) {
                         Stop(
                             number = l.lessonIndex + 1,
                             done = l.completed,
@@ -513,37 +517,38 @@ private fun UnitBanner(index: Int, title: String, grammar: String, done: Int, to
 }
 
 /**
- * One row of the path: the stop at its [shift], with a dotted trail drawn up to the previous
- * stop's centre ([trailFrom] is that stop's shift). [trailGap] is extra room between them.
+ * The dotted trail from this stop's centre (at [shift], in the bottom [STOP_ROW] of the item) up
+ * to the previous stop's centre ([trailFrom] is that stop's shift). [trailGap] is extra room
+ * between them, taken by the START flag.
  */
 @Composable
-private fun StopRow(shift: Int, trailFrom: Int?, trailDone: Boolean, trailGap: Dp, content: @Composable () -> Unit) {
+private fun Modifier.pathTrail(shift: Int, trailFrom: Int?, trailDone: Boolean, trailGap: Dp): Modifier {
     val candy = LocalCandy.current
     val trail = if (trailDone) candy.sun else MaterialTheme.colorScheme.outlineVariant
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(STOP_ROW)
-            .drawBehind {
-                if (trailFrom == null) return@drawBehind
-                val here = Offset(size.width / 2 + shift.dp.toPx(), size.height / 2)
-                val there = Offset(size.width / 2 + trailFrom.dp.toPx(), size.height / 2 - STOP_ROW.toPx() - trailGap.toPx())
-                val d = here - there
-                val length = d.getDistance()
-                val clear = 46.dp.toPx() // keep the dots off the keys themselves
-                if (length <= clear * 2) return@drawBehind
-                val unit = d / length
-                drawLine(
-                    color = trail,
-                    start = there + unit * clear,
-                    end = here - unit * clear,
-                    strokeWidth = 7.dp.toPx(),
-                    cap = StrokeCap.Round,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, 15.dp.toPx())),
-                )
-            },
-        contentAlignment = Alignment.Center,
-    ) {
+    return drawBehind {
+        if (trailFrom == null) return@drawBehind
+        val here = Offset(size.width / 2 + shift.dp.toPx(), size.height - STOP_ROW.toPx() / 2)
+        val there = Offset(size.width / 2 + trailFrom.dp.toPx(), here.y - STOP_ROW.toPx() - trailGap.toPx())
+        val d = here - there
+        val length = d.getDistance()
+        val clear = 46.dp.toPx() // keep the dots off the keys themselves
+        if (length <= clear * 2) return@drawBehind
+        val unit = d / length
+        drawLine(
+            color = trail,
+            start = there + unit * clear,
+            end = here - unit * clear,
+            strokeWidth = 7.dp.toPx(),
+            cap = StrokeCap.Round,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, 15.dp.toPx())),
+        )
+    }
+}
+
+/** One row of the path: the stop at its [shift]. */
+@Composable
+private fun StopRow(shift: Int, content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxWidth().height(STOP_ROW), contentAlignment = Alignment.Center) {
         Box(Modifier.offset(x = shift.dp), contentAlignment = Alignment.Center) { content() }
     }
 }
