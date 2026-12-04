@@ -33,8 +33,8 @@ Copy `traefik-talegloss.example.yml` into Traefik's dynamic configuration folder
 name and the allow-list to your network. Point the host name at the Docker host in your DNS.
 
 The sign-in limiter needs the real client address, which uvicorn takes from `X-Forwarded-For`
-only for requests from `TALEGLOSS_TRUSTED_PROXIES` (default `172.16.0.0/12`, Docker's usual
-range). Narrow it to Traefik's network subnet in `.env`; the command is in `.env.example`.
+only for requests from `TALEGLOSS_TRUSTED_PROXIES`, which compose requires. Set it to Traefik's
+network subnet in `.env`; the command to find it is in `.env.example`.
 
 ## Phone
 
