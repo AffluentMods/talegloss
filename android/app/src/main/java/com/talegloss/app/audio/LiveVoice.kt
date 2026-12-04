@@ -91,6 +91,9 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
     /** Whether talking over the tutor interrupts it. */
     var bargeInEnabled: Boolean = true
 
+    /** Listen in the native language (English) instead of the target language for this turn. */
+    var listenInEnglish: Boolean = false
+
     private val main = Handler(Looper.getMainLooper())
     private val appContext = context.applicationContext
 
@@ -292,9 +295,10 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
             it.setRecognitionListener(recognition)
             recognizer = it
         }
+        val listenTag = if (listenInEnglish) nativeTag else targetTag
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, targetTag)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, listenTag)
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             // Ask for patience too (some recognizers honour it; LiveVoice adds its own on top).
@@ -331,10 +335,8 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
 
     /** After a piece of speech: end the turn, or wait a little in case more is coming. */
     private fun afterPiece(text: String, pieceConfidence: Float?) {
-        var piece = text.trim()
-        val holdOn = HOLD_ON.any { normalize(piece) == it || normalize(piece).endsWith(" $it") }
+        val (piece, holdOn) = stripHoldOn(text)
         if (holdOn) {
-            piece = "" // "hold on" is for us, not for the tutor
             listener?.onHoldOn()
         }
         if (piece.isNotEmpty()) {
@@ -462,6 +464,27 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
 
         private fun trailsOff(s: String): Boolean =
             normalize(s).substringAfterLast(' ') in TRAILING || s.trimEnd().endsWith(",")
+
+        /**
+         * Detects a trailing "hold on" cue and strips only that cue so any words spoken before it
+         * are kept in the learner's turn.
+         */
+        internal fun stripHoldOn(text: String): Pair<String, Boolean> {
+            val trimmed = text.trim()
+            if (trimmed.isEmpty()) return "" to false
+            val norm = normalize(trimmed)
+            val matched = HOLD_ON
+                .filter { norm == it || norm.endsWith(" $it") }
+                .maxByOrNull { it.length }
+                ?: return trimmed to false
+            if (norm == matched) return "" to true
+            val dropWords = matched.split(' ').size
+            val wordRuns = Regex("[\\p{L}\\p{N}]+(?:['’][\\p{L}\\p{N}]+)*").findAll(trimmed).toList()
+            if (wordRuns.size <= dropWords) return "" to true
+            val cutAt = wordRuns[wordRuns.size - dropWords].range.first
+            val kept = trimmed.substring(0, cutAt).trimEnd { !it.isLetterOrDigit() }
+            return kept to true
+        }
     }
 }
 
@@ -472,6 +495,7 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
  */
 private class BargeInDetector(private val onVoice: () -> Unit) {
     @Volatile private var running = false
+    @Volatile private var currentRecord: AudioRecord? = null
     private var thread: Thread? = null
     private val main = Handler(Looper.getMainLooper())
 
@@ -479,7 +503,11 @@ private class BargeInDetector(private val onVoice: () -> Unit) {
     fun start() {
         if (running) return
         running = true
+        val previous = thread
         thread = Thread {
+            // Wait for any stopping detector off the main thread so AudioRecord never overlaps.
+            runCatching { previous?.join(250) }
+            if (!running) return@Thread
             val rate = 16_000
             val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val rec = try {
@@ -493,6 +521,7 @@ private class BargeInDetector(private val onVoice: () -> Unit) {
                 running = false
                 return@Thread
             }
+            currentRecord = rec
             val aec = if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(rec.audioSessionId)?.apply { enabled = true } else null
             val ns = if (NoiseSuppressor.isAvailable()) NoiseSuppressor.create(rec.audioSessionId)?.apply { enabled = true } else null
             try {
@@ -525,6 +554,7 @@ private class BargeInDetector(private val onVoice: () -> Unit) {
             } catch (e: Exception) {
                 running = false
             } finally {
+                if (currentRecord === rec) currentRecord = null
                 runCatching { rec.stop() }
                 rec.release()
                 aec?.release()
@@ -537,11 +567,10 @@ private class BargeInDetector(private val onVoice: () -> Unit) {
         }
     }
 
-    /** Stops and frees the microphone (the speech recognizer needs it next). */
+    /** Stops and frees the microphone without blocking the main thread. */
     fun stop() {
         running = false
-        thread?.join(200)
-        thread = null
+        runCatching { currentRecord?.stop() }
     }
 
     private companion object {
