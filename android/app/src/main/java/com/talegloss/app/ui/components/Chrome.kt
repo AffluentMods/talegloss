@@ -54,6 +54,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.talegloss.app.R
 import com.talegloss.app.ui.theme.LocalLanguage
 
 /** App-wide actions and facts any screen header can use. Provided by the root. */
@@ -151,8 +154,9 @@ fun ScreenHeader(
 @Composable
 fun StreakBadge(days: Int, modifier: Modifier = Modifier) {
     val candy = LocalCandy.current
+    val description = pluralStringResource(R.plurals.common_streak_days, days, days)
     Row(
-        modifier.semantics(mergeDescendants = true) { contentDescription = "$days-day streak" },
+        modifier.semantics(mergeDescendants = true) { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (rememberArt("flame") != null) Art("flame", Modifier.size(26.dp))
@@ -166,13 +170,15 @@ fun StreakBadge(days: Int, modifier: Modifier = Modifier) {
 fun LanguageChip(onClick: () -> Unit, level: String?, modifier: Modifier = Modifier) {
     val look = LocalLanguage.current
     val candy = LocalCandy.current
+    val description = if (level != null) stringResource(R.string.common_language_chip_level, look.englishName, level)
+    else stringResource(R.string.common_language_chip, look.englishName)
     Chunky(
         face = candy.accentTint,
         edge = mix(candy.accentTint, candy.accentEdge, 0.3f),
         onClick = onClick,
         radius = 14.dp,
         lip = 3.dp,
-        modifier = modifier.semantics { contentDescription = "Learning ${look.englishName}${level?.let { ", level $it" } ?: ""}. Switch language" },
+        modifier = modifier.semantics { contentDescription = description },
     ) {
         Row(
             Modifier.padding(start = 12.dp, end = 6.dp).height(38.dp),
@@ -194,6 +200,7 @@ fun LanguageChip(onClick: () -> Unit, level: String?, modifier: Modifier = Modif
 @Composable
 fun ProfileButton(initials: String, onClick: () -> Unit) {
     val candy = LocalCandy.current
+    val description = stringResource(R.string.common_profile_settings)
     Chunky(
         face = candy.card,
         edge = candy.lineEdge,
@@ -201,7 +208,7 @@ fun ProfileButton(initials: String, onClick: () -> Unit) {
         onClick = onClick,
         radius = 14.dp,
         lip = 3.dp,
-        modifier = Modifier.size(width = 42.dp, height = 41.dp).semantics { contentDescription = "Profile and settings" },
+        modifier = Modifier.size(width = 42.dp, height = 41.dp).semantics { contentDescription = description },
     ) {
         if (initials.isBlank()) {
             Icon(Icons.Outlined.Person, contentDescription = null, modifier = Modifier.size(22.dp))
@@ -224,7 +231,7 @@ fun BackHeader(
         modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp).heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) }
         Text(
             title,
             style = MaterialTheme.typography.titleLarge,
@@ -305,7 +312,7 @@ fun ErrorNote(message: String?, modifier: Modifier = Modifier, onRetry: (() -> U
                     color = candy.onWrongTint,
                     modifier = Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp),
                 )
-                if (onRetry != null) TextButton(onClick = onRetry) { Text("Try again", color = candy.onWrongTint) }
+                if (onRetry != null) TextButton(onClick = onRetry) { Text(stringResource(R.string.common_try_again), color = candy.onWrongTint) }
             }
         }
     }
@@ -337,26 +344,41 @@ fun Pill(
 /**
  * A card: a white sticker with an outline and a lip underneath. Tappable cards press down.
  * [tonal] tints it in the language's colour for the one thing on a screen that matters most.
+ * [selected] makes it an option in a list: picked options light up with an accent outline, and
+ * accessibility services hear the state. Leave it null for plain cards.
  */
 @Composable
 fun Tile(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     tonal: Boolean = false,
+    selected: Boolean? = null,
+    enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val candy = LocalCandy.current
+    val picked = selected == true
+    val tinted = tonal || picked
     Chunky(
-        face = if (tonal) candy.accentTint else candy.card,
-        edge = if (tonal) mix(candy.accentTint, candy.accentEdge, 0.28f) else candy.lineEdge,
-        border = if (tonal) null else candy.line,
+        face = if (tinted) candy.accentTint else candy.card,
+        edge = when {
+            picked -> candy.accent
+            tonal -> mix(candy.accentTint, candy.accentEdge, 0.28f)
+            else -> candy.lineEdge
+        },
+        border = when {
+            picked -> candy.accent
+            tonal -> null
+            else -> candy.line
+        },
         onClick = onClick,
+        enabled = enabled,
         radius = 20.dp,
         contentAlignment = Alignment.TopStart,
-        modifier = modifier,
+        modifier = if (selected != null) modifier.semantics { this.selected = picked } else modifier,
     ) {
         CompositionLocalProvider(
-            LocalContentColor provides if (tonal) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+            LocalContentColor provides if (tinted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
         ) { content() }
     }
 }

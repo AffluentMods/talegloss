@@ -31,9 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.talegloss.app.ui.components.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -75,6 +72,10 @@ import com.talegloss.app.R
 import com.talegloss.app.ui.theme.Languages
 import com.talegloss.app.ui.theme.LocalCandy
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.style.TextOverflow
+import com.talegloss.app.ui.components.Chunky
+import com.talegloss.app.ui.theme.mix
 import com.talegloss.app.ui.theme.TaleType
 import kotlinx.coroutines.launch
 
@@ -97,11 +98,17 @@ fun EntryScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: EntryViewModel
     LaunchedEffect(s.deleted) { if (s.deleted) onBack() }
     LaunchedEffect(s.openId) { s.openId?.let { vm.opened(); onOpen(it) } }
 
-    val heading = when (s.kind) { "note" -> "Notes"; "study" -> "Study sheet"; else -> "Journal" }
+    val heading = stringResource(kindLabel(s.kind))
     Column(Modifier.fillMaxSize().imePadding()) {
         BackHeader(heading, leave) {
-            if (s.busy == Busy.Saving) Text("Saving…", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (s.id != null) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Outlined.Delete, contentDescription = "Delete this entry") }
+            if (s.busy == Busy.Saving) {
+                Text(stringResource(R.string.notebook_saving), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (s.id != null) {
+                IconButton(onClick = { confirmDelete = true }) {
+                    Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.notebook_delete_entry))
+                }
+            }
         }
         ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), onRetry = null)
         if (s.busy == Busy.Loading) {
@@ -118,10 +125,18 @@ fun EntryScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: EntryViewModel
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete this entry?") },
-            text = { Text("The entry and its marking are deleted. Flashcards made from it stay in your reviews.") },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; vm.delete() }) { Text("Delete entry") } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Keep it") } },
+            title = { Text(stringResource(R.string.notebook_delete_title)) },
+            text = { Text(stringResource(R.string.notebook_delete_body)) },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; vm.delete() }) {
+                    Text(stringResource(R.string.notebook_delete_confirm), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.notebook_delete_keep), color = LocalCandy.current.accentText)
+                }
+            },
         )
     }
 }
@@ -143,29 +158,45 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
         TextField(
             value = s.title,
             onValueChange = vm::setTitle,
-            placeholder = { Text("Title (optional)") },
+            placeholder = { Text(stringResource(R.string.notebook_title_placeholder)) },
             textStyle = TaleType.bookTitle,
             maxLines = 3,
             colors = clearField(),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
         )
         if (vm.handwritingSupported()) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
-                SegmentedButton(selected = !s.handwriting, onClick = { vm.setHandwriting(false) }, shape = SegmentedButtonDefaults.itemShape(0, 2), icon = {}) { Text("Keyboard") }
-                SegmentedButton(selected = s.handwriting, onClick = { vm.setHandwriting(true) }, shape = SegmentedButtonDefaults.itemShape(1, 2), icon = {}) { Text("Handwriting") }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceChip(
+                    selected = !s.handwriting,
+                    onClick = { vm.setHandwriting(false) },
+                    label = { Text(stringResource(R.string.notebook_keyboard), maxLines = 1) },
+                )
+                ChoiceChip(
+                    selected = s.handwriting,
+                    onClick = { vm.setHandwriting(true) },
+                    label = { Text(stringResource(R.string.notebook_handwriting), maxLines = 1) },
+                )
             }
         }
 
         if (s.handwriting) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = ink::undo, enabled = !ink.isEmpty) { Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo the last stroke") }
-                TextButton(onClick = ink::clear, enabled = !ink.isEmpty) { Text("Clear page") }
+                IconButton(onClick = ink::undo, enabled = !ink.isEmpty) {
+                    Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(R.string.notebook_undo_stroke))
+                }
+                TextButton(onClick = ink::clear, enabled = !ink.isEmpty, modifier = Modifier.weight(1f, fill = false)) {
+                    Text(stringResource(R.string.notebook_clear_page), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 Box(Modifier.weight(1f))
-                ChoiceChip(selected = stylusOnly, onClick = { stylusOnly = !stylusOnly }, label = { Text("Stylus only") })
+                ChoiceChip(
+                    selected = stylusOnly,
+                    onClick = { stylusOnly = !stylusOnly },
+                    label = { Text(stringResource(R.string.notebook_stylus_only), maxLines = 1) },
+                )
             }
             if (s.busy == Busy.Downloading) {
                 Text(
-                    "Downloading ${look.englishName} handwriting recognition (about 20 MB, once)…",
+                    stringResource(R.string.notebook_downloading_handwriting, look.englishName),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp),
@@ -188,7 +219,7 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
                 )
                 if (ink.isEmpty) {
                     Text(
-                        "Write here with a stylus or your finger. Keep to the lines, then tap Turn into text.",
+                        stringResource(R.string.notebook_ink_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.TopStart).padding(16.dp),
@@ -202,7 +233,7 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).heightIn(min = 52.dp),
             ) {
                 if (s.busy == Busy.Converting || s.busy == Busy.Downloading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                else Text("Turn into text")
+                else Text(stringResource(R.string.notebook_turn_into_text))
             }
             return@Column
         }
@@ -212,8 +243,10 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
             onValueChange = vm::setBody,
             placeholder = {
                 Text(
-                    if (s.kind == "note") "Notes in ${look.englishName} or English, as rough as you like"
-                    else "Write in ${look.englishName}. A few sentences about your day is perfect.",
+                    stringResource(
+                        if (s.kind == "note") R.string.notebook_body_placeholder_notes else R.string.notebook_body_placeholder_journal,
+                        look.englishName,
+                    ),
                 )
             },
             textStyle = TaleType.study.copy(localeList = look.locale),
@@ -222,7 +255,7 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
         )
         if (!s.ink.isEmpty) {
             Text(
-                "Converted from your handwriting. Switch to Handwriting to see or add to the page.",
+                stringResource(R.string.notebook_converted_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp),
@@ -234,7 +267,7 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
             val checkButton: @Composable (Boolean) -> Unit = { primary ->
                 val content: @Composable () -> Unit = {
                     if (s.busy == Busy.Checking) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text(if (s.entry?.check != null) "Check it again" else "Check my writing")
+                    else Text(stringResource(if (s.entry?.check != null) R.string.notebook_check_again else R.string.notebook_check))
                 }
                 if (primary) Button(onClick = vm::check, enabled = canAct, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { content() }
                 else OutlinedButton(onClick = vm::check, enabled = canAct, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { content() }
@@ -242,15 +275,14 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
             val studyButton: @Composable (Boolean) -> Unit = { primary ->
                 val content: @Composable () -> Unit = {
                     if (s.busy == Busy.Studying) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text("Make a study sheet")
+                    else Text(stringResource(R.string.notebook_make_study_sheet))
                 }
                 if (primary) Button(onClick = vm::makeStudySheet, enabled = canAct, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { content() }
                 else OutlinedButton(onClick = vm::makeStudySheet, enabled = canAct, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { content() }
             }
             if (s.kind == "note") { studyButton(true); checkButton(false) } else { checkButton(true); studyButton(false) }
             Text(
-                if (s.kind == "note") "A study sheet tidies your notes into sections, key words and quiz questions, and adds the words to your flashcards."
-                else "Checking marks your mistakes, shows how a native speaker would say it, and adds what's worth learning to your flashcards.",
+                stringResource(if (s.kind == "note") R.string.notebook_study_explainer else R.string.notebook_check_explainer),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -274,16 +306,23 @@ private fun clearField() = TextFieldDefaults.colors(
 private fun CheckView(c: WritingCheckDto, e: EntryDto, vm: EntryViewModel) {
     val look = Languages.look(e.language)
     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionHeader("Your teacher's marking")
+        SectionHeader(stringResource(R.string.notebook_marking))
         if (c.praise.isNotBlank()) Text(c.praise, style = MaterialTheme.typography.bodyLarge)
         if (c.corrections.isEmpty()) {
-            Text("No mistakes found.", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.tertiary)
+            Text(stringResource(R.string.notebook_no_mistakes), style = MaterialTheme.typography.titleSmall, color = LocalCandy.current.onCorrectTint)
         }
+        val candy = LocalCandy.current
         c.corrections.forEach { x ->
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.tertiaryContainer).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+            // Each correction is a little green sticker, like the right-answer cards in lessons.
+            Chunky(
+                face = candy.correctTint,
+                edge = mix(candy.correctTint, candy.correctEdge, 0.3f),
+                radius = 16.dp,
+                lip = 3.dp,
+                contentAlignment = Alignment.TopStart,
+                modifier = Modifier.fillMaxWidth(),
             ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     buildAnnotatedString {
                         withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough, color = MaterialTheme.colorScheme.onSurfaceVariant)) { append(x.original) }
@@ -292,29 +331,37 @@ private fun CheckView(c: WritingCheckDto, e: EntryDto, vm: EntryViewModel) {
                     },
                     style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale),
                 )
-                Text(x.explanation, style = MaterialTheme.typography.bodySmall)
+                Text(x.explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+            }
             }
         }
         if (c.naturalVersion.isNotBlank()) {
             Tile(onClick = null, tonal = true, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("How a native speaker might write it", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { vm.speak(c.naturalVersion) }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Listen") }
+                        Text(
+                            stringResource(R.string.notebook_native_version),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = LocalCandy.current.accentText,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(onClick = { vm.speak(c.naturalVersion) }) {
+                            Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = stringResource(R.string.common_listen))
+                        }
                     }
                     Text(c.naturalVersion, style = TaleType.study.copy(localeList = look.locale))
                 }
             }
         }
         if (e.cardsAdded.isNotEmpty()) {
-            Text("Added to your flashcards", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+            Text(stringResource(R.string.notebook_added_to_cards), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 e.cardsAdded.forEach { Pill(it) }
             }
         }
         if (e.tags.isNotEmpty()) {
-            Text("Filed under", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { e.tags.forEach { Pill(it) } }
+            Text(stringResource(R.string.notebook_filed_under), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { e.tags.forEach { Pill(it) } }
         }
     }
 }
@@ -325,19 +372,19 @@ private fun StudySheetView(sheet: StudySheetDto, e: EntryDto, vm: EntryViewModel
     val look = Languages.look(e.language)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(sheet.title, style = MaterialTheme.typography.headlineMedium)
-        if (e.tags.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { e.tags.forEach { Pill(it) } }
+        if (e.tags.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { e.tags.forEach { Pill(it) } }
         Text(sheet.summary, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         sheet.sections.forEach { sec ->
             SectionHeader(sec.heading)
             sec.points.forEach { p ->
                 Row {
-                    Box(Modifier.padding(top = 10.dp, end = 10.dp).size(6.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.primary))
+                    Box(Modifier.padding(top = 10.dp, end = 10.dp).size(6.dp).clip(RoundedCornerShape(3.dp)).background(LocalCandy.current.accent))
                     Text(p, style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale))
                 }
             }
         }
         if (sheet.vocabulary.isNotEmpty()) {
-            SectionHeader("Key words")
+            SectionHeader(stringResource(R.string.notebook_key_words))
             Tile(onClick = null, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(vertical = 6.dp)) {
                     sheet.vocabulary.forEach { v ->
@@ -347,23 +394,25 @@ private fun StudySheetView(sheet: StudySheetDto, e: EntryDto, vm: EntryViewModel
                                 Text(v.meaning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 if (v.example.isNotBlank()) Text(v.example, style = MaterialTheme.typography.bodySmall.copy(localeList = look.locale))
                             }
-                            IconButton(onClick = { vm.speak(v.term) }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Say ${v.term}") }
+                            IconButton(onClick = { vm.speak(v.term) }) {
+                                Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = stringResource(R.string.common_say_word, v.term))
+                            }
                         }
                     }
                 }
             }
             if (e.cardsAdded.isNotEmpty()) {
-                Text("${e.cardsAdded.size} of these were added to your flashcards.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(pluralStringResource(R.plurals.notebook_cards_added, e.cardsAdded.size, e.cardsAdded.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (sheet.questions.isNotEmpty()) {
-            SectionHeader("Test yourself")
+            SectionHeader(stringResource(R.string.notebook_test_yourself))
             sheet.questions.forEachIndexed { i, q ->
                 var shown by rememberSaveable(q.question) { mutableStateOf(false) }
                 // Each question is a card; the answer can be hidden again to test yourself twice.
                 Tile(onClick = { shown = !shown }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("${i + 1}. ${q.question}", style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale))
+                        Text(stringResource(R.string.notebook_question, i + 1, q.question), style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale))
                         if (shown) {
                             Text(
                                 q.answer,

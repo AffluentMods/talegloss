@@ -173,6 +173,7 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                         onCreate = { nav.navigate(CreateBookRoute) },
                         onTutor = { nav.navigate(LiveTalkRoute(it)) },
                         onTranslate = { nav.toTab(TranslateRoute) },
+                        onJournal = { nav.navigate(EntryRoute("new", "journal")) },
                     )
                 }
                 composable<LibraryRoute> {
@@ -192,7 +193,9 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                     ReaderScreen(onBack = { nav.popBackStack() }, onPractice = { text, lang -> nav.navigate(PracticeRoute(text, lang)) })
                 }
                 composable<PracticeRoute> { PracticeScreen(onBack = { nav.popBackStack() }) }
-                composable<TranslateRoute> { TranslateScreen() }
+                composable<TranslateRoute> {
+                    TranslateScreen(onPractice = { text, lang -> nav.navigate(PracticeRoute(text, lang)) })
+                }
                 composable<LearnRoute> {
                     LearnScreen(
                         onOpenChat = { nav.navigate(TutorChatRoute(it)) },

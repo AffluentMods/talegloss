@@ -114,6 +114,13 @@ class TranslateViewModel @Inject constructor(
         speaker.speak(targetSide(r).first, r.language)
     }
 
+    /** The target-language sentence of the current translation and its language, for practising aloud. */
+    fun practiceTarget(): Pair<String, String>? {
+        val r = _state.value.response ?: return null
+        val text = targetSide(r).first.trim()
+        return if (text.isEmpty()) null else text to r.language
+    }
+
     fun speak(text: String, slow: Boolean = false) = speaker.speak(text, _state.value.language, slow)
 
     fun save(word: VocabItemDto) {

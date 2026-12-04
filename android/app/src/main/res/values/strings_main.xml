@@ -1,7 +1,199 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings for the app shell, Today, Translate, Notebook, sign-in and shared components. -->
 <resources>
+    <!-- Shared components -->
+    <string name="common_back">Back</string>
+    <string name="common_try_again">Try again</string>
+    <string name="common_profile_settings">Profile and settings</string>
+    <string name="common_language_chip">Learning %1$s. Switch language</string>
+    <string name="common_language_chip_level">Learning %1$s, level %2$s. Switch language</string>
+    <plurals name="common_streak_days">
+        <item quantity="one">%d-day streak</item>
+        <item quantity="other">%d-day streak</item>
+    </plurals>
+    <string name="common_say_it">Say it</string>
+    <string name="common_say_slowly">Say it slowly</string>
+    <string name="common_say_word">Say %1$s</string>
+    <string name="common_listen">Listen</string>
+    <string name="common_word_for_word">Word for word: %1$s</string>
+    <string name="common_from_lemma">from %1$s</string>
+    <string name="common_save_to_words">Save to your words</string>
+    <string name="common_saved_to_words">Saved to your words</string>
+
+    <!-- Language switcher -->
+    <string name="lang_your_languages">Your languages</string>
+    <string name="lang_your_languages_body">The app follows the language you pick: books, words, lessons and the tutor.</string>
+    <string name="lang_name_level">%1$s · level %2$s</string>
+    <string name="lang_current">Current language</string>
+    <string name="lang_add">Add a language</string>
+    <string name="lang_back_to_yours">Back to your languages</string>
+    <string name="lang_all_added">You\'re already learning every language TaleGloss supports.</string>
+    <string name="lang_no_narration">%1$s · no audiobook narration yet</string>
+    <string name="lang_your_level">Your level</string>
+    <string name="lang_level_chip">%1$s · %2$s</string>
+    <string name="lang_start_learning">Start learning %1$s</string>
+    <string name="lang_level_a1">Just starting</string>
+    <string name="lang_level_a2">Simple everyday things</string>
+    <string name="lang_level_b1">Most everyday situations</string>
+    <string name="lang_level_b2">Comfortable, natural talk</string>
+    <string name="lang_level_c1">Nearly anything</string>
+
+    <!-- Today -->
+    <string name="home_greeting_name">%1$s, %2$s!</string>
+    <plurals name="home_summary_due_and_book">
+        <item quantity="one">%1$d word is ready to review, and “%2$s” is waiting.</item>
+        <item quantity="other">%1$d words are ready to review, and “%2$s” is waiting.</item>
+    </plurals>
+    <string name="home_summary_book">Pick up “%1$s” where you left off.</string>
+    <plurals name="home_summary_due">
+        <item quantity="one">%d word is ready to review.</item>
+        <item quantity="other">%d words are ready to review.</item>
+    </plurals>
+    <string name="home_summary_start">Start reading in %1$s. A short story at your level takes a few minutes to write.</string>
+    <string name="home_practice">Practice</string>
+    <string name="home_on_your_shelf">On your shelf</string>
+    <string name="home_preparing">Preparing…</string>
+    <string name="home_percent_read">%1$d%% read</string>
+    <string name="home_audio">Audio</string>
+    <string name="home_look_up">Look something up</string>
+    <string name="home_translate_explain">Translate and explain</string>
+    <string name="home_translate_explain_body">Paste anything in %1$s or English. You get the natural meaning, the literal one, and the slang.</string>
+    <string name="home_continue_reading">Continue reading</string>
+    <string name="home_chapter_of">Chapter %1$d of %2$d</string>
+    <string name="home_read">Read</string>
+    <string name="home_listen">Listen</string>
+    <string name="home_first_book_title">Your first book in %1$s</string>
+    <string name="home_first_book_body">TaleGloss writes an illustrated story at your level, with a translation for every sentence and audio narration.</string>
+    <string name="home_write_story">Write me a story</string>
+    <string name="home_free_classics">Free classics</string>
+    <string name="home_goal">Daily goal</string>
+    <string name="home_goal_reached">Daily goal reached!</string>
+    <string name="home_goal_progress">%1$d / %2$d</string>
+    <plurals name="home_words_known">
+        <item quantity="one">%d word known</item>
+        <item quantity="other">%d words known</item>
+    </plurals>
+    <string name="home_next_lesson">Next lesson</string>
+    <string name="home_lesson_unit">%1$s · unit %2$d</string>
+    <string name="home_review_words">Review words</string>
+    <plurals name="home_ready_now">
+        <item quantity="one">%d ready now</item>
+        <item quantity="other">%d ready now</item>
+    </plurals>
+    <string name="home_nothing_due">Nothing due. Save words while you read.</string>
+    <string name="home_talk_tutor">Talk with the tutor</string>
+    <string name="home_talk_tutor_sub">A spoken conversation at your level</string>
+    <string name="home_journal">Write in your journal</string>
+    <string name="home_journal_sub">A few lines about your day, marked like a teacher would</string>
+    <string name="home_new_story">Write a new story</string>
+
+    <!-- Translate -->
+    <string name="translate_subtitle">Between %1$s and English. The direction is detected for you.</string>
+    <string name="translate_placeholder">Type or paste %1$s or English</string>
+    <string name="translate_paste">Paste</string>
+    <string name="translate_clear">Clear</string>
+    <string name="translate_action">Translate</string>
+    <string name="translate_recent">Recent</string>
+    <string name="translate_clear_history">Clear history</string>
+    <string name="translate_remove_history">Remove from history</string>
+    <string name="translate_natural_meaning">Natural meaning</string>
+    <string name="translate_copy">Copy</string>
+    <string name="translate_copied">Copied</string>
+    <string name="translate_practice">Practice saying it</string>
+    <string name="translate_low_confidence">The tutor isn\'t sure about this one. Double-check it.</string>
+    <string name="translate_unnatural">Not how native speakers say it</string>
+    <string name="translate_understandable">Understandable, but not quite natural</string>
+    <string name="translate_natural">Sounds natural</string>
+    <string name="translate_expressions">Expressions</string>
+    <string name="translate_words">Words. Tap one for details</string>
+    <string name="translate_saved_word">Saved</string>
+    <string name="translate_alternatives">Other ways to say it</string>
+    <string name="translate_examples">Examples</string>
+    <string name="translate_regional_notes">Regional notes</string>
+
     <!-- Notebook -->
+    <string name="notebook_subtitle">Write in %1$s by keyboard or by hand. TaleGloss marks it, makes flashcards and sorts it by topic.</string>
+    <string name="notebook_new_entry">New entry</string>
+    <string name="notebook_filter_all">All</string>
+    <string name="notebook_filter_journal">Journal</string>
+    <string name="notebook_filter_notes">Notes</string>
+    <string name="notebook_filter_study">Study sheets</string>
+    <string name="notebook_search">Search your notebook</string>
+    <string name="notebook_tag_count">%1$s (%2$d)</string>
+    <string name="notebook_no_match">Nothing matches</string>
+    <string name="notebook_no_match_body">Try another word or topic.</string>
+    <string name="notebook_empty">Your notebook is empty</string>
+    <string name="notebook_empty_body">Write a few lines about your day, or jot down notes from a lesson. Write by hand with a stylus or your finger, or type.</string>
+    <string name="notebook_new_journal_typed">Journal entry, typed</string>
+    <string name="notebook_new_journal_typed_body">Write about your day in %1$s. TaleGloss marks it like a teacher.</string>
+    <string name="notebook_new_journal_hand">Journal entry, handwritten</string>
+    <string name="notebook_new_journal_hand_body">Write with a stylus or your finger, then turn it into text.</string>
+    <string name="notebook_new_notes_typed">Notes, typed</string>
+    <string name="notebook_new_notes_typed_body">Rough notes from a lesson, book or conversation. Turn them into a study sheet later.</string>
+    <string name="notebook_new_notes_hand">Notes, handwritten</string>
+    <string name="notebook_new_notes_hand_body">Scribble notes by hand; they become text you can study from.</string>
+    <string name="notebook_kind_journal">Journal</string>
+    <string name="notebook_kind_notes">Notes</string>
+    <string name="notebook_kind_study">Study sheet</string>
+    <string name="notebook_kind_date">%1$s · %2$s</string>
+    <string name="notebook_today">today</string>
+    <string name="notebook_yesterday">yesterday</string>
+    <string name="notebook_handwritten">Handwritten</string>
+    <string name="notebook_untitled">Untitled</string>
+    <string name="notebook_checked">Checked</string>
+    <string name="notebook_saving">Saving…</string>
+    <string name="notebook_delete_entry">Delete this entry</string>
+    <string name="notebook_delete_title">Delete this entry?</string>
+    <string name="notebook_delete_body">The entry and its marking are deleted. Flashcards made from it stay in your reviews.</string>
+    <string name="notebook_delete_confirm">Delete entry</string>
+    <string name="notebook_delete_keep">Keep it</string>
+    <string name="notebook_title_placeholder">Title (optional)</string>
+    <string name="notebook_keyboard">Keyboard</string>
+    <string name="notebook_handwriting">Handwriting</string>
+    <string name="notebook_undo_stroke">Undo the last stroke</string>
+    <string name="notebook_clear_page">Clear page</string>
+    <string name="notebook_stylus_only">Stylus only</string>
+    <string name="notebook_downloading_handwriting">Downloading %1$s handwriting recognition (about 20 MB, once)…</string>
+    <string name="notebook_ink_hint">Write here with a stylus or your finger. Keep to the lines, then tap Turn into text.</string>
+    <string name="notebook_turn_into_text">Turn into text</string>
+    <string name="notebook_body_placeholder_notes">Notes in %1$s or English, as rough as you like</string>
+    <string name="notebook_body_placeholder_journal">Write in %1$s. A few sentences about your day is perfect.</string>
+    <string name="notebook_converted_note">Converted from your handwriting. Switch to Handwriting to see or add to the page.</string>
+    <string name="notebook_check">Check my writing</string>
+    <string name="notebook_check_again">Check it again</string>
+    <string name="notebook_make_study_sheet">Make a study sheet</string>
+    <string name="notebook_study_explainer">A study sheet tidies your notes into sections, key words and quiz questions, and adds the words to your flashcards.</string>
+    <string name="notebook_check_explainer">Checking marks your mistakes, shows how a native speaker would say it, and adds what\'s worth learning to your flashcards.</string>
+    <string name="notebook_marking">Your teacher\'s marking</string>
+    <string name="notebook_no_mistakes">No mistakes found.</string>
+    <string name="notebook_native_version">How a native speaker might write it</string>
+    <string name="notebook_added_to_cards">Added to your flashcards</string>
+    <string name="notebook_filed_under">Filed under</string>
+    <string name="notebook_key_words">Key words</string>
+    <plurals name="notebook_cards_added">
+        <item quantity="one">%d of these was added to your flashcards.</item>
+        <item quantity="other">%d of these were added to your flashcards.</item>
+    </plurals>
+    <string name="notebook_test_yourself">Test yourself</string>
+    <string name="notebook_question">%1$d. %2$s</string>
     <string name="notebook_show_answer">Show answer</string>
     <string name="notebook_hide_answer">Hide answer</string>
+
+    <!-- Sign-in -->
+    <string name="auth_promise">Read stories in the language you\'re learning. Tap any word to understand it, and listen as it\'s read to you.</string>
+    <string name="auth_server_title">Connect to your server</string>
+    <string name="auth_server_body">TaleGloss runs on your own server. Enter its address, the same one you set up with Docker.</string>
+    <string name="auth_server_placeholder" translatable="false">https://talegloss.example</string>
+    <string name="auth_connect_to_server">Connect to server</string>
+    <string name="auth_continue">Continue</string>
+    <string name="auth_create_my_account">Create my account</string>
+    <string name="auth_back_to_account">Back to account details</string>
+    <string name="auth_setup_title">Create your account</string>
+    <string name="auth_login_title">Welcome back</string>
+    <string name="auth_setup_body">This server has no account yet. Yours will be the only one.</string>
+    <string name="auth_login_body">Sign in to pick up where you left off.</string>
+    <string name="auth_setup_code">Setup code</string>
+    <string name="auth_setup_code_hint">Printed in the server log when it starts with no account</string>
+    <string name="auth_languages_title">What are you learning?</string>
+    <string name="auth_languages_body">Pick one or more. You can add others later, and switch between them any time from the top of the screen.</string>
 </resources>
