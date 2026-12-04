@@ -1,6 +1,12 @@
 package com.talegloss.app.ui.notebook
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import com.talegloss.app.R
+import com.talegloss.app.ui.theme.LocalCandy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,10 +36,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -146,7 +148,12 @@ class NotebookViewModel @Inject constructor(
     }
 }
 
-private val KINDS = listOf(null to "All", "journal" to "Journal", "note" to "Notes", "study" to "Study sheets")
+private val KINDS = listOf(
+    null to R.string.notebook_filter_all,
+    "journal" to R.string.notebook_filter_journal,
+    "note" to R.string.notebook_filter_notes,
+    "study" to R.string.notebook_filter_study,
+)
 
 /** The notebook: journal entries, notes and study sheets, sorted by kind and topic. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -164,8 +171,8 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 32.dp)) {
             item {
                 ScreenHeader(
-                    "Notebook",
-                    subtitle = "Write in ${look.englishName} by keyboard or by hand. TaleGloss marks it, makes flashcards and sorts it by topic.",
+                    stringResource(R.string.tab_notebook),
+                    subtitle = stringResource(R.string.notebook_subtitle, look.englishName),
                 )
             }
             item {
@@ -174,15 +181,14 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
                     modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp),
                 ) {
                     Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("New entry", modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.notebook_new_entry), modifier = Modifier.padding(start = 8.dp))
                 }
             }
             item {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                    KINDS.forEachIndexed { i, (k, label) ->
-                        SegmentedButton(selected = s.kind == k, onClick = { vm.setKind(k) }, shape = SegmentedButtonDefaults.itemShape(i, KINDS.size), icon = {}) {
-                            Text(label, maxLines = 1)
-                        }
+                // A scrolling row of chips: four segments squeezed "Study sheets" at 360dp.
+                LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(KINDS, key = { it.first ?: "all" }) { (k, label) ->
+                        ChoiceChip(selected = s.kind == k, onClick = { vm.setKind(k) }, label = { Text(stringResource(label), maxLines = 1) })
                     }
                 }
             }
@@ -190,7 +196,7 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
                 TextField(
                     value = s.query,
                     onValueChange = vm::setQuery,
-                    placeholder = { Text("Search your notebook") },
+                    placeholder = { Text(stringResource(R.string.notebook_search), maxLines = 1) },
                     leadingIcon = { Icon(Icons.Filled.Search, null) },
                     singleLine = true,
                     shape = CircleShape,
@@ -207,7 +213,11 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
                 item {
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(s.tags, key = { it.tag }) { t ->
-                            ChoiceChip(selected = s.tag == t.tag, onClick = { vm.setTag(t.tag) }, label = { Text("${t.tag} (${t.count})") })
+                            ChoiceChip(
+                                selected = s.tag == t.tag,
+                                onClick = { vm.setTag(t.tag) },
+                                label = { Text(stringResource(R.string.notebook_tag_count, t.tag, t.count), maxLines = 1) },
+                            )
                         }
                     }
                 }
@@ -221,10 +231,10 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
                 }
                 s.entries.isEmpty() -> item {
                     Box(Modifier.padding(horizontal = 20.dp)) {
+                        val filtered = s.query.isNotBlank() || s.tag != null
                         EmptyState(
-                            if (s.query.isNotBlank() || s.tag != null) "Nothing matches" else "Your notebook is empty",
-                            if (s.query.isNotBlank() || s.tag != null) "Try another word or topic."
-                            else "Write a few lines about your day, or jot down notes from a lesson. Write by hand with a stylus or your finger, or type.",
+                            stringResource(if (filtered) R.string.notebook_no_match else R.string.notebook_empty),
+                            stringResource(if (filtered) R.string.notebook_no_match_body else R.string.notebook_empty_body),
                             art = "mascot_write",
                         )
                     }
@@ -245,11 +255,27 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("New entry", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 8.dp))
-                NewOption(Icons.Outlined.Keyboard, "Journal entry, typed", "Write about your day in ${look.englishName}. TaleGloss marks it like a teacher.") { choosing = false; onNew("journal", false) }
-                NewOption(Icons.Outlined.Draw, "Journal entry, handwritten", "Write with a stylus or your finger, then turn it into text.") { choosing = false; onNew("journal", true) }
-                NewOption(Icons.Outlined.StickyNote2, "Notes, typed", "Rough notes from a lesson, book or conversation. Turn them into a study sheet later.") { choosing = false; onNew("note", false) }
-                NewOption(Icons.Outlined.EditNote, "Notes, handwritten", "Scribble notes by hand; they become text you can study from.") { choosing = false; onNew("note", true) }
+                Text(stringResource(R.string.notebook_new_entry), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 8.dp))
+                NewOption(
+                    Icons.Outlined.Keyboard,
+                    stringResource(R.string.notebook_new_journal_typed),
+                    stringResource(R.string.notebook_new_journal_typed_body, look.englishName),
+                ) { choosing = false; onNew("journal", false) }
+                NewOption(
+                    Icons.Outlined.Draw,
+                    stringResource(R.string.notebook_new_journal_hand),
+                    stringResource(R.string.notebook_new_journal_hand_body),
+                ) { choosing = false; onNew("journal", true) }
+                NewOption(
+                    Icons.Outlined.StickyNote2,
+                    stringResource(R.string.notebook_new_notes_typed),
+                    stringResource(R.string.notebook_new_notes_typed_body),
+                ) { choosing = false; onNew("note", false) }
+                NewOption(
+                    Icons.Outlined.EditNote,
+                    stringResource(R.string.notebook_new_notes_hand),
+                    stringResource(R.string.notebook_new_notes_hand_body),
+                ) { choosing = false; onNew("note", true) }
             }
         }
     }
@@ -257,10 +283,16 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
 
 @Composable
 private fun NewOption(icon: ImageVector, title: String, sub: String, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Column(Modifier.weight(1f).padding(start = 16.dp)) {
+    val candy = LocalCandy.current
+    Tile(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(14.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(candy.accentTint),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = candy.accentText)
+            }
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall)
                 Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -274,21 +306,30 @@ private fun EntryCard(e: EntrySummaryDto, onClick: () -> Unit, modifier: Modifie
     Tile(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                val kind = stringResource(kindLabel(e.kind))
+                val date = friendlyDate(e.updatedAt, stringResource(R.string.notebook_today), stringResource(R.string.notebook_yesterday))
                 Text(
-                    when (e.kind) { "note" -> "Notes"; "study" -> "Study sheet"; else -> "Journal" } + " · " + friendlyDate(e.updatedAt),
+                    if (date.isEmpty()) kind else stringResource(R.string.notebook_kind_date, kind, date),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = LocalCandy.current.accentText,
                     modifier = Modifier.weight(1f),
                 )
-                if (e.handwritten) Icon(Icons.Outlined.Draw, contentDescription = "Handwritten", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                if (e.handwritten) {
+                    Icon(
+                        Icons.Outlined.Draw,
+                        contentDescription = stringResource(R.string.notebook_handwritten),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
-            Text(e.title.ifBlank { "Untitled" }, style = TaleType.bookTitleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(e.title.ifBlank { stringResource(R.string.notebook_untitled) }, style = TaleType.bookTitleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (e.excerpt.isNotBlank()) {
                 Text(e.excerpt, style = MaterialTheme.typography.bodyMedium.copy(localeList = look.locale), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (e.tags.isNotEmpty() || e.checked) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 2.dp)) {
-                    if (e.checked) Pill("Checked", strong = true)
+                    if (e.checked) Pill(stringResource(R.string.notebook_checked), strong = true)
                     e.tags.take(3).forEach { Pill(it) }
                 }
             }
@@ -296,15 +337,22 @@ private fun EntryCard(e: EntrySummaryDto, onClick: () -> Unit, modifier: Modifie
     }
 }
 
-internal fun friendlyDate(iso: String): String = runCatching {
+/** The label for an entry kind: journal, notes or study sheet. */
+internal fun kindLabel(kind: String): Int = when (kind) {
+    "note" -> R.string.notebook_kind_notes
+    "study" -> R.string.notebook_kind_study
+    else -> R.string.notebook_kind_journal
+}
+
+internal fun friendlyDate(iso: String, today: String, yesterday: String): String = runCatching {
     // Times come with an offset from Postgres; a bare time (SQLite in development) is UTC.
     val instant = runCatching { OffsetDateTime.parse(iso).toInstant() }
         .getOrElse { java.time.LocalDateTime.parse(iso).toInstant(java.time.ZoneOffset.UTC) }
     val d = instant.atZone(java.time.ZoneId.systemDefault())
-    val today = java.time.LocalDate.now()
+    val now = java.time.LocalDate.now()
     when (d.toLocalDate()) {
-        today -> "today"
-        today.minusDays(1) -> "yesterday"
+        now -> today
+        now.minusDays(1) -> yesterday
         else -> d.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
     }
 }.getOrDefault("")
