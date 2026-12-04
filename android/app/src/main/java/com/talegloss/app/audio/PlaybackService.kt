@@ -18,6 +18,7 @@ class PlaybackService : MediaSessionService() {
     @Inject lateinit var account: AccountRepository
     private var session: MediaSession? = null
 
+    @androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
     override fun onCreate() {
         super.onCreate()
         // Audio files are private to the account, so they load through the signed-in client.

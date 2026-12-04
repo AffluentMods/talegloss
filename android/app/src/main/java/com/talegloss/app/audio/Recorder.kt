@@ -3,6 +3,7 @@ package com.talegloss.app.audio
 import android.content.Context
 import android.media.MediaPlayer
 import android.media.MediaRecorder
+import android.os.Build
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
@@ -19,7 +20,9 @@ class Recorder @Inject constructor(@ApplicationContext private val context: Cont
     fun start() {
         stopPlayback()
         file.delete()
-        recorder = MediaRecorder(context).apply {
+        // MediaRecorder(Context) is Android 12+; older versions only have the deprecated constructor.
+        val fresh = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(context) else @Suppress("DEPRECATION") MediaRecorder()
+        recorder = fresh.apply {
             setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
             setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
