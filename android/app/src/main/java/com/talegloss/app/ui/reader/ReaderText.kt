@@ -19,8 +19,30 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.talegloss.app.data.api.ParagraphDto
 import com.talegloss.app.data.api.SentenceDto
 
+/**
+ * Word ranges in a piece of unspaced text (Chinese, Japanese), relative to its start. Android's
+ * ICU word breaker has a dictionary for both languages, so an imported book without glosses still
+ * gets whole words instead of single characters.
+ */
+fun icuWordRanges(text: String): List<IntRange> {
+    val it = android.icu.text.BreakIterator.getWordInstance(java.util.Locale.ROOT)
+    it.setText(text)
+    val out = mutableListOf<IntRange>()
+    var start = it.first()
+    var end = it.next()
+    while (end != android.icu.text.BreakIterator.DONE) {
+        if (end > start && text.substring(start, end).any { c -> c.isLetterOrDigit() }) out += start until end
+        start = end
+        end = it.next()
+    }
+    return out
+}
+
 /** A paragraph laid out as one text, with the character range of each sentence. */
-class ParagraphLayout(val paragraph: ParagraphDto) {
+class ParagraphLayout(
+    val paragraph: ParagraphDto,
+    private val wordBreaks: (String) -> List<IntRange> = ::icuWordRanges,
+) {
     val text: String
     val ranges: List<Pair<SentenceDto, IntRange>>
 
@@ -63,7 +85,8 @@ class ParagraphLayout(val paragraph: ParagraphDto) {
 
     /**
      * Chinese and Japanese have no spaces, so word boundaries come from the sentence's glosses
-     * (AI-written books split every sentence into words). Without glosses, one character is one word.
+     * (AI-written books split every sentence into words). Without glosses (imported books), a
+     * dictionary word breaker finds the word; one character is one word only if that fails.
      */
     private fun unspacedWordAt(o: Int): Pair<String, IntRange> {
         val (sentence, range) = sentenceAt(o) ?: return text[o].toString() to (o..o)
@@ -75,6 +98,13 @@ class ParagraphLayout(val paragraph: ParagraphDto) {
             val end = at + w.text.length - 1
             if (o in at..end) return w.text to (at..end)
             cursor = end + 1
+        }
+        val sentenceText = text.substring(range.first, range.last + 1)
+        val local = o - range.first
+        val word = runCatching { wordBreaks(sentenceText) }.getOrNull()?.firstOrNull { local in it }
+        if (word != null) {
+            val abs = (word.first + range.first)..(word.last + range.first)
+            return text.substring(abs.first, abs.last + 1) to abs
         }
         return text[o].toString() to (o..o)
     }

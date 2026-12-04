@@ -76,6 +76,10 @@ private val IMPORT_TYPES = arrayOf("application/epub+zip", "application/pdf", "t
 @Composable
 fun LibraryScreen(onOpenBook: (String) -> Unit, onCreate: () -> Unit, vm: LibraryViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        vm.setVisible(true)
+        onPauseOrDispose { vm.setVisible(false) }
+    }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val snackbar = remember { SnackbarHostState() }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::import) }

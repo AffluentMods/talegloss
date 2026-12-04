@@ -11,6 +11,7 @@ import com.talegloss.app.data.api.NarratorDto
 import com.talegloss.app.ui.BookRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,12 +47,17 @@ class BookViewModel @Inject constructor(savedState: SavedStateHandle, private va
         }
     }
 
+    /** False while the screen is off (another screen on top, app in the background): polling waits. */
+    private val visible = MutableStateFlow(true)
+    fun setVisible(v: Boolean) { visible.value = v }
+
     /** Refreshes while the book is being written or narrated, so new chapters appear as they finish. */
     private fun follow() {
         if (poller?.isActive == true) return
         poller = viewModelScope.launch {
             while (true) {
                 delay(4000)
+                visible.first { it }
                 val b = runCatching { repo.book(id) }.getOrNull() ?: continue
                 _state.update { it.copy(book = b) }
                 if (!b.generation.active && b.narration.status !in setOf("queued", "narrating")) break
