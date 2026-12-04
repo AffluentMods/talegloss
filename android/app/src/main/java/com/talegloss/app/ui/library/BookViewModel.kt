@@ -73,5 +73,5 @@ class BookViewModel @Inject constructor(savedState: SavedStateHandle, private va
         }
     }
 
-    fun coverUrl(): String? = _state.value.book?.takeIf { it.hasCover }?.let { repo.fileUrl(id, "cover.webp") }
+    fun coverUrl(): String? = _state.value.book?.let { repo.coverUrl(id, it.hasCover, it.coverPath) }
 }

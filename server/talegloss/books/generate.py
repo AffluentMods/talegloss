@@ -4,11 +4,12 @@ Each step is its own job so a book is readable as soon as its first chapter exis
 retries alone, and optional assets (illustrations, narration) never block reading.
 """
 
+import logging
 import uuid
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from talegloss.ai.models import ModelRole
@@ -28,7 +29,10 @@ from talegloss.db.models import AiUsage, Book, Chapter, Job, StoryBible, UserPre
 from talegloss.jobs.queue import enqueue
 from talegloss.languages import CEFR_LEVELS, get_language
 
+log = logging.getLogger(__name__)
+
 GLOSS_BATCH = 30  # sentences per gloss request
+GLOSS_PASSES = 3  # first pass plus two retries for sentences the model skipped
 
 
 class GenerationStopped(RuntimeError):
@@ -256,13 +260,21 @@ async def write_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
         "review": review,
     }
 
-    bible.facts = [*bible.facts, *draft.new_facts]
+    # A retried chapter must not repeat its facts in the bible.
+    bible.facts = [*bible.facts, *(f for f in draft.new_facts if f not in bible.facts)]
     bible.open_threads = draft.open_threads
     bible.summaries = [*bible.summaries[:index], draft.summary]
 
     written = index + 1
     book.chapter_count = written
-    book.word_count = (book.word_count or 0) + wc
+    # Sum the saved chapters rather than adding, so rewriting a chapter can't count it twice.
+    await session.flush()
+    book.word_count = (
+        await session.scalar(
+            select(func.coalesce(func.sum(Chapter.word_count), 0)).where(Chapter.book_id == book.id)
+        )
+        or 0
+    )
     if book.status != "ready":
         book.status = "ready"
         book.level = level
@@ -323,44 +335,68 @@ async def gloss_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
     if chapter is None:
         return {"skipped": True}
     content = ChapterContent.model_validate(chapter.content)
-    sentences = [s for p in content.paragraphs for s in p.sentences if not s.translation]
     by_id = {s.id: s for p in content.paragraphs for s in p.sentences}
 
-    for start in range(0, len(sentences), GLOSS_BATCH):
-        await check_budget(session, book.user_id)
-        batch = sentences[start : start + GLOSS_BATCH]
-        listing = "\n".join(f"{s.id}\t{s.text}" for s in batch)
-        result = await ctx.claude.structured(
-            role=ModelRole.FAST,
-            purpose="book.gloss",
-            system=P.gloss_system(lang),
-            messages=[{"role": "user", "content": f"Sentences (id<TAB>text):\n{listing}"}],
-            output_model=GlossBatch,
-            user_id=book.user_id,
-            max_tokens=16000,
-        )
-        for g in result.sentences:
-            s = by_id.get(g.id)
-            if s is None:
-                continue
-            s.translation = g.translation
-            s.words = [WordGloss(**w.model_dump()) for w in g.words]
-            s.expressions = [ExpressionGloss(**e.model_dump()) for e in g.expressions]
-        # Save each batch, so a retry only redoes what is missing.
-        chapter.content = content.model_dump()
-        await session.commit()
+    def untranslated() -> list:
+        return [s for p in content.paragraphs for s in p.sentences if not s.translation]
 
-    missing = [s.id for p in content.paragraphs for s in p.sentences if not s.translation]
-    glossed = int(book.meta.get("generation", {}).get("chapters_glossed", 0)) + (
-        0 if missing else 1
-    )
-    _progress(book, chapters_glossed=glossed)
-    total = int(book.meta.get("generation", {}).get("chapters_total", 0))
-    if not missing:
-        book.has_translations = (
-            True  # the reader's English toggle appears from the first glossed chapter
+    # The model sometimes skips a sentence in a batch. Ask again for just the skipped ones, in
+    # smaller batches, a limited number of times; then finish the chapter anyway so the book
+    # can't hang in "finishing". The reader shows those sentences without a translation.
+    batch_size = GLOSS_BATCH
+    for _pass in range(GLOSS_PASSES):
+        sentences = untranslated()
+        if not sentences:
+            break
+        for start in range(0, len(sentences), batch_size):
+            await check_budget(session, book.user_id)
+            batch = sentences[start : start + batch_size]
+            listing = "\n".join(f"{s.id}\t{s.text}" for s in batch)
+            result = await ctx.claude.structured(
+                role=ModelRole.FAST,
+                purpose="book.gloss",
+                system=P.gloss_system(lang),
+                messages=[{"role": "user", "content": f"Sentences (id<TAB>text):\n{listing}"}],
+                output_model=GlossBatch,
+                user_id=book.user_id,
+                max_tokens=16000,
+            )
+            for g in result.sentences:
+                s = by_id.get(g.id)
+                if s is None:
+                    continue
+                s.translation = g.translation
+                s.words = [WordGloss(**w.model_dump()) for w in g.words]
+                s.expressions = [ExpressionGloss(**e.model_dump()) for e in g.expressions]
+            # Save each batch, so a retry only redoes what is missing.
+            chapter.content = content.model_dump()
+            await session.commit()
+        batch_size = max(5, batch_size // 3)
+
+    missing = [s.id for s in untranslated()]
+    gen = book.meta.get("generation", {})
+    # Sets of chapter indexes, so a job that runs twice can't count its chapter twice.
+    done = sorted({*gen.get("glossed_indexes", []), index})
+    incomplete = {*gen.get("gloss_incomplete", [])} - {index}
+    if missing:
+        incomplete.add(index)
+        log.warning(
+            "chapter %s of book %s left with %s untranslated sentences",
+            index,
+            book.id,
+            len(missing),
         )
-    written = int(book.meta.get("generation", {}).get("chapters_written", 0))
-    if not missing and glossed >= total and written >= total:
+    _progress(
+        book,
+        glossed_indexes=done,
+        chapters_glossed=len(done),
+        gloss_incomplete=sorted(incomplete),
+    )
+    book.has_translations = (
+        True  # the reader's English toggle appears from the first glossed chapter
+    )
+    total = int(gen.get("chapters_total", 0))
+    written = int(gen.get("chapters_written", 0))
+    if len(done) >= total and written >= total:
         _progress(book, stage="done")
     return {"index": index, "missing": len(missing)}

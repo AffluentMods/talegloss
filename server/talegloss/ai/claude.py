@@ -173,14 +173,24 @@ class ClaudeService:
             "messages": messages,
         }
         final = None
+        stream = None
+        completed = False
         try:
             async with self._client.messages.stream(**kwargs) as stream:
                 async for text in stream.text_stream:
                     yield text
                 final = await stream.get_final_message()
+            completed = True
         except anthropic.APIError as e:
             await self._record(user_id, purpose, role, model, None, "error", str(e)[:500])
             raise ClaudeUnavailable("Claude is unavailable right now. Try again shortly.") from e
+        finally:
+            if not completed and final is None:
+                # The listener cut the reply off (barge-in) or the task was cancelled. Tokens were
+                # still generated, so record what the stream reported up to that point.
+                partial = getattr(stream, "current_message_snapshot", None) if stream else None
+                if partial is not None:
+                    await self._record(user_id, purpose, role, model, partial, "interrupted", "")
         served_by = getattr(final, "model", None) or model
         if getattr(final, "stop_reason", None) == "refusal":
             details = getattr(final, "stop_details", None)

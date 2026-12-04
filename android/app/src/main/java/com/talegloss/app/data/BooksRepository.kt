@@ -103,6 +103,10 @@ class BooksRepository @Inject constructor(
     fun fileUrl(bookId: String, path: String): String? =
         account.filesBlocking()?.baseUrl?.let { "${it}api/books/$bookId/files/$path" }
 
+    /** The server names the cover file; older servers only ever wrote cover.webp. */
+    fun coverUrl(bookId: String, hasCover: Boolean, coverPath: String?): String? =
+        if (hasCover) fileUrl(bookId, coverPath ?: "cover.webp") else null
+
     fun imageUrl(bookId: String, imageKey: String): String? =
         fileUrl(bookId, imageKey.removePrefix("books/$bookId/"))
 }

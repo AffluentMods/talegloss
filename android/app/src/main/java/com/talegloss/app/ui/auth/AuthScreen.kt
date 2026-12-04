@@ -184,10 +184,22 @@ private fun AccountStep(s: AuthState, vm: AuthViewModel, setup: Boolean) {
         state = password,
         label = { Text("Password") },
         supportingText = if (setup) ({ Text("At least 12 characters") }) else null,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        onKeyboardAction = { vm.submit() },
+        keyboardOptions = KeyboardOptions(imeAction = if (setup) ImeAction.Next else ImeAction.Done),
+        onKeyboardAction = { if (!setup) vm.submit() },
         modifier = Modifier.fillMaxWidth(),
     )
+    if (setup) {
+        OutlinedTextField(
+            value = s.setupCode,
+            onValueChange = { v -> vm.edit { copy(setupCode = v) } },
+            label = { Text("Setup code") },
+            supportingText = { Text("Printed in the server log when it starts with no account") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { vm.submit() }),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 @Composable

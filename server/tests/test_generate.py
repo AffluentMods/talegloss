@@ -97,6 +97,7 @@ class StoryFake:
         self.calls: list[dict] = []
         self.chapter_calls = 0
         self.reviews = reviews or []
+        self.skip_ids: set[str] = set()  # sentence ids the fake "forgets" to gloss
 
         async def parse(**kw):
             self.calls.append(kw)
@@ -133,7 +134,7 @@ class StoryFake:
                             expressions=[],
                         )
                         for line in lines
-                        if "\t" in line
+                        if "\t" in line and line.split("\t")[0] not in self.skip_ids
                     ]
                 )
             elif fmt.__name__ == "SpeakerLabels":
@@ -289,3 +290,55 @@ def test_budget_stops_generation_and_resume_continues(story):
 def test_generate_validates_request(story):
     bad = story.client.post("/api/books/generate", json={"format": "epic"}, headers=story.h)
     assert bad.status_code == 422
+
+
+def test_skipped_gloss_is_retried_then_the_book_still_finishes(story):
+    c, h = story.client, story.h
+    story.fake.skip_ids = {"c0p0s0"}
+    r = c.post(
+        "/api/books/generate",
+        json={"format": "short_story", "genre": "adventure", "prompt": "x", "illustrate": False},
+        headers=h,
+    )
+    book_id = r.json()["book"]["id"]
+    run_all(story.ctx)
+
+    book = c.get(f"/api/books/{book_id}", headers=h).json()
+    assert book["generation"]["stage"] == "done"  # not stuck in "finishing"
+    assert book["generation"]["gloss_incomplete"] == [0]
+    assert book["generation"]["chapters_glossed"] == 1
+    gloss_calls = [k for k in story.fake.calls if k["output_format"] is GlossBatch]
+    # First pass, then two retries asking only for the skipped sentence.
+    assert len(gloss_calls) == 3
+    assert all(k["messages"][0]["content"].count("	") == 1 for k in gloss_calls[1:])
+    ch = c.get(f"/api/books/{book_id}/chapters/0", headers=h).json()
+    sentences = [s for p in ch["content"]["paragraphs"] for s in p["sentences"]]
+    assert sentences[0]["translation"] in ("", None)
+    assert all(s["translation"] for s in sentences[1:])
+
+
+def test_word_count_is_the_sum_of_chapters(story):
+    c, h = story.client, story.h
+    r = c.post(
+        "/api/books/generate",
+        json={
+            "format": "novella",
+            "chapters": 2,
+            "genre": "adventure",
+            "prompt": "x",
+            "illustrate": False,
+        },
+        headers=h,
+    )
+    book_id = r.json()["book"]["id"]
+    run_all(story.ctx)
+    book = c.get(f"/api/books/{book_id}", headers=h).json()
+    per_chapter = [c.get(f"/api/books/{book_id}/chapters/{i}", headers=h).json() for i in range(2)]
+    total = sum(
+        len(re.findall(r"\w+", s["text"]))
+        for ch in per_chapter
+        for p in ch["content"]["paragraphs"]
+        for s in p["sentences"]
+    )
+    assert book["word_count"] > 0
+    assert abs(book["word_count"] - total) <= 2  # word_count's own tokenizer vs \w+

@@ -151,3 +151,52 @@ async def test_not_configured_without_key(settings, maker):
         await svc.structured(
             role=ModelRole.FAST, purpose="x", system="s", messages=[], output_model=Answer
         )
+
+
+class _PartialStream:
+    """Stands in for the SDK's message stream: yields text, keeps a usage snapshot."""
+
+    def __init__(self, pieces):
+        self.pieces = pieces
+        self.current_message_snapshot = SimpleNamespace(
+            model="claude-sonnet-5-5",
+            stop_reason=None,
+            usage=SimpleNamespace(
+                input_tokens=1200,
+                output_tokens=40,
+                cache_read_input_tokens=0,
+                cache_creation_input_tokens=0,
+            ),
+        )
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    @property
+    def text_stream(self):
+        async def gen():
+            for p in self.pieces:
+                yield p
+
+        return gen()
+
+    async def get_final_message(self):
+        raise AssertionError("not reached when the listener stops early")
+
+
+async def test_interrupted_stream_still_records_usage(settings, maker):
+    client = FakeClient()
+    client.messages.stream = lambda **kw: _PartialStream(["Hola, ", "¿qué ", "tal?"])
+    svc = service(settings, maker, client)
+    gen = svc.stream_text(role=ModelRole.STANDARD, purpose="voice.reply", system="s", messages=[])
+    assert await gen.__anext__() == "Hola, "
+    await gen.aclose()  # the learner barged in
+
+    rows = await _usage_rows(maker)
+    assert len(rows) == 1
+    assert rows[0].outcome == "interrupted"
+    assert rows[0].output_tokens == 40 and rows[0].input_tokens == 1200
+    assert rows[0].cost_usd > 0

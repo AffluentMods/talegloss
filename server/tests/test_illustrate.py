@@ -116,3 +116,28 @@ def test_illustrations_off_queues_no_gpu_work(story):
     c.post("/api/books/generate", json={"format": "short_story", "illustrate": False}, headers=h)
     run_all(story.ctx)
     assert c.post("/api/worker/claim", json={}, headers=w).status_code == 204
+
+
+def test_character_slugs_are_distinct_in_every_script():
+    from talegloss.books.illustrate import slug
+
+    assert slug("José") == "jose"  # Latin names keep the old readable key
+    assert slug("Lupita") == "lupita"
+    names = ["さくら", "はると", "민준", "서연", "小明", "小红", "Анна", "Борис"]
+    keys = {slug(n) for n in names}
+    assert len(keys) == len(names)
+    assert all(k.startswith("character-") for k in keys)
+    assert slug("さくら") == slug("さくら")  # stable across calls and restarts
+
+
+def test_cover_path_follows_the_stored_key():
+    import uuid as _uuid
+
+    from talegloss.api.books import _cover_path
+    from talegloss.db.models import Book
+
+    bid = _uuid.uuid4()
+    assert _cover_path(Book(id=bid, cover_key=f"books/{bid}/cover-4821.webp")) == "cover-4821.webp"
+    assert _cover_path(Book(id=bid, cover_key=f"books/{bid}/cover.webp")) == "cover.webp"
+    assert _cover_path(Book(id=bid, cover_key=None)) is None
+    assert _cover_path(Book(id=bid, cover_key="books/other/cover.webp")) is None

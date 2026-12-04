@@ -100,7 +100,9 @@ class AiUsage(Base):
     cache_read_input_tokens: Mapped[int] = mapped_column(Integer, default=0)
     cache_creation_input_tokens: Mapped[int] = mapped_column(Integer, default=0)
     cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), default=Decimal(0))
-    outcome: Mapped[str] = mapped_column(String(16), default="ok")  # ok, refused, invalid, error
+    outcome: Mapped[str] = mapped_column(
+        String(16), default="ok"
+    )  # ok, refused, invalid, error, interrupted
     detail: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, index=True

@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     # Token the GPU worker on the PC uses. Left empty, one is generated in storage_root.
     gpu_worker_token: SecretStr | None = None
 
+    # One-time code needed to create the owner account. Left empty, one is generated in
+    # storage_root (.setup_code) and written to the server log while no account exists.
+    setup_code: SecretStr | None = None
+
     # Signs access tokens. Left empty, one is generated on first run and kept in storage_root.
     jwt_secret: SecretStr | None = None
 

@@ -10,6 +10,8 @@ from talegloss.db import models  # noqa: F401
 from talegloss.db.session import Base
 from talegloss.main import create_app
 
+SETUP_CODE = "abcd-1234-ef56"
+
 
 def make_settings(tmp_path: Path, **overrides) -> Settings:
     db = tmp_path / "test.db"
@@ -17,6 +19,7 @@ def make_settings(tmp_path: Path, **overrides) -> Settings:
         "database_url": f"sqlite+aiosqlite:///{db.as_posix()}",
         "storage_root": tmp_path / "data",
         "anthropic_api_key": None,
+        "setup_code": SETUP_CODE,
     }
     values.update(overrides)
     return Settings(**values)
@@ -45,7 +48,12 @@ def client(settings):
         yield c
 
 
-OWNER = {"username": "owner", "password": "correct horse battery", "display_name": "A"}
+OWNER = {
+    "username": "owner",
+    "password": "correct horse battery",
+    "display_name": "A",
+    "setup_code": SETUP_CODE,
+}
 
 
 @pytest.fixture

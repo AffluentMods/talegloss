@@ -10,6 +10,10 @@ x-app: &app
   environment:
     TALEGLOSS_DATABASE_URL: postgresql+asyncpg://talegloss:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/talegloss
     TALEGLOSS_STORAGE_ROOT: /data
+    # uvicorn takes the client address from X-Forwarded-For only when the request comes from
+    # one of these addresses (Traefik's container on the shared Docker network). Without it every
+    # request looks like it comes from Traefik and the sign-in limiter locks everyone out at once.
+    FORWARDED_ALLOW_IPS: ${TALEGLOSS_TRUSTED_PROXIES:-172.16.0.0/12}
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]

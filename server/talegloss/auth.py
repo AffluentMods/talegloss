@@ -6,7 +6,9 @@ sessions, since it means the token was copied.
 """
 
 import hashlib
+import hmac
 import os
+import re
 import secrets
 import time
 import uuid
@@ -65,6 +67,32 @@ def _secret_file(settings: Settings, name: str, configured) -> str:
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(value)
     return value
+
+
+def load_setup_code(settings: Settings) -> str:
+    """Short enough to type on a phone; only accepted while no account exists, and rate limited."""
+    if settings.setup_code is not None:
+        return settings.setup_code.get_secret_value()
+    path = Path(settings.storage_root) / ".setup_code"
+    if path.is_file():
+        return path.read_text(encoding="utf-8").strip()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    raw = secrets.token_hex(6)
+    value = "-".join(raw[i : i + 4] for i in range(0, len(raw), 4))
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:  # another process created it first
+        return path.read_text(encoding="utf-8").strip()
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(value)
+    return value
+
+
+def setup_code_matches(expected: str, given: str) -> bool:
+    def norm(v: str) -> bytes:
+        return re.sub(r"[^0-9a-z]", "", v.lower()).encode("utf-8")
+
+    return bool(norm(given)) and hmac.compare_digest(norm(expected), norm(given))
 
 
 def load_jwt_secret(settings: Settings) -> str:

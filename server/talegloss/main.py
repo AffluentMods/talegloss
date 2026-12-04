@@ -1,11 +1,13 @@
 """FastAPI application."""
 
+import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from sqlalchemy import func, select
 
 from talegloss import __version__
 from talegloss.ai.claude import (
@@ -30,13 +32,33 @@ from talegloss.api import (
     vocabulary,
     worker,
 )
-from talegloss.auth import LoginLimiter, TokenService, load_jwt_secret, load_worker_token
+from talegloss.auth import (
+    LoginLimiter,
+    TokenService,
+    load_jwt_secret,
+    load_setup_code,
+    load_worker_token,
+)
 from talegloss.books.narrate import store_narration
 from talegloss.config import Settings, get_settings
+from talegloss.db.models import User
 from talegloss.db.session import make_engine, make_sessionmaker, ping
 from talegloss.providers.storage import LocalStorage
 
 _CLAUDE_STATUS = {ClaudeNotConfigured: 503, ClaudeUnavailable: 503, ClaudeRefused: 422}
+
+log = logging.getLogger(__name__)
+
+
+async def _announce_setup_code(app: FastAPI) -> None:
+    """While no account exists, put the setup code in the log so the owner can read it."""
+    try:
+        async with app.state.sessionmaker() as session:
+            count = await session.scalar(select(func.count()).select_from(User)) or 0
+    except Exception:  # database not ready yet; the code is also in storage_root/.setup_code
+        return
+    if count == 0:
+        log.warning("No account yet. Setup code for the app: %s", app.state.setup_code)
 
 
 def create_app(
@@ -55,6 +77,7 @@ def create_app(
         app.state.claude = ClaudeService(
             settings, app.state.models, app.state.sessionmaker, client=claude_client
         )
+        await _announce_setup_code(app)
         try:
             yield
         finally:
@@ -67,6 +90,7 @@ def create_app(
     app.state.login_limiter = LoginLimiter()
     app.state.storage = LocalStorage(settings.storage_root)
     app.state.worker_token = load_worker_token(settings)
+    app.state.setup_code = load_setup_code(settings)
     app.state.gpu_result_handlers = {  # non-image GPU results
         "tts.chapter": store_narration,
         "speech.assess": speech.store_assessment,
