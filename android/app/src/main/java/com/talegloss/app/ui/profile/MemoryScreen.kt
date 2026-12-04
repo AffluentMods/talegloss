@@ -33,6 +33,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.talegloss.app.R
 import com.talegloss.app.data.AccountRepository
 import com.talegloss.app.data.NotebookRepository
 import com.talegloss.app.data.UserFacingException
@@ -95,10 +98,10 @@ class MemoryViewModel @Inject constructor(
 }
 
 private val GROUPS = listOf(
-    setOf("fact", "interest") to "About you",
-    setOf("mistake") to "Mistakes you're working on",
-    setOf("word") to "Words you've met",
-    setOf("grammar") to "Grammar you've studied",
+    setOf("fact", "interest") to R.string.profile_memory_about_you,
+    setOf("mistake") to R.string.profile_memory_mistakes,
+    setOf("word") to R.string.profile_memory_words,
+    setOf("grammar") to R.string.profile_memory_grammar,
 )
 
 /** Everything TaleGloss remembers about the learner in the current language, and the switches for it. */
@@ -110,61 +113,63 @@ fun MemoryScreen(onBack: () -> Unit, vm: MemoryViewModel = hiltViewModel()) {
     var confirm by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.load() }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item { BackHeader("What TaleGloss remembers", onBack) }
-        item {
-            Text(
-                "Your tutor uses this to talk about your life, reuse words you're learning and help you past old mistakes. It comes from your conversations and your notebook.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
-        }
-        item {
-            Tile(onClick = null, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
-                Column {
-                    SwitchRow("Remember things from conversations and the notebook", me?.remember ?: true, vm::setRemember)
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SwitchRow("Turn corrections and new words into flashcards automatically", me?.autoCards ?: true, vm::setAutoCards)
+    Column(Modifier.fillMaxSize()) {
+        BackHeader(stringResource(R.string.profile_memory_title), onBack)
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
+            item {
+                Text(
+                    stringResource(R.string.profile_memory_intro),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                )
+            }
+            item {
+                Tile(onClick = null, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
+                    Column {
+                        SwitchRow(stringResource(R.string.profile_memory_remember), me?.remember ?: true, vm::setRemember)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        SwitchRow(stringResource(R.string.profile_memory_auto_cards), me?.autoCards ?: true, vm::setAutoCards)
+                    }
                 }
             }
-        }
-        item { ErrorNote(s.error, Modifier.padding(horizontal = 20.dp)) }
-        when {
-            s.loading -> item { SkeletonLines(4, Modifier.padding(20.dp)) }
-            s.items.isEmpty() -> item {
-                Column(Modifier.padding(horizontal = 20.dp)) {
-                    EmptyState(
-                        "Nothing yet in ${look.englishName}",
-                        "Talk with the tutor or check a journal entry, and what TaleGloss learns about you shows up here.",
-                        art = "mascot_think",
-                    )
+            item { ErrorNote(s.error, Modifier.padding(horizontal = 20.dp)) }
+            when {
+                s.loading -> item { SkeletonLines(4, Modifier.padding(20.dp)) }
+                s.items.isEmpty() -> item {
+                    Column(Modifier.padding(horizontal = 20.dp)) {
+                        EmptyState(
+                            stringResource(R.string.profile_memory_empty_title, look.englishName),
+                            stringResource(R.string.profile_memory_empty_body),
+                            art = "mascot_think",
+                        )
+                    }
                 }
-            }
-            else -> {
-                GROUPS.forEach { (kinds, title) ->
-                    val group = s.items.filter { it.kind in kinds }
-                    if (group.isEmpty()) return@forEach
-                    item { SectionHeader(title, Modifier.padding(horizontal = 20.dp)) }
-                    items(group, key = { it.id }) { m ->
-                        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(m.text, style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale))
-                                val sub = listOfNotNull(
-                                    m.detail.takeIf { it.isNotBlank() },
-                                    "${m.times} times".takeIf { m.times > 1 },
-                                ).joinToString(" · ")
-                                if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            IconButton(onClick = { vm.forget(m) }) {
-                                Icon(Icons.Outlined.Close, contentDescription = "Forget ${m.text}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                else -> {
+                    GROUPS.forEach { (kinds, title) ->
+                        val group = s.items.filter { it.kind in kinds }
+                        if (group.isEmpty()) return@forEach
+                        item { SectionHeader(stringResource(title), Modifier.padding(horizontal = 20.dp)) }
+                        items(group, key = { it.id }) { m ->
+                            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(m.text, style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale))
+                                    val sub = listOfNotNull(
+                                        m.detail.takeIf { it.isNotBlank() },
+                                        pluralStringResource(R.plurals.profile_memory_times, m.times, m.times).takeIf { m.times > 1 },
+                                    ).joinToString(" · ")
+                                    if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                IconButton(onClick = { vm.forget(m) }) {
+                                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.profile_memory_forget_item, m.text), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                             }
                         }
                     }
-                }
-                item {
-                    OutlinedButton(onClick = { confirm = true }, modifier = Modifier.padding(20.dp).heightIn(min = 48.dp)) {
-                        Text("Forget everything about my ${look.englishName}")
+                    item {
+                        OutlinedButton(onClick = { confirm = true }, modifier = Modifier.padding(20.dp).heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.profile_memory_forget_all, look.englishName))
+                        }
                     }
                 }
             }
@@ -174,10 +179,10 @@ fun MemoryScreen(onBack: () -> Unit, vm: MemoryViewModel = hiltViewModel()) {
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },
-            title = { Text("Forget everything in ${look.englishName}?") },
-            text = { Text("TaleGloss forgets what it learned about you in ${look.englishName}. Your flashcards, books and notebook stay.") },
-            confirmButton = { TextButton(onClick = { confirm = false; vm.forgetAll() }) { Text("Forget everything") } },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text("Keep it") } },
+            title = { Text(stringResource(R.string.profile_memory_forget_title, look.englishName)) },
+            text = { Text(stringResource(R.string.profile_memory_forget_body, look.englishName)) },
+            confirmButton = { TextButton(onClick = { confirm = false; vm.forgetAll() }) { Text(stringResource(R.string.profile_memory_forget_confirm)) } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.profile_keep_it)) } },
         )
     }
 }
