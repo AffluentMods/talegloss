@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared across the Learn screens -->
+    <string name="learn_send">Send</string>
+    <string name="learn_continue">Continue</string>
+    <string name="learn_check">Check</string>
+    <string name="learn_say_word">Say %1$s</string>
+    <string name="learn_new_conversation">New conversation</string>
+    <string name="learn_talk_out_loud">Talk out loud</string>
+    <string name="learn_say_hello">Say hello to begin.</string>
+    <string name="learn_added_to_flashcards">Added to your flashcards: %1$s</string>
+
+    <!-- Tutor scenarios and correction modes -->
+    <string name="learn_scenario_free">Free chat</string>
+    <string name="learn_scenario_restaurant">At a restaurant</string>
+    <string name="learn_scenario_shopping">At the market</string>
+    <string name="learn_scenario_travel">Travelling</string>
+    <string name="learn_scenario_work">At work</string>
+    <string name="learn_scenario_friends">With friends</string>
+    <string name="learn_scenario_dating">On a date</string>
+    <string name="learn_corrections">Corrections</string>
+    <string name="learn_corrections_every">Every mistake</string>
+    <string name="learn_corrections_important">Important ones</string>
+    <string name="learn_corrections_on_request">When I ask</string>
+    <string name="learn_corrections_none">Never</string>
+
+    <!-- Learn tab -->
+    <plurals name="learn_course_summary">
+        <item quantity="one">Your %1$s course at level %2$s: %3$d of %4$d lesson done.</item>
+        <item quantity="other">Your %1$s course at level %2$s: %3$d of %4$d lessons done.</item>
+    </plurals>
+    <string name="learn_course">Course</string>
+    <string name="learn_course_planning">Planning your %1$s course. This takes a few seconds the first time.</string>
+    <string name="learn_tutor_title">Talk with the tutor</string>
+    <string name="learn_chat_by_text">Chat by text</string>
+    <string name="learn_recent_conversations">Recent conversations</string>
+    <string name="learn_delete_conversation">Delete %1$s</string>
+    <string name="learn_undo">Undo</string>
+    <string name="learn_undo_deleted_chat">Deleted “%1$s”</string>
+    <string name="learn_undo_removed_word">Removed “%1$s” from your words</string>
+    <string name="learn_your_words">Your words</string>
+    <string name="learn_words_empty">Tap any word while reading and choose Save word. Saved words come back for review just before you\'d forget them.</string>
+    <string name="learn_words_search">Search your words</string>
+    <string name="learn_words_search_clear">Clear search</string>
+    <string name="learn_words_no_match">No saved words match “%1$s”.</string>
+    <string name="learn_words_fewer">Show fewer words</string>
+    <plurals name="learn_words_all">
+        <item quantity="one">Show all %d word</item>
+        <item quantity="other">Show all %d words</item>
+    </plurals>
+    <string name="learn_word_in_context">In context</string>
+    <string name="learn_word_context_translation">Translation</string>
+    <string name="learn_remove_word">Remove %1$s</string>
+    <string name="learn_word_state_new">new</string>
+    <string name="learn_word_state_learning">learning</string>
+    <string name="learn_word_state_known">known</string>
+    <plurals name="learn_review_due">
+        <item quantity="one">%d word to review</item>
+        <item quantity="other">%d words to review</item>
+    </plurals>
+    <string name="learn_review_none">Reviews are done for now</string>
+    <plurals name="learn_stat_saved">
+        <item quantity="one">%d saved</item>
+        <item quantity="other">%d saved</item>
+    </plurals>
+    <plurals name="learn_stat_known">
+        <item quantity="one">%d known</item>
+        <item quantity="other">%d known</item>
+    </plurals>
+    <plurals name="learn_stat_streak">
+        <item quantity="one">%d-day streak</item>
+        <item quantity="other">%d-day streak</item>
+    </plurals>
+    <string name="learn_review_start_hint">Save words while you read to start reviewing.</string>
+    <string name="learn_review_now">Review now</string>
+    <string name="learn_practice_anyway">Practice anyway</string>
+
+    <!-- Course path -->
+    <string name="learn_unit_number">Unit %1$d</string>
+    <string name="learn_unit_done">Done</string>
+    <string name="learn_unit_progress">%1$d of %2$d</string>
+    <string name="learn_stop_label">%1$s. %2$s</string>
+    <string name="learn_stop_done">Done</string>
+    <string name="learn_stop_next">Next lesson</string>
+    <string name="learn_stop_not_started">Not started</string>
+    <string name="learn_path_start">START</string>
+    <string name="learn_best_score">Best score %1$d%%</string>
+    <string name="learn_practice_again">Practice again</string>
+    <string name="learn_start_lesson">Start lesson</string>
+
+    <!-- Lesson -->
+    <string name="learn_lesson_close">Close lesson</string>
+    <string name="learn_lesson_preparing">Preparing your lesson. The first time takes a few seconds.</string>
+    <string name="learn_lesson_position">Unit %1$d, lesson %2$d</string>
+    <string name="learn_lesson_new_words">New words</string>
+    <plurals name="learn_lesson_start">
+        <item quantity="one">Start the lesson: %d exercise</item>
+        <item quantity="other">Start the lesson: %d exercises</item>
+    </plurals>
+    <string name="learn_quit_title">Leave this lesson?</string>
+    <string name="learn_quit_body">You\'re part way through. Leaving now loses this lesson\'s answers.</string>
+    <string name="learn_quit_keep_going">Keep going</string>
+    <string name="learn_quit_leave">Leave</string>
+    <string name="learn_finished_excellent">Excellent work!</string>
+    <string name="learn_finished_well_done">Well done!</string>
+    <string name="learn_finished_keep_going">Keep going!</string>
+    <string name="learn_finished_points">Points</string>
+    <string name="learn_finished_points_value">+%1$d</string>
+    <string name="learn_finished_correct">Correct</string>
+    <string name="learn_finished_correct_value">%1$d of %2$d</string>
+    <string name="learn_finished_pass_hint" formatted="false">Score 60% or more to complete the lesson.</string>
+    <string name="learn_finished_reviews_added">New words from this lesson were added to your reviews.</string>
+    <string name="learn_play">Play</string>
+    <string name="learn_slower">Slower</string>
+    <string name="learn_unknown_exercise">Unknown exercise type: %1$s</string>
+    <string name="learn_type_answer">Type your answer</string>
+    <string name="learn_choice_right">Right answer</string>
+    <string name="learn_choice_wrong">Your answer</string>
+    <string name="learn_feedback_correct">Correct!</string>
+    <string name="learn_feedback_wrong">Not quite</string>
+    <string name="learn_feedback_accents">Watch the accents: %1$s</string>
+    <string name="learn_feedback_answer">Correct answer: %1$s.</string>
+    <string name="learn_match_all">All matched.</string>
+    <plurals name="learn_match_mistakes">
+        <item quantity="one">%d wrong try.</item>
+        <item quantity="other">%d wrong tries.</item>
+    </plurals>
+
+    <!-- Review -->
+    <string name="learn_review_title">Review</string>
+    <string name="learn_review_card_of">Card %1$d of %2$d</string>
+    <string name="learn_review_dictionary_form">Dictionary form: %1$s</string>
+    <string name="learn_review_tap_hint">Tap the card to see the meaning</string>
+    <string name="learn_review_how_well">How well did you know it?</string>
+    <string name="learn_review_show_meaning">Show the meaning</string>
+    <string name="learn_rate_forgot">Forgot</string>
+    <string name="learn_rate_hard">Hard</string>
+    <string name="learn_rate_good">Good</string>
+    <string name="learn_rate_easy">Easy</string>
+    <string name="learn_review_all_done">All done!</string>
+    <string name="learn_review_nothing">Nothing to review</string>
+    <plurals name="learn_review_done_body">
+        <item quantity="one">You reviewed %d card. It comes back just before you\'d forget it.</item>
+        <item quantity="other">You reviewed %d cards. Each comes back just before you\'d forget it.</item>
+    </plurals>
+    <string name="learn_review_nothing_body">Save words while you read, translate or chat, and they\'ll show up here.</string>
+    <string name="learn_back_to_learn">Back to Learn</string>
+
+    <!-- Tutor chat -->
+    <string name="learn_chat_title">Conversation</string>
+    <string name="learn_chat_subtitle">%1$s · corrections: %2$s</string>
+    <string name="learn_chat_empty">Say hello to begin. Write or speak in %1$s, or ask in English.</string>
+    <string name="learn_chat_message">Message</string>
+    <string name="learn_chat_dictation_prompt">Speak %1$s</string>
+    <string name="learn_chat_dictate">Speak instead of typing</string>
+    <string name="learn_chat_say_it">Say it</string>
+    <string name="learn_correction">Correction</string>
+
+    <!-- Live talk -->
+    <string name="learn_talk_type_instead">Type instead</string>
+    <string name="learn_talk_end">End</string>
+    <string name="learn_talk_empty">Say hello to begin. Speak %1$s, or ask in English if you get stuck.</string>
+    <string name="learn_talk_you">You</string>
+    <string name="learn_talk_tutor">Tutor</string>
+    <string name="learn_talk_tutor_interrupted">Tutor (interrupted)</string>
+    <string name="learn_talk_captions_off">Captions are off. Listen and answer.</string>
+    <string name="learn_talk_type_hint">Type what you\'d say</string>
+    <string name="learn_talk_ask_english">Ask in English</string>
+    <string name="learn_talk_mic_off">Mic off</string>
+    <string name="learn_talk_type_line">Type a line</string>
+    <string name="learn_talk_options">Options</string>
+    <string name="learn_talk_options_title">Conversation options</string>
+    <string name="learn_talk_opt_talk_over">Talk over the tutor</string>
+    <string name="learn_talk_opt_talk_over_detail">Start talking while it speaks and it stops to listen. Turn off if it stops by itself in a noisy room.</string>
+    <string name="learn_talk_opt_more_time">More time to think</string>
+    <string name="learn_talk_opt_more_time_detail">Waits longer after you pause before answering.</string>
+    <string name="learn_talk_opt_hands_free">Hands-free</string>
+    <string name="learn_talk_opt_hands_free_detail">The mic opens again by itself after each reply.</string>
+    <string name="learn_talk_opt_captions">Captions</string>
+    <string name="learn_talk_opt_captions_detail">Shows what the tutor says, with the %1$s parts highlighted.</string>
+    <string name="learn_talk_phase_starting">Connecting to your tutor…</string>
+    <string name="learn_talk_phase_ready">Tap to talk</string>
+    <string name="learn_talk_phase_listening">Listening. Take your time; pauses are fine.</string>
+    <string name="learn_talk_phase_listening_english">Listening in English. Ask your question.</string>
+    <string name="learn_talk_phase_hearing">Hearing you…</string>
+    <string name="learn_talk_phase_thinking">Thinking…</string>
+    <string name="learn_talk_phase_speaking">Tap to interrupt</string>
+    <string name="learn_talk_phase_speaking_talk_over">Just start talking to interrupt.</string>
+    <string name="learn_talk_phase_speaking_hands_free">Tap to interrupt. The mic opens when it finishes.</string>
+    <string name="learn_speed_normal">Normal</string>
+    <string name="learn_speed_slow">Slow</string>
+    <string name="learn_speed_slower">Slower</string>
+    <string name="learn_orb_start">Start talking</string>
+    <string name="learn_orb_send">Send what I said</string>
+    <string name="learn_orb_interrupt">Interrupt the tutor</string>
+    <string name="learn_orb_wait">Please wait</string>
+    <string name="learn_talk_notice_mic_off">Mic off. Tap the button to talk.</string>
+    <string name="learn_talk_notice_hold_on">Take your time. I\'m listening.</string>
+    <string name="learn_talk_notice_ready">Tap the button when you\'re ready to talk.</string>
+    <string name="learn_talk_notice_saved">Saved “%1$s” to your flashcards.</string>
+    <string name="learn_talk_error_no_recognizer">This phone has no speech recognition. Install or update the Google app, then try again.</string>
+
+    <!-- Pronunciation practice -->
+    <string name="learn_practice_title">Say it aloud</string>
+    <string name="learn_practice_intro">Listen first, then record yourself reading it. Your PC compares the sounds you make with the expected ones.</string>
+    <string name="learn_practice_all_right">Every word sounded right.</string>
+    <string name="learn_practice_close_only">Close on: %1$s. Everything else sounded right.</string>
+    <string name="learn_practice_needs_work">Needs work: %1$s.</string>
+    <string name="learn_practice_needs_work_and_close">Needs work: %1$s. Close on: %2$s.</string>
+    <string name="learn_practice_legend">Green sounded right, amber was close, red needs work.</string>
+    <string name="learn_practice_listen">Listen</string>
+    <string name="learn_practice_listen_slowly">Listen slowly</string>
+    <string name="learn_practice_play_mine">Play my recording</string>
+    <string name="learn_practice_listening">Listening…</string>
+    <string name="learn_practice_score">%1$d%% of sounds matched</string>
+    <string name="learn_practice_try_this">Try this: %1$s</string>
+    <string name="learn_practice_heard">Heard: “%1$s”</string>
+    <string name="learn_practice_stop">Stop recording</string>
+    <string name="learn_practice_recording">Recording. Tap to stop.</string>
+    <string name="learn_practice_record">Record yourself</string>
+    <string name="learn_practice_record_again">Record again</string>
+    <string name="learn_practice_tap_to_record">Tap, then read it aloud</string>
+</resources>
