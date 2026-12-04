@@ -170,8 +170,14 @@ async def learn_from_turn(
                 user_id,
                 language,
                 term=c.corrected,
-                meaning=c.explanation,
-                notes=f"You said: {c.original}",
+                # The card's front is the right phrase, so its back is what it means; the grammar
+                # point goes in the notes. Answers without a meaning keep the old behaviour.
+                meaning=c.meaning or c.explanation,
+                notes=(
+                    f"You said: {c.original}. {c.explanation}"
+                    if c.meaning
+                    else f"You said: {c.original}"
+                ),
                 context=said,
                 source_type=source,
                 source_ref=source_ref,
