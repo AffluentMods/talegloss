@@ -1,6 +1,9 @@
 package com.talegloss.app.ui.library
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.res.stringResource
+import com.talegloss.app.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -46,6 +49,13 @@ import com.talegloss.app.ui.components.LEVEL_HINTS
 import com.talegloss.app.ui.components.OutlinedDot
 import com.talegloss.app.ui.components.SectionHeader
 import com.talegloss.app.ui.theme.Languages
+import com.talegloss.app.ui.theme.LocalCandy
+import com.talegloss.app.ui.components.Chunky
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,18 +63,29 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private data class Format(val key: String, val label: String, val about: String)
+private data class Format(val key: String, @StringRes val label: Int, @StringRes val about: Int, @StringRes val go: Int)
 
 private val FORMATS = listOf(
-    Format("short_story", "Short story", "One sitting, about 10 minutes. Ready in a minute or two."),
-    Format("collection", "Story collection", "Several short stories sharing a theme."),
-    Format("novella", "Novella", "A longer story in a handful of chapters."),
-    Format("novel", "Novel", "A full plot across many chapters, with a story bible that keeps it consistent."),
+    Format("short_story", R.string.library_format_short_story, R.string.library_format_short_story_about, R.string.library_create_go_short_story),
+    Format("collection", R.string.library_format_collection, R.string.library_format_collection_about, R.string.library_create_go_collection),
+    Format("novella", R.string.library_format_novella, R.string.library_format_novella_about, R.string.library_create_go_novella),
+    Format("novel", R.string.library_format_novel, R.string.library_format_novel_about, R.string.library_create_go_novel),
 )
 private val CHAPTER_RANGE = mapOf("collection" to 5..8, "novella" to 5..7, "novel" to 8..15)
+
+/** Genre keys as the server knows them, with the label shown for each. */
 private val GENRES = listOf(
-    "adventure", "mystery", "romance", "thriller", "fantasy", "science fiction", "comedy",
-    "everyday life", "travel", "workplace", "historical fiction",
+    "adventure" to R.string.library_genre_adventure,
+    "mystery" to R.string.library_genre_mystery,
+    "romance" to R.string.library_genre_romance,
+    "thriller" to R.string.library_genre_thriller,
+    "fantasy" to R.string.library_genre_fantasy,
+    "science fiction" to R.string.library_genre_science_fiction,
+    "comedy" to R.string.library_genre_comedy,
+    "everyday life" to R.string.library_genre_everyday_life,
+    "travel" to R.string.library_genre_travel,
+    "workplace" to R.string.library_genre_workplace,
+    "historical fiction" to R.string.library_genre_historical_fiction,
 )
 
 data class CreateState(
@@ -130,6 +151,36 @@ class CreateBookViewModel @Inject constructor(
     }
 }
 
+/** One length to pick: a chunky key that turns the language's tint when chosen, like ChoiceChip. */
+@Composable
+private fun FormatOption(label: String, about: String, selected: Boolean, onClick: () -> Unit) {
+    val candy = LocalCandy.current
+    Chunky(
+        face = if (selected) candy.accentTint else candy.card,
+        edge = if (selected) candy.accent else candy.lineEdge,
+        border = if (selected) candy.accent else candy.line,
+        onClick = onClick,
+        radius = 18.dp,
+        contentAlignment = Alignment.TopStart,
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            this.selected = selected
+            role = Role.RadioButton
+        },
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (selected) candy.accentText else MaterialTheme.colorScheme.onSurface,
+                )
+                Text(about, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            OutlinedDot(selected, Modifier.padding(start = 12.dp))
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: CreateBookViewModel = hiltViewModel()) {
@@ -138,49 +189,35 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
     val look = Languages.look(s.language)
 
     Column(Modifier.fillMaxSize().imePadding().dismissKeyboardOnTap()) {
-        BackHeader("Write a story", onBack)
+        BackHeader(stringResource(R.string.library_write_story), onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Text(
-                "TaleGloss writes it in ${look.englishName} for your level, then adds a translation for every sentence. Switch language from the chip on any tab.",
+                stringResource(R.string.library_create_intro, look.englishName),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            SectionHeader("Level")
+            SectionHeader(stringResource(R.string.library_create_level))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 CEFR.forEach { l ->
                     ChoiceChip(selected = s.level == l, onClick = { vm.edit { copy(level = l) } }, label = { Text("$l · ${LEVEL_HINTS[l]}") })
                 }
             }
 
-            SectionHeader("Length")
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SectionHeader(stringResource(R.string.library_create_length))
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FORMATS.forEach { f ->
-                    val selected = s.format == f.key
-                    Surface(
-                        onClick = {
-                            vm.edit {
-                                val range = CHAPTER_RANGE[f.key]
-                                copy(format = f.key, chapters = range?.let { chapters.coerceIn(it) } ?: 1)
-                            }
-                        },
-                        shape = MaterialTheme.shapes.medium,
-                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(f.label, style = MaterialTheme.typography.titleSmall)
-                                Text(f.about, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            OutlinedDot(selected, Modifier.padding(start = 12.dp))
+                    FormatOption(stringResource(f.label), stringResource(f.about), selected = s.format == f.key) {
+                        vm.edit {
+                            val range = CHAPTER_RANGE[f.key]
+                            copy(format = f.key, chapters = range?.let { chapters.coerceIn(it) } ?: 1)
                         }
                     }
                 }
             }
             CHAPTER_RANGE[s.format]?.let { range ->
                 Text(
-                    if (s.format == "collection") "How many stories" else "How many chapters",
+                    stringResource(if (s.format == "collection") R.string.library_create_how_many_stories else R.string.library_create_how_many_chapters),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
                 )
@@ -189,27 +226,27 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
                 }
             }
 
-            SectionHeader("Genre")
+            SectionHeader(stringResource(R.string.library_create_genre))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                GENRES.forEach { g ->
-                    ChoiceChip(selected = s.genre == g, onClick = { vm.edit { copy(genre = g) } }, label = { Text(g.replaceFirstChar { it.uppercase() }) })
+                GENRES.forEach { (g, label) ->
+                    ChoiceChip(selected = s.genre == g, onClick = { vm.edit { copy(genre = g) } }, label = { Text(stringResource(label)) })
                 }
             }
 
-            SectionHeader("Your idea")
+            SectionHeader(stringResource(R.string.library_create_idea))
             OutlinedTextField(
                 value = s.prompt,
                 onValueChange = { v -> vm.edit { copy(prompt = v) } },
-                placeholder = { Text("Optional. For example: a night-shift baker finds a letter hidden in a bag of flour.") },
+                placeholder = { Text(stringResource(R.string.library_create_idea_hint)) },
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp),
             )
 
             Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Illustrate it", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.library_create_illustrate), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "Your PC draws the pictures when its image generator is running.",
+                        stringResource(R.string.library_create_illustrate_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -217,10 +254,7 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
                 Switch(checked = s.illustrate, onCheckedChange = { v -> vm.edit { copy(illustrate = v) } })
             }
             Text(
-                when (s.format) {
-                    "short_story" -> "A short story costs a few cents of your Claude budget."
-                    else -> "The first chapter is ready in a couple of minutes and the rest follow in the background. A full novel costs about \$1 to \$2 of your Claude budget."
-                },
+                stringResource(if (s.format == "short_story") R.string.library_create_cost_short else R.string.library_create_cost_long),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 16.dp, bottom = 16.dp),
@@ -231,10 +265,10 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
             Button(
                 onClick = vm::create,
                 enabled = !s.busy,
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp).height(54.dp),
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp).heightIn(min = 54.dp),
             ) {
-                if (s.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                else Text("Write my ${FORMATS.first { it.key == s.format }.label.lowercase()}")
+                if (s.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = androidx.compose.material3.LocalContentColor.current)
+                else Text(stringResource(FORMATS.first { it.key == s.format }.go))
             }
         }
     }

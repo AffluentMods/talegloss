@@ -33,6 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.talegloss.app.R
 import com.talegloss.app.data.api.ProfileDto
 import com.talegloss.app.data.api.language
 import com.talegloss.app.ui.components.ChoiceChip
@@ -44,6 +48,7 @@ import com.talegloss.app.ui.components.ProgressTrack
 import com.talegloss.app.ui.components.SectionHeader
 import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.theme.Languages
+import com.talegloss.app.ui.theme.LocalCandy
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -52,11 +57,12 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, onMemory: () -> U
     val s by vm.state.collectAsStateWithLifecycle()
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     val snackbar = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
+    val resources = LocalContext.current.resources
     androidx.compose.runtime.LaunchedEffect(s.removed) {
         val (code, _) = s.removed ?: return@LaunchedEffect
         val r = snackbar.showSnackbar(
-            "Removed ${Languages.look(code).englishName}. Your books and words are kept.",
-            actionLabel = "Undo",
+            resources.getString(R.string.profile_removed_language, Languages.look(code).englishName),
+            actionLabel = resources.getString(R.string.profile_undo),
             duration = androidx.compose.material3.SnackbarDuration.Long,
         )
         if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.undoRemove() else vm.clearRemoved()
@@ -64,20 +70,20 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, onMemory: () -> U
 
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
-        BackHeader("Profile", onBack)
+        BackHeader(stringResource(R.string.tab_profile), onBack)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp),
         ) {
             val me = s.me
             if (me != null) {
                 Text(me.displayName, style = MaterialTheme.typography.headlineMedium)
-                Text("Signed in as ${me.username}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.profile_signed_in_as, me.username), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             ErrorNote(s.error, Modifier.padding(top = 12.dp), onRetry = vm::refresh)
 
-            SectionHeader("Languages you're learning")
+            SectionHeader(stringResource(R.string.profile_learning_header))
             Text(
-                "Set your level for each. Books, lessons and the tutor adjust to it.",
+                stringResource(R.string.profile_learning_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 12.dp),
@@ -100,17 +106,16 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, onMemory: () -> U
             }
             OutlinedButton(onClick = onLanguages, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp)) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("Add a language", modifier = Modifier.padding(start = 8.dp))
+                Text(stringResource(R.string.profile_add_language), modifier = Modifier.padding(start = 8.dp))
             }
 
-            SectionHeader("Memory and flashcards")
+            SectionHeader(stringResource(R.string.profile_memory_header))
             Tile(onClick = onMemory, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("What TaleGloss remembers", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.profile_memory_title), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            if (me?.remember != false) "Facts about you, words you've met and mistakes you're working on. See or forget any of it."
-                            else "Remembering is off. Turn it on so your tutor can recall what you've learned.",
+                            stringResource(if (me?.remember != false) R.string.profile_memory_on else R.string.profile_memory_off),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -120,20 +125,24 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, onMemory: () -> U
             }
 
             s.usage?.let { u ->
-                SectionHeader("AI use this month")
+                SectionHeader(stringResource(R.string.profile_usage_header))
                 val cost = u.costUsd.toBigDecimalOrNull() ?: BigDecimal.ZERO
                 val budget = u.budgetUsd.toBigDecimalOrNull() ?: BigDecimal.ZERO
                 Tile(onClick = null, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            "$${cost.setScale(2, RoundingMode.HALF_UP).toPlainString()} of your $${budget.setScale(0, RoundingMode.HALF_UP).toPlainString()} budget",
+                            stringResource(
+                                R.string.profile_usage_budget,
+                                cost.setScale(2, RoundingMode.HALF_UP).toPlainString(),
+                                budget.setScale(0, RoundingMode.HALF_UP).toPlainString(),
+                            ),
                             style = MaterialTheme.typography.titleMedium,
                         )
                         if (budget > BigDecimal.ZERO) {
                             ProgressTrack(cost.divide(budget, 4, RoundingMode.HALF_UP).toFloat(), height = 6)
                         }
                         Text(
-                            "${u.requests} requests to Claude for translations, explanations, lessons and stories. TaleGloss stops making new requests when the budget runs out.",
+                            pluralStringResource(R.plurals.profile_usage_requests, u.requests, u.requests),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -141,9 +150,9 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, onMemory: () -> U
                 }
             }
 
-            SectionHeader("Account")
+            SectionHeader(stringResource(R.string.profile_account))
             OutlinedButton(onClick = { confirmSignOut = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Sign out of this phone")
+                Text(stringResource(R.string.profile_sign_out_phone))
             }
         }
     }
@@ -154,10 +163,10 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, onMemory: () -> U
     if (confirmSignOut) {
         AlertDialog(
             onDismissRequest = { confirmSignOut = false },
-            title = { Text("Sign out of this phone?") },
-            text = { Text("Your books, words and progress stay on your server. Sign in again to get them back.") },
-            confirmButton = { TextButton(onClick = { confirmSignOut = false; vm.signOut() }) { Text("Sign out") } },
-            dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text("Stay signed in") } },
+            title = { Text(stringResource(R.string.profile_sign_out_title)) },
+            text = { Text(stringResource(R.string.profile_sign_out_body)) },
+            confirmButton = { TextButton(onClick = { confirmSignOut = false; vm.signOut() }) { Text(stringResource(R.string.profile_sign_out)) } },
+            dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text(stringResource(R.string.profile_stay_signed_in)) } },
         )
     }
 }
@@ -179,12 +188,12 @@ private fun LanguageRow(
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                 Text(look.nativeName, style = MaterialTheme.typography.titleMedium.copy(localeList = look.locale))
                 Text(
-                    if (current) "${look.englishName} · current" else look.englishName,
+                    if (current) stringResource(R.string.profile_language_current, look.englishName) else look.englishName,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (current) LocalCandy.current.accentText else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (!current) TextButton(onClick = onMakeCurrent) { Text("Switch to it") }
+            if (!current) TextButton(onClick = onMakeCurrent) { Text(stringResource(R.string.profile_switch_to), color = LocalCandy.current.accentText) }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             CEFR.forEach { level ->
@@ -193,7 +202,7 @@ private fun LanguageRow(
         }
         if (canRemove) {
             TextButton(onClick = onRemove, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp)) {
-                Text("Stop learning ${look.englishName}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.profile_stop_learning, look.englishName), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
