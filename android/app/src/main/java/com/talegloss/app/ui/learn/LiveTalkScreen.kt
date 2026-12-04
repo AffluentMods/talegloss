@@ -127,7 +127,43 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
         ) vm.tap()
     }
 
-    Column(
+    LiveTalkContent(s, level, partial, vm, onTap = ::tap, onEnd = onEnd, onType = onType)
+}
+
+/** What the live talk screen can ask for. The view model does it; tests can fake it. */
+interface LiveTalkActions {
+    fun pause()
+    fun dismissError()
+    fun sendTyped(text: String)
+    fun setSpeed(speed: Speed)
+    fun setAskInEnglish(on: Boolean)
+    fun setMuted(on: Boolean)
+    fun setTyping(on: Boolean)
+    fun setInterruptByTalking(on: Boolean)
+    fun setExtraTime(on: Boolean)
+    fun setHandsFree(on: Boolean)
+    fun setCaptions(on: Boolean)
+}
+
+/**
+ * The conversation for a given state, without a view model or microphone (also used by the
+ * screenshot tests). [level] is the voice level, [partial] what is being heard so far, and
+ * [onTap] the orb (which asks for the microphone permission first when needed).
+ */
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun LiveTalkContent(
+    s: TalkState,
+    level: Float,
+    partial: String,
+    vm: LiveTalkActions,
+    onTap: () -> Unit,
+    onEnd: () -> Unit,
+    onType: (String) -> Unit,
+) {
+    val look = Languages.look(s.language)
+    val candy = LocalCandy.current
+    androidx.compose.foundation.layout.BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
@@ -136,6 +172,11 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
             // Typing a line: keep the field and the chips above the keyboard.
             .imePadding(),
     ) {
+    // On a short screen (a small phone, large text, or the keyboard open) the mascot steps aside,
+    // so the captions keep some room and every control stays on screen.
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val short = maxHeight < 700.dp * fontScale.coerceAtLeast(1f)
+    Column(Modifier.fillMaxSize()) {
         // Header: who you're talking with, and how to leave.
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -158,7 +199,7 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
             }
             TextButton(onClick = { vm.pause(); onEnd() }) { Text(stringResource(R.string.learn_talk_end), color = MaterialTheme.colorScheme.error) }
         }
-        ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), onRetry = { vm.dismissError(); tap() })
+        ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), onRetry = { vm.dismissError(); onTap() })
 
         // Captions: the tutor's latest line, and what you said (with corrections).
         Column(
@@ -269,11 +310,13 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
                 TalkPhase.Thinking, TalkPhase.Starting -> "mascot_think"
                 TalkPhase.Ready -> "mascot_wave"
             }
-            AnimatedContent(pose, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "pose") { p ->
-                com.talegloss.app.ui.components.Art(p, Modifier.size(124.dp))
+            if (!short) {
+                AnimatedContent(pose, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "pose") { p ->
+                    com.talegloss.app.ui.components.Art(p, Modifier.size(124.dp))
+                }
             }
-            // With the mascot on screen, the button can be smaller and leave room for captions.
-            Orb(s.phase, level, onTap = ::tap, compact = com.talegloss.app.ui.components.rememberArt("mascot_wave") != null)
+            // With the mascot on screen, or little room, the button can be smaller and leave room for captions.
+            Orb(s.phase, level, onTap = onTap, compact = short || com.talegloss.app.ui.components.rememberArt("mascot_wave") != null)
             AnimatedContent(
                 targetState = s.notice ?: stringResource(phaseText(s.phase, s.handsFree, s.interruptByTalking, s.askInEnglish)),
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -345,6 +388,7 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
                 }
             }
         }
+    }
     }
 }
 
