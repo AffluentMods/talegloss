@@ -107,6 +107,7 @@ val CORRECTION_MODES = listOf(
     "none" to "Never",
 )
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun LearnScreen(
     onOpenChat: (String) -> Unit,
@@ -128,7 +129,14 @@ fun LearnScreen(
         val r = snackbar.showSnackbar(label, actionLabel = "Undo", duration = androidx.compose.material3.SnackbarDuration.Short)
         if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.undo(key)
     }
+    // Coming back from a lesson, a review or a chat: the counts and lists may have changed.
+    androidx.compose.runtime.LaunchedEffect(Unit) { vm.onShown() }
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = s.refreshing,
+        onRefresh = vm::pullRefresh,
+        modifier = Modifier.fillMaxSize(),
+    ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
         item {
             ScreenHeader(
@@ -217,6 +225,7 @@ fun LearnScreen(
                 }
             }
         }
+    }
     }
     androidx.compose.material3.SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }

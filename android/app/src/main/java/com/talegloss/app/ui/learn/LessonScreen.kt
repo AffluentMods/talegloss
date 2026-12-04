@@ -267,7 +267,7 @@ private fun ExerciseView(ex: ExerciseDto, s: LessonState, vm: LessonViewModel) {
                 "build_sentence" -> BuildSentence(ex, answered, onSubmit = vm::submit)
                 "type_translation" -> {
                     Text(ex.english, style = MaterialTheme.typography.headlineMedium)
-                    TypedAnswer(answered || s.checking, onSubmit = vm::submit)
+                    TypedAnswer(s.index, answered || s.checking, onSubmit = vm::submit)
                 }
                 "listen_type" -> {
                     LaunchedEffect(ex) { vm.speak(ex.target) }
@@ -275,7 +275,7 @@ private fun ExerciseView(ex: ExerciseDto, s: LessonState, vm: LessonViewModel) {
                         LargeFloatingActionButton(onClick = { vm.speak(ex.target) }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play") }
                         OutlinedButton(onClick = { vm.speak(ex.target, slow = true) }, modifier = Modifier.align(Alignment.CenterVertically)) { Text("Slower") }
                     }
-                    TypedAnswer(answered || s.checking, onSubmit = vm::submit)
+                    TypedAnswer(s.index, answered || s.checking, onSubmit = vm::submit)
                 }
                 "match_pairs" -> MatchPairs(ex, answered, onDone = { mistakes ->
                     vm.grade(mistakes == 0, if (mistakes == 0) "All matched." else "$mistakes wrong tries.")
@@ -377,8 +377,9 @@ private fun Stat(label: String, value: String, face: Color, edge: Color, on: Col
 }
 
 @Composable
-private fun TypedAnswer(disabled: Boolean, onSubmit: (String) -> Unit) {
-    var text by remember { mutableStateOf("") }
+private fun TypedAnswer(step: Int, disabled: Boolean, onSubmit: (String) -> Unit) {
+    // Keyed on the exercise, so an answer never carries over into the next typing exercise.
+    var text by remember(step) { mutableStateOf("") }
     OutlinedTextField(
         value = text,
         onValueChange = { text = it },
