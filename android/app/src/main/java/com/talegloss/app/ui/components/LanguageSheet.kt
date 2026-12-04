@@ -74,20 +74,22 @@ class LanguagesViewModel @Inject constructor(private val account: AccountReposit
 
     fun load() = run { if (account.profile.value == null) account.me(); account.languages() }
 
-    fun switchTo(code: String) = run { account.setCurrentLanguage(code) }
+    /** [onSuccess] runs only when the switch went through, e.g. to close the sheet. */
+    fun switchTo(code: String, onSuccess: () -> Unit = {}) = run(onSuccess) { account.setCurrentLanguage(code) }
 
-    fun add(code: String, level: String) = run { account.addLanguage(code, level) }
+    fun add(code: String, level: String, onSuccess: () -> Unit = {}) = run(onSuccess) { account.addLanguage(code, level) }
 
     fun remove(code: String) = run { account.removeLanguage(code) }
 
     fun setLevel(code: String, level: String) = run { account.setLevel(code, level) }
 
-    private fun run(block: suspend () -> Unit) {
+    private fun run(onSuccess: () -> Unit = {}, block: suspend () -> Unit) {
         viewModelScope.launch {
             _busy.value = true
             _error.value = null
             try {
                 block()
+                onSuccess()
             } catch (e: UserFacingException) {
                 _error.value = e.message
             } finally {
@@ -100,6 +102,9 @@ class LanguagesViewModel @Inject constructor(private val account: AccountReposit
 /**
  * The language switcher. Lists the languages being learned with their levels; switching recolours
  * the whole app. A second step adds a new language with a starting level.
+ *
+ * The sheet stays open while [busy] so a failure can show [error] in place; the caller closes it
+ * once [onSwitch] or [onAdd] succeeds (see [LanguagesViewModel.switchTo]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -125,19 +130,17 @@ fun LanguageSheet(
                     .navigationBarsPadding(),
             ) {
                 if (!isAdding) {
-                    Mine(me, busy, onSwitch = { onSwitch(it); onDismiss() }, onAddClick = { adding = true })
+                    Mine(me, busy, onSwitch = onSwitch, onAddClick = { adding = true })
                 } else {
                     AddLanguage(
                         me,
                         catalog,
                         busy,
                         onBack = { adding = false },
-                        onAdd = { code, level -> onAdd(code, level); adding = false; onDismiss() },
+                        onAdd = onAdd,
                     )
                 }
-                error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))
-                }
+                ErrorNote(error, Modifier.padding(top = 12.dp))
             }
         }
     }

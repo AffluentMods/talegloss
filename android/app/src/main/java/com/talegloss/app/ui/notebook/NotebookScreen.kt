@@ -30,9 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -178,11 +175,10 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
                 }
             }
             item {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                    KINDS.forEachIndexed { i, (k, label) ->
-                        SegmentedButton(selected = s.kind == k, onClick = { vm.setKind(k) }, shape = SegmentedButtonDefaults.itemShape(i, KINDS.size), icon = {}) {
-                            Text(label, maxLines = 1)
-                        }
+                // A scrolling row of chips: four segments squeezed "Study sheets" at 360dp.
+                LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(KINDS, key = { it.first ?: "all" }) { (k, label) ->
+                        ChoiceChip(selected = s.kind == k, onClick = { vm.setKind(k) }, label = { Text(label, maxLines = 1) })
                     }
                 }
             }

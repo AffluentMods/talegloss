@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -82,7 +83,7 @@ fun TranslateScreen(vm: TranslateViewModel = hiltViewModel()) {
         s.message?.let { snackbar.showSnackbar(it); vm.dismissMessage() }
     }
 
-    Column(Modifier.fillMaxSize().dismissKeyboardOnTap()) {
+    Column(Modifier.fillMaxSize().imePadding().dismissKeyboardOnTap()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             ScreenHeader("Translate", subtitle = "Between ${look.englishName} and English. The direction is detected for you.")
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

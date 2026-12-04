@@ -17,6 +17,8 @@ import com.talegloss.app.ui.theme.LocalDark
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -322,6 +324,7 @@ private fun TodaySkeleton() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ContinueCard(book: BookDto, coverUrl: String?, onRead: () -> Unit, onListen: () -> Unit, onDetails: () -> Unit) {
     val p = book.progress
@@ -338,7 +341,7 @@ private fun ContinueCard(book: BookDto, coverUrl: String?, onRead: () -> Unit, o
                 )
                 ChunkyProgress(p?.percent ?: 0f, Modifier.padding(vertical = 4.dp), height = 12.dp)
                 Spacer(Modifier.weight(1f))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = onRead, modifier = Modifier.heightIn(min = 44.dp)) { Text("Read") }
                     if (book.hasAudio) {
                         FilledTonalButton(onClick = onListen, modifier = Modifier.heightIn(min = 44.dp)) {
@@ -352,6 +355,7 @@ private fun ContinueCard(book: BookDto, coverUrl: String?, onRead: () -> Unit, o
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StartCard(language: String, onCreate: () -> Unit, onLibrary: () -> Unit) {
     Tile(onClick = null, tonal = true, modifier = Modifier.fillMaxWidth()) {
@@ -361,7 +365,7 @@ private fun StartCard(language: String, onCreate: () -> Unit, onLibrary: () -> U
                 "TaleGloss writes an illustrated story at your level, with a translation for every sentence and audio narration.",
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onCreate, modifier = Modifier.heightIn(min = 44.dp)) { Text("Write me a story") }
                 OutlinedButton(onClick = onLibrary, modifier = Modifier.heightIn(min = 44.dp)) { Text("Free classics") }
             }
@@ -461,8 +465,10 @@ private fun Quest(
                 Text(sub, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (badge != null) {
-                Box(Modifier.clip(RoundedCornerShape(10.dp)).background(LocalCandy.current.wrong).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                    Text(badge, style = MaterialTheme.typography.labelMedium, color = androidx.compose.ui.graphics.Color.White)
+                // error/onError track candy.wrong in both themes: white on red by day, dark on the
+                // lighter night red (white there is only about 2.3:1).
+                Box(Modifier.clip(RoundedCornerShape(10.dp)).background(colors.error).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                    Text(badge, style = MaterialTheme.typography.labelMedium, color = colors.onError)
                 }
             } else {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
