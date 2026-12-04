@@ -135,6 +135,7 @@ CANNED = {
                 corrected="yo soy",
                 explanation="ser: yo soy",
                 importance="important",
+                meaning="I am",
             )
         ],
         new_vocabulary=[],

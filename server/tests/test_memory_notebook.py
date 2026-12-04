@@ -16,7 +16,10 @@ def test_tutor_turns_feed_memory_and_cards(ai_client, ai_owner, fake_claude):
     # The correction became a flashcard automatically.
     assert msg["cards_added"] == ["yo soy"]
     words = ai_client.get("/api/vocabulary", headers=h).json()
-    assert any(w["term"] == "yo soy" and w["notes"] == "You said: yo es" for w in words)
+    # The back of the card is what the phrase means; the grammar point is in the notes.
+    card = next(w for w in words if w["term"] == "yo soy")
+    assert card["meaning"] == "I am"
+    assert card["notes"] == "You said: yo es. ser: yo soy"
 
     mem = ai_client.get("/api/memory", headers=h).json()
     kinds = {(m["kind"], m["text"]) for m in mem}

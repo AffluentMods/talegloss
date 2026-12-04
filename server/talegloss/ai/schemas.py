@@ -111,6 +111,10 @@ class Correction(BaseModel):
     original: str
     corrected: str
     explanation: str
+    meaning: str = Field(
+        default="",
+        description="Short English meaning of the corrected phrase, for the flashcard made from it",
+    )
     importance: Literal["minor", "important"]
 
 

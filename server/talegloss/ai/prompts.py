@@ -71,7 +71,11 @@ VOICE_CHECK = (
     "from speech recognition, so ignore punctuation, capitalisation, spelling and words that are "
     "probably recognition errors; when recognition confidence is low, list nothing. Never mark a "
     "correct phrase as a mistake, and don't swap a valid phrase for one you prefer. English said "
-    "on purpose (questions, requests) is not a mistake. Explanations are short and in English.\n"
+    "on purpose (questions, requests) is not a mistake. Explanations are short and in English. "
+    "With correction mode on_request or none, list no mistakes. Give each correction the English "
+    "meaning of the corrected phrase. Whatever the mode, also pick up to three words from the "
+    "tutor's reply the learner may not know, and note anything new the learner said about "
+    "themselves.\n"
 )
 
 MEMORY = (
