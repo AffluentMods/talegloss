@@ -155,6 +155,7 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                 composable<HomeRoute> {
                     HomeScreen(
                         onOpenBook = { id, ch -> nav.navigate(ReaderRoute(id, ch)) },
+                        onListen = { id, ch -> nav.navigate(ReaderRoute(id, ch, listen = true)) },
                         onBookDetails = { nav.navigate(BookRoute(it)) },
                         onReview = { nav.navigate(ReviewRoute) },
                         onLesson = { lang, lvl, unit, index -> nav.navigate(LessonRoute(lang, lvl, unit, index)) },
