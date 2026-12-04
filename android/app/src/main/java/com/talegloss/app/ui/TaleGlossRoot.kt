@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -150,7 +151,9 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
             NavHost(
                 nav,
                 startDestination = HomeRoute,
-                modifier = if (immersive) Modifier else Modifier.padding(padding),
+                // Pushed screens still add their own system bar padding; consuming what the
+                // Scaffold already applied keeps those calls from doubling the gap.
+                modifier = if (immersive) Modifier else Modifier.padding(padding).consumeWindowInsets(padding),
             ) {
                 composable<HomeRoute> {
                     HomeScreen(
