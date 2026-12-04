@@ -46,7 +46,9 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.CompositionLocalProvider
@@ -89,6 +91,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -298,7 +301,7 @@ fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _,
         ) {
             Surface(color = colors.ground.copy(alpha = 0.97f), contentColor = colors.ink) {
                 Column(Modifier.statusBarsPadding()) {
-                    Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back to the book") }
                         Text(
                             s.book?.title ?: "",
@@ -624,7 +627,9 @@ private fun ReadingSettings(prefs: ReaderPrefs, hasTranslations: Boolean, onChan
         Text("Reading settings", style = MaterialTheme.typography.headlineSmall)
 
         Text("Page", style = MaterialTheme.typography.titleSmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        // Five equal slots across the sheet: the circles never crowd the edge on a 360dp phone and
+        // a long label (or a large font) wraps under its own circle instead of pushing the row.
+        Row(Modifier.fillMaxWidth()) {
             ReaderTheme.entries.forEach { t ->
                 val swatch = when (t) {
                     ReaderTheme.System -> MaterialTheme.colorScheme.background to MaterialTheme.colorScheme.onBackground
@@ -634,16 +639,23 @@ private fun ReadingSettings(prefs: ReaderPrefs, hasTranslations: Boolean, onChan
                     ReaderTheme.Night -> PageTheme.Night.ground to PageTheme.Night.ink
                 }
                 val selected = prefs.theme == t
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Surface(
                         onClick = { onChange { it.copy(theme = t) } },
                         shape = CircleShape,
                         color = swatch.first,
                         modifier = Modifier
+                            .semantics { this.selected = selected }
                             .size(48.dp)
                             .border(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape),
                     ) { Box(contentAlignment = Alignment.Center) { Text("Aa", color = swatch.second, style = TaleType.bookTitleSmall) } }
-                    Text(t.label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
+                    Text(
+                        t.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        maxLines = 2,
+                        modifier = Modifier.padding(top = 4.dp, start = 2.dp, end = 2.dp),
+                    )
                 }
             }
         }
@@ -672,9 +684,14 @@ private fun ReadingSettings(prefs: ReaderPrefs, hasTranslations: Boolean, onChan
 private fun Stepper(label: String, value: String, onLess: () -> Unit, onMore: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-        FilledTonalButton(onClick = onLess, modifier = Modifier.size(48.dp), contentPadding = PaddingValues(0.dp)) { Text("−", style = MaterialTheme.typography.titleLarge) }
-        Text(value, style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        FilledTonalButton(onClick = onMore, modifier = Modifier.size(48.dp), contentPadding = PaddingValues(0.dp)) { Text("+", style = MaterialTheme.typography.titleLarge) }
+        // Icons rather than "-" and "+" glyphs, so a large font can't overflow the small keys.
+        FilledTonalButton(onClick = onLess, modifier = Modifier.size(48.dp), contentPadding = PaddingValues(0.dp)) {
+            Icon(Icons.Filled.Remove, contentDescription = "Less $label")
+        }
+        Text(value, style = MaterialTheme.typography.labelLarge, modifier = Modifier.widthIn(min = 64.dp).padding(horizontal = 4.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        FilledTonalButton(onClick = onMore, modifier = Modifier.size(48.dp), contentPadding = PaddingValues(0.dp)) {
+            Icon(Icons.Filled.Add, contentDescription = "More $label")
+        }
     }
 }
 
@@ -775,8 +792,18 @@ private fun AudioPill(
                         .background(colors.accent),
                 )
             }
+            // The two labels share what the three buttons leave; both stay on one line at 360dp
+            // and at large font sizes (they shorten rather than wrap).
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${fmt(positionMs)} of ${fmt(durationMs)}", style = MaterialTheme.typography.labelMedium, color = colors.soft, modifier = Modifier.weight(1f))
+                Text(
+                    "${fmt(positionMs)} / ${fmt(durationMs)}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.soft,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
                 IconButton(onClick = onPrevious) { Icon(Icons.Filled.SkipPrevious, "Previous sentence") }
                 Surface(onClick = onToggle, shape = CircleShape, color = colors.accent, contentColor = colors.ground, modifier = Modifier.size(48.dp)) {
                     Box(contentAlignment = Alignment.Center) {
@@ -784,14 +811,28 @@ private fun AudioPill(
                     }
                 }
                 IconButton(onClick = onNext) { Icon(Icons.Filled.SkipNext, "Next sentence") }
-                TextButton(
-                    onClick = { onSpeed(SPEEDS[(SPEEDS.indexOf(speed).coerceAtLeast(0) + 1) % SPEEDS.size]) },
-                    modifier = Modifier.weight(1f),
-                ) { Text("${speed}× speed", color = colors.accent, style = MaterialTheme.typography.labelLarge) }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    TextButton(
+                        onClick = { onSpeed(SPEEDS[(SPEEDS.indexOf(speed).coerceAtLeast(0) + 1) % SPEEDS.size]) },
+                        contentPadding = PaddingValues(horizontal = 10.dp),
+                        modifier = Modifier.semantics { contentDescription = "Playback speed ${speedLabel(speed)} times. Tap to change." },
+                    ) {
+                        Text(
+                            "${speedLabel(speed)}×",
+                            color = colors.accent,
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
+                }
             }
         }
     }
 }
+
+/** 1f reads "1", 0.75f reads "0.75": no trailing zeros. */
+private fun speedLabel(speed: Float): String = java.math.BigDecimal(speed.toString()).stripTrailingZeros().toPlainString()
 
 private fun fmt(ms: Long): String {
     val s = (ms / 1000).coerceAtLeast(0)
