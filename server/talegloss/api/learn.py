@@ -1,12 +1,15 @@
 """Reviews, courses, lessons and progress."""
 
+import asyncio
 import uuid
+from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from talegloss.ai.models import ModelRole
@@ -226,12 +229,28 @@ class CourseOut(BaseModel):
     next_lesson: LessonSummary | None
 
 
+# Course outlines and lessons are shared and written once. Screens often ask for the same one at
+# the same moment (Home and Learn after a language switch, a double tap), so creation is serialised
+# per key: the second caller waits and reads what the first one wrote instead of paying again.
+_creating: defaultdict[tuple, asyncio.Lock] = defaultdict(asyncio.Lock)
+
+
 async def _outline(
     request: Request, session: AsyncSession, user: User, language: str, level: str
 ) -> C.Outline:
     row = await session.get(CourseOutline, (language, level))
     if row is not None:
         return C.Outline.model_validate(row.outline)
+    async with _creating[("outline", language, level)]:
+        row = await session.get(CourseOutline, (language, level), populate_existing=True)
+        if row is not None:
+            return C.Outline.model_validate(row.outline)
+        return await _write_outline(request, session, user, language, level)
+
+
+async def _write_outline(
+    request: Request, session: AsyncSession, user: User, language: str, level: str
+) -> C.Outline:
     await require_budget(session, user)
     ctx = await learner(session, user, language)
     outline = await claude(request).structured(
@@ -248,7 +267,15 @@ async def _outline(
         for li, les in enumerate(u.lessons):
             les.index = li
     session.add(CourseOutline(language=language, level=level, outline=outline.model_dump()))
-    await session.commit()
+    try:
+        await session.commit()
+    except IntegrityError:
+        # Written by another process meanwhile: use that one, so every learner sees the same course.
+        await session.rollback()
+        row = await session.get(CourseOutline, (language, level), populate_existing=True)
+        if row is None:
+            raise
+        return C.Outline.model_validate(row.outline)
     return outline
 
 
@@ -326,53 +353,21 @@ async def get_lesson(
 ) -> LessonOut:
     if level not in CEFR_LEVELS:
         raise HTTPException(404, "Unknown level")
-    row = await session.scalar(
-        select(Lesson).where(
+
+    def find():
+        return select(Lesson).where(
             Lesson.language == language,
             Lesson.level == level,
             Lesson.unit_index == unit,
             Lesson.lesson_index == index,
         )
-    )
+
+    row = await session.scalar(find())
     if row is None:
-        outline = await _outline(request, session, user, language, level)
-        try:
-            u = outline.units[unit]
-            les = u.lessons[index]
-        except IndexError as e:
-            raise HTTPException(404, "No such lesson") from e
-        earlier = await session.scalars(
-            select(Lesson.content).where(
-                Lesson.language == language,
-                Lesson.level == level,
-                or_(
-                    Lesson.unit_index < unit,
-                    (Lesson.unit_index == unit) & (Lesson.lesson_index < index),
-                ),
-            )
-        )
-        previous_vocab = [v["target"] for c in earlier for v in c.get("vocabulary", [])]
-        await require_budget(session, user)
-        ctx = await learner(session, user, language)
-        content = await claude(request).structured(
-            role=ModelRole.STANDARD,
-            purpose="course.lesson",
-            system=C.course_system(ctx.language, level),
-            messages=[{"role": "user", "content": C.lesson_prompt(u, les, previous_vocab)}],
-            output_model=C.LessonContent,
-            user_id=user.id,
-            max_tokens=10000,
-        )
-        row = Lesson(
-            language=language,
-            level=level,
-            unit_index=unit,
-            lesson_index=index,
-            title=content.title[:200],
-            content=content.model_dump(),
-        )
-        session.add(row)
-        await session.commit()
+        async with _creating[("lesson", language, level, unit, index)]:
+            row = await session.scalar(find().execution_options(populate_existing=True))
+            if row is None:
+                row = await _write_lesson(request, session, user, language, level, unit, index)
     return LessonOut(
         id=row.id,
         language=row.language,
@@ -381,6 +376,73 @@ async def get_lesson(
         lesson_index=row.lesson_index,
         content=C.LessonContent.model_validate(row.content),
     )
+
+
+async def _write_lesson(
+    request: Request,
+    session: AsyncSession,
+    user: User,
+    language: str,
+    level: str,
+    unit: int,
+    index: int,
+) -> Lesson:
+    outline = await _outline(request, session, user, language, level)
+    try:
+        u = outline.units[unit]
+        les = u.lessons[index]
+    except IndexError as e:
+        raise HTTPException(404, "No such lesson") from e
+    earlier = await session.scalars(
+        select(Lesson.content).where(
+            Lesson.language == language,
+            Lesson.level == level,
+            or_(
+                Lesson.unit_index < unit,
+                (Lesson.unit_index == unit) & (Lesson.lesson_index < index),
+            ),
+        )
+    )
+    previous_vocab = [v["target"] for c in earlier for v in c.get("vocabulary", [])]
+    await require_budget(session, user)
+    ctx = await learner(session, user, language)
+    content = await claude(request).structured(
+        role=ModelRole.STANDARD,
+        purpose="course.lesson",
+        system=C.course_system(ctx.language, level),
+        messages=[{"role": "user", "content": C.lesson_prompt(u, les, previous_vocab)}],
+        output_model=C.LessonContent,
+        user_id=user.id,
+        max_tokens=10000,
+    )
+    row = Lesson(
+        language=language,
+        level=level,
+        unit_index=unit,
+        lesson_index=index,
+        title=content.title[:200],
+        content=content.model_dump(),
+    )
+    session.add(row)
+    try:
+        await session.commit()
+    except IntegrityError:
+        # Written by another process meanwhile: use that one.
+        await session.rollback()
+        found = await session.scalar(
+            select(Lesson)
+            .where(
+                Lesson.language == language,
+                Lesson.level == level,
+                Lesson.unit_index == unit,
+                Lesson.lesson_index == index,
+            )
+            .execution_options(populate_existing=True)
+        )
+        if found is None:
+            raise
+        return found
+    return row
 
 
 class CheckIn(BaseModel):

@@ -189,3 +189,35 @@ def test_activity_counts_toward_streak(client, owner):
     p = client.get("/api/progress", headers=h).json()
     assert p["today_xp"] == 6  # 450 words read (4 XP) + 10 minutes listened (2 XP)
     assert p["streak_days"] == 1
+
+
+def test_simultaneous_requests_write_one_course_and_one_lesson(ai_client, ai_owner, fake_claude):
+    """Home and Learn ask for a new language's course at the same moment: one paid call, no 500."""
+    import asyncio
+    from concurrent.futures import ThreadPoolExecutor
+
+    CANNED[Outline] = OUTLINE
+    CANNED[LessonContent] = LESSON
+    h = bearer(ai_owner)
+    for ns in (fake_claude.messages, fake_claude.beta.messages):
+        quick = ns.parse
+
+        async def slow(_quick=quick, **kwargs):
+            await asyncio.sleep(0.3)  # long enough for the other request to arrive meanwhile
+            return await _quick(**kwargs)
+
+        ns.parse = slow
+
+    def get(path):
+        return ai_client.get(path, headers=h)
+
+    with ThreadPoolExecutor(4) as pool:
+        courses = list(pool.map(get, ["/api/course"] * 3))
+    assert [r.status_code for r in courses] == [200, 200, 200]
+    assert sum(1 for c in fake_claude.calls if c["output_format"] is Outline) == 1
+
+    with ThreadPoolExecutor(4) as pool:
+        lessons = list(pool.map(get, ["/api/lessons/es-MX/A1/0/1"] * 3))
+    assert [r.status_code for r in lessons] == [200, 200, 200]
+    assert len({r.json()["id"] for r in lessons}) == 1
+    assert sum(1 for c in fake_claude.calls if c["output_format"] is LessonContent) == 1
