@@ -110,61 +110,63 @@ fun MemoryScreen(onBack: () -> Unit, vm: MemoryViewModel = hiltViewModel()) {
     var confirm by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.load() }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item { BackHeader("What TaleGloss remembers", onBack) }
-        item {
-            Text(
-                "Your tutor uses this to talk about your life, reuse words you're learning and help you past old mistakes. It comes from your conversations and your notebook.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
-        }
-        item {
-            Tile(onClick = null, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
-                Column {
-                    SwitchRow("Remember things from conversations and the notebook", me?.remember ?: true, vm::setRemember)
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SwitchRow("Turn corrections and new words into flashcards automatically", me?.autoCards ?: true, vm::setAutoCards)
+    Column(Modifier.fillMaxSize()) {
+        BackHeader("What TaleGloss remembers", onBack)
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
+            item {
+                Text(
+                    "Your tutor uses this to talk about your life, reuse words you're learning and help you past old mistakes. It comes from your conversations and your notebook.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                )
+            }
+            item {
+                Tile(onClick = null, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
+                    Column {
+                        SwitchRow("Remember things from conversations and the notebook", me?.remember ?: true, vm::setRemember)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        SwitchRow("Turn corrections and new words into flashcards automatically", me?.autoCards ?: true, vm::setAutoCards)
+                    }
                 }
             }
-        }
-        item { ErrorNote(s.error, Modifier.padding(horizontal = 20.dp)) }
-        when {
-            s.loading -> item { SkeletonLines(4, Modifier.padding(20.dp)) }
-            s.items.isEmpty() -> item {
-                Column(Modifier.padding(horizontal = 20.dp)) {
-                    EmptyState(
-                        "Nothing yet in ${look.englishName}",
-                        "Talk with the tutor or check a journal entry, and what TaleGloss learns about you shows up here.",
-                        art = "mascot_think",
-                    )
+            item { ErrorNote(s.error, Modifier.padding(horizontal = 20.dp)) }
+            when {
+                s.loading -> item { SkeletonLines(4, Modifier.padding(20.dp)) }
+                s.items.isEmpty() -> item {
+                    Column(Modifier.padding(horizontal = 20.dp)) {
+                        EmptyState(
+                            "Nothing yet in ${look.englishName}",
+                            "Talk with the tutor or check a journal entry, and what TaleGloss learns about you shows up here.",
+                            art = "mascot_think",
+                        )
+                    }
                 }
-            }
-            else -> {
-                GROUPS.forEach { (kinds, title) ->
-                    val group = s.items.filter { it.kind in kinds }
-                    if (group.isEmpty()) return@forEach
-                    item { SectionHeader(title, Modifier.padding(horizontal = 20.dp)) }
-                    items(group, key = { it.id }) { m ->
-                        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(m.text, style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale))
-                                val sub = listOfNotNull(
-                                    m.detail.takeIf { it.isNotBlank() },
-                                    "${m.times} times".takeIf { m.times > 1 },
-                                ).joinToString(" · ")
-                                if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            IconButton(onClick = { vm.forget(m) }) {
-                                Icon(Icons.Outlined.Close, contentDescription = "Forget ${m.text}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                else -> {
+                    GROUPS.forEach { (kinds, title) ->
+                        val group = s.items.filter { it.kind in kinds }
+                        if (group.isEmpty()) return@forEach
+                        item { SectionHeader(title, Modifier.padding(horizontal = 20.dp)) }
+                        items(group, key = { it.id }) { m ->
+                            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(m.text, style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale))
+                                    val sub = listOfNotNull(
+                                        m.detail.takeIf { it.isNotBlank() },
+                                        "${m.times} times".takeIf { m.times > 1 },
+                                    ).joinToString(" · ")
+                                    if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                IconButton(onClick = { vm.forget(m) }) {
+                                    Icon(Icons.Outlined.Close, contentDescription = "Forget ${m.text}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                             }
                         }
                     }
-                }
-                item {
-                    OutlinedButton(onClick = { confirm = true }, modifier = Modifier.padding(20.dp).heightIn(min = 48.dp)) {
-                        Text("Forget everything about my ${look.englishName}")
+                    item {
+                        OutlinedButton(onClick = { confirm = true }, modifier = Modifier.padding(20.dp).heightIn(min = 48.dp)) {
+                            Text("Forget everything about my ${look.englishName}")
+                        }
                     }
                 }
             }

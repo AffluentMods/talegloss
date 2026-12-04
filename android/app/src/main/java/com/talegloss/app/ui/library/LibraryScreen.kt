@@ -56,7 +56,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -111,7 +115,7 @@ fun LibraryScreen(onOpenBook: (String) -> Unit, onCreate: () -> Unit, vm: Librar
                         onClick = { tab = i },
                         shape = SegmentedButtonDefaults.itemShape(i, 2),
                         icon = {},
-                    ) { Text(label) }
+                    ) { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
             ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
@@ -187,24 +191,25 @@ private fun MyBooks(
 /** The two ways to add a book of your own, side by side at the top of the shelf. */
 @Composable
 private fun ShelfActions(importing: Boolean, onCreate: () -> Unit, onImport: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Equal heights even when a large font wraps one label onto two lines.
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         com.talegloss.app.ui.components.Button(
             onClick = onCreate,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
         ) {
             Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text("Write a story", modifier = Modifier.padding(start = 6.dp), maxLines = 1)
+            Text("Write a story", modifier = Modifier.padding(start = 6.dp), textAlign = TextAlign.Center)
         }
         OutlinedButton(
             onClick = onImport,
             enabled = !importing,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
         ) {
             if (importing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             else Icon(Icons.Outlined.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text("Import a file", modifier = Modifier.padding(start = 6.dp), maxLines = 1)
+            Text("Import a file", modifier = Modifier.padding(start = 6.dp), textAlign = TextAlign.Center)
         }
     }
 }
@@ -252,7 +257,7 @@ private fun Discover(s: LibraryState, vm: LibraryViewModel, language: String) {
         TextField(
             value = s.query,
             onValueChange = vm::setQuery,
-            placeholder = { Text("Search titles, authors and subjects") },
+            placeholder = { Text("Search titles, authors and subjects", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Filled.Search, null) },
             singleLine = true,
             shape = CircleShape,

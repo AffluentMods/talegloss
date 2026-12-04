@@ -14,8 +14,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Delete
@@ -68,57 +71,62 @@ fun BookScreen(onBack: () -> Unit, onRead: (String, Int) -> Unit, vm: BookViewMo
     LaunchedEffect(s.deleted) { if (s.deleted) onBack() }
 
     val b = s.book
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
-        item {
-            BackHeader("", onBack) {
-                if (b != null) {
-                    IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Outlined.Delete, contentDescription = "Delete this book") }
-                }
-            }
-            if (b == null) {
-                if (s.error != null) ErrorNote(s.error, Modifier.padding(20.dp), onRetry = { vm.load() })
-                else LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 20.dp))
+    val list = rememberLazyListState()
+    // The title joins the pinned header once the cover has scrolled away.
+    val scrolled by remember { derivedStateOf { list.firstVisibleItemIndex > 0 } }
+    Column(Modifier.fillMaxSize()) {
+        BackHeader(if (scrolled) b?.title.orEmpty() else "", onBack) {
+            if (b != null) {
+                IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Outlined.Delete, contentDescription = "Delete this book") }
             }
         }
-        if (b != null) {
-            item { Hero(b, vm.coverUrl()) }
-            item { Actions(b, s.error, s.narrators, onRead, vm) }
-            items(b.chapters, key = { it.index }) { ch ->
-                val current = b.progress?.chapterIndex
-                val done = current != null && ch.index < current
-                Surface(onClick = { onRead(b.id, ch.index) }, color = Color.Transparent) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "${ch.index + 1}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = if (ch.index == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.width(36.dp),
-                        )
-                        Column(Modifier.weight(1f)) {
-                            Text(ch.title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                when {
-                                    ch.index == current -> "Reading now · ${ch.wordCount} words"
-                                    done -> "Read · ${ch.wordCount} words"
-                                    else -> "${ch.wordCount} words"
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                    }
-                }
-                HorizontalDivider(Modifier.padding(start = 56.dp, end = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            }
-            if (b.license.isNotBlank()) {
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 40.dp)) {
+            if (b == null) {
                 item {
-                    Text(
-                        b.license,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(20.dp),
-                    )
+                    if (s.error != null) ErrorNote(s.error, Modifier.padding(20.dp), onRetry = { vm.load() })
+                    else LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 20.dp))
+                }
+            } else {
+                item { Hero(b, vm.coverUrl()) }
+                item { Actions(b, s.error, s.narrators, onRead, vm) }
+                items(b.chapters, key = { it.index }) { ch ->
+                    val current = b.progress?.chapterIndex
+                    val done = current != null && ch.index < current
+                    Surface(onClick = { onRead(b.id, ch.index) }, color = Color.Transparent) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "${ch.index + 1}",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = if (ch.index == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                modifier = Modifier.widthIn(min = 36.dp).padding(end = 8.dp),
+                            )
+                            Column(Modifier.weight(1f)) {
+                                Text(ch.title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    when {
+                                        ch.index == current -> "Reading now · ${ch.wordCount} words"
+                                        done -> "Read · ${ch.wordCount} words"
+                                        else -> "${ch.wordCount} words"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                    HorizontalDivider(Modifier.padding(start = 56.dp, end = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                }
+                if (b.license.isNotBlank()) {
+                    item {
+                        Text(
+                            b.license,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(20.dp),
+                        )
+                    }
                 }
             }
         }
