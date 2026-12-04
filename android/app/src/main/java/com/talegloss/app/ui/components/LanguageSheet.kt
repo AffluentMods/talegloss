@@ -58,18 +58,6 @@ import kotlinx.coroutines.launch
 
 val CEFR = listOf("A1", "A2", "B1", "B2", "C1")
 
-/**
- * What each level means, in a few words, for people choosing one. English only; screens should
- * prefer [levelHint], which reads the same text from resources.
- */
-val LEVEL_HINTS = mapOf(
-    "A1" to "Just starting",
-    "A2" to "Simple everyday things",
-    "B1" to "Most everyday situations",
-    "B2" to "Comfortable, natural talk",
-    "C1" to "Nearly anything",
-)
-
 /** What a CEFR level means, in a few words, from string resources. */
 @Composable
 fun levelHint(level: String): String = when (level) {
@@ -78,7 +66,7 @@ fun levelHint(level: String): String = when (level) {
     "B1" -> stringResource(R.string.lang_level_b1)
     "B2" -> stringResource(R.string.lang_level_b2)
     "C1" -> stringResource(R.string.lang_level_c1)
-    else -> LEVEL_HINTS[level].orEmpty()
+    else -> ""
 }
 
 @HiltViewModel
