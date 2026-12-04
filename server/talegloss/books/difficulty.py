@@ -6,9 +6,13 @@ ignored. The thresholds are a heuristic calibrated to graded readers; results ar
 estimate and need a reasonable amount of text to mean anything.
 """
 
+import math
+from functools import lru_cache
 from statistics import mean
 
-from wordfreq import zipf_frequency
+import langcodes
+from wordfreq import get_frequency_dict
+from wordfreq.preprocess import preprocess_text
 
 from talegloss.books.segment import words
 
@@ -16,6 +20,29 @@ from talegloss.books.segment import words
 _COMMON = 4.5
 _LEVELS = ["A1", "A2", "B1", "B2", "C1"]
 MIN_WORDS = 150  # below this, the estimate is too noisy to act on
+# wordfreq can only tokenize these with optional native packages (MeCab, jieba), and our own word
+# split doesn't match the heuristic for them (Chinese and Japanese per character, Korean with its
+# particles attached), so their estimate is shown but never treated as reliable.
+_UNRELIABLE = {"ja", "zh", "ko"}
+
+
+@lru_cache(maxsize=16)
+def _table(base: str) -> dict[str, float]:
+    try:
+        return get_frequency_dict(base)
+    except LookupError:
+        return {}
+
+
+def zipf(word: str, base: str) -> float:
+    """Zipf frequency of one already-split word, looked up directly in wordfreq's table, so no
+    tokenizer (and none of its optional dependencies) is needed for any language."""
+    try:
+        key = preprocess_text(word, langcodes.Language.get(base))
+    except Exception:
+        key = word.casefold()
+    freq = _table(base).get(key, 0.0)
+    return round(math.log10(freq) + 9, 2) if freq > 0 else 0.0
 
 
 def _content_tokens(sentence: str, base: str) -> list[str]:
@@ -26,7 +53,7 @@ def _content_tokens(sentence: str, base: str) -> list[str]:
         if w[:1].isupper():
             if i > 0:
                 continue
-            if zipf_frequency(w.lower(), base) == 0:
+            if zipf(w.lower(), base) == 0:
                 continue
         out.append(w.lower())
     return out
@@ -40,7 +67,7 @@ def estimate(sentences: list[str], language: str) -> tuple[str, dict]:
         return "", {}
     tokens = [t for s in sample for t in _content_tokens(s, base)]
     distinct = set(tokens)
-    rare_types = {w for w in distinct if zipf_frequency(w, base) < _COMMON}
+    rare_types = {w for w in distinct if zipf(w, base) < _COMMON}
     # Share of running words that are rare: stable as a book gets longer, unlike a share of types.
     rare_share = sum(1 for w in tokens if w in rare_types) / max(1, len(tokens))
     avg_len = mean(lengths)
@@ -55,6 +82,6 @@ def estimate(sentences: list[str], language: str) -> tuple[str, dict]:
         "rare_word_share": round(rare_share, 3),
         "distinct_words": len(distinct),
         "words": sum(lengths),
-        "reliable": sum(lengths) >= MIN_WORDS,
+        "reliable": sum(lengths) >= MIN_WORDS and base not in _UNRELIABLE,
         "method": "heuristic",
     }

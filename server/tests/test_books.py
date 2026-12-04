@@ -322,3 +322,41 @@ def test_quick_translate_is_cached(ai_client, ai_owner, fake_claude):
     ai_client.post("/api/translate/quick", json=body, headers=h)
     assert len(fake_claude.calls) == 1
     assert fake_claude.calls[0]["model"] == "claude-haiku-5-5"
+
+
+@pytest.mark.parametrize(
+    ("language", "text"),
+    [
+        (
+            "ja-JP",
+            "猫の話\n\n昔々、小さな村に一匹の猫が住んでいました。猫は毎朝、川を見ていました。",
+        ),
+        ("ko-KR", "고양이\n\n작은 마을에 고양이가 살았습니다. 고양이는 매일 강을 보았습니다."),
+        ("zh-CN", "小猫\n\n从前，一个小村子里住着一只猫。猫每天早上看河。"),
+    ],
+)
+def test_import_works_for_chinese_japanese_and_korean(client, owner, job_ctx, language, text):
+    """wordfreq needs MeCab or jieba to tokenize these; the level estimate must not depend on them."""
+    h = bearer(owner)
+    r = client.post(
+        "/api/books/import",
+        files={"file": ("story.txt", text.encode(), "text/plain")},
+        data={"language": language},
+        headers=h,
+    )
+    assert r.status_code == 202, r.text
+    run_jobs(job_ctx)
+    book = client.get(f"/api/books/{r.json()['book']['id']}", headers=h).json()
+    assert book["status"] == "ready", book.get("status_message")
+    assert book["language"] == language
+    assert book["level_detail"]["reliable"] is False
+
+
+def test_level_estimate_matches_wordfreq_for_spaced_languages():
+    import wordfreq
+
+    from talegloss.books.difficulty import zipf
+
+    for word, base in [("cat", "en"), ("gato", "es"), ("Haus", "de"), ("кошка", "ru")]:
+        assert zipf(word, base) == wordfreq.zipf_frequency(word, base)
+    assert zipf("猫", "ja") > 3 and zipf("고양이", "ko") > 3 and zipf("猫", "zh") > 3
