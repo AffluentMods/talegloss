@@ -83,6 +83,8 @@ data class TalkState(
     val speed: Speed = Speed.Normal,
     /** Typing a line instead of saying it (noisy places); the reply is still spoken. */
     val typing: Boolean = false,
+    /** Listen in English for the next turn (for questions and help), then switch back. */
+    val askInEnglish: Boolean = false,
     val notice: String? = null,
     val error: String? = null,
 )
@@ -133,6 +135,7 @@ class LiveTalkViewModel @Inject constructor(
         val s = _state.value
         v.speed = s.speed
         v.bargeInEnabled = s.interruptByTalking && !s.muted
+        v.listenInEnglish = s.askInEnglish
         // Beginners pause to think and look for words: wait longer before ending their turn.
         v.patienceMs = when {
             s.extraTime -> 2600L
@@ -204,6 +207,10 @@ class LiveTalkViewModel @Inject constructor(
             return
         }
         silentRounds = 0
+        if (_state.value.askInEnglish) {
+            _state.update { it.copy(askInEnglish = false) }
+            voice?.let(::applySettings)
+        }
         heardAt = SystemClock.elapsedRealtime()
         send(text, confidence)
     }
@@ -327,6 +334,19 @@ class LiveTalkViewModel @Inject constructor(
     fun setExtraTime(on: Boolean) {
         _state.update { it.copy(extraTime = on) }
         voice?.let(::applySettings)
+    }
+
+    /** Switches the microphone to English for the next turn, restarting listening if idle. */
+    fun setAskInEnglish(on: Boolean) {
+        _state.update { it.copy(askInEnglish = on, muted = if (on) false else it.muted) }
+        voice?.let(::applySettings)
+        val p = _state.value.phase
+        if (p == TalkPhase.Listening) {
+            voice?.cancelListening()
+            listen()
+        } else if (on && p == TalkPhase.Ready) {
+            listen()
+        }
     }
 
     /** Mutes the mic: nothing is heard until it is unmuted (the tutor can still finish talking). */

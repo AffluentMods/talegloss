@@ -269,7 +269,7 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
             // With the mascot on screen, the button can be smaller and leave room for captions.
             Orb(s.phase, level, onTap = ::tap, compact = com.talegloss.app.ui.components.rememberArt("mascot_wave") != null)
             AnimatedContent(
-                targetState = s.notice ?: phaseText(s.phase, s.handsFree, s.interruptByTalking),
+                targetState = s.notice ?: phaseText(s.phase, s.handsFree, s.interruptByTalking, s.askInEnglish),
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
                 label = "status",
             ) { text ->
@@ -320,6 +320,7 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            ChoiceChip(selected = s.askInEnglish, onClick = { vm.setAskInEnglish(!s.askInEnglish) }, label = { Text("Ask in English") })
             ChoiceChip(selected = s.muted, onClick = { vm.setMuted(!s.muted) }, label = { Text("Mic off") })
             ChoiceChip(selected = s.typing, onClick = { vm.setTyping(!s.typing) }, label = { Text("Type a line") })
             ChoiceChip(selected = false, onClick = { options = true }, label = { Text("Options") })
@@ -352,10 +353,10 @@ private fun OptionRow(title: String, detail: String, checked: Boolean, onChange:
     }
 }
 
-private fun phaseText(phase: TalkPhase, handsFree: Boolean, talkOver: Boolean): String = when (phase) {
+private fun phaseText(phase: TalkPhase, handsFree: Boolean, talkOver: Boolean, askInEnglish: Boolean): String = when (phase) {
     TalkPhase.Starting -> "Connecting to your tutor…"
     TalkPhase.Ready -> "Tap to talk"
-    TalkPhase.Listening -> "Listening. Take your time; pauses are fine."
+    TalkPhase.Listening -> if (askInEnglish) "Listening in English. Ask your question." else "Listening. Take your time; pauses are fine."
     TalkPhase.Hearing -> "Hearing you…"
     TalkPhase.Thinking -> "Thinking…"
     TalkPhase.Speaking -> when {
