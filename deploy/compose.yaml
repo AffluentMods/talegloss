@@ -13,7 +13,7 @@ x-app: &app
     # uvicorn takes the client address from X-Forwarded-For only when the request comes from
     # one of these addresses (Traefik's container on the shared Docker network). Without it every
     # request looks like it comes from Traefik and the sign-in limiter locks everyone out at once.
-    FORWARDED_ALLOW_IPS: ${TALEGLOSS_TRUSTED_PROXIES:-172.16.0.0/12}
+    FORWARDED_ALLOW_IPS: ${TALEGLOSS_TRUSTED_PROXIES:?set TALEGLOSS_TRUSTED_PROXIES in .env to the Traefik network subnet}
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]
