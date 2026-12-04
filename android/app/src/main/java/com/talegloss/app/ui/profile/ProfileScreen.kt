@@ -44,6 +44,7 @@ import com.talegloss.app.ui.components.ProgressTrack
 import com.talegloss.app.ui.components.SectionHeader
 import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.theme.Languages
+import com.talegloss.app.ui.theme.LocalCandy
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -181,10 +182,10 @@ private fun LanguageRow(
                 Text(
                     if (current) "${look.englishName} · current" else look.englishName,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (current) LocalCandy.current.accentText else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (!current) TextButton(onClick = onMakeCurrent) { Text("Switch to it") }
+            if (!current) TextButton(onClick = onMakeCurrent) { Text("Switch to it", color = LocalCandy.current.accentText) }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             CEFR.forEach { level ->
