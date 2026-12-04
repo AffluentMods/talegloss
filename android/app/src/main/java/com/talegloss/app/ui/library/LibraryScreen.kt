@@ -56,7 +56,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.talegloss.app.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -102,15 +105,15 @@ fun LibraryScreen(onOpenBook: (String) -> Unit, onCreate: () -> Unit, vm: Librar
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             ScreenHeader(
-                "Library",
+                stringResource(R.string.tab_library),
                 subtitle = when {
-                    tab == 1 -> "Free public-domain books in ${look.englishName}, from Project Gutenberg."
+                    tab == 1 -> stringResource(R.string.library_classics_subtitle, look.englishName)
                     mine.isEmpty() -> null
-                    else -> "${mine.size} ${if (mine.size == 1) "book" else "books"} in ${look.englishName}."
+                    else -> pluralStringResource(R.plurals.library_books_subtitle, mine.size, mine.size, look.englishName)
                 },
             )
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                listOf("Your books", "Free classics").forEachIndexed { i, label ->
+                listOf(stringResource(R.string.library_tab_yours), stringResource(R.string.library_tab_classics)).forEachIndexed { i, label ->
                     SegmentedButton(
                         selected = tab == i,
                         onClick = { tab = i },
@@ -156,8 +159,8 @@ private fun MyBooks(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             EmptyState(
-                "No $language books yet",
-                "Have TaleGloss write a story at your level, import an EPUB, PDF or text file, or add a free classic.",
+                stringResource(R.string.library_empty_title, language),
+                stringResource(R.string.library_empty_body),
                 art = "mascot_read",
             )
             ShelfActions(importing = s.importing, onCreate = onCreate, onImport = onImport)
@@ -180,9 +183,9 @@ private fun MyBooks(
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) { ShelfActions(importing = s.importing, onCreate = onCreate, onImport = onImport) }
         if (reading.isNotEmpty()) {
-            item(span = { GridItemSpan(maxLineSpan) }) { SectionHeader("Reading now", Modifier.padding(top = 0.dp)) }
+            item(span = { GridItemSpan(maxLineSpan) }) { SectionHeader(stringResource(R.string.library_reading_now), Modifier.padding(top = 0.dp)) }
             items(reading, key = { it.id }) { book -> BookTile(book, vm.coverUrl(book)) { onOpenBook(book.id) } }
-            if (rest.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { SectionHeader("Everything else") }
+            if (rest.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { SectionHeader(stringResource(R.string.library_everything_else)) }
         }
         items(rest, key = { it.id }) { book -> BookTile(book, vm.coverUrl(book)) { onOpenBook(book.id) } }
     }
@@ -200,7 +203,7 @@ private fun ShelfActions(importing: Boolean, onCreate: () -> Unit, onImport: () 
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
         ) {
             Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text("Write a story", modifier = Modifier.padding(start = 6.dp), textAlign = TextAlign.Center)
+            Text(stringResource(R.string.library_write_story), modifier = Modifier.padding(start = 6.dp), textAlign = TextAlign.Center)
         }
         OutlinedButton(
             onClick = onImport,
@@ -210,7 +213,7 @@ private fun ShelfActions(importing: Boolean, onCreate: () -> Unit, onImport: () 
         ) {
             if (importing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             else Icon(Icons.Outlined.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text("Import a file", modifier = Modifier.padding(start = 6.dp), textAlign = TextAlign.Center)
+            Text(stringResource(R.string.library_import_file), modifier = Modifier.padding(start = 6.dp), textAlign = TextAlign.Center)
         }
     }
 }
@@ -230,13 +233,15 @@ private fun BookTile(book: BookDto, coverUrl: String?, onClick: () -> Unit) {
             }
             book.progress?.let { p -> ProgressTrack(p.percent, height = 3) }
             Text(book.title, style = TaleType.bookTitleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val meta = book.generation.describe()?.takeIf { book.generation.active || book.generation.stage == "stopped" } ?: when (book.status) {
-                "processing" -> "Preparing…"
-                "failed" -> book.statusMessage.ifBlank { "Import failed" }
+            val writing = generationStatus(book.generation)?.takeIf { book.generation.active || book.generation.stage == "stopped" }
+            val audio = stringResource(R.string.library_audio)
+            val meta = writing ?: when (book.status) {
+                "processing" -> stringResource(R.string.library_preparing)
+                "failed" -> book.statusMessage.ifBlank { stringResource(R.string.library_import_failed) }
                 else -> listOfNotNull(
                     book.level.takeIf { it.isNotBlank() },
                     book.author.takeIf { it.isNotBlank() && book.kind != "original" },
-                    "Audio".takeIf { book.hasAudio },
+                    audio.takeIf { book.hasAudio },
                 ).joinToString(" · ")
             }
             if (meta.isNotBlank()) {
@@ -258,7 +263,7 @@ private fun Discover(s: LibraryState, vm: LibraryViewModel, language: String) {
         TextField(
             value = s.query,
             onValueChange = vm::setQuery,
-            placeholder = { Text("Search titles, authors and subjects", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            placeholder = { Text(stringResource(R.string.library_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Filled.Search, null) },
             singleLine = true,
             shape = CircleShape,
@@ -274,9 +279,9 @@ private fun Discover(s: LibraryState, vm: LibraryViewModel, language: String) {
         if (s.catalogSize == 0) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 EmptyState(
-                    "Download the free-books catalog",
-                    "TaleGloss keeps Project Gutenberg's list of public-domain books on your server, so you can search it here. It takes about a minute.",
-                    action = "Download catalog",
+                    stringResource(R.string.library_catalog_title),
+                    stringResource(R.string.library_catalog_body),
+                    action = stringResource(R.string.library_catalog_download),
                     onAction = vm::refreshCatalog,
                 )
             }
@@ -284,7 +289,8 @@ private fun Discover(s: LibraryState, vm: LibraryViewModel, language: String) {
         }
         if (s.catalogSize > 0) {
             Text(
-                if (s.query.isBlank()) "${s.catalogTotal} $language books" else "${s.catalogTotal} matches",
+                if (s.query.isBlank()) pluralStringResource(R.plurals.library_catalog_count, s.catalogTotal, s.catalogTotal, language)
+                else pluralStringResource(R.plurals.library_catalog_matches, s.catalogTotal, s.catalogTotal),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
@@ -297,7 +303,7 @@ private fun Discover(s: LibraryState, vm: LibraryViewModel, language: String) {
             }
             if (s.catalogSize > 0) {
                 item {
-                    TextButton(onClick = vm::refreshCatalog, modifier = Modifier.padding(12.dp)) { Text("Update the catalog") }
+                    TextButton(onClick = vm::refreshCatalog, modifier = Modifier.padding(12.dp)) { Text(stringResource(R.string.library_catalog_update)) }
                 }
             }
         }
@@ -316,10 +322,10 @@ private fun CatalogRow(item: CatalogItemDto, adding: Boolean, onAdd: () -> Unit)
         when {
             item.inLibrary -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp)) {
                 Icon(Icons.Filled.Check, contentDescription = null, tint = LocalCandy.current.accentText, modifier = Modifier.size(18.dp))
-                Text("In library", style = MaterialTheme.typography.labelLarge, color = LocalCandy.current.accentText, modifier = Modifier.padding(start = 4.dp))
+                Text(stringResource(R.string.library_in_library), style = MaterialTheme.typography.labelLarge, color = LocalCandy.current.accentText, modifier = Modifier.padding(start = 4.dp))
             }
             adding -> CircularProgressIndicator(Modifier.padding(horizontal = 20.dp).size(22.dp), strokeWidth = 2.dp)
-            else -> FilledTonalButton(onClick = onAdd, modifier = Modifier.padding(start = 8.dp)) { Text("Add") }
+            else -> FilledTonalButton(onClick = onAdd, modifier = Modifier.padding(start = 8.dp)) { Text(stringResource(R.string.library_add)) }
         }
     }
 }

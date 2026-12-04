@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reader, Library and Profile screens. Names start with reader_, library_ or profile_. -->
+<resources>
+
+    <!-- Reader: top bar -->
+    <string name="reader_back_to_book">Back to the book</string>
+    <string name="reader_hide_english">Hide English</string>
+    <string name="reader_show_english">Show English under each paragraph</string>
+    <string name="reader_settings">Reading settings</string>
+    <string name="reader_settings_glyph">Aa</string>
+    <string name="reader_chapter_of">Chapter %1$d of %2$d</string>
+    <string name="reader_chapter">Chapter %1$d</string>
+
+    <!-- Reader: lookup panel -->
+    <string name="reader_panel_paragraph">Paragraph</string>
+    <string name="reader_panel_sentence">Sentence</string>
+    <string name="reader_say_it">Say it</string>
+    <string name="reader_close">Close</string>
+    <string name="reader_save_word">Save word</string>
+    <string name="reader_saved_word">Saved to your words</string>
+    <string name="reader_explain_more">Explain more</string>
+    <string name="reader_translate_paragraph">Translate the paragraph</string>
+    <string name="reader_translate_sentence">Translate sentence</string>
+    <string name="reader_say_slowly">Say it slowly</string>
+    <string name="reader_play_from_here">Play from here</string>
+    <string name="reader_practice_saying">Practice saying it</string>
+    <string name="reader_bookmark">Bookmark</string>
+    <string name="reader_bookmarked">Bookmarked</string>
+    <string name="reader_from_lemma">from %1$s</string>
+    <string name="reader_also_means">Also means: %1$s</string>
+    <string name="reader_low_confidence">The tutor isn\'t sure about this one. Double-check it.</string>
+    <string name="reader_part_of_expression">Part of an expression</string>
+    <string name="reader_quoted">“%1$s”</string>
+
+    <!-- Reader: settings sheet -->
+    <string name="reader_page">Page</string>
+    <string name="reader_theme_system">Match app</string>
+    <string name="reader_theme_light">White</string>
+    <string name="reader_theme_sepia">Sepia</string>
+    <string name="reader_theme_grey">Dusk</string>
+    <string name="reader_theme_night">Black</string>
+    <string name="reader_typeface">Typeface</string>
+    <string name="reader_typeface_book">Book</string>
+    <string name="reader_typeface_modern">Modern</string>
+    <string name="reader_text_size">Text size</string>
+    <string name="reader_line_spacing">Line spacing</string>
+    <string name="reader_percent">%1$d%%</string>
+    <string name="reader_decrease">Less %1$s</string>
+    <string name="reader_increase">More %1$s</string>
+    <string name="reader_english_under">English under each paragraph</string>
+    <string name="reader_illustrations">Illustrations</string>
+
+    <!-- Reader: end of chapter and study -->
+    <string name="reader_next_chapter">Next chapter</string>
+    <string name="reader_previous_chapter">Previous chapter</string>
+    <string name="reader_the_end">The end</string>
+    <string name="reader_study_title">Study this chapter</string>
+    <string name="reader_study_words">Words worth keeping</string>
+    <string name="reader_say_term">Say %1$s</string>
+    <string name="reader_study_grammar">Grammar in this chapter</string>
+    <string name="reader_study_questions">Check you understood</string>
+    <string name="reader_question">%1$d. %2$s</string>
+    <string name="reader_show_answer">Show answer</string>
+    <string name="reader_hide_answer">Hide answer</string>
+
+    <!-- Reader: audio -->
+    <string name="reader_previous_sentence">Previous sentence</string>
+    <string name="reader_next_sentence">Next sentence</string>
+    <string name="reader_play">Play</string>
+    <string name="reader_pause">Pause</string>
+    <string name="reader_time">%1$s / %2$s</string>
+    <string name="reader_speed">%1$s×</string>
+    <string name="reader_speed_description">Playback speed %1$s times. Tap to change.</string>
+
+    <!-- Library -->
+    <string name="library_classics_subtitle">Free public-domain books in %1$s, from Project Gutenberg.</string>
+    <plurals name="library_books_subtitle">
+        <item quantity="one">%1$d book in %2$s.</item>
+        <item quantity="other">%1$d books in %2$s.</item>
+    </plurals>
+    <string name="library_tab_yours">Your books</string>
+    <string name="library_tab_classics">Free classics</string>
+    <string name="library_empty_title">No %1$s books yet</string>
+    <string name="library_empty_body">Have TaleGloss write a story at your level, import an EPUB, PDF or text file, or add a free classic.</string>
+    <string name="library_write_story">Write a story</string>
+    <string name="library_import_file">Import a file</string>
+    <string name="library_reading_now">Reading now</string>
+    <string name="library_everything_else">Everything else</string>
+    <string name="library_preparing">Preparing…</string>
+    <string name="library_import_failed">Import failed</string>
+    <string name="library_audio">Audio</string>
+    <string name="library_search_hint">Search titles, authors and subjects</string>
+    <string name="library_catalog_title">Download the free-books catalog</string>
+    <string name="library_catalog_body">TaleGloss keeps Project Gutenberg\'s list of public-domain books on your server, so you can search it here. It takes about a minute.</string>
+    <string name="library_catalog_download">Download catalog</string>
+    <plurals name="library_catalog_count">
+        <item quantity="one">%1$d %2$s book</item>
+        <item quantity="other">%1$d %2$s books</item>
+    </plurals>
+    <plurals name="library_catalog_matches">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matches</item>
+    </plurals>
+    <string name="library_catalog_update">Update the catalog</string>
+    <string name="library_in_library">In library</string>
+    <string name="library_add">Add</string>
+
+    <!-- Library: writing progress -->
+    <string name="library_gen_queued">Waiting to start…</string>
+    <string name="library_gen_planning">Planning the story…</string>
+    <string name="library_gen_writing">Writing chapter %1$d of %2$d…</string>
+    <string name="library_gen_finishing">Adding translations…</string>
+    <string name="library_gen_stopped">Stopped</string>
+
+    <!-- Book -->
+    <string name="library_delete_book">Delete this book</string>
+    <string name="library_delete_title">Delete this book?</string>
+    <string name="library_delete_body">The book, its progress and bookmarks are removed from your server. Words you saved from it stay.</string>
+    <string name="library_delete_confirm">Delete book</string>
+    <string name="library_keep_it">Keep it</string>
+    <string name="library_level">Level %1$s</string>
+    <plurals name="library_chapters">
+        <item quantity="one">%1$d chapter</item>
+        <item quantity="other">%1$d chapters</item>
+    </plurals>
+    <plurals name="library_words">
+        <item quantity="one">%1$s word</item>
+        <item quantity="other">%1$s words</item>
+    </plurals>
+    <string name="library_narrated">Narrated</string>
+    <string name="library_chapter_reading_now">Reading now · %1$s</string>
+    <string name="library_chapter_read">Read · %1$s</string>
+    <string name="library_chapter_done">Read</string>
+    <string name="library_writing_stopped">Writing stopped</string>
+    <string name="library_writing_book">Writing your book</string>
+    <string name="library_writing_hint">You don\'t need to wait here. It keeps writing while you do something else, and the book shows up in your Library.</string>
+    <string name="library_resume_writing">Resume writing</string>
+    <string name="library_start_reading">Start reading</string>
+    <string name="library_continue_chapter">Continue chapter %1$d</string>
+    <string name="library_percent_read">%1$d%% read</string>
+    <string name="library_bookmarks">Bookmarks</string>
+    <string name="library_chapters_header">Chapters</string>
+    <string name="library_listen">Listen</string>
+    <string name="library_narrating">Narrating on your PC</string>
+    <plurals name="library_narration_progress">
+        <item quantity="one">%1$d of %2$d chapter ready. Each chapter plays as soon as it\'s done.</item>
+        <item quantity="other">%1$d of %2$d chapters ready. Each chapter plays as soon as it\'s done.</item>
+    </plurals>
+    <string name="library_narrated_by">Narrated by %1$s</string>
+    <string name="library_narrated_voices">Narrated, with a voice for each character</string>
+    <string name="library_narrated_by_voices">Narrated by %1$s, with a voice for each character</string>
+    <string name="library_narrated_hint">Press play in the reader. The sentence being read is highlighted, and you can tap any sentence to jump to it.</string>
+    <string name="library_make_audiobook">Make an audiobook</string>
+    <string name="library_audiobook_hint">Your PC\'s graphics card narrates it once and the audio is kept, so listening again costs nothing.</string>
+    <string name="library_voice_per_character">A different voice for each character</string>
+    <string name="library_narrate">Narrate this book</string>
+
+    <!-- Create a book -->
+    <string name="library_create_intro">TaleGloss writes it in %1$s for your level, then adds a translation for every sentence. Switch language from the chip on any tab.</string>
+    <string name="library_create_level">Level</string>
+    <string name="library_create_length">Length</string>
+    <string name="library_format_short_story">Short story</string>
+    <string name="library_format_short_story_about">One sitting, about 10 minutes. Ready in a minute or two.</string>
+    <string name="library_format_collection">Story collection</string>
+    <string name="library_format_collection_about">Several short stories sharing a theme.</string>
+    <string name="library_format_novella">Novella</string>
+    <string name="library_format_novella_about">A longer story in a handful of chapters.</string>
+    <string name="library_format_novel">Novel</string>
+    <string name="library_format_novel_about">A full plot across many chapters, with a story bible that keeps it consistent.</string>
+    <string name="library_create_how_many_stories">How many stories</string>
+    <string name="library_create_how_many_chapters">How many chapters</string>
+    <string name="library_create_genre">Genre</string>
+    <string name="library_genre_adventure">Adventure</string>
+    <string name="library_genre_mystery">Mystery</string>
+    <string name="library_genre_romance">Romance</string>
+    <string name="library_genre_thriller">Thriller</string>
+    <string name="library_genre_fantasy">Fantasy</string>
+    <string name="library_genre_science_fiction">Science fiction</string>
+    <string name="library_genre_comedy">Comedy</string>
+    <string name="library_genre_everyday_life">Everyday life</string>
+    <string name="library_genre_travel">Travel</string>
+    <string name="library_genre_workplace">Workplace</string>
+    <string name="library_genre_historical_fiction">Historical fiction</string>
+    <string name="library_create_idea">Your idea</string>
+    <string name="library_create_idea_hint">Optional. For example: a night-shift baker finds a letter hidden in a bag of flour.</string>
+    <string name="library_create_illustrate">Illustrate it</string>
+    <string name="library_create_illustrate_hint">Your PC draws the pictures when its image generator is running.</string>
+    <string name="library_create_cost_short">A short story costs a few cents of your Claude budget.</string>
+    <string name="library_create_cost_long">The first chapter is ready in a couple of minutes and the rest follow in the background. A full novel costs about $1 to $2 of your Claude budget.</string>
+    <string name="library_create_go_short_story">Write my short story</string>
+    <string name="library_create_go_collection">Write my story collection</string>
+    <string name="library_create_go_novella">Write my novella</string>
+    <string name="library_create_go_novel">Write my novel</string>
+
+    <!-- Profile -->
+    <string name="profile_removed_language">Removed %1$s. Your books and words are kept.</string>
+    <string name="profile_undo">Undo</string>
+    <string name="profile_signed_in_as">Signed in as %1$s</string>
+    <string name="profile_learning_header">Languages you\'re learning</string>
+    <string name="profile_learning_hint">Set your level for each. Books, lessons and the tutor adjust to it.</string>
+    <string name="profile_add_language">Add a language</string>
+    <string name="profile_memory_header">Memory and flashcards</string>
+    <string name="profile_memory_title">What TaleGloss remembers</string>
+    <string name="profile_memory_on">Facts about you, words you\'ve met and mistakes you\'re working on. See or forget any of it.</string>
+    <string name="profile_memory_off">Remembering is off. Turn it on so your tutor can recall what you\'ve learned.</string>
+    <string name="profile_usage_header">AI use this month</string>
+    <string name="profile_usage_budget">$%1$s of your $%2$s budget</string>
+    <plurals name="profile_usage_requests">
+        <item quantity="one">%1$d request to Claude for translations, explanations, lessons and stories. TaleGloss stops making new requests when the budget runs out.</item>
+        <item quantity="other">%1$d requests to Claude for translations, explanations, lessons and stories. TaleGloss stops making new requests when the budget runs out.</item>
+    </plurals>
+    <string name="profile_account">Account</string>
+    <string name="profile_sign_out_phone">Sign out of this phone</string>
+    <string name="profile_sign_out_title">Sign out of this phone?</string>
+    <string name="profile_sign_out_body">Your books, words and progress stay on your server. Sign in again to get them back.</string>
+    <string name="profile_stay_signed_in">Stay signed in</string>
+    <string name="profile_language_current">%1$s · current</string>
+    <string name="profile_switch_to">Switch to it</string>
+    <string name="profile_stop_learning">Stop learning %1$s</string>
+
+    <!-- Memory -->
+    <string name="profile_memory_intro">Your tutor uses this to talk about your life, reuse words you\'re learning and help you past old mistakes. It comes from your conversations and your notebook.</string>
+    <string name="profile_memory_remember">Remember things from conversations and the notebook</string>
+    <string name="profile_memory_auto_cards">Turn corrections and new words into flashcards automatically</string>
+    <string name="profile_memory_empty_title">Nothing yet in %1$s</string>
+    <string name="profile_memory_empty_body">Talk with the tutor or check a journal entry, and what TaleGloss learns about you shows up here.</string>
+    <string name="profile_memory_about_you">About you</string>
+    <string name="profile_memory_mistakes">Mistakes you\'re working on</string>
+    <string name="profile_memory_words">Words you\'ve met</string>
+    <string name="profile_memory_grammar">Grammar you\'ve studied</string>
+    <plurals name="profile_memory_times">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
+    <string name="profile_memory_forget_item">Forget %1$s</string>
+    <string name="profile_memory_forget_all">Forget everything about my %1$s</string>
+    <string name="profile_memory_forget_title">Forget everything in %1$s?</string>
+    <string name="profile_memory_forget_body">TaleGloss forgets what it learned about you in %1$s. Your flashcards, books and notebook stay.</string>
+    <string name="profile_memory_forget_confirm">Forget everything</string>
+    <string name="profile_keep_it">Keep it</string>
+</resources>
