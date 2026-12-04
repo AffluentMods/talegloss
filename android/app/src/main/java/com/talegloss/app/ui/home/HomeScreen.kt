@@ -2,6 +2,7 @@ package com.talegloss.app.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Star
@@ -17,6 +18,8 @@ import com.talegloss.app.ui.theme.LocalDark
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -54,7 +57,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import android.content.res.Resources
+import com.talegloss.app.R
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -188,8 +197,11 @@ fun HomeScreen(
     onTutor: (String) -> Unit,
     onTranslate: () -> Unit,
     vm: HomeViewModel = hiltViewModel(),
+    /** Starts a new journal entry; without it the journal quest is hidden. */
+    onJournal: (() -> Unit)? = null,
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
+    val res = LocalContext.current.resources
     LaunchedEffect(Unit) { vm.refresh() }
     val look = LocalLanguage.current
     val hero = s.reading.firstOrNull()
@@ -203,13 +215,14 @@ fun HomeScreen(
         item {
             val name = s.me?.displayName?.trim()?.substringBefore(' ').orEmpty()
             val hasMascot = rememberArt("mascot_wave") != null
+            val line = summary(s, look.englishName, res)
             ScreenHeader(
-                if (name.isNotEmpty() && look.greeting.isNotEmpty()) "${look.greeting}, $name!" else "Today",
-                subtitle = if (hasMascot) null else summary(s, look.englishName),
+                if (name.isNotEmpty() && look.greeting.isNotEmpty()) stringResource(R.string.home_greeting_name, look.greeting, name)
+                else stringResource(R.string.tab_home),
+                subtitle = if (hasMascot) null else line,
                 stacked = name.isNotEmpty(),
             )
             // With the mascot's artwork, it says the day's summary in a speech bubble.
-            val line = summary(s, look.englishName)
             if (hasMascot && line != null) {
                 Row(Modifier.padding(start = 12.dp, end = 20.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     PopIn { Art("mascot_wave", Modifier.size(104.dp)) }
@@ -243,13 +256,14 @@ fun HomeScreen(
 
         item {
             Column(Modifier.padding(horizontal = 20.dp)) {
-                SectionHeader("Practice")
+                SectionHeader(stringResource(R.string.home_practice))
                 PlanList(
                     reviewsDue = s.progress?.reviewsDue ?: 0,
                     course = s.course,
                     onReview = onReview,
                     onLesson = { c -> c.nextLesson?.let { onLesson(c.language, c.level, it.unitIndex, it.lessonIndex) } },
                     onTutor = { onTutor("new") },
+                    onJournal = onJournal,
                 )
             }
         }
@@ -258,17 +272,21 @@ fun HomeScreen(
         if (more.isNotEmpty() || s.writing.isNotEmpty()) {
             item {
                 SectionHeader(
-                    "On your shelf",
+                    stringResource(R.string.home_on_your_shelf),
                     Modifier.padding(horizontal = 20.dp),
-                    action = "Library",
+                    action = stringResource(R.string.tab_library),
                     onAction = onLibrary,
                 )
             }
             item {
                 LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    items(s.writing, key = { "w" + it.id }) { b -> ShelfBook(b, vm.coverUrl(b), b.generation.describe() ?: "Preparing…") { onBookDetails(b.id) } }
+                    items(s.writing, key = { "w" + it.id }) { b ->
+                        ShelfBook(b, vm.coverUrl(b), b.generation.describe() ?: stringResource(R.string.home_preparing)) { onBookDetails(b.id) }
+                    }
                     items(more, key = { it.id }) { b ->
-                        val sub = b.progress?.let { "${(it.percent * 100).toInt()}% read" } ?: listOf(b.level, if (b.hasAudio) "Audio" else "").filter { it.isNotBlank() }.joinToString(" · ")
+                        val audio = stringResource(R.string.home_audio)
+                        val sub = b.progress?.let { stringResource(R.string.home_percent_read, (it.percent * 100).toInt()) }
+                            ?: listOf(b.level, if (b.hasAudio) audio else "").filter { it.isNotBlank() }.joinToString(" · ")
                         ShelfBook(b, vm.coverUrl(b), sub) { onBookDetails(b.id) }
                     }
                     item { NewStoryTile(onCreate) }
@@ -278,12 +296,12 @@ fun HomeScreen(
 
         item {
             Column(Modifier.padding(horizontal = 20.dp)) {
-                SectionHeader("Look something up")
+                SectionHeader(stringResource(R.string.home_look_up))
                 Tile(onClick = onTranslate, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Translate and explain", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.home_translate_explain), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Paste anything in ${look.englishName} or English. You get the natural meaning, the literal one, and the slang.",
+                            stringResource(R.string.home_translate_explain_body, look.englishName),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -295,16 +313,16 @@ fun HomeScreen(
     }
 }
 
-private fun summary(s: HomeState, language: String): String? {
+private fun summary(s: HomeState, language: String, res: Resources): String? {
     if (!s.loaded || s.me == null || language.isBlank()) return null
     val due = s.progress?.reviewsDue ?: 0
     val book = s.reading.firstOrNull()
     return when {
-        book != null && due > 0 -> "$due ${if (due == 1) "word is" else "words are"} ready to review, and “${book.title}” is waiting."
-        book != null -> "Pick up “${book.title}” where you left off."
-        due > 0 -> "$due ${if (due == 1) "word is" else "words are"} ready to review."
+        book != null && due > 0 -> res.getQuantityString(R.plurals.home_summary_due_and_book, due, due, book.title)
+        book != null -> res.getString(R.string.home_summary_book, book.title)
+        due > 0 -> res.getQuantityString(R.plurals.home_summary_due, due, due)
         s.booksFailed -> null // the shelf didn't load; don't suggest a first book
-        else -> "Start reading in $language. A short story at your level takes a few minutes to write."
+        else -> res.getString(R.string.home_summary_start, language)
     }
 }
 
@@ -322,6 +340,7 @@ private fun TodaySkeleton() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ContinueCard(book: BookDto, coverUrl: String?, onRead: () -> Unit, onListen: () -> Unit, onDetails: () -> Unit) {
     val p = book.progress
@@ -329,21 +348,21 @@ private fun ContinueCard(book: BookDto, coverUrl: String?, onRead: () -> Unit, o
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             BookCover(book.title, book.author, coverUrl, Modifier.width(104.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Continue reading", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.home_continue_reading), style = MaterialTheme.typography.labelLarge, color = LocalCandy.current.accentText)
                 Text(book.title, style = TaleType.bookTitle, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Text(
-                    "Chapter ${(p?.chapterIndex ?: 0) + 1} of ${book.chapterCount}",
+                    stringResource(R.string.home_chapter_of, (p?.chapterIndex ?: 0) + 1, book.chapterCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 ChunkyProgress(p?.percent ?: 0f, Modifier.padding(vertical = 4.dp), height = 12.dp)
                 Spacer(Modifier.weight(1f))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Button(onClick = onRead, modifier = Modifier.heightIn(min = 44.dp)) { Text("Read") }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onRead, modifier = Modifier.heightIn(min = 44.dp)) { Text(stringResource(R.string.home_read), maxLines = 1) }
                     if (book.hasAudio) {
                         FilledTonalButton(onClick = onListen, modifier = Modifier.heightIn(min = 44.dp)) {
                             Icon(Icons.Filled.Headphones, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text("Listen", modifier = Modifier.padding(start = 6.dp))
+                            Text(stringResource(R.string.home_listen), maxLines = 1, modifier = Modifier.padding(start = 6.dp))
                         }
                     }
                 }
@@ -352,18 +371,19 @@ private fun ContinueCard(book: BookDto, coverUrl: String?, onRead: () -> Unit, o
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StartCard(language: String, onCreate: () -> Unit, onLibrary: () -> Unit) {
     Tile(onClick = null, tonal = true, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Your first book in $language", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.home_first_book_title, language), style = MaterialTheme.typography.headlineSmall)
             Text(
-                "TaleGloss writes an illustrated story at your level, with a translation for every sentence and audio narration.",
+                stringResource(R.string.home_first_book_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onCreate, modifier = Modifier.heightIn(min = 44.dp)) { Text("Write me a story") }
-                OutlinedButton(onClick = onLibrary, modifier = Modifier.heightIn(min = 44.dp)) { Text("Free classics") }
+            FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onCreate, modifier = Modifier.heightIn(min = 44.dp)) { Text(stringResource(R.string.home_write_story)) }
+                OutlinedButton(onClick = onLibrary, modifier = Modifier.heightIn(min = 44.dp)) { Text(stringResource(R.string.home_free_classics)) }
             }
         }
     }
@@ -383,17 +403,22 @@ private fun GoalCard(p: LearningProgressDto, modifier: Modifier = Modifier) {
                     else Icon(Icons.Filled.Star, contentDescription = null, tint = candy.onSun, modifier = Modifier.size(22.dp))
                 }
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Text(if (done) "Daily goal reached!" else "Daily goal", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(if (done) R.string.home_goal_reached else R.string.home_goal),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    val streak = pluralStringResource(R.plurals.common_streak_days, p.streakDays, p.streakDays)
+                    val words = pluralStringResource(R.plurals.home_words_known, p.wordsKnown, p.wordsKnown)
                     val bits = buildList {
-                        if (p.streakDays > 0) add("${p.streakDays}-day streak")
-                        if (p.wordsKnown > 0) add("${p.wordsKnown} words known")
+                        if (p.streakDays > 0) add(streak)
+                        if (p.wordsKnown > 0) add(words)
                     }
                     if (bits.isNotEmpty()) {
                         Text(bits.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Text(
-                    "${p.todayXp} / ${p.dailyGoal}",
+                    stringResource(R.string.home_goal_progress, p.todayXp, p.dailyGoal),
                     style = MaterialTheme.typography.titleMedium,
                     color = if (done) candy.correct else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -411,31 +436,43 @@ private fun PlanList(
     onReview: () -> Unit,
     onLesson: (CourseDto) -> Unit,
     onTutor: () -> Unit,
+    onJournal: (() -> Unit)?,
 ) {
     val candy = LocalCandy.current
+    // White on the light candy colours, dark ink on their lighter night versions.
+    val onCandy = if (LocalDark.current) candy.onAccent else androidx.compose.ui.graphics.Color.White
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val next = course?.nextLesson
         if (course != null && next != null) {
             Quest(
                 Icons.Filled.School, candy.accent, candy.accentEdge, candy.onAccent,
-                "Next lesson",
-                "${next.title} · unit ${next.unitIndex + 1}",
+                stringResource(R.string.home_next_lesson),
+                stringResource(R.string.home_lesson_unit, next.title, next.unitIndex + 1),
                 onClick = { onLesson(course) },
             )
         }
         Quest(
             Icons.Filled.Style, candy.sun, candy.sunEdge, candy.onSun,
-            "Review words",
-            if (reviewsDue > 0) "$reviewsDue ready now" else "Nothing due. Save words while you read.",
+            stringResource(R.string.home_review_words),
+            if (reviewsDue > 0) pluralStringResource(R.plurals.home_ready_now, reviewsDue, reviewsDue)
+            else stringResource(R.string.home_nothing_due),
             badge = reviewsDue.takeIf { it > 0 }?.toString(),
             onClick = onReview,
         )
         Quest(
-            Icons.Filled.Mic, candy.gem, candy.gemEdge, if (LocalDark.current) candy.onAccent else androidx.compose.ui.graphics.Color.White,
-            "Talk with the tutor",
-            "A spoken conversation at your level",
+            Icons.Filled.Mic, candy.gem, candy.gemEdge, onCandy,
+            stringResource(R.string.home_talk_tutor),
+            stringResource(R.string.home_talk_tutor_sub),
             onClick = onTutor,
         )
+        if (onJournal != null) {
+            Quest(
+                Icons.Filled.EditNote, candy.violet, candy.violetEdge, onCandy,
+                stringResource(R.string.home_journal),
+                stringResource(R.string.home_journal_sub),
+                onClick = onJournal,
+            )
+        }
     }
 }
 
@@ -461,8 +498,10 @@ private fun Quest(
                 Text(sub, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (badge != null) {
-                Box(Modifier.clip(RoundedCornerShape(10.dp)).background(LocalCandy.current.wrong).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                    Text(badge, style = MaterialTheme.typography.labelMedium, color = androidx.compose.ui.graphics.Color.White)
+                // error/onError track candy.wrong in both themes: white on red by day, dark on the
+                // lighter night red (white there is only about 2.3:1).
+                Box(Modifier.clip(RoundedCornerShape(10.dp)).background(colors.error).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                    Text(badge, style = MaterialTheme.typography.labelMedium, color = colors.onError)
                 }
             } else {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
@@ -484,19 +523,27 @@ private fun ShelfBook(book: BookDto, coverUrl: String?, sub: String, onClick: ()
     }
 }
 
+/** The last spot on the shelf: a tinted key, the same size as a cover, that starts a new story. */
 @Composable
 private fun NewStoryTile(onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = Modifier.width(120.dp).aspectRatio(2f / 3f),
-    ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Filled.Add, contentDescription = null)
-            Spacer(Modifier.height(8.dp))
-            Text("Write a new story", style = MaterialTheme.typography.labelLarge)
+    Tile(onClick = onClick, tonal = true, modifier = Modifier.width(120.dp).aspectRatio(2f / 3f)) {
+        Column(
+            Modifier.fillMaxSize().padding(14.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(LocalCandy.current.accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null, tint = LocalCandy.current.onAccent)
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                stringResource(R.string.home_new_story),
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

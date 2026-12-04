@@ -17,15 +17,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,7 +37,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.talegloss.app.R
+import com.talegloss.app.ui.theme.LocalCandy
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.talegloss.app.data.AccountRepository
@@ -54,7 +58,10 @@ import kotlinx.coroutines.launch
 
 val CEFR = listOf("A1", "A2", "B1", "B2", "C1")
 
-/** What each level means, in a few words, for people choosing one. */
+/**
+ * What each level means, in a few words, for people choosing one. English only; screens should
+ * prefer [levelHint], which reads the same text from resources.
+ */
 val LEVEL_HINTS = mapOf(
     "A1" to "Just starting",
     "A2" to "Simple everyday things",
@@ -62,6 +69,17 @@ val LEVEL_HINTS = mapOf(
     "B2" to "Comfortable, natural talk",
     "C1" to "Nearly anything",
 )
+
+/** What a CEFR level means, in a few words, from string resources. */
+@Composable
+fun levelHint(level: String): String = when (level) {
+    "A1" -> stringResource(R.string.lang_level_a1)
+    "A2" -> stringResource(R.string.lang_level_a2)
+    "B1" -> stringResource(R.string.lang_level_b1)
+    "B2" -> stringResource(R.string.lang_level_b2)
+    "C1" -> stringResource(R.string.lang_level_c1)
+    else -> LEVEL_HINTS[level].orEmpty()
+}
 
 @HiltViewModel
 class LanguagesViewModel @Inject constructor(private val account: AccountRepository) : ViewModel() {
@@ -74,20 +92,22 @@ class LanguagesViewModel @Inject constructor(private val account: AccountReposit
 
     fun load() = run { if (account.profile.value == null) account.me(); account.languages() }
 
-    fun switchTo(code: String) = run { account.setCurrentLanguage(code) }
+    /** [onSuccess] runs only when the switch went through, e.g. to close the sheet. */
+    fun switchTo(code: String, onSuccess: () -> Unit = {}) = run(onSuccess) { account.setCurrentLanguage(code) }
 
-    fun add(code: String, level: String) = run { account.addLanguage(code, level) }
+    fun add(code: String, level: String, onSuccess: () -> Unit = {}) = run(onSuccess) { account.addLanguage(code, level) }
 
     fun remove(code: String) = run { account.removeLanguage(code) }
 
     fun setLevel(code: String, level: String) = run { account.setLevel(code, level) }
 
-    private fun run(block: suspend () -> Unit) {
+    private fun run(onSuccess: () -> Unit = {}, block: suspend () -> Unit) {
         viewModelScope.launch {
             _busy.value = true
             _error.value = null
             try {
                 block()
+                onSuccess()
             } catch (e: UserFacingException) {
                 _error.value = e.message
             } finally {
@@ -100,6 +120,9 @@ class LanguagesViewModel @Inject constructor(private val account: AccountReposit
 /**
  * The language switcher. Lists the languages being learned with their levels; switching recolours
  * the whole app. A second step adds a new language with a starting level.
+ *
+ * The sheet stays open while [busy] so a failure can show [error] in place; the caller closes it
+ * once [onSwitch] or [onAdd] succeeds (see [LanguagesViewModel.switchTo]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -114,6 +137,8 @@ fun LanguageSheet(
 ) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var adding by rememberSaveable { mutableStateOf(false) }
+    // The language a switch was asked for, to show the spinner on its row until it lands.
+    var pending by remember { mutableStateOf<String?>(null) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state) {
         AnimatedContent(adding, label = "languages") { isAdding ->
             Column(
@@ -125,30 +150,27 @@ fun LanguageSheet(
                     .navigationBarsPadding(),
             ) {
                 if (!isAdding) {
-                    Mine(me, busy, onSwitch = { onSwitch(it); onDismiss() }, onAddClick = { adding = true })
-                } else {
-                    AddLanguage(
+                    Mine(
                         me,
-                        catalog,
                         busy,
-                        onBack = { adding = false },
-                        onAdd = { code, level -> onAdd(code, level); adding = false; onDismiss() },
+                        pending,
+                        onSwitch = { code -> pending = code; onSwitch(code) },
+                        onAddClick = { adding = true },
                     )
+                } else {
+                    AddLanguage(me, catalog, busy, onBack = { adding = false }, onAdd = onAdd)
                 }
-                error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))
-                }
+                ErrorNote(error, Modifier.padding(top = 12.dp))
             }
         }
     }
 }
 
 @Composable
-private fun Mine(me: MeDto?, busy: Boolean, onSwitch: (String) -> Unit, onAddClick: () -> Unit) {
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-    Text("Your languages", style = MaterialTheme.typography.headlineSmall)
+private fun Mine(me: MeDto?, busy: Boolean, pending: String?, onSwitch: (String) -> Unit, onAddClick: () -> Unit) {
+    Text(stringResource(R.string.lang_your_languages), style = MaterialTheme.typography.headlineSmall)
     Text(
-        "The app follows the language you pick: books, words, lessons and the tutor.",
+        stringResource(R.string.lang_your_languages_body),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
@@ -158,35 +180,37 @@ private fun Mine(me: MeDto?, busy: Boolean, onSwitch: (String) -> Unit, onAddCli
         active.forEach { p ->
             val look = Languages.look(p.language)
             val current = me?.language == p.language
-            Surface(
-                onClick = {
-                    if (!busy) {
-                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOn)
-                        onSwitch(p.language)
-                    }
-                },
-                shape = MaterialTheme.shapes.large,
-                color = if (current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+            Tile(
+                onClick = { if (!current) onSwitch(p.language) },
+                selected = current,
+                enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     LanguageSwatch(p.language)
                     Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                         Text(look.nativeName, style = MaterialTheme.typography.titleMedium.copy(localeList = look.locale))
                         Text(
-                            "${look.englishName} · level ${p.cefrLevel}",
+                            stringResource(R.string.lang_name_level, look.englishName, p.cefrLevel),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (current) Icon(Icons.Filled.Check, contentDescription = "Current language", tint = MaterialTheme.colorScheme.primary)
+                    when {
+                        pending == p.language && busy -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                        current -> Icon(
+                            Icons.Filled.Check,
+                            contentDescription = stringResource(R.string.lang_current),
+                            tint = LocalCandy.current.accentText,
+                        )
+                    }
                 }
             }
         }
     }
-    OutlinedButton(onClick = onAddClick, modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 48.dp)) {
+    OutlinedButton(onClick = onAddClick, enabled = !busy, modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 48.dp)) {
         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-        Text("Add a language", modifier = Modifier.padding(start = 8.dp))
+        Text(stringResource(R.string.lang_add), modifier = Modifier.padding(start = 8.dp))
     }
 }
 
@@ -204,34 +228,33 @@ private fun AddLanguage(
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     var level by rememberSaveable { mutableStateOf("A1") }
 
+    // A back arrow, not a long text button, so the title keeps its room on a narrow phone.
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Add a language", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-        TextButton(onClick = onBack) { Text("Back to your languages") }
+        IconButton(onClick = onBack, modifier = Modifier.padding(end = 4.dp)) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lang_back_to_yours))
+        }
+        Text(stringResource(R.string.lang_add), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
     }
     if (options.isEmpty()) {
         Text(
-            "You're already learning every language TaleGloss supports.",
+            stringResource(R.string.lang_all_added),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(vertical = 16.dp),
         )
         return
     }
-    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { lang ->
             val look = Languages.look(lang.code)
             val selected = picked == lang.code
-            Surface(
-                onClick = { picked = lang.code },
-                shape = MaterialTheme.shapes.medium,
-                color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
+            Tile(onClick = { picked = lang.code }, selected = selected, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     LanguageSwatch(lang.code)
                     Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                         Text(look.nativeName.ifBlank { lang.nativeName }, style = MaterialTheme.typography.titleMedium.copy(localeList = look.locale))
+                        val english = look.englishName.ifBlank { lang.name }
                         Text(
-                            look.englishName.ifBlank { lang.name } + if (!lang.hasNarration) " · no audiobook narration yet" else "",
+                            if (lang.hasNarration) english else stringResource(R.string.lang_no_narration, english),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -242,10 +265,10 @@ private fun AddLanguage(
         }
     }
     if (picked != null) {
-        Text("Your level", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
+        Text(stringResource(R.string.lang_your_level), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             CEFR.forEach { l ->
-                ChoiceChip(selected = level == l, onClick = { level = l }, label = { Text("$l · ${LEVEL_HINTS[l]}") })
+                ChoiceChip(selected = level == l, onClick = { level = l }, label = { Text(stringResource(R.string.lang_level_chip, l, levelHint(l))) })
             }
         }
         Button(
@@ -253,7 +276,8 @@ private fun AddLanguage(
             enabled = !busy,
             modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 52.dp),
         ) {
-            Text("Start learning ${Languages.look(picked).englishName}")
+            if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            else Text(stringResource(R.string.lang_start_learning, Languages.look(picked).englishName))
         }
     }
 }
