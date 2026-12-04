@@ -109,6 +109,7 @@ class LiveTalkViewModel @Inject constructor(
     private var replyEnded = true
     private var silentRounds = 0
     private var heardAt = 0L
+    private val micOffNotice = "Mic off. Tap the button to talk."
 
     init {
         viewModelScope.launch {
@@ -356,7 +357,10 @@ class LiveTalkViewModel @Inject constructor(
         if (on) {
             voice?.cancelListening()
             val p = _state.value.phase
-            if (p == TalkPhase.Listening || p == TalkPhase.Hearing) _state.update { it.copy(phase = TalkPhase.Ready, notice = "Mic off. Tap the button to talk.") }
+            if (p == TalkPhase.Listening || p == TalkPhase.Hearing) _state.update { it.copy(phase = TalkPhase.Ready, notice = micOffNotice) }
+        } else {
+            // The "Mic off" hint no longer applies once the mic is back on.
+            _state.update { if (it.notice == micOffNotice) it.copy(notice = null) else it }
         }
     }
 

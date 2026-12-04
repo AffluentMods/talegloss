@@ -74,8 +74,9 @@ fun TutorChatScreen(onBack: () -> Unit, onTalk: (String) -> Unit = {}, vm: Tutor
     }
 
     LaunchedEffect(s.messages.size, s.sending) {
+        // The list holds the greeting only while empty, then the messages and the typing dots.
         val count = s.messages.size + if (s.sending) 1 else 0
-        if (count > 0) list.animateScrollToItem(count - 1 + 1)
+        if (count > 0) list.animateScrollToItem(count - 1)
     }
 
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -99,16 +100,14 @@ fun TutorChatScreen(onBack: () -> Unit, onTalk: (String) -> Unit = {}, vm: Tutor
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
-                if (s.messages.isEmpty()) {
+            if (s.messages.isEmpty()) item(key = "greeting") {
                     Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         com.talegloss.app.ui.components.Art("mascot_wave", Modifier.size(132.dp).padding(bottom = 12.dp))
                         Text(look.hello.ifBlank { "Say hello to begin." }, style = MaterialTheme.typography.headlineSmall.copy(localeList = look.locale))
                         Text("Say hello to begin. Write or speak in ${look.englishName}, or ask in English.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 4.dp, start = 12.dp, end = 12.dp))
                     }
-                }
             }
-            items(s.messages, key = { it.id }) { m -> Bubble(m, look.locale, onSpeak = vm::speak, onWord = { w -> openWord = w to m.content }) }
+            items(s.messages, key = { it.id }) { m -> Bubble(m, look.locale, onSpeak = { vm.speak(it) }, onWord = { w -> openWord = w to m.content }) }
             if (s.sending) {
                 item {
                     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -159,7 +158,7 @@ fun TutorChatScreen(onBack: () -> Unit, onTalk: (String) -> Unit = {}, vm: Tutor
             word = WordDetails(w.text, w.lemma, w.partOfSpeech, w.meaning, w.notes),
             saved = w.text in s.saved,
             onDismiss = { openWord = null },
-            onSpeak = { vm.speak(w.text) },
+            onSpeak = { slow -> vm.speak(w.text, slow) },
             onSave = { vm.save(w, context) },
         )
     }

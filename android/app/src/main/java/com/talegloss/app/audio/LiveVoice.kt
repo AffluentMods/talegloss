@@ -116,7 +116,7 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
 
     // -- speaking ---------------------------------------------------------------------------------
 
-    private sealed interface Step {
+    internal sealed interface Step {
         data class Utter(val target: Boolean, val text: String, val rate: Float) : Step
         data class Pause(val ms: Long) : Step
     }
@@ -127,30 +127,38 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
     private var utteranceCount = 0
     private var targetReady = false
     private var nativeReady = false
+    // Whether each engine has finished starting, successfully or not.
+    private var targetInitDone = false
+    private var nativeInitDone = false
     private var nativeUsable = false
     private var speechStartedAt = 0L
 
     private val targetTts: TextToSpeech = TextToSpeech(appContext) { status ->
         main.post {
+            targetInitDone = true
             targetReady = status == TextToSpeech.SUCCESS
             if (targetReady) {
                 targetTts.language = Locale.forLanguageTag(targetTag)
                 targetTts.setOnUtteranceProgressListener(progress)
-                if (!playing) playNext()
+            } else {
+                Log.w(TAG, "target voice failed to start ($status)")
             }
+            // Either way, move the queue on: a failed engine's lines are skipped, not waited for.
+            if (!playing) playNext()
         }
     }
 
     private val nativeTts: TextToSpeech = TextToSpeech(appContext) { status ->
         main.post {
+            nativeInitDone = true
             nativeReady = status == TextToSpeech.SUCCESS
             if (nativeReady) {
                 val locale = Locale.forLanguageTag(nativeTag)
                 nativeUsable = nativeTts.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE
                 nativeTts.language = locale
                 nativeTts.setOnUtteranceProgressListener(progress)
-                if (!playing) playNext()
             }
+            if (!playing) playNext()
         }
     }
 
@@ -208,25 +216,7 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
     /** Time from the first word of this reply starting, for latency logging. */
     fun speechStartedAt(): Long = speechStartedAt
 
-    private fun expand(s: Speech): List<Step> {
-        val text = s.text.replace("́", "").trim() // stress marks are for reading only
-        if (text.isEmpty()) return emptyList()
-        if (!s.target) return listOf(Step.Utter(false, text, 1.0f))
-        val base = speed.rate
-        return when (s.pace) {
-            "slow" -> listOf(Step.Utter(true, text, minOf(base, 0.8f)))
-            "slower" -> listOf(Step.Utter(true, text, minOf(base, 0.65f)))
-            "words" -> text.split(Regex("\\s+")).filter { it.isNotBlank() }.flatMap {
-                listOf(Step.Utter(true, it, minOf(base, 0.85f)), Step.Pause(WORD_PAUSE_MS))
-            }
-            "syllables" -> {
-                val parts = text.split(Regex("[·•‧\\-]+")).map { it.trim() }.filter { it.isNotEmpty() }
-                parts.flatMap { listOf(Step.Utter(true, it, 0.8f), Step.Pause(SYLLABLE_PAUSE_MS)) } +
-                    Step.Pause(WORD_PAUSE_MS) + Step.Utter(true, parts.joinToString(""), minOf(base, 0.8f))
-            }
-            else -> listOf(Step.Utter(true, text, base))
-        }
-    }
+    private fun expand(s: Speech): List<Step> = expandSpeech(s, speed)
 
     private fun playNext() {
         if (playing) return
@@ -248,13 +238,26 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
                 // English goes to the English voice when the phone has one; otherwise the target voice reads it.
                 val useNative = !step.target && nativeUsable
                 val engineReady = if (useNative) nativeReady else targetReady
-                if (!engineReady) return // the engine's init callback calls playNext()
+                val initDone = if (useNative) nativeInitDone else targetInitDone
+                if (!engineReady) {
+                    if (!initDone) return // the engine's init callback calls playNext()
+                    // The voice never started: drop the line so the turn can still end.
+                    queue.removeFirst()
+                    playNext()
+                    return
+                }
                 queue.removeFirst()
                 playing = true
                 val engine = if (useNative) nativeTts else targetTts
                 engine.setSpeechRate(step.rate)
                 val id = "g$generation-${utteranceCount++}"
-                engine.speak(step.text, TextToSpeech.QUEUE_FLUSH, Bundle(), id)
+                if (engine.speak(step.text, TextToSpeech.QUEUE_FLUSH, Bundle(), id) == TextToSpeech.ERROR) {
+                    // No progress callback will come for this line: move on without it.
+                    Log.w(TAG, "speak() failed, skipping a line")
+                    playing = false
+                    val gen = generation
+                    main.post { if (gen == generation && !playing) playNext() }
+                }
             }
         }
     }
@@ -440,6 +443,31 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
         private const val WORD_PAUSE_MS = 450L
         private const val SYLLABLE_PAUSE_MS = 300L
         private const val HOLD_ON_MS = 8000L
+
+        /** Splits one piece of speech into lines and pauses; target words follow [speed]. */
+        internal fun expandSpeech(s: Speech, speed: Speed): List<Step> {
+            val text = s.text.replace("\u0301", "").trim() // stress marks are for reading only
+            if (text.isEmpty()) return emptyList()
+            if (!s.target) return listOf(Step.Utter(false, text, 1.0f))
+            val base = speed.rate
+            return when (s.pace) {
+                "slow" -> listOf(Step.Utter(true, text, minOf(base, 0.8f)))
+                "slower" -> listOf(Step.Utter(true, text, minOf(base, 0.65f)))
+                "words" -> text.split(Regex("\\s+")).filter { it.isNotBlank() }.flatMap {
+                    listOf(Step.Utter(true, it, minOf(base, 0.85f)), Step.Pause(WORD_PAUSE_MS))
+                }
+                "syllables" -> {
+                    val parts = text.split(Regex("[·•‧\\-]+")).map { it.trim() }.filter { it.isNotEmpty() }
+                    when (parts.size) {
+                        0 -> emptyList() // only separators: nothing to say
+                        1 -> listOf(Step.Utter(true, parts[0], minOf(base, 0.8f)))
+                        else -> parts.flatMap { listOf(Step.Utter(true, it, 0.8f), Step.Pause(SYLLABLE_PAUSE_MS)) } +
+                            Step.Pause(WORD_PAUSE_MS) + Step.Utter(true, parts.joinToString(""), minOf(base, 0.8f))
+                    }
+                }
+                else -> listOf(Step.Utter(true, text, base))
+            }
+        }
 
         private val HOLD_ON = setOf(
             "hold on", "wait", "one second", "one sec", "just a second", "give me a second", "let me think",
