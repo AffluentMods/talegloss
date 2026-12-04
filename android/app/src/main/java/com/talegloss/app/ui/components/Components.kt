@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.talegloss.app.R
 import com.talegloss.app.data.api.ExampleDto
 import com.talegloss.app.data.api.ExpressionDto
 import com.talegloss.app.ui.theme.LocalLanguage
@@ -45,7 +47,7 @@ fun SpeakButton(onClick: () -> Unit, slow: Boolean = false) {
     IconButton(onClick = onClick) {
         Icon(
             if (slow) Icons.Filled.SlowMotionVideo else Icons.AutoMirrored.Filled.VolumeUp,
-            contentDescription = if (slow) "Say it slowly" else "Say it",
+            contentDescription = stringResource(if (slow) R.string.common_say_slowly else R.string.common_say_it),
         )
     }
 }
@@ -70,7 +72,7 @@ fun ExpressionCard(e: ExpressionDto, onSpeak: () -> Unit) {
             Text(e.meaning, style = MaterialTheme.typography.titleMedium)
             if (e.literal.isNotBlank()) {
                 Text(
-                    "Word for word: ${e.literal}",
+                    stringResource(R.string.common_word_for_word, e.literal),
                     style = MaterialTheme.typography.bodyMedium,
                     fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -126,7 +128,8 @@ fun WordSheet(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(word.term, style = TaleType.studyLarge.copy(localeList = look.locale))
-                    val sub = listOf(word.lemma.takeIf { it != word.term }?.let { "from $it" }, word.partOfSpeech)
+                    val from = word.lemma.takeIf { it != word.term }?.let { stringResource(R.string.common_from_lemma, it) }
+                    val sub = listOf(from, word.partOfSpeech)
                         .filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
                     if (sub.isNotEmpty()) {
                         Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -146,7 +149,7 @@ fun WordSheet(
             }
             content()
             Button(onClick = onSave, enabled = !saved, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 52.dp)) {
-                Text(if (saved) "Saved to your words" else "Save to your words")
+                Text(stringResource(if (saved) R.string.common_saved_to_words else R.string.common_save_to_words))
             }
         }
     }
