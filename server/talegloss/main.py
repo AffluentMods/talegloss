@@ -58,7 +58,9 @@ async def _announce_setup_code(app: FastAPI) -> None:
     except Exception:  # database not ready yet; the code is also in storage_root/.setup_code
         return
     if count == 0:
-        log.warning("No account yet. Setup code for the app: %s", app.state.setup_code)
+        # Made only while no account exists, so a set-up server never writes a fresh code file.
+        code = load_setup_code(app.state.settings)
+        log.warning("No account yet. Setup code for the app: %s", code)
 
 
 def create_app(
@@ -90,7 +92,6 @@ def create_app(
     app.state.login_limiter = LoginLimiter()
     app.state.storage = LocalStorage(settings.storage_root)
     app.state.worker_token = load_worker_token(settings)
-    app.state.setup_code = load_setup_code(settings)
     app.state.gpu_result_handlers = {  # non-image GPU results
         "tts.chapter": store_narration,
         "speech.assess": speech.store_assessment,

@@ -13,6 +13,7 @@ from talegloss.auth import (
     current_user,
     get_session,
     hash_password,
+    load_setup_code,
     setup_code_matches,
     verify_password,
 )
@@ -90,7 +91,10 @@ async def setup(
     key = "setup:" + _client_key(request)
     if limiter.blocked(key):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many attempts. Wait and retry.")
-    if not setup_code_matches(request.app.state.setup_code, body.setup_code):
+    if await _user_count(session) > 0:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Setup is already done")
+    expected = load_setup_code(request.app.state.settings)
+    if not setup_code_matches(expected, body.setup_code):
         limiter.failed(key)
         raise HTTPException(
             status.HTTP_403_FORBIDDEN,
