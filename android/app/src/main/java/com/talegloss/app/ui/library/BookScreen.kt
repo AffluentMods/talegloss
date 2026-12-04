@@ -59,6 +59,10 @@ import com.talegloss.app.ui.theme.TaleType
 @Composable
 fun BookScreen(onBack: () -> Unit, onRead: (String, Int) -> Unit, vm: BookViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        vm.setVisible(true)
+        onPauseOrDispose { vm.setVisible(false) }
+    }
     var confirmDelete by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.load() }
     LaunchedEffect(s.deleted) { if (s.deleted) onBack() }

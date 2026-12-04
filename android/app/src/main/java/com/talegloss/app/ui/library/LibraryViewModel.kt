@@ -10,6 +10,7 @@ import com.talegloss.app.data.api.BookDto
 import com.talegloss.app.data.api.CatalogItemDto
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,11 +70,16 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    /** False while the screen is off (another screen on top, app in the background): polling waits. */
+    private val visible = MutableStateFlow(true)
+    fun setVisible(v: Boolean) { visible.value = v }
+
     private fun startPolling() {
         if (poller?.isActive == true) return
         poller = viewModelScope.launch {
             while (true) {
                 delay(3000)
+                visible.first { it }
                 val books = runCatching { repo.books() }.getOrNull() ?: continue
                 _state.update { it.copy(books = books) }
                 if (books.none { it.status == "processing" || it.generation.active }) break
