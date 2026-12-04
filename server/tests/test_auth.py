@@ -131,3 +131,18 @@ def test_setup_code_file_is_deleted_after_setup(tmp_path):
     with TestClient(create_app(s)) as c:
         assert c.post("/api/auth/setup", json={**OWNER, "setup_code": code}).status_code == 201
     assert not path.exists()
+
+
+def test_no_setup_code_file_once_an_account_exists(tmp_path):
+    from tests.conftest import _create_tables, make_settings
+
+    s = make_settings(tmp_path, setup_code=None)
+    _create_tables(s.database_url)
+    path = s.storage_root / ".setup_code"
+    with TestClient(create_app(s)) as c:
+        code = path.read_text(encoding="utf-8").strip()  # written at startup, no account yet
+        assert c.post("/api/auth/setup", json={**OWNER, "setup_code": code}).status_code == 201
+    assert not path.exists()
+    with TestClient(create_app(s)) as c:  # restart with an account: no new code file
+        assert c.get("/api/auth/status").json() == {"setup_required": False}
+    assert not path.exists()
