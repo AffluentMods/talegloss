@@ -72,6 +72,7 @@ import com.talegloss.app.ui.components.Pill
 import com.talegloss.app.ui.components.ProgressTrack
 import com.talegloss.app.ui.components.ScreenHeader
 import com.talegloss.app.ui.components.SectionHeader
+import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.TaleType
 
@@ -314,8 +315,8 @@ private fun CatalogRow(item: CatalogItemDto, adding: Boolean, onAdd: () -> Unit)
         }
         when {
             item.inLibrary -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp)) {
-                Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                Text("In library", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp))
+                Icon(Icons.Filled.Check, contentDescription = null, tint = LocalCandy.current.accentText, modifier = Modifier.size(18.dp))
+                Text("In library", style = MaterialTheme.typography.labelLarge, color = LocalCandy.current.accentText, modifier = Modifier.padding(start = 4.dp))
             }
             adding -> CircularProgressIndicator(Modifier.padding(horizontal = 20.dp).size(22.dp), strokeWidth = 2.dp)
             else -> FilledTonalButton(onClick = onAdd, modifier = Modifier.padding(start = 8.dp)) { Text("Add") }

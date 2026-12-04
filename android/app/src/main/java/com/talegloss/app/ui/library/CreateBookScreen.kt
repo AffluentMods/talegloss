@@ -46,6 +46,13 @@ import com.talegloss.app.ui.components.LEVEL_HINTS
 import com.talegloss.app.ui.components.OutlinedDot
 import com.talegloss.app.ui.components.SectionHeader
 import com.talegloss.app.ui.theme.Languages
+import com.talegloss.app.ui.theme.LocalCandy
+import com.talegloss.app.ui.components.Chunky
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -130,6 +137,36 @@ class CreateBookViewModel @Inject constructor(
     }
 }
 
+/** One length to pick: a chunky key that turns the language's tint when chosen, like ChoiceChip. */
+@Composable
+private fun FormatOption(label: String, about: String, selected: Boolean, onClick: () -> Unit) {
+    val candy = LocalCandy.current
+    Chunky(
+        face = if (selected) candy.accentTint else candy.card,
+        edge = if (selected) candy.accent else candy.lineEdge,
+        border = if (selected) candy.accent else candy.line,
+        onClick = onClick,
+        radius = 18.dp,
+        contentAlignment = Alignment.TopStart,
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            this.selected = selected
+            role = Role.RadioButton
+        },
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (selected) candy.accentText else MaterialTheme.colorScheme.onSurface,
+                )
+                Text(about, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            OutlinedDot(selected, Modifier.padding(start = 12.dp))
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: CreateBookViewModel = hiltViewModel()) {
@@ -154,26 +191,12 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
             }
 
             SectionHeader("Length")
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FORMATS.forEach { f ->
-                    val selected = s.format == f.key
-                    Surface(
-                        onClick = {
-                            vm.edit {
-                                val range = CHAPTER_RANGE[f.key]
-                                copy(format = f.key, chapters = range?.let { chapters.coerceIn(it) } ?: 1)
-                            }
-                        },
-                        shape = MaterialTheme.shapes.medium,
-                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(f.label, style = MaterialTheme.typography.titleSmall)
-                                Text(f.about, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            OutlinedDot(selected, Modifier.padding(start = 12.dp))
+                    FormatOption(f.label, f.about, selected = s.format == f.key) {
+                        vm.edit {
+                            val range = CHAPTER_RANGE[f.key]
+                            copy(format = f.key, chapters = range?.let { chapters.coerceIn(it) } ?: 1)
                         }
                     }
                 }

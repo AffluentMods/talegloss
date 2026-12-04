@@ -57,6 +57,7 @@ import com.talegloss.app.ui.components.ErrorNote
 import com.talegloss.app.ui.components.ProgressTrack
 import com.talegloss.app.ui.components.SectionHeader
 import com.talegloss.app.ui.components.Tile
+import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.TaleType
 
 @Composable
@@ -97,7 +98,7 @@ fun BookScreen(onBack: () -> Unit, onRead: (String, Int) -> Unit, vm: BookViewMo
                             Text(
                                 "${ch.index + 1}",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = if (ch.index == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (ch.index == current) LocalCandy.current.accentText else MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 modifier = Modifier.widthIn(min = 36.dp).padding(end = 8.dp),
                             )
@@ -113,7 +114,7 @@ fun BookScreen(onBack: () -> Unit, onRead: (String, Int) -> Unit, vm: BookViewMo
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                            if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = LocalCandy.current.accentText, modifier = Modifier.size(18.dp))
                         }
                     }
                     HorizontalDivider(Modifier.padding(start = 56.dp, end = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
@@ -217,9 +218,9 @@ private fun Actions(b: BookDetailDto, error: String?, narrators: List<NarratorDt
         if (b.bookmarks.isNotEmpty()) {
             SectionHeader("Bookmarks")
             b.bookmarks.forEach { m ->
-                Surface(onClick = { onRead(b.id, m.chapterIndex) }, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                Tile(onClick = { onRead(b.id, m.chapterIndex) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                        Text("Chapter ${m.chapterIndex + 1}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        Text("Chapter ${m.chapterIndex + 1}", style = MaterialTheme.typography.labelMedium, color = LocalCandy.current.accentText)
                         Text(m.excerpt, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
