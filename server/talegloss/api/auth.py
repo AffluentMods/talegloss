@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
@@ -119,6 +120,9 @@ async def setup(
         session.add(UserPreferences(user_id=user.id, current_language=chosen[0]))
         pair = await request.app.state.tokens.issue(session, user.id, body.device_name)
         await session.commit()
+    # The code is useless from now on; don't leave it on disk.
+    code_file = Path(request.app.state.settings.storage_root) / ".setup_code"
+    code_file.unlink(missing_ok=True)
     log.info("owner account created; the setup code is no longer accepted")
     return Tokens.of(pair)
 

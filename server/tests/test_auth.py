@@ -117,3 +117,17 @@ def test_jwt_secret_persists_across_restarts(settings):
         assert oct(secret_file.stat().st_mode & 0o777) == "0o600"
     with TestClient(create_app(settings)) as c:
         assert c.get("/api/me", headers=bearer(tokens)).status_code == 200
+
+
+def test_setup_code_file_is_deleted_after_setup(tmp_path):
+    from talegloss.auth import load_setup_code
+    from tests.conftest import _create_tables, make_settings
+
+    s = make_settings(tmp_path, setup_code=None)
+    _create_tables(s.database_url)
+    code = load_setup_code(s)
+    path = s.storage_root / ".setup_code"
+    assert path.is_file()
+    with TestClient(create_app(s)) as c:
+        assert c.post("/api/auth/setup", json={**OWNER, "setup_code": code}).status_code == 201
+    assert not path.exists()
