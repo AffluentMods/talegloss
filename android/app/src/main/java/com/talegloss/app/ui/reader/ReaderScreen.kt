@@ -1,5 +1,6 @@
 package com.talegloss.app.ui.reader
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -45,8 +46,14 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Translate
-import com.talegloss.app.ui.components.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.ui.graphics.compositeOver
+import com.talegloss.app.ui.components.Chunky
+import com.talegloss.app.ui.components.Lip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.talegloss.app.ui.components.FilledTonalButton
@@ -56,7 +63,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import com.talegloss.app.ui.components.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -100,8 +106,20 @@ import com.talegloss.app.ui.theme.Languages
 import com.talegloss.app.ui.theme.PageTheme
 import com.talegloss.app.ui.theme.TaleType
 
-/** Colours of the page. The accent is always the learning language's. */
-private data class Page(val ground: Color, val ink: Color, val soft: Color, val accent: Color, val raised: Color)
+/**
+ * Colours of the page. The accent is always the learning language's. Everything drawn on the
+ * page (the lookup panel, buttons, errors) takes its colours from here, never from the app theme,
+ * so a night page inside a light app stays readable.
+ */
+private data class Page(
+    val ground: Color,
+    val ink: Color,
+    val soft: Color,
+    val accent: Color,
+    val raised: Color,
+    val accentEdge: Color,
+    val error: Color,
+)
 
 @Composable
 private fun page(theme: ReaderTheme, language: String?): Page {
@@ -116,7 +134,16 @@ private fun page(theme: ReaderTheme, language: String?): Page {
     }
     val dark = t.first.luminance() < 0.5f
     val raised = if (dark) androidx.compose.ui.graphics.lerp(t.first, Color.White, 0.08f) else androidx.compose.ui.graphics.lerp(t.first, Color.Black, 0.045f)
-    return Page(t.first, t.second, t.third, if (dark) look.dark else look.light, raised)
+    return Page(
+        ground = t.first,
+        ink = t.second,
+        soft = t.third,
+        accent = if (dark) look.dark else look.light,
+        raised = raised,
+        accentEdge = if (dark) look.darkEdge else look.lightEdge,
+        // Same reds the app uses for errors, picked by how light the page is, not the app.
+        error = if (dark) Color(0xFFFF8A80) else Color(0xFFB3261E),
+    )
 }
 
 private fun PageTheme.asTriple() = Triple(ground, ink, soft)
@@ -160,6 +187,8 @@ fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _,
             if (forward || back) { lastIndex = i; lastOffset = off }
         }
     }
+    // Back closes the lookup first, so a stray swipe doesn't leave the book.
+    BackHandler(enabled = s.panel != null) { vm.closePanel() }
     LaunchedEffect(s.message) { s.message?.let { snackbar.showSnackbar(it); vm.dismissMessage() } }
     // Read and listen: keep the sentence being narrated on screen.
     LaunchedEffect(narrating) {
@@ -298,7 +327,7 @@ fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _,
         }
 
         s.error?.let {
-            Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(32.dp))
+            Text(it, color = colors.error, modifier = Modifier.align(Alignment.Center).padding(32.dp))
         }
 
         // Audio player, floating above the page
@@ -437,31 +466,35 @@ private fun LookupPanel(
                     is Panel.Word -> WordBody(panel, colors)
                     is Panel.Translation -> {
                         if (panel.loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = colors.accent)
-                        panel.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        panel.error?.let { Text(it, color = colors.error) }
                         if (panel.translation.isNotBlank()) Text(panel.translation, style = TaleType.study, color = colors.ink)
                         if (panel.note.isNotBlank()) Text(panel.note, style = MaterialTheme.typography.bodyMedium, color = colors.soft)
                     }
                 }
             }
 
-            Row(Modifier.padding(top = 6.dp, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                Modifier.padding(top = 6.dp, end = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 if (panel is Panel.Word) {
-                    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-                    Button(
-                        onClick = {
-                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm)
-                            vm.saveWord()
-                        },
+                    // Chunky already gives the tap its haptic tick.
+                    PageButton(
+                        colors = colors,
+                        primary = !saved,
+                        onClick = vm::saveWord,
                         enabled = !saved && !panel.loading,
-                        colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.ground),
-                        modifier = Modifier.heightIn(min = 44.dp),
-                    ) { Text(if (saved) "Saved to your words" else "Save word") }
+                    ) {
+                        if (saved) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp).padding(end = 2.dp))
+                        Text(if (saved) "Saved to your words" else "Save word")
+                    }
                     if (panel.explanation == null && panel.gloss != null && !panel.loading) {
-                        OutlinedButton(onClick = vm::explainCurrent, modifier = Modifier.heightIn(min = 44.dp)) { Text("Explain more", color = colors.ink) }
+                        PageButton(colors = colors, primary = false, onClick = vm::explainCurrent) { Text("Explain more") }
                     }
                 } else if (panel is Panel.Translation && !panel.wholeParagraph) {
-                    OutlinedButton(onClick = { vm.translateParagraph(panel.paragraph, panel.sentence) }, modifier = Modifier.heightIn(min = 44.dp)) {
-                        Text("Translate the paragraph", color = colors.ink)
+                    PageButton(colors = colors, primary = false, onClick = { vm.translateParagraph(panel.paragraph, panel.sentence) }) {
+                        Text("Translate the paragraph")
                     }
                 }
             }
@@ -482,6 +515,56 @@ private fun LookupPanel(
     }
 }
 
+/**
+ * A chunky key coloured from the page, for buttons that sit on the reading page or its panel.
+ * [primary] is the accent key; otherwise a page-coloured key with an outline. A disabled key
+ * fades into the page instead of switching to the app's grey.
+ */
+@Composable
+private fun PageButton(
+    colors: Page,
+    primary: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
+    val face = when {
+        primary && enabled -> colors.accent
+        primary -> colors.accent.copy(alpha = 0.35f).compositeOver(colors.raised)
+        else -> colors.ground
+    }
+    val edge = when {
+        primary && enabled -> colors.accentEdge
+        primary -> colors.soft.copy(alpha = 0.35f).compositeOver(colors.raised)
+        else -> colors.soft.copy(alpha = 0.45f).compositeOver(colors.ground)
+    }
+    val ink = when {
+        primary && enabled -> colors.ground
+        !enabled -> colors.soft
+        else -> colors.ink
+    }
+    Chunky(
+        face = face,
+        edge = edge,
+        border = if (primary) null else colors.soft.copy(alpha = 0.45f),
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.defaultMinSize(minWidth = 64.dp, minHeight = 44.dp + Lip),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides ink) {
+            ProvideTextStyle(MaterialTheme.typography.labelLarge) {
+                Row(
+                    Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = content,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun PanelAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, colors: Page, enabled: Boolean = true, onClick: () -> Unit) {
     TextButton(onClick = onClick, enabled = enabled) {
@@ -493,7 +576,7 @@ private fun PanelAction(label: String, icon: androidx.compose.ui.graphics.vector
 @Composable
 private fun WordBody(panel: Panel.Word, colors: Page) {
     if (panel.loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = colors.accent)
-    panel.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    panel.error?.let { Text(it, color = colors.error) }
     val e = panel.explanation
     if (e == null) {
         panel.gloss?.let { g -> Text(g.meaning, style = MaterialTheme.typography.headlineSmall, color = colors.ink) }
@@ -512,7 +595,7 @@ private fun WordBody(panel: Panel.Word, colors: Page) {
     Text(e.sentenceTranslation, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, color = colors.soft)
     val tags = listOfNotNull(e.formality.takeIf { it != "neutral" }?.replaceFirstChar { it.uppercase() })
     if (tags.isNotEmpty()) Text(tags.joinToString(" · "), style = MaterialTheme.typography.labelLarge, color = colors.accent)
-    if (e.confidence == "low") Text("The tutor isn't sure about this one. Double-check it.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
+    if (e.confidence == "low") Text("The tutor isn't sure about this one. Double-check it.", color = colors.error, style = MaterialTheme.typography.labelMedium)
 }
 
 @Composable
@@ -609,11 +692,9 @@ private fun ChapterEnd(hasNext: Boolean, hasPrevious: Boolean, colors: Page, onN
         Box(Modifier.width(40.dp).height(2.dp).background(colors.soft.copy(alpha = 0.4f)))
         Spacer(Modifier.height(8.dp))
         if (hasNext) {
-            Button(
-                onClick = onNext,
-                colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.ground),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-            ) { Text("Next chapter") }
+            PageButton(colors = colors, primary = true, onClick = onNext, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text("Next chapter")
+            }
         } else {
             Text("The end", style = TaleType.bookTitle, color = colors.ink)
         }
@@ -650,8 +731,13 @@ private fun StudySection(study: StudyDto, colors: Page, onSpeak: (String) -> Uni
                 var shown by remember(q) { mutableStateOf(false) }
                 Column {
                     Text("${i + 1}. ${q.question}", style = MaterialTheme.typography.bodyLarge, color = colors.ink)
-                    if (shown) Text(q.answer, style = MaterialTheme.typography.bodyMedium, color = colors.accent)
-                    else TextButton(onClick = { shown = true }) { Text("Show answer", color = colors.accent) }
+                    // Test yourself: the answer can be hidden again to try once more.
+                    AnimatedVisibility(shown) {
+                        Text(q.answer, style = MaterialTheme.typography.bodyMedium, color = colors.ink, modifier = Modifier.padding(top = 4.dp))
+                    }
+                    TextButton(onClick = { shown = !shown }, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                        Text(if (shown) "Hide answer" else "Show answer", color = colors.accent)
+                    }
                 }
             }
         }
