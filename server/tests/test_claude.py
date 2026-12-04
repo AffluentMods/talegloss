@@ -87,6 +87,7 @@ async def test_fast_role_uses_plain_parse_and_records_cost(settings, maker):
     assert call["system"][0]["cache_control"] == {"type": "ephemeral"}
     (row,) = await _usage_rows(maker)
     assert (row.outcome, row.purpose, row.input_tokens) == ("ok", "translate", 1000)
+    assert row.stop_reason == "end_turn"
     assert row.cost_usd == Decimal("0.0002")  # 1000*0.10/1M + 200*0.50/1M
 
 

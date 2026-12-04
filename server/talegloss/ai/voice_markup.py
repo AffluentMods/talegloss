@@ -23,8 +23,11 @@ PACES = {"slow", "slower", "words", "syllables"}
 SPEEDS = ("normal", "slow", "slower")
 CORRECTION_MODES = {"every", "important", "on_request", "none"}
 
-_TAG = re.compile(r"<\s*(/?)\s*([a-zA-Z]+)((?:\s+[a-zA-Z_]+\s*=\s*\"[^\"]*\")*)\s*(/?)\s*>")
-_ATTR = re.compile(r"([a-zA-Z_]+)\s*=\s*\"([^\"]*)\"")
+# Attribute values may be in double or single quotes.
+_TAG = re.compile(
+    r"""<\s*(/?)\s*([a-zA-Z]+)((?:\s+[a-zA-Z_]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(/?)\s*>"""
+)
+_ATTR = re.compile(r"""([a-zA-Z_]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
 _SENTENCE_END = re.compile(r"[.!?…。！？]+[\"'”»)\]]*(?=\s)|[。！？]")
 # Scripts that are never English: text in them goes to the target voice even without a tag.
 _NON_LATIN = re.compile(r"[Ѐ-ӿ぀-ヿ㐀-鿿가-힯豈-﫿]")
@@ -109,6 +112,11 @@ class MarkupStream:
                 out += self._text(self._buf[:lt])
                 self._buf = self._buf[lt:]
             gt = self._buf.find(">")
+            nxt = self._buf.find("<", 1)
+            if nxt != -1 and (gt == -1 or nxt < gt):
+                out += self._text(self._buf[:nxt])  # a stray "<" before a real tag: "3 < 5 <t>"
+                self._buf = self._buf[nxt:]
+                continue
             if gt == -1:
                 if final or len(self._buf) > _MAX_TAG:
                     out += self._text(self._buf)
@@ -126,7 +134,8 @@ class MarkupStream:
                 m.group(3),
                 m.group(4),
             )
-            out += self._tag(name, dict(_ATTR.findall(attrs)), closing, bool(selfclosing))
+            attr = {k: dq or sq for k, dq, sq in _ATTR.findall(attrs)}
+            out += self._tag(name, attr, closing, bool(selfclosing))
         return out
 
     def _tag(self, name: str, attrs: dict, closing: bool, selfclosing: bool) -> list[Event]:

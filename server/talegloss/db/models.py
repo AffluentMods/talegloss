@@ -104,6 +104,8 @@ class AiUsage(Base):
         String(16), default="ok"
     )  # ok, refused, invalid, error, interrupted
     detail: Mapped[str] = mapped_column(Text, default="")
+    # Why the reply ended: end_turn, max_tokens, refusal, ... (empty when there was no reply).
+    stop_reason: Mapped[str] = mapped_column(String(32), default="", server_default="")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, index=True
     )

@@ -82,6 +82,23 @@ def test_stray_angle_brackets_and_unknown_tags_are_not_spoken():
     assert "<b>" not in p.plain_text and "3 < 5" in p.plain_text
 
 
+def test_single_quoted_attributes_are_understood():
+    _, out = _parse("Listen: <t pace='slow'>¿Con todo?</t> <speed value='slower'/>")
+    says = [e for e in out if isinstance(e, Say)]
+    assert [(s.text, s.lang, s.pace) for s in says][-1] == ("¿Con todo?", "target", "slow")
+    assert Control("speed", "slower") in out
+    assert all("<" not in s.text for s in says)
+
+
+def test_stray_angle_bracket_does_not_swallow_the_next_tag():
+    text = "So 3 < 5 and <t>hola</t> means hello."
+    for size in (None, 1, 2, 5):
+        p, out = _parse(text, size)
+        says = [e for e in out if isinstance(e, Say)]
+        assert ("hola", "target") in [(s.text, s.lang) for s in says]
+        assert "3 < 5" in p.plain_text and "<t>" not in p.plain_text
+
+
 def test_markup_round_trip_helpers():
     segs = [Say("Again:", "native"), Say("¿Con todo?", "target", "slow")]
     marked = to_markup(segs)
