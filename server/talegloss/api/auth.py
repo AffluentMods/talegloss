@@ -1,6 +1,9 @@
+import asyncio
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from talegloss.auth import (
@@ -9,12 +12,19 @@ from talegloss.auth import (
     current_user,
     get_session,
     hash_password,
+    setup_code_matches,
     verify_password,
 )
 from talegloss.db.models import LanguageProfile, User, UserPreferences
 from talegloss.languages import LANGUAGES
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+log = logging.getLogger(__name__)
+
+# One API process serves the app; this lock stops two setup calls from both seeing zero accounts.
+# On Postgres an advisory lock covers extra processes as well.
+_setup_lock = asyncio.Lock()
+_SETUP_ADVISORY_KEY = 0x7A1E6105
 
 
 class SetupStatus(BaseModel):
@@ -28,6 +38,8 @@ class SetupRequest(BaseModel):
     device_name: str = Field(default="", max_length=100)
     # Languages to learn, first one current. More can be added later from the app.
     languages: list[str] = Field(default=["es-MX", "de-DE"], min_length=1, max_length=20)
+    # The one-time code from the server log or storage_root/.setup_code.
+    setup_code: str = Field(default="", max_length=64)
 
 
 class LoginRequest(BaseModel):
@@ -72,25 +84,42 @@ async def setup_status(session: AsyncSession = Depends(get_session)) -> SetupSta
 async def setup(
     body: SetupRequest, request: Request, session: AsyncSession = Depends(get_session)
 ) -> Tokens:
-    """Create the owner account. Only works while no account exists."""
-    if await _user_count(session) > 0:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Setup is already done")
+    """Create the owner account. Only works while no account exists, with the setup code."""
+    limiter = request.app.state.login_limiter
+    key = "setup:" + _client_key(request)
+    if limiter.blocked(key):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many attempts. Wait and retry.")
+    if not setup_code_matches(request.app.state.setup_code, body.setup_code):
+        limiter.failed(key)
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Wrong setup code. It is in the server log, or in .setup_code in its media folder.",
+        )
     unknown = [c for c in body.languages if c not in LANGUAGES]
     if unknown:
         raise HTTPException(422, f"Unsupported language {unknown[0]}")
     chosen = list(dict.fromkeys(body.languages))
-    user = User(
-        username=body.username,
-        password_hash=hash_password(body.password),
-        display_name=body.display_name,
-    )
-    session.add(user)
-    await session.flush()
-    for code in chosen:
-        session.add(LanguageProfile(user_id=user.id, language=code))
-    session.add(UserPreferences(user_id=user.id, current_language=chosen[0]))
-    pair = await request.app.state.tokens.issue(session, user.id, body.device_name)
-    await session.commit()
+    async with _setup_lock:
+        bind = session.get_bind()
+        if bind.dialect.name == "postgresql":
+            await session.execute(
+                text("SELECT pg_advisory_xact_lock(:k)"), {"k": _SETUP_ADVISORY_KEY}
+            )
+        if await _user_count(session) > 0:
+            raise HTTPException(status.HTTP_409_CONFLICT, "Setup is already done")
+        user = User(
+            username=body.username,
+            password_hash=hash_password(body.password),
+            display_name=body.display_name,
+        )
+        session.add(user)
+        await session.flush()
+        for code in chosen:
+            session.add(LanguageProfile(user_id=user.id, language=code))
+        session.add(UserPreferences(user_id=user.id, current_language=chosen[0]))
+        pair = await request.app.state.tokens.issue(session, user.id, body.device_name)
+        await session.commit()
+    log.info("owner account created; the setup code is no longer accepted")
     return Tokens.of(pair)
 
 

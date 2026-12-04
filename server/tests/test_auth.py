@@ -22,6 +22,39 @@ def test_setup_once_then_login(client):
     assert client.get("/api/me", headers=bearer(r.json())).status_code == 200
 
 
+def test_setup_needs_the_setup_code(client):
+    for code in ["", "abcd-1234-ef57"]:
+        r = client.post("/api/auth/setup", json={**OWNER, "setup_code": code})
+        assert r.status_code == 403
+    assert client.get("/api/auth/status").json() == {"setup_required": True}
+    # Dashes and case don't matter, so the code is easy to type on a phone.
+    r = client.post("/api/auth/setup", json={**OWNER, "setup_code": "ABCD1234EF56"})
+    assert r.status_code == 201
+
+
+def test_setup_code_guessing_is_rate_limited(client):
+    for _ in range(20):
+        r = client.post("/api/auth/setup", json={**OWNER, "setup_code": "0000-0000-0000"})
+        if r.status_code == 429:
+            break
+    assert r.status_code == 429
+    # Blocked even with the right code until the window passes.
+    assert client.post("/api/auth/setup", json=OWNER).status_code == 429
+
+
+def test_generated_setup_code_is_kept_and_private(tmp_path):
+    from talegloss.auth import load_setup_code
+    from tests.conftest import make_settings
+
+    s = make_settings(tmp_path, setup_code=None)
+    code = load_setup_code(s)
+    assert len(code.replace("-", "")) == 12
+    assert load_setup_code(s) == code
+    path = s.storage_root / ".setup_code"
+    if os.name != "nt":
+        assert path.stat().st_mode & 0o077 == 0
+
+
 def test_setup_rejects_short_password(client):
     r = client.post("/api/auth/setup", json={**OWNER, "password": "short"})
     assert r.status_code == 422

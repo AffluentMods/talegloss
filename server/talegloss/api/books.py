@@ -56,6 +56,9 @@ class BookOut(BaseModel):
     status: str
     status_message: str
     has_cover: bool
+    # Cover file under /api/books/{id}/files/. AI covers carry a seed in the name, so a new cover
+    # gets a new URL and the app's image cache never shows the old one.
+    cover_path: str | None = None
     word_count: int
     chapter_count: int
     has_translations: bool
@@ -164,6 +167,13 @@ def _progress(p: ReadingProgress | None) -> ProgressOut | None:
     )
 
 
+def _cover_path(b: Book) -> str | None:
+    prefix = f"books/{b.id}/"
+    if not b.cover_key or not b.cover_key.startswith(prefix):
+        return None
+    return b.cover_key.removeprefix(prefix)
+
+
 def _book_out(b: Book, p: ReadingProgress | None = None) -> BookOut:
     return BookOut(
         id=b.id,
@@ -176,6 +186,7 @@ def _book_out(b: Book, p: ReadingProgress | None = None) -> BookOut:
         status=b.status,
         status_message=b.status_message,
         has_cover=bool(b.cover_key),
+        cover_path=_cover_path(b),
         word_count=b.word_count,
         chapter_count=b.chapter_count,
         has_translations=b.has_translations,

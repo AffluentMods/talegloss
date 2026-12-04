@@ -148,7 +148,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun coverUrl(b: BookDto): String? = if (b.hasCover) books.fileUrl(b.id, "cover.webp") else null
+    fun coverUrl(b: BookDto): String? = books.coverUrl(b.id, b.hasCover, b.coverPath)
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)

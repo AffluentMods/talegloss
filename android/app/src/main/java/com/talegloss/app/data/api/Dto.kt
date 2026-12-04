@@ -13,6 +13,7 @@ data class SetupRequestDto(
     @SerialName("display_name") val displayName: String,
     @SerialName("device_name") val deviceName: String,
     val languages: List<String> = listOf("es-MX"),
+    @SerialName("setup_code") val setupCode: String = "",
 )
 
 @Serializable

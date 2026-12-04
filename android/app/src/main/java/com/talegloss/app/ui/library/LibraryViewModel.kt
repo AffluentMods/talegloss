@@ -177,5 +177,5 @@ class LibraryViewModel @Inject constructor(
 
     fun dismissMessage() = _state.update { it.copy(message = null) }
 
-    fun coverUrl(book: BookDto): String? = if (book.hasCover) repo.fileUrl(book.id, "cover.webp") else null
+    fun coverUrl(book: BookDto): String? = repo.coverUrl(book.id, book.hasCover, book.coverPath)
 }

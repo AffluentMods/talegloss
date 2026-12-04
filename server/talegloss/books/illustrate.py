@@ -33,8 +33,19 @@ _ANIMAL = re.compile(
 
 
 def slug(name: str) -> str:
-    s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
-    return re.sub(r"[^a-z0-9]+", "-", s).strip("-") or "character"
+    """A file-safe key for a character name, distinct for every distinct name.
+
+    Latin names keep their readable slug ("José" -> "jose"), so keys made before this change stay
+    the same. Names whose letters can't be written in ASCII (Japanese, Korean, Chinese, Cyrillic)
+    get a short hash of the name, otherwise every such character would share one key and so one
+    reference image and one narration voice.
+    """
+    folded = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c))
+    s = re.sub(r"[^a-z0-9]+", "-", folded.encode("ascii", "ignore").decode().lower()).strip("-")
+    if folded.isascii() and s:
+        return s
+    digest = hashlib.sha256(name.strip().encode("utf-8")).hexdigest()[:10]
+    return f"{s}-{digest}" if s else f"character-{digest}"
 
 
 def seed_for(*parts: object) -> int:

@@ -32,11 +32,20 @@ Expected: `"status":"ok"`, `"database":true`, `"claude_configured":true`.
 Copy `traefik-talegloss.example.yml` into Traefik's dynamic configuration folder, then set the host
 name and the allow-list to your network. Point the host name at the Docker host in your DNS.
 
+The sign-in limiter needs the real client address, which uvicorn takes from `X-Forwarded-For`
+only for requests from `TALEGLOSS_TRUSTED_PROXIES` (default `172.16.0.0/12`, Docker's usual
+range). Narrow it to Traefik's network subnet in `.env`; the command is in `.env.example`.
+
 ## Phone
 
 If your reverse proxy uses a private certificate authority, install its root certificate on the
 phone as a CA certificate (Settings → Security → Encryption & credentials → Install a certificate →
 CA certificate). The app trusts user-installed CAs for `*.home.lan` only.
+
+Creating the first account asks for a one-time setup code, so nobody else on the network can
+claim the server first. Read it from the log (`docker compose logs app | grep "Setup code"`) or
+from `.setup_code` in the media folder, or set your own with `TALEGLOSS_SETUP_CODE` in `.env`.
+It stops working once the account exists.
 
 ## Backups
 

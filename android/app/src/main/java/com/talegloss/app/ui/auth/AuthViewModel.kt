@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
 enum class AuthStep { Server, Setup, Languages, Login }
 
@@ -19,6 +20,8 @@ data class AuthState(
     val username: String = "",
     val displayName: String = "",
     val password: String = "",
+    /** One-time code from the server log, needed only to create the first account. */
+    val setupCode: String = "",
     /** Languages to learn, in the order picked; the first becomes the current one. */
     val languages: List<String> = emptyList(),
     val busy: Boolean = false,
@@ -62,12 +65,19 @@ class AuthViewModel @Inject constructor(private val repo: AccountRepository) : V
             AuthStep.Setup -> {
                 if (s.username.trim().length < 3) throw UserFacingException("Use at least 3 characters for the username.")
                 if (s.password.length < 12) throw UserFacingException("Use at least 12 characters for the password.")
+                if (s.setupCode.isBlank()) throw UserFacingException("Enter the setup code from the server log.")
                 _state.update { it.copy(step = AuthStep.Languages) }
                 return@run
             }
             AuthStep.Languages -> {
                 if (s.languages.isEmpty()) throw UserFacingException("Pick at least one language to learn.")
-                repo.setup(s.username.trim(), s.displayName.trim().ifEmpty { s.username.trim() }, s.password, s.languages)
+                try {
+                    repo.setup(s.username.trim(), s.displayName.trim().ifEmpty { s.username.trim() }, s.password, s.languages, s.setupCode)
+                } catch (e: UserFacingException) {
+                    // A wrong code is fixed on the account step, so go back there with the message.
+                    if ((e.cause as? HttpException)?.code() == 403) _state.update { it.copy(step = AuthStep.Setup) }
+                    throw e
+                }
             }
             AuthStep.Login -> repo.login(s.username.trim(), s.password)
             AuthStep.Server -> Unit

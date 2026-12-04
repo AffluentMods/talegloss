@@ -94,9 +94,11 @@ class AccountRepository @Inject constructor(private val store: SessionStore) {
         return status.setupRequired
     }
 
-    suspend fun setup(username: String, displayName: String, password: String, languages: List<String>) {
+    suspend fun setup(username: String, displayName: String, password: String, languages: List<String>, setupCode: String) {
         val t = call {
-            api().setup(SetupRequestDto(username, password, displayName, deviceName(), languages.ifEmpty { listOf("es-MX") }))
+            api().setup(
+                SetupRequestDto(username, password, displayName, deviceName(), languages.ifEmpty { listOf("es-MX") }, setupCode.trim()),
+            )
         }
         save(t)
     }
