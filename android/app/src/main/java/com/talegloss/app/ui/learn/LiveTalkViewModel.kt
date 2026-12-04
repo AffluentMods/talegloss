@@ -109,6 +109,10 @@ class LiveTalkViewModel @Inject constructor(
     private var replyEnded = true
     private var silentRounds = 0
     private var heardAt = 0L
+    private val micOffNotice = context.getString(com.talegloss.app.R.string.learn_talk_notice_mic_off)
+    private val holdOnNotice = context.getString(com.talegloss.app.R.string.learn_talk_notice_hold_on)
+    /** The last "saved to flashcards" notice, which survives the mic opening again. */
+    private var savedNotice: String? = null
 
     init {
         viewModelScope.launch {
@@ -173,10 +177,10 @@ class LiveTalkViewModel @Inject constructor(
     private fun listen() {
         val v = voice ?: return
         if (!v.canListen) {
-            _state.update { it.copy(error = "This phone has no speech recognition. Install or update the Google app, then try again.", phase = TalkPhase.Ready) }
+            _state.update { it.copy(error = context.getString(com.talegloss.app.R.string.learn_talk_error_no_recognizer), phase = TalkPhase.Ready) }
             return
         }
-        _state.update { it.copy(phase = TalkPhase.Listening, error = null, notice = it.notice?.takeIf { n -> n.startsWith("Saved") }) }
+        _state.update { it.copy(phase = TalkPhase.Listening, error = null, notice = it.notice?.takeIf { n -> n == savedNotice }) }
         v.listen()
     }
 
@@ -185,7 +189,7 @@ class LiveTalkViewModel @Inject constructor(
     }
 
     override fun onHoldOn() {
-        _state.update { it.copy(phase = TalkPhase.Listening, notice = "Take your time. I'm listening.") }
+        _state.update { it.copy(phase = TalkPhase.Listening, notice = holdOnNotice) }
     }
 
     override fun onBargeIn() {
@@ -202,7 +206,7 @@ class LiveTalkViewModel @Inject constructor(
                 voice?.listen()
                 _state.update { it.copy(phase = TalkPhase.Listening) }
             } else {
-                _state.update { it.copy(phase = TalkPhase.Ready, notice = "Tap the button when you're ready to talk.") }
+                _state.update { it.copy(phase = TalkPhase.Ready, notice = context.getString(com.talegloss.app.R.string.learn_talk_notice_ready)) }
             }
             return
         }
@@ -282,10 +286,14 @@ class LiveTalkViewModel @Inject constructor(
     private fun control(e: VoiceEvent.Control) {
         when (e.kind) {
             "speed" -> Speed.of(e.value)?.let { setSpeed(it) }
-            "save" -> _state.update { it.copy(notice = "Saved “${e.value}” to your flashcards.") }
+            "save" -> {
+                val notice = context.getString(com.talegloss.app.R.string.learn_talk_notice_saved, e.value)
+                savedNotice = notice
+                _state.update { it.copy(notice = notice) }
+            }
             "wait" -> _state.update { s ->
                 // "Hold on" isn't a turn: drop it and keep listening.
-                s.copy(turns = if (s.turns.lastOrNull()?.tutor.isNullOrEmpty()) s.turns.dropLast(1) else s.turns, notice = "Take your time. I'm listening.")
+                s.copy(turns = if (s.turns.lastOrNull()?.tutor.isNullOrEmpty()) s.turns.dropLast(1) else s.turns, notice = holdOnNotice)
             }
         }
     }
@@ -356,7 +364,10 @@ class LiveTalkViewModel @Inject constructor(
         if (on) {
             voice?.cancelListening()
             val p = _state.value.phase
-            if (p == TalkPhase.Listening || p == TalkPhase.Hearing) _state.update { it.copy(phase = TalkPhase.Ready, notice = "Mic off. Tap the button to talk.") }
+            if (p == TalkPhase.Listening || p == TalkPhase.Hearing) _state.update { it.copy(phase = TalkPhase.Ready, notice = micOffNotice) }
+        } else {
+            // The "Mic off" hint no longer applies once the mic is back on.
+            _state.update { if (it.notice == micOffNotice) it.copy(notice = null) else it }
         }
     }
 

@@ -6,7 +6,7 @@ import java.text.Normalizer
 enum class Match { Exact, AccentsOnly, Wrong }
 
 object Answers {
-    private val punctuation = Regex("[¿¡?!.,;:\"“”«»„‚‘’()\\[\\]…—–-]")
+    private val punctuation = Regex("[¿¡?!.,;:\"“”«»„‚‘’()\\[\\]…\u2014\u2013-]")
 
     fun normalize(text: String): String =
         punctuation.replace(text.lowercase().replace('’', '\''), " ").split(Regex("\\s+")).filter { it.isNotBlank() }.joinToString(" ")
