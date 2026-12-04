@@ -17,14 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import com.talegloss.app.ui.components.OutlinedButton
 import androidx.compose.material3.Text
@@ -32,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -42,6 +36,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import androidx.compose.ui.res.stringResource
+import com.talegloss.app.R
 import com.talegloss.app.audio.Recorder
 import com.talegloss.app.audio.Speaker
 import com.talegloss.app.data.LearningRepository
@@ -138,13 +134,14 @@ fun PracticeScreen(onBack: () -> Unit, vm: PracticeViewModel = hiltViewModel()) 
         val look = com.talegloss.app.ui.theme.LocalLanguage.current
         val dark = com.talegloss.app.ui.theme.LocalDark.current
         val sayStyle = com.talegloss.app.ui.theme.TaleType.studyLarge.copy(localeList = look.locale)
-        com.talegloss.app.ui.components.BackHeader("Say it aloud", onBack)
+        val candy = com.talegloss.app.ui.theme.LocalCandy.current
+        com.talegloss.app.ui.components.BackHeader(stringResource(R.string.learn_practice_title), onBack)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                "Listen first, then record yourself reading it. Your PC compares the sounds you make with the expected ones.",
+                stringResource(R.string.learn_practice_intro),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -169,32 +166,35 @@ fun PracticeScreen(onBack: () -> Unit, vm: PracticeViewModel = hiltViewModel()) 
                 val close = result.words.filter { (it.score ?: 1.0) in 0.6..0.849 }.map { it.word }
                 Text(
                     when {
-                        weak.isEmpty() && close.isEmpty() -> "Every word sounded right."
-                        weak.isEmpty() -> "Close on: ${close.joinToString(", ")}. Everything else sounded right."
-                        else -> "Needs work: ${weak.joinToString(", ")}." + if (close.isNotEmpty()) " Close on: ${close.joinToString(", ")}." else ""
+                        weak.isEmpty() && close.isEmpty() -> stringResource(R.string.learn_practice_all_right)
+                        weak.isEmpty() -> stringResource(R.string.learn_practice_close_only, close.joinToString(", "))
+                        close.isEmpty() -> stringResource(R.string.learn_practice_needs_work, weak.joinToString(", "))
+                        else -> stringResource(R.string.learn_practice_needs_work_and_close, weak.joinToString(", "), close.joinToString(", "))
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
-                    "Green sounded right, amber was close, red needs work.",
+                    stringResource(R.string.learn_practice_legend),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                com.talegloss.app.ui.components.FilledTonalButton(onClick = { vm.listen() }) { Text("Listen") }
-                OutlinedButton(onClick = { vm.listen(slow = true) }) { Text("Listen slowly") }
-                if (s.stage == PracticeStage.Done) OutlinedButton(onClick = vm::playMine) { Text("Play my recording") }
+                com.talegloss.app.ui.components.FilledTonalButton(onClick = { vm.listen() }) { Text(stringResource(R.string.learn_practice_listen)) }
+                OutlinedButton(onClick = { vm.listen(slow = true) }) { Text(stringResource(R.string.learn_practice_listen_slowly)) }
             }
-            s.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            if (s.stage == PracticeStage.Done) {
+                OutlinedButton(onClick = vm::playMine) { Text(stringResource(R.string.learn_practice_play_mine)) }
+            }
+            com.talegloss.app.ui.components.ErrorNote(s.error)
             if (s.stage == PracticeStage.Assessing) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                    Text(s.status.ifBlank { "Listening…" }, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(s.status.ifBlank { stringResource(R.string.learn_practice_listening) }, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             result?.let { r ->
-                Text("${(r.score * 100).toInt()}% of sounds matched", style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.learn_practice_score, (r.score * 100).toInt()), style = MaterialTheme.typography.headlineSmall)
                 r.coaching?.let { c ->
                     Text(c.summary, style = MaterialTheme.typography.bodyLarge)
                     c.tips.forEach { tip ->
@@ -202,38 +202,35 @@ fun PracticeScreen(onBack: () -> Unit, vm: PracticeViewModel = hiltViewModel()) 
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(tip.word, style = com.talegloss.app.ui.theme.TaleType.study.copy(localeList = look.locale))
                                 Text(tip.issue, style = MaterialTheme.typography.bodyMedium)
-                                Text("Try this: ${tip.howToFix}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.learn_practice_try_this, tip.howToFix), style = MaterialTheme.typography.bodyMedium, color = candy.accentText)
                             }
                         }
                     }
                     if (c.uncertainNote.isNotBlank()) Text(c.uncertainNote, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (r.transcript.isNotBlank()) {
-                    Text("Heard: “${r.transcript}”", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.learn_practice_heard, r.transcript), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             when (s.stage) {
                 PracticeStage.Recording -> {
-                    LargeFloatingActionButton(
+                    RoundKey(
+                        Icons.Filled.Stop,
+                        stringResource(R.string.learn_practice_stop),
                         onClick = vm::stopAndAssess,
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                        shape = androidx.compose.foundation.shape.CircleShape,
-                    ) { Icon(Icons.Filled.Stop, "Stop recording") }
-                    Text("Recording. Tap to stop.", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
+                        face = candy.wrong,
+                        edge = candy.wrongEdge,
+                        tint = onCandy(),
+                    )
+                    Text(stringResource(R.string.learn_practice_recording), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
                 }
                 PracticeStage.Assessing -> Unit
                 else -> {
-                    LargeFloatingActionButton(
-                        onClick = ::record,
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        shape = androidx.compose.foundation.shape.CircleShape,
-                    ) { Icon(Icons.Filled.Mic, "Record yourself") }
+                    RoundKey(Icons.Filled.Mic, stringResource(R.string.learn_practice_record), onClick = ::record)
                     Text(
-                        if (s.stage == PracticeStage.Done) "Record again" else "Tap, then read it aloud",
+                        stringResource(if (s.stage == PracticeStage.Done) R.string.learn_practice_record_again else R.string.learn_practice_tap_to_record),
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(top = 10.dp),
                     )

@@ -35,7 +35,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material3.CircularProgressIndicator
@@ -55,9 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -72,7 +69,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.talegloss.app.R
 import com.talegloss.app.audio.LiveVoice
+import com.talegloss.app.audio.Speed
+import com.talegloss.app.ui.theme.LocalCandy
+import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.imePadding
 import com.talegloss.app.ui.components.ChoiceChip
 import com.talegloss.app.ui.components.ErrorNote
 import com.talegloss.app.ui.theme.Languages
@@ -88,19 +90,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     val look = Languages.look(s.language)
+    val candy = LocalCandy.current
     val voice: LiveVoice? = vm.voice
     val empty = remember { MutableStateFlow(0f) }
     val emptyText = remember { MutableStateFlow("") }
     val level by (voice?.level ?: empty).collectAsStateWithLifecycle()
     val partial by (voice?.partial ?: emptyText).collectAsStateWithLifecycle()
-    val haptics = LocalHapticFeedback.current
     val context = LocalContext.current
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) vm.tap()
     }
+    // The orb is a chunky key and gives its own tap haptic.
     fun tap() {
-        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) vm.tap()
         else permission.launch(Manifest.permission.RECORD_AUDIO)
     }
@@ -130,13 +132,15 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
+            // Typing a line: keep the field and the chips above the keyboard.
+            .imePadding(),
     ) {
         // Header: who you're talking with, and how to leave.
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    SCENARIOS.firstOrNull { it.key == s.scenario }?.label ?: "Free chat",
+                    stringResource(SCENARIOS.firstOrNull { it.key == s.scenario }?.label ?: R.string.learn_scenario_free),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -149,8 +153,10 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
-            s.conversationId?.let { id -> TextButton(onClick = { vm.pause(); onType(id) }) { Text("Type instead") } }
-            TextButton(onClick = { vm.pause(); onEnd() }) { Text("End", color = MaterialTheme.colorScheme.error) }
+            s.conversationId?.let { id ->
+                TextButton(onClick = { vm.pause(); onType(id) }) { Text(stringResource(R.string.learn_talk_type_instead), color = candy.accentText) }
+            }
+            TextButton(onClick = { vm.pause(); onEnd() }) { Text(stringResource(R.string.learn_talk_end), color = MaterialTheme.colorScheme.error) }
         }
         ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), onRetry = { vm.dismissError(); tap() })
 
@@ -163,13 +169,13 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
             if (s.captions) {
                 if (last == null) {
                     Text(
-                        look.hello.ifBlank { "Say hello to begin." },
+                        look.hello.ifBlank { stringResource(R.string.learn_say_hello) },
                         style = TaleType.studyLarge.copy(localeList = look.locale),
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        "Say hello to begin. Speak ${look.englishName}, or ask in English if you get stuck.",
+                        stringResource(R.string.learn_talk_empty, look.englishName),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -177,7 +183,7 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
                     )
                 }
                 if (last != null) {
-                    Text("You", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.learn_talk_you), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(last.you, style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale), modifier = Modifier.padding(top = 2.dp))
                     last.corrections.forEach { c ->
                         Column(
@@ -197,7 +203,7 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
                     }
                     if (last.cardsAdded.isNotEmpty()) {
                         Text(
-                            "Added to your flashcards: ${last.cardsAdded.joinToString(", ")}",
+                            stringResource(R.string.learn_added_to_flashcards, last.cardsAdded.joinToString(", ")),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 6.dp),
@@ -205,12 +211,12 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
                     }
                     if (last.tutor.isNotBlank() || last.parts.isNotEmpty()) {
                         Text(
-                            if (last.interrupted) "Tutor (interrupted)" else "Tutor",
+                            stringResource(if (last.interrupted) R.string.learn_talk_tutor_interrupted else R.string.learn_talk_tutor),
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = candy.accentText,
                             modifier = Modifier.padding(top = 20.dp),
                         )
-                        val accent = MaterialTheme.colorScheme.primary
+                        val accent = candy.accentText
                         Text(
                             if (last.parts.isEmpty()) androidx.compose.ui.text.AnnotatedString(last.tutor) else buildAnnotatedString {
                                 last.parts.forEachIndexed { i, part ->
@@ -240,7 +246,7 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
                 }
             } else {
                 Text(
-                    "Captions are off. Listen and answer.",
+                    stringResource(R.string.learn_talk_captions_off),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -248,7 +254,7 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
                 )
             }
             if ((s.phase == TalkPhase.Listening || s.phase == TalkPhase.Hearing) && partial.isNotBlank()) {
-                Text("You", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 20.dp))
+                Text(stringResource(R.string.learn_talk_you), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 20.dp))
                 Text(partial, style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(16.dp))
@@ -269,7 +275,7 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
             // With the mascot on screen, the button can be smaller and leave room for captions.
             Orb(s.phase, level, onTap = ::tap, compact = com.talegloss.app.ui.components.rememberArt("mascot_wave") != null)
             AnimatedContent(
-                targetState = s.notice ?: phaseText(s.phase, s.handsFree, s.interruptByTalking, s.askInEnglish),
+                targetState = s.notice ?: stringResource(phaseText(s.phase, s.handsFree, s.interruptByTalking, s.askInEnglish)),
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
                 label = "status",
             ) { text ->
@@ -289,17 +295,17 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
                 androidx.compose.material3.OutlinedTextField(
                     value = line,
                     onValueChange = { line = it },
-                    placeholder = { Text("Type what you'd say") },
+                    placeholder = { Text(stringResource(R.string.learn_talk_type_hint)) },
                     textStyle = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale),
                     singleLine = true,
                     shape = RoundedCornerShape(26.dp),
                     modifier = Modifier.weight(1f),
                 )
-                androidx.compose.material3.FilledIconButton(
+                SendKey(
                     onClick = { vm.sendTyped(line); line = "" },
                     enabled = line.isNotBlank() && s.phase != TalkPhase.Thinking,
-                    modifier = Modifier.padding(start = 8.dp).size(52.dp),
-                ) { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send") }
+                    modifier = Modifier.padding(start = 8.dp),
+                )
             }
         }
 
@@ -309,8 +315,8 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            com.talegloss.app.audio.Speed.entries.forEach { sp ->
-                ChoiceChip(selected = s.speed == sp, onClick = { vm.setSpeed(sp) }, label = { Text(sp.label) })
+            Speed.entries.forEach { sp ->
+                ChoiceChip(selected = s.speed == sp, onClick = { vm.setSpeed(sp) }, label = { Text(stringResource(speedLabel(sp))) })
             }
         }
         // The two things you reach for mid-conversation; the rest live in Options.
@@ -320,10 +326,10 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ChoiceChip(selected = s.askInEnglish, onClick = { vm.setAskInEnglish(!s.askInEnglish) }, label = { Text("Ask in English") })
-            ChoiceChip(selected = s.muted, onClick = { vm.setMuted(!s.muted) }, label = { Text("Mic off") })
-            ChoiceChip(selected = s.typing, onClick = { vm.setTyping(!s.typing) }, label = { Text("Type a line") })
-            ChoiceChip(selected = false, onClick = { options = true }, label = { Text("Options") })
+            ChoiceChip(selected = s.askInEnglish, onClick = { vm.setAskInEnglish(!s.askInEnglish) }, label = { Text(stringResource(R.string.learn_talk_ask_english)) })
+            ChoiceChip(selected = s.muted, onClick = { vm.setMuted(!s.muted) }, label = { Text(stringResource(R.string.learn_talk_mic_off)) })
+            ChoiceChip(selected = s.typing, onClick = { vm.setTyping(!s.typing) }, label = { Text(stringResource(R.string.learn_talk_type_line)) })
+            ChoiceChip(selected = false, onClick = { options = true }, label = { Text(stringResource(R.string.learn_talk_options)) })
         }
         if (options) {
             androidx.compose.material3.ModalBottomSheet(
@@ -331,11 +337,11 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
                 sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
             ) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 28.dp)) {
-                    Text("Conversation options", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 8.dp))
-                    OptionRow("Talk over the tutor", "Start talking while it speaks and it stops to listen. Turn off if it stops by itself in a noisy room.", s.interruptByTalking, vm::setInterruptByTalking)
-                    OptionRow("More time to think", "Waits longer after you pause before answering.", s.extraTime, vm::setExtraTime)
-                    OptionRow("Hands-free", "The mic opens again by itself after each reply.", s.handsFree, vm::setHandsFree)
-                    OptionRow("Captions", "Shows what the tutor says, with the ${look.englishName} parts highlighted.", s.captions, vm::setCaptions)
+                    Text(stringResource(R.string.learn_talk_options_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 8.dp))
+                    OptionRow(stringResource(R.string.learn_talk_opt_talk_over), stringResource(R.string.learn_talk_opt_talk_over_detail), s.interruptByTalking, vm::setInterruptByTalking)
+                    OptionRow(stringResource(R.string.learn_talk_opt_more_time), stringResource(R.string.learn_talk_opt_more_time_detail), s.extraTime, vm::setExtraTime)
+                    OptionRow(stringResource(R.string.learn_talk_opt_hands_free), stringResource(R.string.learn_talk_opt_hands_free_detail), s.handsFree, vm::setHandsFree)
+                    OptionRow(stringResource(R.string.learn_talk_opt_captions), stringResource(R.string.learn_talk_opt_captions_detail, look.englishName), s.captions, vm::setCaptions)
                 }
             }
         }
@@ -353,17 +359,23 @@ private fun OptionRow(title: String, detail: String, checked: Boolean, onChange:
     }
 }
 
-private fun phaseText(phase: TalkPhase, handsFree: Boolean, talkOver: Boolean, askInEnglish: Boolean): String = when (phase) {
-    TalkPhase.Starting -> "Connecting to your tutor…"
-    TalkPhase.Ready -> "Tap to talk"
-    TalkPhase.Listening -> if (askInEnglish) "Listening in English. Ask your question." else "Listening. Take your time; pauses are fine."
-    TalkPhase.Hearing -> "Hearing you…"
-    TalkPhase.Thinking -> "Thinking…"
+private fun phaseText(phase: TalkPhase, handsFree: Boolean, talkOver: Boolean, askInEnglish: Boolean): Int = when (phase) {
+    TalkPhase.Starting -> R.string.learn_talk_phase_starting
+    TalkPhase.Ready -> R.string.learn_talk_phase_ready
+    TalkPhase.Listening -> if (askInEnglish) R.string.learn_talk_phase_listening_english else R.string.learn_talk_phase_listening
+    TalkPhase.Hearing -> R.string.learn_talk_phase_hearing
+    TalkPhase.Thinking -> R.string.learn_talk_phase_thinking
     TalkPhase.Speaking -> when {
-        talkOver -> "Just start talking to interrupt."
-        handsFree -> "Tap to interrupt. The mic opens when it finishes."
-        else -> "Tap to interrupt"
+        talkOver -> R.string.learn_talk_phase_speaking_talk_over
+        handsFree -> R.string.learn_talk_phase_speaking_hands_free
+        else -> R.string.learn_talk_phase_speaking
     }
+}
+
+private fun speedLabel(speed: Speed): Int = when (speed) {
+    Speed.Normal -> R.string.learn_speed_normal
+    Speed.Slow -> R.string.learn_speed_slow
+    Speed.Slower -> R.string.learn_speed_slower
 }
 
 /** A circle in the language's colour that breathes with the voice: your volume while listening, a pulse while the tutor speaks. */
@@ -371,7 +383,7 @@ private fun phaseText(phase: TalkPhase, handsFree: Boolean, talkOver: Boolean, a
 private fun Orb(phase: TalkPhase, level: Float, onTap: () -> Unit, compact: Boolean = false) {
     val box = if (compact) 150.dp else 220.dp
     val button = if (compact) 96.dp else 136.dp
-    val colors = MaterialTheme.colorScheme
+    val candy = LocalCandy.current
     val pulse = rememberInfiniteTransition(label = "pulse")
     val breath by pulse.animateFloat(1f, 1.08f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "breath")
     val ring by pulse.animateFloat(0f, 1f, infiniteRepeatable(tween(1600)), label = "ring")
@@ -381,36 +393,39 @@ private fun Orb(phase: TalkPhase, level: Float, onTap: () -> Unit, compact: Bool
         TalkPhase.Speaking -> breath
         else -> 1f
     }
-    val label = when (phase) {
-        TalkPhase.Ready -> "Start talking"
-        TalkPhase.Listening, TalkPhase.Hearing -> "Send what I said"
-        TalkPhase.Speaking, TalkPhase.Thinking -> "Interrupt the tutor"
-        else -> "Please wait"
-    }
+    val label = stringResource(
+        when (phase) {
+            TalkPhase.Ready -> R.string.learn_orb_start
+            TalkPhase.Listening, TalkPhase.Hearing -> R.string.learn_orb_send
+            TalkPhase.Speaking, TalkPhase.Thinking -> R.string.learn_orb_interrupt
+            else -> R.string.learn_orb_wait
+        },
+    )
+    val live = phase == TalkPhase.Listening || phase == TalkPhase.Hearing
     Box(Modifier.size(box), contentAlignment = Alignment.Center) {
         if (phase == TalkPhase.Listening || phase == TalkPhase.Hearing || phase == TalkPhase.Speaking) {
             // An expanding ring that fades, so the circle feels alive even in silence.
             Canvas(Modifier.size(box)) {
                 val r = size.minDimension / 2 * (0.62f + 0.38f * ring)
-                drawCircle(colors.primary.copy(alpha = 0.22f * (1f - ring)), radius = r)
+                drawCircle(candy.accent.copy(alpha = 0.22f * (1f - ring)), radius = r)
             }
         }
-        Surface(
+        // A big round chunky key: solid while the mic is open, the pale tint otherwise.
+        val ink = if (live) candy.onAccent else MaterialTheme.colorScheme.onPrimaryContainer
+        com.talegloss.app.ui.components.Chunky(
+            face = if (live) candy.accent else candy.accentTint,
+            edge = if (live) candy.accentEdge else com.talegloss.app.ui.theme.mix(candy.accentTint, candy.accentEdge, 0.35f),
             onClick = onTap,
             enabled = phase != TalkPhase.Starting,
-            shape = CircleShape,
-            color = if (phase == TalkPhase.Listening || phase == TalkPhase.Hearing) colors.primary else colors.primaryContainer,
-            contentColor = if (phase == TalkPhase.Listening || phase == TalkPhase.Hearing) colors.onPrimary else colors.onPrimaryContainer,
-            shadowElevation = 6.dp,
-            modifier = Modifier.size(button).scale(scale).semantics { contentDescription = label },
+            radius = button / 2,
+            lip = 7.dp,
+            modifier = Modifier.size(width = button, height = button + 7.dp).scale(scale).semantics { contentDescription = label },
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                when (phase) {
-                    TalkPhase.Starting, TalkPhase.Thinking ->
-                        CircularProgressIndicator(Modifier.size(40.dp), strokeWidth = 3.dp, color = colors.primary)
-                    TalkPhase.Speaking -> Icon(Icons.Filled.PanTool, contentDescription = null, modifier = Modifier.size(40.dp))
-                    else -> Icon(Icons.Filled.Mic, contentDescription = null, modifier = Modifier.size(48.dp))
-                }
+            when (phase) {
+                TalkPhase.Starting, TalkPhase.Thinking ->
+                    CircularProgressIndicator(Modifier.size(40.dp), strokeWidth = 3.dp, color = candy.accentText)
+                TalkPhase.Speaking -> Icon(Icons.Filled.PanTool, contentDescription = null, tint = ink, modifier = Modifier.size(40.dp))
+                else -> Icon(Icons.Filled.Mic, contentDescription = null, tint = ink, modifier = Modifier.size(48.dp))
             }
         }
     }

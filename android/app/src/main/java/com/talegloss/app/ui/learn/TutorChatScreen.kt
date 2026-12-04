@@ -20,14 +20,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +47,9 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.res.stringResource
+import com.talegloss.app.R
+import com.talegloss.app.ui.theme.LocalCandy
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -80,16 +80,17 @@ fun TutorChatScreen(onBack: () -> Unit, onTalk: (String) -> Unit = {}, vm: Tutor
     }
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        BackHeader(s.title.ifBlank { "Conversation" }, onBack) {
+        BackHeader(s.title.ifBlank { stringResource(R.string.learn_chat_title) }, onBack) {
             vm.conversationId?.let { id ->
                 TextButton(onClick = { onTalk(id) }) {
-                    Icon(Icons.Outlined.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("Talk out loud", modifier = Modifier.padding(start = 6.dp))
+                    Icon(Icons.Outlined.Mic, contentDescription = null, modifier = Modifier.size(18.dp), tint = LocalCandy.current.accentText)
+                    Text(stringResource(R.string.learn_talk_out_loud), color = LocalCandy.current.accentText, modifier = Modifier.padding(start = 6.dp))
                 }
             }
         }
+        val mode = CORRECTION_MODES.toMap()[s.correctionMode]?.let { stringResource(it).lowercase() } ?: s.correctionMode
         Text(
-            "${look.englishName} · corrections: ${CORRECTION_MODES.toMap()[s.correctionMode]?.lowercase() ?: s.correctionMode}",
+            stringResource(R.string.learn_chat_subtitle, look.englishName, mode),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 60.dp, bottom = 8.dp),
@@ -100,16 +101,24 @@ fun TutorChatScreen(onBack: () -> Unit, onTalk: (String) -> Unit = {}, vm: Tutor
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (s.messages.isEmpty()) item(key = "greeting") {
+            if (s.messages.isEmpty()) {
+                item(key = "greeting") {
                     Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         com.talegloss.app.ui.components.Art("mascot_wave", Modifier.size(132.dp).padding(bottom = 12.dp))
-                        Text(look.hello.ifBlank { "Say hello to begin." }, style = MaterialTheme.typography.headlineSmall.copy(localeList = look.locale))
-                        Text("Say hello to begin. Write or speak in ${look.englishName}, or ask in English.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 4.dp, start = 12.dp, end = 12.dp))
+                        Text(look.hello.ifBlank { stringResource(R.string.learn_say_hello) }, style = MaterialTheme.typography.headlineSmall.copy(localeList = look.locale))
+                        Text(
+                            stringResource(R.string.learn_chat_empty, look.englishName),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.padding(top = 4.dp, start = 12.dp, end = 12.dp),
+                        )
                     }
+                }
             }
             items(s.messages, key = { it.id }) { m -> Bubble(m, look.locale, onSpeak = { vm.speak(it) }, onWord = { w -> openWord = w to m.content }) }
             if (s.sending) {
-                item {
+                item(key = "typing") {
                     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                         CircularProgressIndicator(Modifier.padding(14.dp).size(18.dp), strokeWidth = 2.dp)
                     }
@@ -124,7 +133,7 @@ fun TutorChatScreen(onBack: () -> Unit, onTalk: (String) -> Unit = {}, vm: Tutor
             TextField(
                 value = s.draft,
                 onValueChange = vm::setDraft,
-                placeholder = { Text("Message", maxLines = 1) },
+                placeholder = { Text(stringResource(R.string.learn_chat_message), maxLines = 1) },
                 shape = RoundedCornerShape(26.dp),
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color.Transparent,
@@ -134,22 +143,19 @@ fun TutorChatScreen(onBack: () -> Unit, onTalk: (String) -> Unit = {}, vm: Tutor
                 ),
                 textStyle = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale),
                 trailingIcon = {
+                    val prompt = stringResource(R.string.learn_chat_dictation_prompt, look.englishName)
                     IconButton(onClick = {
                         val intent = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, s.language)
-                            .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Speak ${look.englishName}")
+                            .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, prompt)
                         runCatching { dictation.launch(intent) }
-                    }) { Icon(Icons.Outlined.Mic, "Speak instead of typing") }
+                    }) { Icon(Icons.Outlined.Mic, stringResource(R.string.learn_chat_dictate)) }
                 },
                 modifier = Modifier.weight(1f),
                 maxLines = 5,
             )
-            FilledIconButton(
-                onClick = vm::send,
-                enabled = s.draft.isNotBlank() && !s.sending,
-                modifier = Modifier.padding(start = 8.dp).size(52.dp),
-            ) { Icon(Icons.AutoMirrored.Filled.Send, "Send") }
+            SendKey(onClick = vm::send, enabled = s.draft.isNotBlank() && !s.sending, modifier = Modifier.padding(start = 8.dp))
         }
     }
 
@@ -184,7 +190,7 @@ private fun Bubble(m: MessageDto, locale: androidx.compose.ui.text.intl.LocaleLi
                     Text(m.content, style = MaterialTheme.typography.bodyLarge.copy(localeList = locale), modifier = Modifier.weight(1f, fill = false))
                     if (!mine) {
                         IconButton(onClick = { onSpeak(m.content) }, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.AutoMirrored.Filled.VolumeUp, "Say it", modifier = Modifier.size(18.dp), tint = colors.onSurfaceVariant)
+                            Icon(Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.learn_chat_say_it), modifier = Modifier.size(18.dp), tint = colors.onSurfaceVariant)
                         }
                     }
                 }
@@ -194,7 +200,7 @@ private fun Bubble(m: MessageDto, locale: androidx.compose.ui.text.intl.LocaleLi
                     Modifier.padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(colors.tertiaryContainer).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text("Correction", style = MaterialTheme.typography.labelMedium, color = colors.onTertiaryContainer)
+                    Text(stringResource(R.string.learn_correction), style = MaterialTheme.typography.labelMedium, color = colors.onTertiaryContainer)
                     Text(
                         buildAnnotatedString {
                             withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough, color = colors.onSurfaceVariant)) { append(c.original) }
@@ -208,7 +214,7 @@ private fun Bubble(m: MessageDto, locale: androidx.compose.ui.text.intl.LocaleLi
             }
             if (m.cardsAdded.isNotEmpty()) {
                 Text(
-                    "Added to your flashcards: ${m.cardsAdded.joinToString(", ")}",
+                    stringResource(R.string.learn_added_to_flashcards, m.cardsAdded.joinToString(", ")),
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp),
@@ -217,9 +223,7 @@ private fun Bubble(m: MessageDto, locale: androidx.compose.ui.text.intl.LocaleLi
             if (m.newVocabulary.isNotEmpty()) {
                 FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     m.newVocabulary.forEach { w ->
-                        Surface(onClick = { onWord(w) }, shape = CircleShape, color = colors.surfaceContainerLow, border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant)) {
-                            Text(w.text, style = MaterialTheme.typography.labelLarge.copy(localeList = locale), modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
-                        }
+                        WordTile(w.text, onClick = { onWord(w) }, style = MaterialTheme.typography.labelLarge.copy(localeList = locale))
                     }
                 }
             }

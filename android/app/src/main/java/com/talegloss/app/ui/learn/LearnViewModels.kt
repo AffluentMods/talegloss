@@ -31,9 +31,14 @@ data class LearnState(
     /** A pull to refresh is running. */
     val refreshing: Boolean = false,
     val error: String? = null,
-    /** A removal that can still be undone: what to say, and the key to undo it. */
-    val undo: Pair<String, String>? = null,
+    /** A removal that can still be undone. */
+    val undo: Undo? = null,
 )
+
+enum class UndoKind { Conversation, Word }
+
+/** A removal waiting out its Undo: [name] is the word or the conversation's title (may be blank). */
+data class Undo(val key: String, val kind: UndoKind, val name: String)
 
 @HiltViewModel
 class LearnViewModel @Inject constructor(
@@ -135,16 +140,17 @@ class LearnViewModel @Inject constructor(
         null
     }
 
-    private fun removeLater(key: String, label: String, restore: () -> Unit, commit: suspend () -> Unit) {
+    private fun removeLater(undo: Undo, restore: () -> Unit, commit: suspend () -> Unit) {
+        val key = undo.key
         pending.remove(key)?.first?.cancel()
         val job = viewModelScope.launch {
             kotlinx.coroutines.delay(6000)
             pending.remove(key)
             runCatching { commit() }
-            _state.update { if (it.undo?.second == key) it.copy(undo = null) else it }
+            _state.update { if (it.undo?.key == key) it.copy(undo = null) else it }
         }
         pending[key] = job to restore
-        _state.update { it.copy(undo = label to key) }
+        _state.update { it.copy(undo = undo) }
     }
 
     fun undo(key: String) {
@@ -158,8 +164,7 @@ class LearnViewModel @Inject constructor(
         val c = before.getOrNull(index) ?: return
         _state.update { s -> s.copy(conversations = s.conversations.filterNot { it.id == id }) }
         removeLater(
-            "c:$id",
-            "Deleted “${c.title.ifBlank { "New conversation" }}”",
+            Undo("c:$id", UndoKind.Conversation, c.title),
             // Put it back where it was, keeping anything that was reloaded meanwhile.
             restore = {
                 _state.update { s ->
@@ -177,8 +182,7 @@ class LearnViewModel @Inject constructor(
         val w = before.getOrNull(index) ?: return
         _state.update { s -> s.copy(words = s.words.filterNot { it.id == id }) }
         removeLater(
-            "w:$id",
-            "Removed “${w.term}” from your words",
+            Undo("w:$id", UndoKind.Word, w.term),
             restore = {
                 _state.update { s ->
                     if (s.words.any { it.id == id }) s

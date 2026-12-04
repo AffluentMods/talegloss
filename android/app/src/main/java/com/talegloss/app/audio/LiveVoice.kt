@@ -26,10 +26,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** How fast the tutor's target-language words are spoken. English explanations stay natural. */
-enum class Speed(val rate: Float, val label: String) {
-    Normal(1.0f, "Normal"),
-    Slow(0.85f, "Slow"),
-    Slower(0.7f, "Slower");
+enum class Speed(val rate: Float) {
+    Normal(1.0f),
+    Slow(0.85f),
+    Slower(0.7f);
 
     val wire: String get() = name.lowercase()
 
