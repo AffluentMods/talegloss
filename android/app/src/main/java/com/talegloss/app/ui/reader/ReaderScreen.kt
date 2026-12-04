@@ -54,6 +54,7 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.ui.graphics.compositeOver
+import com.talegloss.app.audio.PlayerState
 import com.talegloss.app.ui.components.Chunky
 import com.talegloss.app.ui.components.Lip
 import androidx.compose.material3.CircularProgressIndicator
@@ -161,6 +162,20 @@ fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _,
     val s by vm.state.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val ps by vm.playerState.collectAsStateWithLifecycle()
+    ReaderContent(s, prefs, ps, vm, onBack, onPractice)
+}
+
+/** The reader for a given state, without a view model or player (also used by the screenshot tests). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ReaderContent(
+    s: ReaderState,
+    prefs: ReaderPrefs,
+    ps: PlayerState,
+    vm: ReaderActions,
+    onBack: () -> Unit,
+    onPractice: (String, String) -> Unit = { _, _ -> },
+) {
     val language = s.book?.language
     val look = Languages.look(language)
     val narrating: String? = s.chapter?.let { c ->
@@ -180,7 +195,8 @@ fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _,
     val bodyStyle = TaleType.reading(19 * prefs.fontScale, prefs.lineSpacing, prefs.serif).copy(color = colors.ink, localeList = look.locale)
 
     LaunchedEffect(s.chapter?.index) {
-        if (s.chapter != null) list.scrollToItem((s.initialParagraph + 1).coerceAtLeast(0))
+        // Item 0 is the chapter title: show it when starting at the first paragraph.
+        if (s.chapter != null) list.scrollToItem(if (s.initialParagraph <= 0) 0 else s.initialParagraph + 1)
         chrome = true
     }
     LaunchedEffect(list, s.chapter?.index) {
@@ -420,7 +436,7 @@ private fun LookupPanel(
     bookmarked: Boolean,
     language: String?,
     onPractice: () -> Unit,
-    vm: ReaderViewModel,
+    vm: ReaderActions,
 ) {
     val look = Languages.look(language)
     Surface(

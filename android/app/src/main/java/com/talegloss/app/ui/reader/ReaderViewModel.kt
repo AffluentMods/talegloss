@@ -71,6 +71,29 @@ data class ReaderState(
     val initialParagraph: Int = 0,
 )
 
+/** What the reader can ask for. The view model does it; tests can fake it. */
+interface ReaderActions {
+    fun onVisible(paragraphIndex: Int)
+    fun itemId(chapterIndex: Int): String
+    fun playFrom(sentenceId: String?)
+    fun togglePlay()
+    fun skipSentence(delta: Int)
+    fun setSpeed(speed: Float)
+    fun tapWord(paragraph: ParagraphDto, sentence: SentenceDto, word: String, range: IntRange)
+    fun translateSentence(paragraph: ParagraphDto, sentence: SentenceDto)
+    fun translateParagraph(paragraph: ParagraphDto, sentence: SentenceDto)
+    fun closePanel()
+    fun speak(text: String, slow: Boolean = false)
+    fun saveWord()
+    fun explainCurrent()
+    fun bookmark(sentence: SentenceDto)
+    fun dismissMessage()
+    fun updatePrefs(f: (ReaderPrefs) -> ReaderPrefs)
+    fun imageUrl(key: String): String?
+    fun next()
+    fun previous()
+}
+
 @HiltViewModel
 class ReaderViewModel @Inject constructor(
     savedState: SavedStateHandle,
@@ -79,7 +102,7 @@ class ReaderViewModel @Inject constructor(
     private val speaker: Speaker,
     private val settings: ReaderSettings,
     private val player: com.talegloss.app.audio.Player,
-) : ViewModel() {
+) : ViewModel(), ReaderActions {
     val playerState = player.state
     private var autoplayNext = false
     private val route = savedState.toRoute<ReaderRoute>()
@@ -134,11 +157,11 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    fun next() = _state.value.chapter?.let { if (it.hasNext) loadChapter(it.index + 1) }
-    fun previous() = _state.value.chapter?.let { if (it.index > 0) loadChapter(it.index - 1) }
+    override fun next() { _state.value.chapter?.let { if (it.hasNext) loadChapter(it.index + 1) } }
+    override fun previous() { _state.value.chapter?.let { if (it.index > 0) loadChapter(it.index - 1) } }
 
     /** Saves the reading position a moment after scrolling stops. */
-    fun onVisible(paragraphIndex: Int) {
+    override fun onVisible(paragraphIndex: Int) {
         val ch = _state.value.chapter ?: return
         val book = _state.value.book ?: return
         val para = ch.content.paragraphs.getOrNull(paragraphIndex) ?: return
@@ -155,10 +178,10 @@ class ReaderViewModel @Inject constructor(
 
     // ---------- narration ----------
 
-    fun itemId(chapterIndex: Int) = "${route.bookId}/$chapterIndex"
+    override fun itemId(chapterIndex: Int) = "${route.bookId}/$chapterIndex"
 
     /** Plays this chapter's narration from a sentence (or the start). */
-    fun playFrom(sentenceId: String?) {
+    override fun playFrom(sentenceId: String?) {
         val ch = _state.value.chapter ?: return
         val audio = ch.audio.takeIf { it.available } ?: return
         val url = books.absolute(audio.url) ?: return
@@ -166,7 +189,7 @@ class ReaderViewModel @Inject constructor(
         player.play(itemId(ch.index), url, _state.value.book?.title ?: "", ch.title, start)
     }
 
-    fun togglePlay() {
+    override fun togglePlay() {
         val ps = player.state.value
         val ch = _state.value.chapter ?: return
         when {
@@ -176,16 +199,16 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    fun skipSentence(delta: Int) {
+    override fun skipSentence(delta: Int) {
         val ch = _state.value.chapter ?: return
         com.talegloss.app.audio.Narration.neighbourMs(ch.audio.segments, player.state.value.positionMs, delta)?.let(player::seekTo)
     }
 
     fun replaySentence() = skipSentence(-1)
 
-    fun setSpeed(speed: Float) = player.setSpeed(speed)
+    override fun setSpeed(speed: Float) { player.setSpeed(speed) }
 
-    fun tapWord(paragraph: ParagraphDto, sentence: SentenceDto, word: String, range: IntRange) {
+    override fun tapWord(paragraph: ParagraphDto, sentence: SentenceDto, word: String, range: IntRange) {
         if (player.state.value.playing) player.pause() // look up words without losing the place
         // AI-written books carry a gloss for every word: show it instantly, offline, at no cost.
         val gloss = sentence.words.firstOrNull { it.text.equals(word, ignoreCase = true) }
@@ -202,7 +225,7 @@ class ReaderViewModel @Inject constructor(
     }
 
     /** Full contextual explanation from the tutor (used directly for imported books, on request for glossed ones). */
-    fun explainCurrent() {
+    override fun explainCurrent() {
         val p = _state.value.panel as? Panel.Word ?: return
         updateWordPanel { it.copy(loading = true) }
         explainWord(p.paragraph, p.sentence, p.word)
@@ -224,8 +247,8 @@ class ReaderViewModel @Inject constructor(
     private fun updateWordPanel(f: (Panel.Word) -> Panel.Word) =
         _state.update { s -> (s.panel as? Panel.Word)?.let { s.copy(panel = f(it)) } ?: s }
 
-    fun translateSentence(paragraph: ParagraphDto, sentence: SentenceDto) = translate(paragraph, sentence, whole = false)
-    fun translateParagraph(paragraph: ParagraphDto, sentence: SentenceDto) = translate(paragraph, sentence, whole = true)
+    override fun translateSentence(paragraph: ParagraphDto, sentence: SentenceDto) { translate(paragraph, sentence, whole = false) }
+    override fun translateParagraph(paragraph: ParagraphDto, sentence: SentenceDto) { translate(paragraph, sentence, whole = true) }
 
     private fun translate(paragraph: ParagraphDto, sentence: SentenceDto, whole: Boolean) {
         val precomputed = if (whole) paragraph.sentences.joinToString(" ") { it.translation }.trim() else sentence.translation
@@ -252,14 +275,14 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    fun closePanel() {
+    override fun closePanel() {
         panelJob?.cancel()
         _state.update { it.copy(panel = null, selectedSentence = null, selectedWord = null) }
     }
 
-    fun speak(text: String, slow: Boolean = false) = speaker.speak(text, language, slow)
+    override fun speak(text: String, slow: Boolean) { speaker.speak(text, language, slow) }
 
-    fun saveWord() {
+    override fun saveWord() {
         val p = _state.value.panel as? Panel.Word ?: return
         val e = p.explanation
         val key = p.word.lowercase()
@@ -287,7 +310,7 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    fun bookmark(sentence: SentenceDto) {
+    override fun bookmark(sentence: SentenceDto) {
         val ch = _state.value.chapter ?: return
         _state.update { it.copy(bookmarked = it.bookmarked + sentence.id) }
         viewModelScope.launch {
@@ -299,9 +322,9 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    fun dismissMessage() = _state.update { it.copy(message = null) }
+    override fun dismissMessage() { _state.update { it.copy(message = null) } }
 
-    fun updatePrefs(f: (ReaderPrefs) -> ReaderPrefs) = viewModelScope.launch { settings.update(f) }
+    override fun updatePrefs(f: (ReaderPrefs) -> ReaderPrefs) { viewModelScope.launch { settings.update(f) } }
 
-    fun imageUrl(key: String): String? = books.imageUrl(route.bookId, key)
+    override fun imageUrl(key: String): String? = books.imageUrl(route.bookId, key)
 }

@@ -96,7 +96,7 @@ class LiveTalkViewModel @Inject constructor(
     private val repo: LearningRepository,
     private val account: AccountRepository,
     private val voiceTurns: VoiceTurns,
-) : ViewModel(), LiveVoice.Listener {
+) : ViewModel(), LiveVoice.Listener, LiveTalkActions {
     private val route = savedState.toRoute<LiveTalkRoute>()
     private val _state = MutableStateFlow(TalkState(scenario = route.scenario))
     val state: StateFlow<TalkState> = _state.asStateFlow()
@@ -310,13 +310,13 @@ class LiveTalkViewModel @Inject constructor(
     private fun updateLast(f: (TalkTurn) -> TalkTurn) =
         _state.update { s -> if (s.turns.isEmpty()) s else s.copy(turns = s.turns.dropLast(1) + f(s.turns.last())) }
 
-    fun setTyping(on: Boolean) {
+    override fun setTyping(on: Boolean) {
         if (on) pause()
         _state.update { it.copy(typing = on) }
     }
 
     /** Sends a typed line as if it had been said. */
-    fun sendTyped(text: String) {
+    override fun sendTyped(text: String) {
         if (text.isBlank() || _state.value.phase == TalkPhase.Thinking) return
         voice?.cancelListening()
         voice?.stopSpeaking()
@@ -325,27 +325,27 @@ class LiveTalkViewModel @Inject constructor(
         send(text.trim())
     }
 
-    fun setHandsFree(on: Boolean) = _state.update { it.copy(handsFree = on) }
+    override fun setHandsFree(on: Boolean) = _state.update { it.copy(handsFree = on) }
 
-    fun setCaptions(on: Boolean) = _state.update { it.copy(captions = on) }
+    override fun setCaptions(on: Boolean) = _state.update { it.copy(captions = on) }
 
-    fun setSpeed(speed: Speed) {
+    override fun setSpeed(speed: Speed) {
         _state.update { it.copy(speed = speed) }
         voice?.let(::applySettings)
     }
 
-    fun setInterruptByTalking(on: Boolean) {
+    override fun setInterruptByTalking(on: Boolean) {
         _state.update { it.copy(interruptByTalking = on) }
         voice?.let(::applySettings)
     }
 
-    fun setExtraTime(on: Boolean) {
+    override fun setExtraTime(on: Boolean) {
         _state.update { it.copy(extraTime = on) }
         voice?.let(::applySettings)
     }
 
     /** Switches the microphone to English for the next turn, restarting listening if idle. */
-    fun setAskInEnglish(on: Boolean) {
+    override fun setAskInEnglish(on: Boolean) {
         _state.update { it.copy(askInEnglish = on, muted = if (on) false else it.muted) }
         voice?.let(::applySettings)
         val p = _state.value.phase
@@ -358,7 +358,7 @@ class LiveTalkViewModel @Inject constructor(
     }
 
     /** Mutes the mic: nothing is heard until it is unmuted (the tutor can still finish talking). */
-    fun setMuted(on: Boolean) {
+    override fun setMuted(on: Boolean) {
         _state.update { it.copy(muted = on) }
         voice?.let(::applySettings)
         if (on) {
@@ -372,14 +372,14 @@ class LiveTalkViewModel @Inject constructor(
     }
 
     /** Leaving the screen or the app: stop the mic and the voice, wait for a tap to carry on. */
-    fun pause() {
+    override fun pause() {
         voice?.cancelListening()
         voice?.stopSpeaking()
         val p = _state.value.phase
         if (p == TalkPhase.Listening || p == TalkPhase.Hearing || p == TalkPhase.Speaking) _state.update { it.copy(phase = TalkPhase.Ready) }
     }
 
-    fun dismissError() = _state.update { it.copy(error = null) }
+    override fun dismissError() = _state.update { it.copy(error = null) }
 
     override fun onCleared() {
         voice?.release()

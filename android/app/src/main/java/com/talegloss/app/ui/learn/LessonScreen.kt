@@ -126,12 +126,21 @@ data class LessonState(
     val inProgress: Boolean get() = started && !finished && (index > 0 || feedback != null)
 }
 
+/** What the lesson screen can ask for. The view model does it; previews and tests can fake it. */
+interface LessonActions {
+    fun start()
+    fun speak(text: String, slow: Boolean = false)
+    fun submit(answer: String)
+    fun gradeMatch(mistakes: Int)
+    fun next()
+}
+
 @HiltViewModel
 class LessonViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val repo: LearningRepository,
     private val speaker: Speaker,
-) : ViewModel() {
+) : ViewModel(), LessonActions {
     private val route = savedState.toRoute<LessonRoute>()
     private val _state = MutableStateFlow(LessonState())
     val state: StateFlow<LessonState> = _state
@@ -151,11 +160,11 @@ class LessonViewModel @Inject constructor(
 
     private val language get() = _state.value.lesson?.language ?: route.language
 
-    fun start() = _state.update { it.copy(started = true) }
-    fun speak(text: String, slow: Boolean = false) = speaker.speak(text, language, slow)
+    override fun start() = _state.update { it.copy(started = true) }
+    override fun speak(text: String, slow: Boolean) = speaker.speak(text, language, slow)
 
     /** Grades locally; typed answers that don't match are double-checked by the server. */
-    fun submit(answer: String) {
+    override fun submit(answer: String) {
         val ex = _state.value.exercise ?: return
         if (_state.value.feedback != null || _state.value.checking) return
         _state.update { it.copy(chosen = answer) }
@@ -178,7 +187,7 @@ class LessonViewModel @Inject constructor(
     }
 
     /** match_pairs reports its own result. */
-    fun gradeMatch(mistakes: Int) = grade(Feedback(mistakes == 0, mistakes = mistakes))
+    override fun gradeMatch(mistakes: Int) = grade(Feedback(mistakes == 0, mistakes = mistakes))
 
     private fun grade(f: Feedback) {
         val ex = _state.value.exercise ?: return
@@ -186,7 +195,7 @@ class LessonViewModel @Inject constructor(
         if (ex.type != "listen_type") speak(ex.target.replace("___", ex.answer))
     }
 
-    fun next() {
+    override fun next() {
         val s = _state.value
         if (s.index + 1 < s.total) {
             _state.update { it.copy(index = it.index + 1, feedback = null, chosen = null) }
@@ -203,6 +212,12 @@ class LessonViewModel @Inject constructor(
 @Composable
 fun LessonScreen(onClose: () -> Unit, vm: LessonViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
+    LessonContent(s, vm, onClose)
+}
+
+/** The lesson for a given state, without a view model (also used by the screenshot tests). */
+@Composable
+fun LessonContent(s: LessonState, vm: LessonActions, onClose: () -> Unit) {
     var confirmQuit by rememberSaveable { mutableStateOf(false) }
     fun close() {
         if (s.inProgress) confirmQuit = true else onClose()
@@ -255,7 +270,7 @@ fun LessonScreen(onClose: () -> Unit, vm: LessonViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun Intro(lesson: LessonDto, vm: LessonViewModel) {
+private fun Intro(lesson: LessonDto, vm: LessonActions) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val look = LocalLanguage.current
         // The title beside the reading mascot; without the art it is just the two lines.
@@ -355,7 +370,7 @@ private fun Finished(correct: Int, total: Int, xp: Int, onClose: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ExerciseView(ex: ExerciseDto, s: LessonState, vm: LessonViewModel) {
+private fun ExerciseView(ex: ExerciseDto, s: LessonState, vm: LessonActions) {
     val answered = s.feedback != null
     val expected = listOf(ex.answer) + ex.accepted
     fun choiceLook(o: String): ChoiceLook = when {
