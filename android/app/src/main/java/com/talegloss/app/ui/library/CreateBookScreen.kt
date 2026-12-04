@@ -45,7 +45,7 @@ import com.talegloss.app.ui.components.BackHeader
 import com.talegloss.app.ui.components.CEFR
 import com.talegloss.app.ui.components.ErrorNote
 import com.talegloss.app.ui.components.dismissKeyboardOnTap
-import com.talegloss.app.ui.components.LEVEL_HINTS
+import com.talegloss.app.ui.components.levelHint
 import com.talegloss.app.ui.components.OutlinedDot
 import com.talegloss.app.ui.components.SectionHeader
 import com.talegloss.app.ui.theme.Languages
@@ -200,7 +200,7 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
             SectionHeader(stringResource(R.string.library_create_level))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 CEFR.forEach { l ->
-                    ChoiceChip(selected = s.level == l, onClick = { vm.edit { copy(level = l) } }, label = { Text("$l · ${LEVEL_HINTS[l]}") })
+                    ChoiceChip(selected = s.level == l, onClick = { vm.edit { copy(level = l) } }, label = { Text(stringResource(R.string.lang_level_chip, l, levelHint(l))) })
                 }
             }
 
