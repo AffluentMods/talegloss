@@ -140,6 +140,8 @@ async def explain(
         output_model=WordExplanation,
         user_id=user.id,
         max_tokens=2500,
+        # Someone tapped a word and is waiting: thinking off took this from about 8s to 3s.
+        quick=True,
     )
     session.add(
         AiResult(

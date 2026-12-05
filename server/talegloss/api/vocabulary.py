@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,6 +27,13 @@ class VocabIn(BaseModel):
         "manual"
     )
     source_ref: str = Field(default="", max_length=64)
+
+    @field_validator("part_of_speech", mode="before")
+    @classmethod
+    def _short_part_of_speech(cls, v: object) -> object:
+        # Explanations describe it in a phrase ("noun (suru-verb noun when used with する)"); the
+        # word is worth saving anyway, so keep the start instead of refusing it.
+        return v.strip()[:32] if isinstance(v, str) else v
 
 
 class VocabOut(VocabIn):

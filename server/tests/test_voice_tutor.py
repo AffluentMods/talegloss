@@ -40,6 +40,26 @@ def test_markup_splits_english_and_target_speech():
     assert p.plain_text == "Todo means everything. ¿Con todo? Try saying it: con todo, por favor."
 
 
+def test_translations_are_shown_under_their_line_and_not_spoken():
+    p, out = _parse(
+        "<t>二人です。</t><en>It's two people.</en> Futari is the reading. "
+        "<t>いらっしゃいませ。</t><en>Welcome.</en>",
+        chunk=3,
+    )
+    says = [(e.lang, e.text) for e in out if isinstance(e, Say)]
+    assert says == [
+        ("target", "二人です。"),
+        ("translation", "It's two people."),
+        ("native", "Futari is the reading."),
+        ("target", "いらっしゃいませ。"),
+        ("translation", "Welcome."),
+    ]
+    # The plain reply is what was said and the notes; translations live with their lines.
+    assert p.plain_text == "二人です。 Futari is the reading. いらっしゃいませ。"
+    assert to_markup([s for s in p.says if s.lang != "native"]).count("<en>") == 2
+    assert strip_markup(p.marked_text) == "二人です。 Futari is the reading. いらっしゃいませ。"
+
+
 def test_markup_survives_any_chunking():
     text = (
         '<speed value="slow"/><exercise>Ordering tacos: vendor asked ¿con todo?</exercise>'
@@ -72,9 +92,18 @@ def test_markup_controls_and_paces():
 
 
 def test_untagged_non_latin_text_goes_to_the_target_voice():
-    _, out = _parse("It means thank you: ありがとう。")
+    _, out = _parse("It means thank you. ありがとう。")
     says = [e for e in out if isinstance(e, Say)]
-    assert says[-1].lang == "target"
+    assert [(s.lang, s.text) for s in says] == [
+        ("native", "It means thank you."),
+        ("target", "ありがとう。"),
+    ]
+
+
+def test_a_note_that_mentions_a_target_word_stays_a_note():
+    # From a real reply: spoken by the Japanese voice, this read English out in Japanese.
+    _, out = _parse("を marks the thing you want. You can also say just コーヒー、お願いします.")
+    assert [e.lang for e in out if isinstance(e, Say)] == ["native", "native"]
 
 
 def test_stray_angle_brackets_and_unknown_tags_are_not_spoken():
@@ -140,8 +169,8 @@ def test_speed_steps():
 
 def test_voice_prompt_is_bilingual_and_never_wraps_up():
     s = voice_system(LANGUAGES["es-MX"])
-    assert "It does not mean you speak only Spanish" in s
-    assert "<t>" in s and "<speed" in s and "<wait/>" in s
+    assert "The learner hears only Spanish" in s and "English is never spoken" in s
+    assert "<t>" in s and "<en>" in s and "<speed" in s and "<wait/>" in s
     assert "Never ask whether they want to stop" in s
     assert "{" not in s  # every placeholder filled in
     de = voice_system(LANGUAGES["de-DE"])
@@ -214,7 +243,14 @@ def test_voice_turn_speaks_english_and_spanish_with_the_right_voices(
     fake_claude.stream_pieces = ["Right. <t>¿Con todo?</t>"]
     _turn(ai_client, h, conv["id"], "sí con todo")
     last = _stream_calls(fake_claude)[-1]["messages"]
-    assert "<t>¿Qué incluye todo?</t>" in last[-2]["content"]  # history keeps the markup
+    # The history keeps the markup, and its end is cached for the next turn.
+    end = last[-2]["content"][0]
+    assert "<t>¿Qué incluye todo?</t>" in end["text"]
+    assert end["cache_control"] == {"type": "ephemeral"}
+    # Live talk skips thinking where it can, for a quick first word.
+    call = _stream_calls(fake_claude)[-1]
+    assert call["output_config"] == {"effort": "low"}
+    assert call["thinking"] == {"type": "between_tools"}
     note = last[-1]["content"]
     assert "Current exercise: Ordering tacos: vendor asked ¿qué incluye todo?" in note
     assert "Your last Spanish (Mexico) line: ¿Qué incluye todo?" in note
@@ -317,3 +353,16 @@ def test_repeat_means_the_last_spanish_line(ai_client, ai_owner, fake_claude):
     _turn(ai_client, h, conv["id"], "how do I order")
     events = _turn(ai_client, h, conv["id"], "otra vez")
     assert [d["text"] for k, d in events if k == "say"] == ["Dos tacos, por favor.", "¿Con todo?"]
+
+
+def test_repeat_keeps_the_translation_with_its_line(ai_client, ai_owner, fake_claude):
+    h = bearer(ai_owner)
+    conv = ai_client.post("/api/tutor/conversations", json={}, headers=h).json()
+    fake_claude.stream_pieces = [
+        "<t>¿Con todo?</t><en>With everything?</en> They mean all the toppings."
+    ]
+    _turn(ai_client, h, conv["id"], "what do they ask")
+    events = _turn(ai_client, h, conv["id"], "otra vez")
+    says = [(d["lang"], d["text"]) for k, d in events if k == "say"]
+    assert says == [("target", "¿Con todo?"), ("translation", "With everything?")]
+    assert dict(events)["reply"]["text"] == "¿Con todo?"
