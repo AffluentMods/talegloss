@@ -186,6 +186,23 @@ CANNED = {
 STREAMED_REPLY = ["¡Hola, Ana! ", "Mucho gusto. ", "¿De dónde eres?"]
 
 
+class ParsedStream:
+    """Mimics `async with client.messages.stream(output_format=...) as s` for structured calls."""
+
+    def __init__(self, parse, kwargs):
+        self.parse, self.kwargs = parse, kwargs
+
+    async def __aenter__(self):
+        self.message = await self.parse(**self.kwargs)
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def get_final_message(self):
+        return self.message
+
+
 class FakeClaudeClient:
     def __init__(self):
         self.calls: list[dict] = []
@@ -242,8 +259,13 @@ class FakeClaudeClient:
                     ),
                 )
 
-        self.messages = SimpleNamespace(parse=parse, stream=lambda **kw: _Stream(kw))
-        self.beta = SimpleNamespace(messages=SimpleNamespace(parse=parse))
+        def stream(**kw):
+            return ParsedStream(parse, kw) if "output_format" in kw else _Stream(kw)
+
+        self.messages = SimpleNamespace(parse=parse, stream=stream)
+        self.beta = SimpleNamespace(
+            messages=SimpleNamespace(parse=parse, stream=lambda **kw: ParsedStream(parse, kw))
+        )
 
 
 @pytest.fixture

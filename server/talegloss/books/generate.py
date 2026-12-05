@@ -185,6 +185,9 @@ async def write_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
     review: dict = {}
     for attempt in range(2):
         await check_budget(session, book.user_id)
+        shared, this_chapter = P.chapter_prompt_parts(
+            plan, index, bible.facts, bible.summaries, previous_tail, words, feedback
+        )
         draft = await ctx.claude.structured(
             role=ModelRole.WRITER,
             purpose="book.chapter",
@@ -192,14 +195,20 @@ async def write_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
             messages=[
                 {
                     "role": "user",
-                    "content": P.chapter_prompt(
-                        plan, index, bible.facts, bible.summaries, previous_tail, words, feedback
-                    ),
+                    "content": [
+                        # The bible and outline are the same for every chapter and rewrite.
+                        {"type": "text", "text": shared, "cache_control": {"type": "ephemeral"}},
+                        {"type": "text", "text": this_chapter},
+                    ],
                 }
             ],
             output_model=ChapterDraft,
             user_id=book.user_id,
-            max_tokens=16000,
+            # An A1 chapter took about 10k output tokens with thinking, and higher levels ask for
+            # up to five times the text, so leave room. A cap this size needs streaming.
+            max_tokens=64000,
+            effort="medium",
+            stream=True,
         )
         content = _segment(index, draft.paragraphs, book.language)
         sentences = [s.text for p in content.paragraphs for s in p.sentences]
@@ -359,7 +368,11 @@ async def gloss_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
                 messages=[{"role": "user", "content": f"Sentences (id<TAB>text):\n{listing}"}],
                 output_model=GlossBatch,
                 user_id=book.user_id,
-                max_tokens=16000,
+                # 30 B2 Japanese sentences overflowed 16k: word-by-word glosses of dense text
+                # are long. Streaming allows the larger cap.
+                max_tokens=64000,
+                effort="medium",
+                stream=True,
             )
             for g in result.sentences:
                 s = by_id.get(g.id)

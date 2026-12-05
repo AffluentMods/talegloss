@@ -96,7 +96,10 @@ class ClaudeService:
         user_id: uuid.UUID | None = None,
         max_tokens: int = 8000,
         effort: str | None = None,
+        stream: bool = False,
     ) -> T:
+        """`stream` is for long answers: the SDK refuses a large `max_tokens` without it, because
+        a single request that long could outlive the HTTP timeout."""
         if self._client is None:
             raise ClaudeNotConfigured("Claude is not configured on the server")
 
@@ -116,11 +119,16 @@ class ClaudeService:
         for attempt in range(1, MAX_ATTEMPTS + 1):
             try:
                 if model in FALLBACK_MODELS:
-                    resp = await self._client.beta.messages.parse(
-                        **kwargs, betas=[FALLBACK_BETA], fallbacks="default"
-                    )
+                    api = self._client.beta.messages
+                    extra: dict[str, Any] = {"betas": [FALLBACK_BETA], "fallbacks": "default"}
                 else:
-                    resp = await self._client.messages.parse(**kwargs)
+                    api = self._client.messages
+                    extra = {}
+                if stream:
+                    async with api.stream(**kwargs, **extra) as s:
+                        resp = await s.get_final_message()
+                else:
+                    resp = await api.parse(**kwargs, **extra)
             except (ValidationError, ValueError) as e:
                 # The SDK could not parse the model's output into the schema.
                 last_problem = f"unparseable output: {e}"[:500]
