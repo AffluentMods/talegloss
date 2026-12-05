@@ -45,6 +45,7 @@ import com.talegloss.app.audio.Speaker
 import com.talegloss.app.data.LearningRepository
 import com.talegloss.app.data.UserFacingException
 import com.talegloss.app.data.api.ReviewCardDto
+import com.talegloss.app.data.api.language
 import com.talegloss.app.ui.components.Art
 import com.talegloss.app.ui.components.BackHeader
 import com.talegloss.app.ui.components.Button
@@ -60,6 +61,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -76,7 +79,11 @@ data class ReviewState(
 }
 
 @HiltViewModel
-class ReviewViewModel @Inject constructor(private val repo: LearningRepository, private val speaker: Speaker) : ViewModel() {
+class ReviewViewModel @Inject constructor(
+    private val repo: LearningRepository,
+    private val speaker: Speaker,
+    private val account: com.talegloss.app.data.AccountRepository,
+) : ViewModel() {
     private val _state = MutableStateFlow(ReviewState())
     val state: StateFlow<ReviewState> = _state
 
@@ -85,7 +92,8 @@ class ReviewViewModel @Inject constructor(private val repo: LearningRepository, 
     private fun load() = viewModelScope.launch {
         _state.update { it.copy(loading = true, error = null) }
         try {
-            val q = repo.reviewQueue()
+            // Only the language being learned now, as on the Learn tab that opened this.
+            val q = repo.reviewQueue(account.profile.filterNotNull().first().language)
             _state.update { it.copy(cards = q.cards, index = 0, revealed = false) }
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message) }
