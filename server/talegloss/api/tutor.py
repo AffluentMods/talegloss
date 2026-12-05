@@ -53,6 +53,8 @@ class Message(BaseModel):
     corrections: list[Correction] = []
     new_vocabulary: list[VocabItem] = []
     cards_added: list[str] = []
+    # A spoken reply as the tutor wrote it (target lines, translations), for showing it again.
+    marked: str = ""
     created_at: datetime
 
 
@@ -83,6 +85,7 @@ def _msg(m: TutorMessage) -> Message:
         corrections=m.extra.get("corrections", []),
         new_vocabulary=m.extra.get("new_vocabulary", []),
         cards_added=m.extra.get("cards_added", []),
+        marked=m.extra.get("marked", "") if m.extra.get("voice") else "",
         created_at=m.created_at,
     )
 
@@ -259,13 +262,18 @@ _ACKS = {
 
 def _last_line(last: list[dict]) -> list[dict]:
     """The phrase a repeat means: the last run of target-language speech in the tutor's turn
-    (a line split into sentences stays together); the whole turn if it had none."""
+    (a line split into sentences stays together, with its translations); the whole turn if it
+    had none."""
     run: list[dict] = []
     for seg in reversed(last):
-        if seg.get("lang") == "target":
+        if seg.get("lang") in ("target", "translation"):
             run.insert(0, seg)
-        elif run:
+        elif any(s.get("lang") == "target" for s in run):
             break
+        else:
+            run = []  # a translation with no line before it belongs to nothing
+    if not any(s.get("lang") == "target" for s in run):
+        run = []
     return run or list(last)
 
 
@@ -387,7 +395,7 @@ async def voice_turn(
                 yield _sse("control", {"kind": "speed", "value": new_speed})
             for seg in segments:
                 yield _sse("say", seg)
-            plain = " ".join(s["text"] for s in segments)
+            plain = " ".join(s["text"] for s in segments if s.get("lang") != "translation")
             yield _sse("delta", {"text": plain})
             yield _sse("reply", {"text": plain})
             out = await save(
@@ -409,6 +417,15 @@ async def voice_turn(
         )
     )[::-1]
     history = [{"role": m.role, "content": m.extra.get("marked") or m.content} for m in recent]
+    if history:
+        # The conversation so far is the same next turn: cache it, so long talks stay quick.
+        last = history[-1]
+        history[-1] = {
+            "role": last["role"],
+            "content": [
+                {"type": "text", "text": last["content"], "cache_control": {"type": "ephemeral"}}
+            ],
+        }
     previous = recent[-1].content if recent and recent[-1].role == "assistant" else ""
     remembered = await memory.summary(session, user.id, ctx.language.code)
     note = _session_note(
@@ -464,6 +481,7 @@ async def voice_turn(
                     messages=messages,
                     user_id=user.id,
                     max_tokens=800,
+                    quick=True,
                 ):
                     if first is None:
                         first = time.monotonic() - started

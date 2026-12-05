@@ -79,6 +79,9 @@ def test_explain_word_in_context_is_cached(ai_client, ai_owner, fake_claude):
     assert r.status_code == 200
     assert r.json()["result"]["lemma"] == "dar"
     assert fake_claude.calls[0]["model"] == "claude-haiku-5-5"
+    # A tapped word is waited on: no thinking, low effort.
+    assert fake_claude.calls[0]["thinking"] == {"type": "disabled"}
+    assert fake_claude.calls[0]["output_config"] == {"effort": "low"}
     assert ai_client.post("/api/tutor/explain", json=body, headers=h).json()["cached"] is True
     # Explanations stay out of the translation history.
     assert ai_client.get("/api/translations", headers=h).json() == []

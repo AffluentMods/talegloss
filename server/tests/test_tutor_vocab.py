@@ -147,3 +147,16 @@ def test_voice_turn_skips_feedback_when_corrections_are_off(ai_client, ai_owner,
     )
     events = dict(_events(r.text))
     assert events["feedback"]["corrections"] == []
+
+
+def test_a_long_part_of_speech_is_trimmed_not_refused(client, owner):
+    # From a word tap in live talk: the explanation names the part of speech in a phrase.
+    word = {
+        "language": "ja-JP",
+        "term": "注文",
+        "part_of_speech": "noun (suru-verb noun when used with する)",
+        "source_type": "voice",
+    }
+    r = client.post("/api/vocabulary", json=word, headers=bearer(owner))
+    assert r.status_code == 200, r.text
+    assert r.json()["part_of_speech"] == "noun (suru-verb noun when used w"

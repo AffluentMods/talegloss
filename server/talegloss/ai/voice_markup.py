@@ -3,6 +3,7 @@
 The tutor marks which words are in the language being learned and may add controls:
 
     <t>...</t>                      target-language words, spoken by the target voice
+    <en>...</en>                    the English translation of the <t> line before it (shown)
     <t pace="slow|slower|words|syllables">...</t>
     <speed value="normal|slow|slower"/>
     <corrections value="every|important|on_request|none"/>
@@ -10,8 +11,9 @@ The tutor marks which words are in the language being learned and may add contro
     <exercise>...</exercise>        a private note of the current exercise (never spoken)
     <wait/>                         the learner asked for time
 
-Everything outside <t> is in the learner's own language (English). The parser cuts the reply
-into segments as soon as each is complete, so speech starts while the rest is still written.
+Everything outside <t> is in the learner's own language (English): the app shows it as text and
+speaks only the target language. The parser cuts the reply into segments as soon as each is
+complete, so speech starts while the rest is still written.
 """
 
 from __future__ import annotations
@@ -29,15 +31,19 @@ _TAG = re.compile(
 )
 _ATTR = re.compile(r"""([a-zA-Z_]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
 _SENTENCE_END = re.compile(r"[.!?…。！？]+[\"'”»)\]]*(?=\s)|[。！？]")
-# Scripts that are never English: text in them goes to the target voice even without a tag.
+# Scripts that are never English: a line only in them goes to the target voice even untagged.
 _NON_LATIN = re.compile(r"[Ѐ-ӿ぀-ヿ㐀-鿿가-힯豈-﫿]")
+# A note that mentions a target word in English ("を marks the object") stays a note.
+_ENGLISH_WORD = re.compile(r"[A-Za-z]{2,}")
 _SPEAKABLE = re.compile(r"\w", re.UNICODE)
 _MAX_TAG = 300  # a '<' with no '>' this far after it is just a character
 
 
 @dataclass
 class Say:
-    """One piece of speech: `lang` is "native" or "target"; `pace` is None or one of PACES."""
+    """One piece of the reply: `lang` is "target" (spoken), "native" (English, shown) or
+    "translation" (English for the target line before it, shown under it); `pace` is None or one
+    of PACES."""
 
     text: str
     lang: str
@@ -67,7 +73,7 @@ class MarkupStream:
 
     def __init__(self) -> None:
         self._buf = ""
-        self._mode = "native"  # native | target | exercise
+        self._mode = "native"  # native | target | translation | exercise
         self._pace: str | None = None
         self._piece = ""  # text of the current segment
         self._exercise = ""
@@ -151,6 +157,14 @@ class MarkupStream:
                 self._mode, self._pace = "target", (pace if pace in PACES else None)
                 if selfclosing:
                     self._mode, self._pace = "native", None
+        elif name == "en":
+            if closing:
+                if self._mode == "translation":
+                    out += self._flush()
+                    self._mode = "native"
+            elif self._mode != "exercise" and not selfclosing:
+                out += self._flush()
+                self._mode, self._pace = "translation", None
         elif name == "exercise":
             if closing:
                 if self._mode == "exercise":
@@ -187,6 +201,9 @@ class MarkupStream:
         if self._mode == "exercise":
             self._exercise += text
             return []
+        if self._mode == "translation":
+            self._piece += text  # shown with its line, not part of the reply's plain text
+            return []
         self.plain.append(text)
         self._piece += text
         # Speak whole sentences as they complete. A paced phrase is spoken in one piece.
@@ -209,9 +226,9 @@ class MarkupStream:
         text = " ".join(text.split())
         if not _SPEAKABLE.search(text):
             return []
-        lang = self._mode if self._mode in ("native", "target") else "native"
-        if lang == "native" and _NON_LATIN.search(text):
-            lang = "target"  # untagged Japanese, Russian, ... can only be the target language
+        lang = self._mode if self._mode in ("native", "target", "translation") else "native"
+        if lang == "native" and _NON_LATIN.search(text) and not _ENGLISH_WORD.search(text):
+            lang = "target"  # an untagged line of Japanese, Russian, ... is the target language
         say = Say(text, lang, self._pace if lang == "target" else None)
         self.says.append(say)
         return [say]
@@ -225,6 +242,8 @@ def to_markup(says: list[Say | dict]) -> str:
         if d["lang"] == "target":
             pace = f' pace="{d["pace"]}"' if d.get("pace") else ""
             parts.append(f"<t{pace}>{d['text']}</t>")
+        elif d["lang"] == "translation":
+            parts.append(f"<en>{d['text']}</en>")
         else:
             parts.append(d["text"])
     return " ".join(parts)
@@ -233,5 +252,6 @@ def to_markup(says: list[Say | dict]) -> str:
 def strip_markup(text: str) -> str:
     """The text without any markup, for display."""
     text = re.sub(r"<\s*exercise\s*>.*?<\s*/\s*exercise\s*>", "", text, flags=re.S | re.I)
+    text = re.sub(r"<\s*en\s*>.*?<\s*/\s*en\s*>", "", text, flags=re.S | re.I)
     text = _TAG.sub("", text)
     return re.sub(r"[ \t]+", " ", text).strip()
