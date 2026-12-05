@@ -76,7 +76,8 @@ def estimate(sentences: list[str], language: str) -> tuple[str, dict]:
     len_score = min(4.0, max(0.0, (avg_len - 7) / 4))  # 7 words -> A1, 23+ -> C1
     rare_score = min(4.0, max(0.0, (rare_share - 0.05) / 0.04))  # 5% -> A1, 21%+ -> C1
     score = (len_score + rare_score) / 2
-    level = _LEVELS[min(4, int(round(score)))]
+    # Where the heuristic doesn't fit the language, a level label would mislead: leave it out.
+    level = "" if base in _UNRELIABLE else _LEVELS[min(4, int(round(score)))]
     return level, {
         "avg_sentence_words": round(avg_len, 1),
         "rare_word_share": round(rare_share, 3),
