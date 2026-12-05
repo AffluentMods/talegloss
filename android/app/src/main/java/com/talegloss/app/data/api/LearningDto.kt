@@ -118,6 +118,8 @@ data class MessageDto(
     val corrections: List<CorrectionDto> = emptyList(),
     @SerialName("new_vocabulary") val newVocabulary: List<VocabItemDto> = emptyList(),
     @SerialName("cards_added") val cardsAdded: List<String> = emptyList(),
+    /** A spoken reply as the tutor wrote it, with its target lines and translations marked. */
+    val marked: String = "",
     @SerialName("created_at") val createdAt: String,
 )
 

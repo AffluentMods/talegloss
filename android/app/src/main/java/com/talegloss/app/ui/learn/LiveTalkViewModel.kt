@@ -53,11 +53,55 @@ enum class TalkPhase {
     Speaking,
 }
 
+/** What a piece of the tutor's reply is: a spoken target-language line, its English, or a note. */
+enum class PieceKind { Target, Translation, Note }
+
+data class Piece(val text: String, val kind: PieceKind, val pace: String? = null)
+
+/**
+ * The pieces of a reply as the tutor wrote it: <t> lines, their <en> translations, and the
+ * English in between. Private notes and controls are dropped.
+ */
+fun piecesFromMarkup(marked: String): List<Piece> {
+    val clean = marked.replace(Regex("(?is)<\\s*exercise\\s*>.*?<\\s*/\\s*exercise\\s*>"), " ")
+    val tag = Regex("<\\s*(/?)\\s*([a-zA-Z]+)[^>]*>")
+    val out = mutableListOf<Piece>()
+    var kind = PieceKind.Note
+    var last = 0
+    fun add(text: String) {
+        val t = text.replace(Regex("\\s+"), " ").trim()
+        if (t.any { it.isLetterOrDigit() }) out += Piece(t, kind)
+    }
+    for (m in tag.findAll(clean)) {
+        val name = m.groupValues[2].lowercase()
+        if (name != "t" && name != "en") { add(clean.substring(last, m.range.first)); last = m.range.last + 1; continue }
+        add(clean.substring(last, m.range.first))
+        last = m.range.last + 1
+        val closing = m.groupValues[1] == "/"
+        kind = when {
+            closing -> PieceKind.Note
+            name == "t" -> PieceKind.Target
+            else -> PieceKind.Translation
+        }
+    }
+    add(clean.substring(last))
+    return out
+}
+
+/** A word tapped in the conversation, and what the tutor says about it. */
+data class WordLookup(
+    val word: String,
+    val line: String,
+    val loading: Boolean = true,
+    val explanation: com.talegloss.app.data.api.WordExplanationDto? = null,
+    val error: String? = null,
+)
+
 data class TalkTurn(
     val you: String,
     val tutor: String = "",
-    /** The reply as spoken, with the target-language parts marked, for captions. */
-    val parts: List<Speech> = emptyList(),
+    /** The reply in pieces: spoken target-language lines, their translations, and notes. */
+    val pieces: List<Piece> = emptyList(),
     val corrections: List<CorrectionDto> = emptyList(),
     val vocabulary: List<VocabItemDto> = emptyList(),
     val cardsAdded: List<String> = emptyList(),
@@ -87,6 +131,10 @@ data class TalkState(
     val askInEnglish: Boolean = false,
     val notice: String? = null,
     val error: String? = null,
+    /** The word sheet, when a word in the conversation was tapped. */
+    val lookup: WordLookup? = null,
+    /** Words saved to flashcards from this conversation (lowercased). */
+    val saved: Set<String> = emptySet(),
 )
 
 @HiltViewModel
@@ -120,9 +168,12 @@ class LiveTalkViewModel @Inject constructor(
                 val id = if (route.id == "new") repo.newConversation(route.scenario, route.correctionMode).id else route.id
                 val c = repo.conversation(id)
                 val level = account.profile.value?.languages?.firstOrNull { it.language == c.language }?.cefrLevel ?: "A1"
-                // Show the last exchange of an earlier conversation, so a resumed talk has context.
-                val earlier = c.messages.chunked(2).filter { it.size == 2 && it[0].role == "user" }.takeLast(1)
-                    .map { (u, a) -> TalkTurn(u.content, a.content, emptyList(), a.corrections, a.newVocabulary) }
+                // A resumed talk shows the conversation so far, like any chat.
+                val earlier = c.messages.takeLast(60).zipWithNext().filter { (u, a) -> u.role == "user" && a.role == "assistant" }
+                    .map { (u, a) ->
+                        val pieces = if (a.marked.isNotBlank()) piecesFromMarkup(a.marked) else emptyList()
+                        TalkTurn(u.content, a.content, pieces, a.corrections, a.newVocabulary, a.cardsAdded)
+                    }
                 _state.update { it.copy(conversationId = id, language = c.language, level = level, scenario = c.scenario, turns = earlier) }
                 voice = LiveVoice(context, c.language).also {
                     it.listener = this@LiveTalkViewModel
@@ -240,9 +291,15 @@ class LiveTalkViewModel @Inject constructor(
                     when (e) {
                         is VoiceEvent.Say -> {
                             gotSpeech = true
-                            val speech = Speech(e.text, e.target, e.pace)
-                            updateLast { it.copy(parts = it.parts + speech) }
-                            v.say(speech)
+                            val kind = when (e.lang) {
+                                "target" -> PieceKind.Target
+                                "translation" -> PieceKind.Translation
+                                else -> PieceKind.Note
+                            }
+                            updateLast { it.copy(pieces = it.pieces + Piece(e.text, kind, e.pace)) }
+                            // Only the language being learned is heard; English is read on screen.
+                            if (kind != PieceKind.Target) return@collect
+                            v.say(Speech(e.text, true, e.pace))
                             if (_state.value.phase == TalkPhase.Thinking) _state.update { it.copy(phase = TalkPhase.Speaking) }
                             if (!timed && heardAt > 0) {
                                 timed = true
@@ -380,6 +437,63 @@ class LiveTalkViewModel @Inject constructor(
     }
 
     override fun dismissError() = _state.update { it.copy(error = null) }
+
+    private var lookupJob: Job? = null
+
+    /** A tapped word: stop talking and listening, and ask the tutor what it means here. */
+    override fun lookUp(word: String, line: String) {
+        pause()
+        _state.update { it.copy(lookup = WordLookup(word, line)) }
+        lookupJob?.cancel()
+        lookupJob = viewModelScope.launch {
+            try {
+                val r = repo.explain(word, line, language = _state.value.language)
+                _state.update { s -> s.lookup?.takeIf { it.word == word }?.let { s.copy(lookup = it.copy(loading = false, explanation = r.result)) } ?: s }
+            } catch (e: UserFacingException) {
+                _state.update { s -> s.lookup?.takeIf { it.word == word }?.let { s.copy(lookup = it.copy(loading = false, error = e.message)) } ?: s }
+            }
+        }
+    }
+
+    override fun closeLookup() {
+        lookupJob?.cancel()
+        _state.update { it.copy(lookup = null) }
+    }
+
+    /** Says a word or line again in the target voice (the mic stays closed meanwhile). */
+    override fun replay(text: String, slow: Boolean) {
+        val v = voice ?: return
+        if (_state.value.phase == TalkPhase.Listening || _state.value.phase == TalkPhase.Hearing) pause()
+        v.say(Speech(text, true, if (slow) "slower" else null))
+    }
+
+    override fun saveLookup() {
+        val l = _state.value.lookup ?: return
+        val e = l.explanation
+        val key = l.word.lowercase()
+        _state.update { it.copy(saved = it.saved + key) }
+        viewModelScope.launch {
+            try {
+                repo.saveVocabulary(
+                    com.talegloss.app.data.api.VocabInDto(
+                        language = _state.value.language,
+                        term = l.word,
+                        lemma = e?.lemma ?: "",
+                        partOfSpeech = e?.partOfSpeech ?: "",
+                        meaning = e?.meaningInContext ?: "",
+                        notes = e?.grammar ?: "",
+                        contextSentence = l.line,
+                        contextTranslation = e?.sentenceTranslation ?: "",
+                        sourceType = "voice",
+                        sourceRef = _state.value.conversationId ?: "",
+                    ),
+                )
+            } catch (ex: UserFacingException) {
+                // Said in the open sheet, where the tap happened.
+                _state.update { s -> s.copy(saved = s.saved - key, lookup = s.lookup?.copy(error = ex.message), error = if (s.lookup == null) ex.message else s.error) }
+            }
+        }
+    }
 
     override fun onCleared() {
         voice?.release()

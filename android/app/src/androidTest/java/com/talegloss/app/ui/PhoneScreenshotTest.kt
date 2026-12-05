@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.talegloss.app.audio.PlayerState
-import com.talegloss.app.audio.Speech
 import com.talegloss.app.audio.Speed
 import com.talegloss.app.data.ReaderPrefs
 import com.talegloss.app.data.ReaderTheme
@@ -47,6 +46,8 @@ import com.talegloss.app.ui.learn.LessonContent
 import com.talegloss.app.ui.learn.LessonState
 import com.talegloss.app.ui.learn.LiveTalkActions
 import com.talegloss.app.ui.learn.LiveTalkContent
+import com.talegloss.app.ui.learn.Piece
+import com.talegloss.app.ui.learn.PieceKind
 import com.talegloss.app.ui.learn.TalkPhase
 import com.talegloss.app.ui.learn.TalkState
 import com.talegloss.app.ui.learn.TalkTurn
@@ -131,6 +132,10 @@ class PhoneScreenshotTest {
 
     @Test fun liveTalkTypingLargeFont() = shot("live-typing-font130-360", small, fontScale = 1.3f, strict = false) {
         LiveTalkContent(talk(TalkPhase.Ready).copy(typing = true), level = 0f, partial = "", vm = NoTalk, onTap = {}, onEnd = {}, onType = {})
+    }
+
+    @Test fun liveTalkCaptionsOff() = shot("live-captions-off-360", small) {
+        LiveTalkContent(talk(TalkPhase.Thinking).copy(captions = false).let { it.copy(turns = it.turns + TalkTurn("¿Cuánto es?")) }, level = 0f, partial = "", vm = NoTalk, onTap = {}, onEnd = {}, onType = {})
     }
 
     // ---------- the check itself ----------
@@ -283,11 +288,13 @@ class PhoneScreenshotTest {
         turns = listOf(
             TalkTurn(
                 you = "Hola, quiero dos tacos",
-                tutor = "Nice. Here is how a taco vendor greets you: ¡Buenas! ¿Qué le damos? Now you try ordering.",
-                parts = listOf(
-                    Speech("Nice. Here is how a taco vendor greets you:", target = false),
-                    Speech("¡Buenas! ¿Qué le damos?", target = true),
-                    Speech("Now you try ordering.", target = false),
+                tutor = "¡Buenas! ¿Qué le damos? That's how a taco vendor greets you. Now you try ordering.",
+                pieces = listOf(
+                    Piece("¡Buenas! ¿Qué le damos?", PieceKind.Target),
+                    Piece("Hi! What can we get you?", PieceKind.Translation),
+                    Piece("That's how a taco vendor greets you. Now you try ordering.", PieceKind.Note),
+                    Piece("Dos de pastor, por favor.", PieceKind.Target),
+                    Piece("Two al pastor, please.", PieceKind.Translation),
                 ),
                 corrections = listOf(CorrectionDto("quiero dos tacos", "quisiera dos tacos", "More polite when ordering.", "important")),
                 vocabulary = listOf(VocabItemDto("¿Qué le damos?", "dar", "phrase", "What can we get you?")),
@@ -315,6 +322,10 @@ class PhoneScreenshotTest {
         override fun setExtraTime(on: Boolean) {}
         override fun setHandsFree(on: Boolean) {}
         override fun setCaptions(on: Boolean) {}
+        override fun lookUp(word: String, line: String) {}
+        override fun closeLookup() {}
+        override fun saveLookup() {}
+        override fun replay(text: String, slow: Boolean) {}
     }
 
     private object NoReader : ReaderActions {
