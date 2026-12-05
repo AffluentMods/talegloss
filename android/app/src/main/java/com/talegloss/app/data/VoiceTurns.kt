@@ -25,8 +25,13 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 /** What the server sends back during one spoken turn. */
 sealed interface VoiceEvent {
-    /** Speak this next: [target] picks the target-language voice, otherwise English. */
-    data class Say(val text: String, val target: Boolean, val pace: String?) : VoiceEvent
+    /**
+     * The next piece of the reply. [lang] is "target" (spoken in the target language), "native"
+     * (an English note, shown) or "translation" (English for the target line before it, shown).
+     */
+    data class Say(val text: String, val lang: String, val pace: String?) : VoiceEvent {
+        val target: Boolean get() = lang == "target"
+    }
 
     /**
      * Something for the app to do. [kind] is "speed" (value normal/slow/slower), "corrections"
@@ -123,7 +128,7 @@ class VoiceTurns @Inject constructor(private val account: AccountRepository) {
     }.flowOn(Dispatchers.IO)
 
     private fun parse(event: String, data: String): VoiceEvent? = when (event) {
-        "say" -> ApiJson.decodeFromString(SayData.serializer(), data).let { VoiceEvent.Say(it.text, it.lang == "target", it.pace) }
+        "say" -> ApiJson.decodeFromString(SayData.serializer(), data).let { VoiceEvent.Say(it.text, it.lang, it.pace) }
         "control" -> ApiJson.decodeFromString(ControlData.serializer(), data).let { VoiceEvent.Control(it.kind, it.value, it.meaning) }
         "delta" -> VoiceEvent.Delta(ApiJson.decodeFromString(TextData.serializer(), data).text)
         "reply" -> VoiceEvent.Reply(ApiJson.decodeFromString(TextData.serializer(), data).text)
