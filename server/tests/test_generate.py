@@ -28,7 +28,7 @@ from talegloss.jobs.handlers import JobContext
 from talegloss.jobs.runner import run_one
 from talegloss.main import create_app
 from talegloss.providers.storage import LocalStorage
-from tests.conftest import OWNER, bearer
+from tests.conftest import OWNER, ParsedStream, bearer
 
 PLAN = BookPlan(
     title="El zorro de la nieve",
@@ -160,8 +160,14 @@ class StoryFake:
                 ),
             )
 
-        self.messages = SimpleNamespace(parse=parse)
-        self.beta = SimpleNamespace(messages=SimpleNamespace(parse=parse))
+        api = SimpleNamespace(parse=parse, stream=lambda **kw: ParsedStream(parse, kw))
+        self.messages = api
+        self.beta = SimpleNamespace(messages=api)
+
+
+def text_of(message: dict) -> str:
+    c = message["content"]
+    return c if isinstance(c, str) else "".join(b["text"] for b in c)
 
 
 @pytest.fixture
@@ -227,9 +233,15 @@ def test_generate_novella_end_to_end(story):
 
     # Chapter 2 was written with chapter 1's facts and summary in the prompt.
     chapter_prompts = [
-        k["messages"][0]["content"] for k in story.fake.calls if k["output_format"] is ChapterDraft
+        text_of(k["messages"][0]) for k in story.fake.calls if k["output_format"] is ChapterDraft
     ]
     assert "fact 0" in chapter_prompts[1] and "Summary 0" in chapter_prompts[1]
+    # The bible and outline come first and are cached; this chapter's facts come after.
+    first_block = story.fake.calls[
+        [k["output_format"] for k in story.fake.calls].index(ChapterDraft)
+    ]["messages"][0]["content"][0]
+    assert first_block["cache_control"] == {"type": "ephemeral"}
+    assert "Story bible" in first_block["text"] and "fact 0" not in first_block["text"]
     models = {k["output_format"].__name__: k["model"] for k in story.fake.calls}
     assert models == {
         "BookPlan": "claude-opus-5-5",
@@ -256,7 +268,7 @@ def test_review_problems_trigger_one_rewrite(story):
     run_all(story.ctx)
     drafts = [k for k in story.fake.calls if k["output_format"] is ChapterDraft]
     assert len(drafts) == 2  # first draft + one rewrite for chapter 1 of the short story
-    assert "Lupita is 9 here" in drafts[1]["messages"][0]["content"]
+    assert "Lupita is 9 here" in text_of(drafts[1]["messages"][0])
     assert (
         story.client.get(f"/api/books/{r.json()['book']['id']}", headers=story.h).json()["status"]
         == "ready"

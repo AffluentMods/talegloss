@@ -81,7 +81,11 @@ def plan_prompt(
     return text
 
 
-def chapter_prompt(
+def chapter_prompt(*args, **kwargs) -> str:
+    return "".join(chapter_prompt_parts(*args, **kwargs))
+
+
+def chapter_prompt_parts(
     plan: BookPlan,
     index: int,
     facts: list[str],
@@ -89,15 +93,18 @@ def chapter_prompt(
     previous_tail: str,
     words: int,
     feedback: list[str] | None = None,
-) -> str:
+) -> tuple[str, str]:
+    """(the part every chapter of the book shares, the part for this chapter), so the shared
+    part can be cached across chapters and rewrites."""
     ch = plan.chapters[index]
     bible = plan.model_dump(exclude={"chapters"})
-    text = (
+    shared = (
         "Story bible:\n" + json.dumps(bible, ensure_ascii=False) + "\n\n"
         "Chapter outline:\n"
         + json.dumps([c.model_dump() for c in plan.chapters], ensure_ascii=False)
         + "\n\n"
     )
+    text = ""
     if facts:
         text += "Established facts (must not contradict):\n- " + "\n- ".join(facts[-80:]) + "\n\n"
     if summaries:
@@ -120,7 +127,7 @@ def chapter_prompt(
             + "\n- ".join(feedback)
             + "\n"
         )
-    return text
+    return shared, text
 
 
 def review_system(lang: Language, level: str) -> str:

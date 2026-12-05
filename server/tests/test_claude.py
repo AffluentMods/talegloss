@@ -15,6 +15,7 @@ from talegloss.ai.claude import (
 from talegloss.ai.models import ModelRegistry, ModelRole
 from talegloss.db.models import AiUsage
 from talegloss.db.session import make_sessionmaker
+from tests.conftest import ParsedStream
 
 
 class Answer(BaseModel):
@@ -47,6 +48,14 @@ class FakeMessages:
     async def parse(self, **kwargs):
         self.calls.append(kwargs)
         return self.replies.pop(0)
+
+    def stream(self, **kwargs):
+        self.calls.append({**kwargs, "streamed": True})
+        return ParsedStream(lambda **_: _pop(self.replies), kwargs)
+
+
+async def _pop(replies):
+    return replies.pop(0)
 
 
 class FakeClient:
@@ -103,6 +112,25 @@ async def test_standard_role_uses_server_side_fallback(settings, maker):
     call = client.beta.messages.calls[0]
     assert call["fallbacks"] == "default"
     assert call["betas"] == ["server-side-fallback-2026-07-01"]
+
+
+async def test_long_answers_stream_with_the_same_fallback(settings, maker):
+    client = FakeClient(beta_replies=[resp(model="claude-opus-5-5")])
+    out = await service(settings, maker, client).structured(
+        role=ModelRole.WRITER,
+        purpose="book.chapter",
+        system="s",
+        messages=[{"role": "user", "content": "hi"}],
+        output_model=Answer,
+        max_tokens=64000,
+        stream=True,
+    )
+    assert out is not None
+    call = client.beta.messages.calls[0]
+    assert call["streamed"] and call["max_tokens"] == 64000
+    assert call["fallbacks"] == "default"
+    row = (await _usage_rows(maker))[-1]
+    assert (row.purpose, row.outcome) == ("book.chapter", "ok")
 
 
 async def test_refusal_is_recorded_and_raised(settings, maker):
