@@ -1,5 +1,6 @@
 import asyncio
 import io
+import uuid
 import zipfile
 
 import httpx
@@ -350,6 +351,7 @@ def test_import_works_for_chinese_japanese_and_korean(client, owner, job_ctx, la
     assert book["status"] == "ready", book.get("status_message")
     assert book["language"] == language
     assert book["level_detail"]["reliable"] is False
+    assert book["level"] == ""  # no misleading label
 
 
 def test_level_estimate_matches_wordfreq_for_spaced_languages():
@@ -360,3 +362,39 @@ def test_level_estimate_matches_wordfreq_for_spaced_languages():
     for word, base in [("cat", "en"), ("gato", "es"), ("Haus", "de"), ("кошка", "ru")]:
         assert zipf(word, base) == wordfreq.zipf_frequency(word, base)
     assert zipf("猫", "ja") > 3 and zipf("고양이", "ko") > 3 and zipf("猫", "zh") > 3
+
+
+def test_unexpected_import_failure_shows_a_plain_message(client, owner, job_ctx, monkeypatch):
+    """A bug or a missing package must not reach the app as a Python exception."""
+    from talegloss.books import ingest
+
+    def broken(*_a, **_k):
+        raise ModuleNotFoundError("No module named 'MeCab'")
+
+    monkeypatch.setattr(ingest, "estimate", broken)
+    h = bearer(owner)
+    r = client.post(
+        "/api/books/import",
+        files={"file": ("cuento.txt", "Hola.\n\nAdiós.".encode(), "text/plain")},
+        headers=h,
+    )
+    run_jobs(job_ctx)
+
+    async def retry_now():  # skip the backoff before the second (last) attempt
+        from datetime import UTC, datetime
+
+        from talegloss.db.models import Job
+
+        async with job_ctx.sessionmaker() as session:
+            job = await session.get(Job, uuid.UUID(r.json()["job_id"]))
+            job.run_after = datetime.now(UTC)
+            await session.commit()
+
+    asyncio.run(retry_now())
+    run_jobs(job_ctx)
+    book = client.get(f"/api/books/{r.json()['book']['id']}", headers=h).json()
+    assert book["status"] == "failed"
+    assert "MeCab" not in book["status_message"] and "Error" not in book["status_message"]
+    assert "server log" in book["status_message"]
+    job = client.get(f"/api/jobs/{r.json()['job_id']}", headers=h).json()
+    assert "MeCab" in job["error"]  # the details stay with the job
