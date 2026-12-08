@@ -42,9 +42,15 @@
       "sentences": [
         {
           "id": "c6p1s0",
-          "text": "Rafael Sousa lag auf dem Friedhof von Kaltenbach, in der letzten Reihe, direkt an der Mauer.",
-          "translation": "Rafael Sousa lay in Kaltenbach cemetery, in the last row, right by the wall.",
+          "text": "Auf dem Friedhof von Kaltenbach gab es einen Gedenkstein für Rafael Sousa, in der letzten Reihe, direkt an der Mauer.",
+          "translation": "In Kaltenbach cemetery there was a memorial stone for Rafael Sousa, in the last row, right by the wall.",
           "words": [
+            {
+              "text": "Gedenkstein",
+              "lemma": "Gedenkstein",
+              "pos": "noun (m)",
+              "meaning": "memorial stone"
+            },
             {
               "text": "Friedhof",
               "lemma": "Friedhof",
@@ -74,15 +80,9 @@
         },
         {
           "id": "c6p1s1",
-          "text": "Ich hatte achtzehn Jahre lang neben diesem Friedhof gewohnt und das Grab nie bemerkt.",
-          "translation": "I had lived next to that cemetery for eighteen years and never noticed the grave.",
+          "text": "Ich hatte achtzehn Jahre lang neben diesem Friedhof gewohnt und den Stein nie bemerkt.",
+          "translation": "I had lived next to that cemetery for eighteen years and never noticed the stone.",
           "words": [
-            {
-              "text": "Grab",
-              "lemma": "Grab",
-              "pos": "noun (n)",
-              "meaning": "grave"
-            },
             {
               "text": "bemerkt",
               "lemma": "bemerken",
@@ -146,6 +146,13 @@
         },
         {
           "id": "c6p1s4",
+          "text": "Dass unter diesem Stein niemand lag, erfuhr ich erst später.",
+          "translation": "That nobody lay beneath this stone, I only found out later.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c6p1s5",
           "text": "Vor dem Stein stand eine Vase mit frischen weißen Rosen.",
           "translation": "In front of the stone stood a vase of fresh white roses.",
           "words": [
@@ -171,7 +178,7 @@
           "expressions": []
         },
         {
-          "id": "c6p1s5",
+          "id": "c6p1s6",
           "text": "Jemand hatte sie vor ein paar Tagen gebracht, am 16. Juli.",
           "translation": "Someone had brought them a few days earlier, on 16 July.",
           "words": [
@@ -190,7 +197,7 @@
           ]
         },
         {
-          "id": "c6p1s6",
+          "id": "c6p1s7",
           "text": "Am Jahrestag.",
           "translation": "On the anniversary.",
           "words": [
@@ -1721,7 +1728,7 @@
         },
         {
           "id": "c6p13s5",
-          "text": "„Wenn du jetzt aufhörst, stirbt Rafael ein zweites Mal umsonst.“",
+          "text": "„Wenn du jetzt aufhörst, stirbt Rafael ein zweites Mal umsonscht.“",
           "translation": "\"If you stop now, Rafael will die for nothing a second time.\"",
           "words": [
             {
@@ -1737,16 +1744,20 @@
               "meaning": "dies"
             },
             {
-              "text": "umsonst",
-              "lemma": "umsonst",
-              "pos": "adv",
-              "meaning": "for nothing, in vain"
+              "text": "umsonscht",
+              "lemma": "umsonscht",
+              "pos": "",
+              "meaning": "for nothing, in vain (Swabian pronunciation of umsonst)"
             }
           ],
           "expressions": [
             {
               "text": "ein zweites Mal",
               "meaning": "a second time"
+            },
+            {
+              "text": "umsonscht",
+              "meaning": "for nothing, in vain (Swabian pronunciation of umsonst)"
             }
           ]
         },
@@ -1922,7 +1933,7 @@
         },
         {
           "id": "c6p15s3",
-          "text": "Sie hatte „umsonscht“ gesagt, mit einem weichen Schwäbischen sch, das man nie ganz verliert, egal wie lange man fort ist.",
+          "text": "Sie hatte „umsonscht“ gesagt, mit einem weichen schwäbischen „sch“, das man nie ganz verliert, egal wie lange man fort ist.",
           "translation": "She had said \"umsonscht\", with a soft Swabian \"sch\" that you never quite lose, no matter how long you've been away.",
           "words": [
             {
@@ -1932,7 +1943,7 @@
               "meaning": "soft"
             },
             {
-              "text": "Schwäbischen",
+              "text": "schwäbischen",
               "lemma": "schwäbisch",
               "pos": "adj",
               "meaning": "Swabian"
