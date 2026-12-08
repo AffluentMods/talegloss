@@ -385,8 +385,8 @@
       "sentences": [
         {
           "id": "c3p6s0",
-          "text": "Abrí mi libreta en la página donde tenía una copia del informe municipal que conseguí en el archivo público.",
-          "translation": "I opened my notebook to the page where I had a copy of the municipal report I obtained from the public archive.",
+          "text": "Abrí en mi celular las fotos del informe municipal que conseguí en el archivo público.",
+          "translation": "I opened on my phone the photos of the municipal report I obtained from the public archive.",
           "words": [
             {
               "text": "informe",
@@ -426,8 +426,8 @@
         },
         {
           "id": "c3p6s3",
-          "text": "“Pero la carta pidiendo la lista de boletos a la línea de camiones tiene sello del jueves 24 de agosto.”",
-          "translation": "\"Yet the letter requesting the ticket list from the bus company is stamped Thursday, August 24.\"",
+          "text": "“Pero la carta en la que la policía pidió la lista de boletos a la línea de camiones tiene sello del jueves 24 de agosto.”",
+          "translation": "\"Yet the letter in which the police requested the ticket list from the bus company is stamped Thursday, August 24.\"",
           "words": [
             {
               "text": "sello",
@@ -440,16 +440,9 @@
         },
         {
           "id": "c3p6s4",
-          "text": "“¿Cómo cerró el caso dos días antes de recibir los registros del camión?”",
-          "translation": "\"How did you close the case two days before receiving the bus records?\"",
-          "words": [
-            {
-              "text": "registros",
-              "lemma": "registro",
-              "pos": "noun",
-              "meaning": "records"
-            }
-          ],
+          "text": "“¿Cómo cerró el caso antes de pedir siquiera la lista de boletos?”",
+          "translation": "\"How did you close the case before you had even asked for the ticket list?\"",
+          "words": [],
           "expressions": []
         }
       ]
@@ -526,8 +519,8 @@
         },
         {
           "id": "c3p7s4",
-          "text": "“Y le doy un consejo de amigo: no revuelva agua sucia en un pueblo donde vive su familia.”",
-          "translation": "\"And I'll give you a friendly piece of advice: don't stir up muddy water in a town where your family lives.\"",
+          "text": "“Y le doy un consejo de amigo: no alborote el avispero en un pueblo donde vive su familia.”",
+          "translation": "\"And I'll give you a friendly piece of advice: don't stir up the hornet's nest in a town where your family lives.\"",
           "words": [
             {
               "text": "consejo",
@@ -536,16 +529,16 @@
               "meaning": "advice"
             },
             {
-              "text": "revuelva",
-              "lemma": "revolver",
-              "pos": "verb",
-              "meaning": "stir up (subjunctive)"
+              "text": "avispero",
+              "lemma": "avispero",
+              "pos": "noun",
+              "meaning": "hornet's nest"
             }
           ],
           "expressions": [
             {
-              "text": "revuelva agua sucia",
-              "meaning": "stir up muddy water / trouble"
+              "text": "alborote el avispero",
+              "meaning": "stir up the hornet's nest, stir up trouble (idiom)"
             }
           ]
         },
@@ -881,9 +874,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c3p11",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c3p10s5",
+          "id": "c3p11s0",
           "text": "Dos horas después, mi mamá volvió de misa con los ojos llorosos y las manos temblando.",
           "translation": "Two hours later, my mom came back from mass with watery eyes and trembling hands.",
           "words": [
@@ -903,7 +902,7 @@
           "expressions": []
         },
         {
-          "id": "c3p10s6",
+          "id": "c3p11s1",
           "text": "Me contó que en el atrio de la parroquia, la esposa del alcalde y otra vecina la detuvieron frente a todos.",
           "translation": "She told me that in the church courtyard, the mayor's wife and another neighbor stopped her in front of everyone.",
           "words": [
@@ -923,14 +922,14 @@
           "expressions": []
         },
         {
-          "id": "c3p10s7",
+          "id": "c3p11s2",
           "text": "Le dijeron que tenía que pararme antes de meter a toda nuestra familia en un problema serio.",
           "translation": "They told her she had to stop me before getting our whole family into serious trouble.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c3p10s8",
+          "id": "c3p11s3",
           "text": "“Por favor, mija, deja ese pódcast”, me rogó mi mamá en la cocina.",
           "translation": "\"Please, sweetheart, drop that podcast,\" my mom begged me in the kitchen.",
           "words": [
@@ -949,7 +948,7 @@
           ]
         },
         {
-          "id": "c3p10s9",
+          "id": "c3p11s4",
           "text": "“Aquí vivimos todos. No podemos pelearnos con la gente que manda en el pueblo.”",
           "translation": "\"We all live here. We can't pick a fight with the people who run this town.\"",
           "words": [
@@ -961,16 +960,22 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c3p12",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c3p10s10",
+          "id": "c3p12s0",
           "text": "No supe qué contestarle.",
           "translation": "I didn't know what to answer her.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c3p10s11",
+          "id": "c3p12s1",
           "text": "Salí al patio para cambiar la llanta ponchada con la refacción de la cajuela.",
           "translation": "I went out to the yard to swap the flat tire with the spare from the trunk.",
           "words": [
@@ -990,14 +995,14 @@
           "expressions": []
         },
         {
-          "id": "c3p10s12",
+          "id": "c3p12s2",
           "text": "Cinco minutos después, Carmen salió de la casa sin decir nada.",
           "translation": "Five minutes later, Carmen came out of the house without saying a word.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c3p10s13",
+          "id": "c3p12s3",
           "text": "Me pasó el gato hidráulico y sostuvo la llave mientras yo aflojaba los birlos.",
           "translation": "She handed me the jack and held the wrench while I loosened the lug bolts.",
           "words": [
@@ -1020,9 +1025,15 @@
               "meaning": "hydraulic car jack"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "c3p13",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c3p10s14",
+          "id": "c3p13s0",
           "text": "“Sigues siendo igual de terca”, me dijo al terminar, limpiándose el polvo de las manos.",
           "translation": "\"You're still just as stubborn,\" she told me when we finished, brushing dust off her hands.",
           "words": [
@@ -1034,9 +1045,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c3p14",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c3p10s15",
+          "id": "c3p14s0",
           "text": "“Y tú sigues ocultándome algo de esa noche”, le respondí.",
           "translation": "\"And you're still hiding something from me about that night,\" I answered.",
           "words": [
@@ -1050,7 +1067,7 @@
           "expressions": []
         },
         {
-          "id": "c3p10s16",
+          "id": "c3p14s1",
           "text": "Carmen no contestó, pero tampoco me pidió borrar el episodio cuatro.",
           "translation": "Carmen didn't answer, yet she didn't ask me to delete episode four either.",
           "words": [],
@@ -1059,11 +1076,11 @@
       ]
     },
     {
-      "id": "c3p11",
+      "id": "c3p15",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p11s0",
+          "id": "c3p15s0",
           "text": "Lo que sigue no lo grabé yo esa tarde, sino que lo reconstruí semanas después gracias a un vecino que vive pared con pared con el comandante.",
           "translation": "What follows I did not record myself that afternoon, but reconstructed weeks later thanks to a neighbor who lives right next door to the commander.",
           "words": [
@@ -1082,7 +1099,7 @@
           ]
         },
         {
-          "id": "c3p11s1",
+          "id": "c3p15s1",
           "text": "Al caer el sol de aquel domingo, Saúl Treviño salió solo a su huerta de jitomates.",
           "translation": "At sunset that Sunday, Saúl Treviño walked out alone into his tomato garden.",
           "words": [],
@@ -1094,7 +1111,7 @@
           ]
         },
         {
-          "id": "c3p11s2",
+          "id": "c3p15s2",
           "text": "No regó las plantas ni se puso su sombrero de paja.",
           "translation": "He did not water the plants or put on his straw hat.",
           "words": [
@@ -1108,7 +1125,7 @@
           "expressions": []
         },
         {
-          "id": "c3p11s3",
+          "id": "c3p15s3",
           "text": "Caminó hasta el rincón más apartado del patio, sacó un celular viejo y marcó un número de memoria.",
           "translation": "He walked to the most secluded corner of the yard, pulled out an old cell phone, and dialed a number from memory.",
           "words": [
@@ -1127,7 +1144,7 @@
           ]
         },
         {
-          "id": "c3p11s4",
+          "id": "c3p15s4",
           "text": "Cuando contestaron al otro lado, el excomandante bajó la voz hasta casi un susurro.",
           "translation": "When someone answered on the other end, the former commander lowered his voice to almost a whisper.",
           "words": [
@@ -1141,7 +1158,7 @@
           "expressions": []
         },
         {
-          "id": "c3p11s5",
+          "id": "c3p15s5",
           "text": "“Don Nacho... tenemos un problema”, dijo mirando nervioso hacia la barda.",
           "translation": "\"Don Nacho... we have a problem,\" he said, glancing nervously toward the garden wall.",
           "words": [
@@ -1155,7 +1172,7 @@
           "expressions": []
         },
         {
-          "id": "c3p11s6",
+          "id": "c3p15s6",
           "text": "“La periodista sabe lo del camión.”",
           "translation": "\"The journalist knows about the bus.\"",
           "words": [
