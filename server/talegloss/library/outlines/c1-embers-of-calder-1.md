@@ -137,6 +137,25 @@ es-MX column confirmed by the Spanish writer (Gemini) as final. de-DE column con
 - Food, songs, oaths and idioms are invented for the world but built from each language's own
   material (a Pit oath in Spanish, a different one in German), never translated from each other.
 
+## Canon added in the German draft (both editions should match unless a language needs otherwise)
+
+- Iria's father is **Joren Vell**. He burned his own name last, a week before the rockfall that
+  killed him. Iria's mother died of an illness before him.
+- "E. M." in the outpost logbook is **Edda Morn**, Hesk's old captain. She said yes to the old
+  High Lantern and worked against the Houses for twenty years.
+- Nix's Stride appears in chapter 8.
+- **Ilo Marsk**, a contestant, dies in chapter 8 and is the first body seen turning to glass.
+- Daven's proof is a brass plate on the channels: "Haus Roake. Leitung West" (es-MX: write its own
+  equivalent, e.g. "Casa Roake. Ducto Oeste").
+- Contestants alive: 41 after day 21, 33 by day 25 (27 come back, as before).
+- The lantern-eyes' feed of the fight in the gorge (chapter 11) was blacked out in the city as an
+  "ash storm".
+- Brin's beam hangs over his mother's door. She gives his notebook back to Iria.
+- **Teodor Quell**, Keeper of the Records, is one of the Unburned.
+- Daven is sworn in with the twelve, then given leave to stay with his father.
+- In the Heart (chapter 13), Iria finds her mother's face among the burned memories and leaves it
+  there to save Tam's; afterwards Tam describes their mother's face to her.
+
 ## Chapters
 
 ### 1. El Pozo / Die Grube (about 2,100 words)
@@ -362,6 +381,6 @@ es-MX column confirmed by the Spanish writer (Gemini) as final. de-DE column con
 ## Names for the level gate
 
 ```names
-es-MX: Iria, Vell, Tam, Hesk, Daven, Roake, Aurel, Nix, Brin, Asko, Selka, Thorne, Maren, Sol, Calder, Cenizal, Custodios, Intactos
-de-DE: Iria, Vell, Tam, Hesk, Daven, Roake, Aurel, Nix, Brin, Asko, Selka, Thorne, Maren, Sol, Calder, Aschwildnis, Unverbrannten
+es-MX: Iria, Vell, Joren, Edda, Morn, Ilo, Marsk, Teodor, Quell, Tam, Hesk, Daven, Roake, Aurel, Nix, Brin, Asko, Selka, Thorne, Maren, Sol, Calder, Cenizal, Custodios, Intactos
+de-DE: Iria, Vell, Joren, Edda, Morn, Ilo, Marsk, Teodor, Quell, Tam, Hesk, Daven, Roake, Aurel, Nix, Brin, Asko, Selka, Thorne, Maren, Sol, Calder, Aschwildnis, Unverbrannten
 ```
