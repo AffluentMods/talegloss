@@ -6,51 +6,26 @@
       "sentences": [
         {
           "id": "c1p0s0",
-          "text": "Mia öffnet die blaue Tür.",
-          "translation": "Mia opens the blue door.",
+          "text": "Mia läuft durch die Hintertür.",
+          "translation": "Mia runs out through the back door.",
           "words": [
             {
-              "text": "öffnet",
-              "lemma": "öffnen",
+              "text": "läuft",
+              "lemma": "laufen",
               "pos": "verb",
-              "meaning": "opens"
+              "meaning": "runs"
             },
             {
-              "text": "blaue",
-              "lemma": "blau",
-              "pos": "adj",
-              "meaning": "blue"
-            },
-            {
-              "text": "Tür",
-              "lemma": "Tür",
+              "text": "Hintertür",
+              "lemma": "Hintertür",
               "pos": "noun (f)",
-              "meaning": "door"
+              "meaning": "back door"
             }
           ],
           "expressions": []
         },
         {
           "id": "c1p0s1",
-          "text": "Die Glocke macht „Kling!“.",
-          "translation": "The bell goes \"ding!\"",
-          "words": [
-            {
-              "text": "Glocke",
-              "lemma": "Glocke",
-              "pos": "noun (f)",
-              "meaning": "bell"
-            }
-          ],
-          "expressions": [
-            {
-              "text": "macht „Kling!“",
-              "meaning": "goes \"ding!\" (machen is used for sounds)"
-            }
-          ]
-        },
-        {
-          "id": "c1p0s2",
           "text": "Mia rennt auf die Straße.",
           "translation": "Mia runs out into the street.",
           "words": [
@@ -75,7 +50,7 @@
           ]
         },
         {
-          "id": "c1p0s3",
+          "id": "c1p0s2",
           "text": "„Moritz! Komm her!“",
           "translation": "\"Moritz! Come here!\"",
           "words": [
@@ -884,9 +859,15 @@
               "meaning": "with gold, gold-rimmed"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "c1p7",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c1p6s3",
+          "id": "c1p7s0",
           "text": "„Oh nein“, sagt Mia.",
           "translation": "\"Oh no,\" says Mia.",
           "words": [],
@@ -896,9 +877,15 @@
               "meaning": "oh no"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "c1p8",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c1p6s4",
+          "id": "c1p8s0",
           "text": "„Eine Katze?“, fragt er.",
           "translation": "\"A cat?\" he asks.",
           "words": [
@@ -918,7 +905,7 @@
           "expressions": []
         },
         {
-          "id": "c1p6s5",
+          "id": "c1p8s1",
           "text": "„Hm. Weiß und dick?“",
           "translation": "\"Hm. White and fat?\"",
           "words": [
@@ -936,9 +923,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c1p9",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c1p6s6",
+          "id": "c1p9s0",
           "text": "„Ja!“",
           "translation": "\"Yes!\"",
           "words": [
@@ -950,9 +943,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c1p10",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c1p6s7",
+          "id": "c1p10s0",
           "text": "„Ja, da ist etwas Weißes.“",
           "translation": "\"Yes, there's something white over there.\"",
           "words": [],
@@ -964,7 +963,7 @@
           ]
         },
         {
-          "id": "c1p6s8",
+          "id": "c1p10s1",
           "text": "Er zeigt nach links.",
           "translation": "He points to the left.",
           "words": [
@@ -983,7 +982,7 @@
           ]
         },
         {
-          "id": "c1p6s9",
+          "id": "c1p10s2",
           "text": "„Es geht nach links.“",
           "translation": "\"It's going left.\"",
           "words": [
@@ -1000,9 +999,15 @@
               "meaning": "to the left"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "c1p11",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c1p6s10",
+          "id": "c1p11s0",
           "text": "„Danke, Herr Yilmaz!“",
           "translation": "\"Thank you, Mr Yilmaz!\"",
           "words": [
@@ -1018,11 +1023,11 @@
       ]
     },
     {
-      "id": "c1p7",
+      "id": "c1p12",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p7s0",
+          "id": "c1p12s0",
           "text": "Mia geht nach links.",
           "translation": "Mia goes left.",
           "words": [
@@ -1041,7 +1046,7 @@
           ]
         },
         {
-          "id": "c1p7s1",
+          "id": "c1p12s1",
           "text": "Links steht Jan.",
           "translation": "Jan is standing on the left.",
           "words": [
@@ -1061,7 +1066,7 @@
           "expressions": []
         },
         {
-          "id": "c1p7s2",
+          "id": "c1p12s2",
           "text": "Jan ist jung und hat ein Akkordeon.",
           "translation": "Jan is young and has an accordion.",
           "words": [
@@ -1087,7 +1092,7 @@
           "expressions": []
         },
         {
-          "id": "c1p7s3",
+          "id": "c1p12s3",
           "text": "Er spielt heute auf dem Fest.",
           "translation": "He's playing at the festival today.",
           "words": [
@@ -1118,7 +1123,7 @@
           ]
         },
         {
-          "id": "c1p7s4",
+          "id": "c1p12s4",
           "text": "Jetzt spielt er nur ein bisschen.",
           "translation": "Right now he's only playing a little.",
           "words": [
@@ -1149,7 +1154,7 @@
           ]
         },
         {
-          "id": "c1p7s5",
+          "id": "c1p12s5",
           "text": "Vor ihm liegt der Koffer vom Akkordeon.",
           "translation": "The accordion case lies in front of him.",
           "words": [
@@ -1180,7 +1185,7 @@
           ]
         },
         {
-          "id": "c1p7s6",
+          "id": "c1p12s6",
           "text": "Der Koffer ist offen.",
           "translation": "The case is open.",
           "words": [
@@ -1200,7 +1205,7 @@
           "expressions": []
         },
         {
-          "id": "c1p7s7",
+          "id": "c1p12s7",
           "text": "Darin liegen zwei Münzen.",
           "translation": "There are two coins in it.",
           "words": [
@@ -1232,7 +1237,7 @@
           "expressions": []
         },
         {
-          "id": "c1p7s8",
+          "id": "c1p12s8",
           "text": "Die Leute geben ihm Geld für seine Musik.",
           "translation": "People give him money for his music.",
           "words": [
@@ -1266,11 +1271,11 @@
       ]
     },
     {
-      "id": "c1p8",
+      "id": "c1p13",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p8s0",
+          "id": "c1p13s0",
           "text": "„Moin, Jan!“",
           "translation": "\"Hi, Jan!\"",
           "words": [
@@ -1289,7 +1294,7 @@
           ]
         },
         {
-          "id": "c1p8s1",
+          "id": "c1p13s1",
           "text": "„Siehst du eine weiße Katze?“",
           "translation": "\"Do you see a white cat?\"",
           "words": [
@@ -1322,11 +1327,11 @@
       ]
     },
     {
-      "id": "c1p9",
+      "id": "c1p14",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p9s0",
+          "id": "c1p14s0",
           "text": "Jan lacht.",
           "translation": "Jan laughs.",
           "words": [
@@ -1340,7 +1345,7 @@
           "expressions": []
         },
         {
-          "id": "c1p9s1",
+          "id": "c1p14s1",
           "text": "„Moritz? Klar!“",
           "translation": "\"Moritz? Sure!\"",
           "words": [
@@ -1359,7 +1364,7 @@
           ]
         },
         {
-          "id": "c1p9s2",
+          "id": "c1p14s2",
           "text": "„Er geht geradeaus.“",
           "translation": "\"He's going straight on.\"",
           "words": [
@@ -1379,7 +1384,7 @@
           "expressions": []
         },
         {
-          "id": "c1p9s3",
+          "id": "c1p14s3",
           "text": "„Er hat etwas im Maul.“",
           "translation": "\"He's got something in his mouth.\"",
           "words": [
@@ -1408,9 +1413,15 @@
               "meaning": "in his mouth (im = in dem)"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "c1p15",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c1p9s4",
+          "id": "c1p15s0",
           "text": "„Ich weiß!“, ruft Mia.",
           "translation": "\"I know!\" Mia calls.",
           "words": [
@@ -1430,7 +1441,7 @@
           "expressions": []
         },
         {
-          "id": "c1p9s5",
+          "id": "c1p15s1",
           "text": "„Das ist unser Schlüssel!“",
           "translation": "\"That's our key!\"",
           "words": [
@@ -1452,11 +1463,11 @@
       ]
     },
     {
-      "id": "c1p10",
+      "id": "c1p16",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p10s0",
+          "id": "c1p16s0",
           "text": "Mia geht geradeaus.",
           "translation": "Mia goes straight on.",
           "words": [
@@ -1476,7 +1487,7 @@
           "expressions": []
         },
         {
-          "id": "c1p10s1",
+          "id": "c1p16s1",
           "text": "Da sitzt ein Junge auf der Straße.",
           "translation": "There's a boy sitting in the street.",
           "words": [
@@ -1502,7 +1513,7 @@
           "expressions": []
         },
         {
-          "id": "c1p10s2",
+          "id": "c1p16s2",
           "text": "Es ist Paul, und er ist sieben Jahre alt.",
           "translation": "It's Paul, and he's seven years old.",
           "words": [
@@ -1533,7 +1544,7 @@
           ]
         },
         {
-          "id": "c1p10s3",
+          "id": "c1p16s3",
           "text": "Er weint.",
           "translation": "He is crying.",
           "words": [
@@ -1547,7 +1558,7 @@
           "expressions": []
         },
         {
-          "id": "c1p10s4",
+          "id": "c1p16s4",
           "text": "Mia setzt sich neben ihn.",
           "translation": "Mia sits down next to him.",
           "words": [
@@ -1574,11 +1585,11 @@
       ]
     },
     {
-      "id": "c1p11",
+      "id": "c1p17",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p11s0",
+          "id": "c1p17s0",
           "text": "„Paul, was ist los?“",
           "translation": "\"Paul, what's wrong?\"",
           "words": [],
@@ -1588,9 +1599,15 @@
               "meaning": "what's wrong, what's the matter"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "c1p18",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c1p11s1",
+          "id": "c1p18s0",
           "text": "„Mein Ball ist weg!“",
           "translation": "\"My ball is gone!\"",
           "words": [
@@ -1615,7 +1632,7 @@
           ]
         },
         {
-          "id": "c1p11s2",
+          "id": "c1p18s1",
           "text": "„Mein roter Ball mit Glitzer!“",
           "translation": "\"My red ball with glitter!\"",
           "words": [
@@ -1643,11 +1660,11 @@
       ]
     },
     {
-      "id": "c1p12",
+      "id": "c1p19",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p12s0",
+          "id": "c1p19s0",
           "text": "Mia sieht nach rechts und nach links.",
           "translation": "Mia looks right and left.",
           "words": [
@@ -1666,7 +1683,7 @@
           ]
         },
         {
-          "id": "c1p12s1",
+          "id": "c1p19s1",
           "text": "Kein Ball und kein Kater.",
           "translation": "No ball and no cat.",
           "words": [
@@ -1692,7 +1709,7 @@
           "expressions": []
         },
         {
-          "id": "c1p12s2",
+          "id": "c1p19s2",
           "text": "„Paul, siehst du eine weiße Katze?“",
           "translation": "\"Paul, do you see a white cat?\"",
           "words": [
@@ -1721,9 +1738,15 @@
               "meaning": "do you see (du form)"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "c1p20",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c1p12s3",
+          "id": "c1p20s0",
           "text": "Paul zeigt nach oben.",
           "translation": "Paul points up.",
           "words": [
@@ -1742,7 +1765,7 @@
           ]
         },
         {
-          "id": "c1p12s4",
+          "id": "c1p20s1",
           "text": "„Da!“",
           "translation": "\"There!\"",
           "words": [
@@ -1758,11 +1781,11 @@
       ]
     },
     {
-      "id": "c1p13",
+      "id": "c1p21",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p13s0",
+          "id": "c1p21s0",
           "text": "Da ist ein altes, hohes Haus.",
           "translation": "There's an old, tall building.",
           "words": [
@@ -1788,7 +1811,7 @@
           "expressions": []
         },
         {
-          "id": "c1p13s1",
+          "id": "c1p21s1",
           "text": "Die Haustür ist offen.",
           "translation": "The front door is open.",
           "words": [
@@ -1808,7 +1831,7 @@
           "expressions": []
         },
         {
-          "id": "c1p13s2",
+          "id": "c1p21s2",
           "text": "Moritz geht ins Haus.",
           "translation": "Moritz goes into the building.",
           "words": [
@@ -1839,7 +1862,7 @@
           ]
         },
         {
-          "id": "c1p13s3",
+          "id": "c1p21s3",
           "text": "Er geht die Treppe hoch.",
           "translation": "He goes up the stairs.",
           "words": [
@@ -1865,7 +1888,7 @@
           "expressions": []
         },
         {
-          "id": "c1p13s4",
+          "id": "c1p21s4",
           "text": "Langsam, sehr langsam.",
           "translation": "Slowly, very slowly.",
           "words": [
@@ -1885,7 +1908,7 @@
           "expressions": []
         },
         {
-          "id": "c1p13s5",
+          "id": "c1p21s5",
           "text": "Dann ist er weg.",
           "translation": "Then he's gone.",
           "words": [
@@ -1912,11 +1935,11 @@
       ]
     },
     {
-      "id": "c1p14",
+      "id": "c1p22",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p14s0",
+          "id": "c1p22s0",
           "text": "Mia steht vor dem Haus.",
           "translation": "Mia stands in front of the building.",
           "words": [
@@ -1941,7 +1964,7 @@
           ]
         },
         {
-          "id": "c1p14s1",
+          "id": "c1p22s1",
           "text": "Die Tür ist jetzt zu.",
           "translation": "The door is shut now.",
           "words": [
@@ -1967,7 +1990,7 @@
           "expressions": []
         },
         {
-          "id": "c1p14s2",
+          "id": "c1p22s2",
           "text": "„Moritz!“, ruft sie.",
           "translation": "\"Moritz!\" she calls.",
           "words": [
@@ -1981,7 +2004,7 @@
           "expressions": []
         },
         {
-          "id": "c1p14s3",
+          "id": "c1p22s3",
           "text": "Nichts.",
           "translation": "Nothing.",
           "words": [
@@ -1997,11 +2020,11 @@
       ]
     },
     {
-      "id": "c1p15",
+      "id": "c1p23",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p15s0",
+          "id": "c1p23s0",
           "text": "Da ruft eine Stimme von oben.",
           "translation": "Then a voice calls from above.",
           "words": [
@@ -2026,7 +2049,7 @@
           ]
         },
         {
-          "id": "c1p15s1",
+          "id": "c1p23s1",
           "text": "Auf dem Balkon steht eine alte Frau.",
           "translation": "An old woman is standing on the balcony.",
           "words": [
@@ -2058,7 +2081,7 @@
           "expressions": []
         },
         {
-          "id": "c1p15s2",
+          "id": "c1p23s2",
           "text": "Es ist Frau Petersen.",
           "translation": "It's Mrs Petersen.",
           "words": [],
@@ -2070,7 +2093,7 @@
           ]
         },
         {
-          "id": "c1p15s3",
+          "id": "c1p23s3",
           "text": "Sie ist achtzig Jahre alt und hat viele Pflanzen.",
           "translation": "She's eighty years old and has lots of plants.",
           "words": [
@@ -2115,11 +2138,11 @@
       ]
     },
     {
-      "id": "c1p16",
+      "id": "c1p24",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p16s0",
+          "id": "c1p24s0",
           "text": "„Mia! Suchst du deinen Kater?“",
           "translation": "\"Mia! Are you looking for your cat?\"",
           "words": [
@@ -2137,9 +2160,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c1p25",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c1p16s1",
+          "id": "c1p25s0",
           "text": "„Ja, Frau Petersen!“",
           "translation": "\"Yes, Mrs Petersen!\"",
           "words": [
@@ -2151,9 +2180,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c1p26",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c1p16s2",
+          "id": "c1p26s0",
           "text": "„Er ist auf meinem Dach.“",
           "translation": "\"He's on my roof.\"",
           "words": [
@@ -2167,7 +2202,7 @@
           "expressions": []
         },
         {
-          "id": "c1p16s3",
+          "id": "c1p26s1",
           "text": "Frau Petersen seufzt.",
           "translation": "Mrs Petersen sighs.",
           "words": [
@@ -2181,7 +2216,7 @@
           "expressions": []
         },
         {
-          "id": "c1p16s4",
+          "id": "c1p26s2",
           "text": "„Schon wieder.“",
           "translation": "\"Again.\"",
           "words": [],
