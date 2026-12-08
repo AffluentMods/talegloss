@@ -26,9 +26,20 @@
               "lemma": "veta",
               "pos": "noun",
               "meaning": "mineral vein, seam"
+            },
+            {
+              "text": "brasa",
+              "lemma": "brasa",
+              "pos": "expr",
+              "meaning": "ember: living heat in the blood, gained by killing forgotten or by burning a memory"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "brasa",
+              "meaning": "ember: living heat in the blood, gained by killing forgotten or by burning a memory"
+            }
+          ]
         },
         {
           "id": "c0p0s1",
@@ -80,7 +91,12 @@
               "meaning": "pinch, tiny bit"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "el Pozo",
+              "meaning": "the Pit, the poor district at the bottom of the crater"
+            }
+          ]
         },
         {
           "id": "c0p0s3",
@@ -186,7 +202,12 @@
               "meaning": "memory-burning den"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "quemadero",
+              "meaning": "memory-burning den"
+            }
+          ]
         },
         {
           "id": "c0p0s8",
@@ -229,8 +250,8 @@
       "sentences": [
         {
           "id": "c0p1s0",
-          "text": "Al salir a la calle principal del Pozo, el mercado nocturno ya estaba recogiendo sus lonas húmedas.",
-          "translation": "Stepping out onto the Pit's main street, the night market was already packing up its damp tarps.",
+          "text": "Cuando salí a la calle principal del Pozo, el mercado nocturno ya estaba recogiendo sus lonas húmedas.",
+          "translation": "When I stepped out onto the Pit's main street, the night market was already packing up its damp tarps.",
           "words": [],
           "expressions": []
         },
@@ -254,9 +275,15 @@
           "translation": "I traded her two pinches of my ember dust for two hot bowls and a hunk of hard bread for Tam.",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p2",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p1s3",
+          "id": "c0p2s0",
           "text": "“Estás más flaca que la semana pasada, Iria”, me regañó Lera mientras llenaba el recipiente de hojalata.",
           "translation": "\"You're skinnier than last week, Iria,\" Lera scolded me as she filled the tin container.",
           "words": [
@@ -270,14 +297,20 @@
           "expressions": []
         },
         {
-          "id": "c0p1s4",
+          "id": "c0p2s1",
           "text": "“Dicen que este año el invierno va a durar diez días más que el pasado.”",
           "translation": "\"They say winter's going to last ten days longer this year than last.\"",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p3",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p1s5",
+          "id": "c0p3s0",
           "text": "“Siempre dicen lo mismo, Doña Lera, y siempre tienen razón”, contesté echando el bote dentro de mi morral.",
           "translation": "\"They always say the same thing, Doña Lera, and they're always right,\" I answered, tucking the tin into my satchel.",
           "words": [
@@ -289,30 +322,48 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p4",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p1s6",
+          "id": "c0p4s0",
           "text": "“¿Y cómo sigue tu hermano?”",
           "translation": "\"And how is your brother doing?\"",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p5",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p1s7",
+          "id": "c0p5s0",
           "text": "“Igual. Sonríe cuando llueve ceniza y ya no recuerda cómo se llama nuestra madre.”",
           "translation": "\"The same. He smiles when ash falls and no longer remembers our mother's name.\"",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p6",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p1s8",
-          "text": "Lera bajó la mirada, se persignó con un gesto rápido de mineros y metió una papa extra en mi morral sin cobrarme.",
-          "translation": "Lera lowered her gaze, made a quick miners' ward sign, and slipped an extra potato into my satchel without charging me.",
+          "id": "c0p6s0",
+          "text": "Lera bajó la mirada, hizo con dos dedos la señal rápida de los mineros contra el derrumbe y metió una papa extra en mi morral sin cobrarme.",
+          "translation": "Lera lowered her gaze, made the miners' quick two-fingered sign against cave-ins, and slipped an extra potato into my satchel without charging me.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p1s9",
+          "id": "c0p6s1",
           "text": "En el Pozo nadie tenía sobras, pero todavía quedaba gente que se negaba a dejarse volver piedra.",
           "translation": "In the Pit nobody had leftovers, yet there were still people who refused to let themselves turn to stone.",
           "words": [
@@ -328,11 +379,11 @@
       ]
     },
     {
-      "id": "c0p2",
+      "id": "c0p7",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p2s0",
+          "id": "c0p7s0",
           "text": "En el Pozo nadie caminaba despacio en vísperas de la Larga Noche; el frío bajaba por las paredes del cráter como un animal hambriento que olfateaba las rendijas de cada puerta.",
           "translation": "In the Pit nobody walked slowly on the eve of the Long Night; the cold crept down the crater walls like a hungry animal sniffing at the cracks of every door.",
           "words": [
@@ -355,10 +406,15 @@
               "meaning": "cracks, gaps"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "la Larga Noche",
+              "meaning": "the Long Night, a hundred sunless days each winter"
+            }
+          ]
         },
         {
-          "id": "c0p2s1",
+          "id": "c0p7s1",
           "text": "Arriba, muy arriba, el Anillo de la Corona brillaba bajo sus cúpulas de vidrio templado como una corona de brasas eternas, ajeno a la escarcha que nos mordía los tobillos.",
           "translation": "High, high above, the Crown Ring gleamed beneath its tempered-glass domes like a diadem of eternal embers, indifferent to the frost biting at our ankles.",
           "words": [
@@ -375,17 +431,22 @@
               "meaning": "frost"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "el Anillo de la Corona",
+              "meaning": "the Crown Ring, the rich ring on the crater rim"
+            }
+          ]
         },
         {
-          "id": "c0p2s2",
+          "id": "c0p7s2",
           "text": "Al pasar por la calle de los quemaderos, tuve que rodear una fila larga y silenciosa que se extendía hasta la esquina.",
           "translation": "Passing down the street of burning dens, I had to skirt around a long, silent line stretching all the way to the corner.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p2s3",
+          "id": "c0p7s3",
           "text": "En teoría, quemar recuerdos era un delito castigado por los estatutos antiguos de Calder; en la práctica, era la industria más próspera del cráter y los propios recaudadores de las Casas cobraban su porcentaje en la puerta trasera.",
           "translation": "In theory, burning memories was a crime punishable under Calder's old statutes; in practice, it was the crater's most thriving industry, and the Houses' own collectors took their cut at the back door.",
           "words": [
@@ -408,10 +469,15 @@
               "meaning": "tax/debt collectors"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "las Casas",
+              "meaning": "the Houses, Calder's five ruling families"
+            }
+          ]
         },
         {
-          "id": "c0p2s4",
+          "id": "c0p7s4",
           "text": "Una mujer delgada con un chal raído apretaba contra el pecho un brazalete de latón, esperando su turno para vender el recuerdo de su boda por un saco de carbón.",
           "translation": "A thin woman in a frayed shawl clutched a brass bracelet to her chest, waiting her turn to sell the memory of her wedding for a sack of coal.",
           "words": [
@@ -425,7 +491,7 @@
           "expressions": []
         },
         {
-          "id": "c0p2s5",
+          "id": "c0p7s5",
           "text": "Un viejo minero salía por la puerta lateral con los ojos vidriosos y la sonrisa vacía de los que ya habían vendido demasiado, preguntándole a un poste de hierro si sabía dónde quedaba su casa.",
           "translation": "An old miner came out the side door with the glassy eyes and empty smile of those who had already sold too much, asking an iron lamppost if it knew where his house was.",
           "words": [
@@ -439,41 +505,41 @@
           "expressions": []
         },
         {
-          "id": "c0p2s6",
+          "id": "c0p7s6",
           "text": "Apreté la mandíbula y aceleré el paso: mi regla era absoluta y no tenía excepciones, aunque el invierno nos congelara los huesos.",
           "translation": "I clenched my jaw and quickened my pace: my rule was absolute and had no exceptions, even if winter froze our bones solid.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p2s7",
+          "id": "c0p7s7",
           "text": "Yo nunca quemaba. Ni una tarde de infancia, ni un chiste malo, ni el nombre de una calle.",
           "translation": "I never burned. Not a childhood afternoon, not a bad joke, not the name of a street.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p2s8",
+          "id": "c0p7s8",
           "text": "En mi bolsillo izquierdo, doblado hasta volverse suave como tela, llevaba todavía el trozo de papel amarillento donde mi padre, Joren Vell, había escrito su propio nombre la última semana antes del derrumbe del Tiro Cuatro.",
           "translation": "In my left pocket, folded until it was as soft as cloth, I still carried the yellowed slip of paper where my father, Joren Vell, had written his own name the last week before the Shaft Four cave-in.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p2s9",
-          "text": "Había quemado su memoria entera aquel último invierno para comprarnos carbón después de que la fiebre se llevó a nuestra madre, y lo último que vendió fue su propio nombre, para no olvidar cómo llamarse mientras nos miraba.",
-          "translation": "He had burned his entire memory that last winter to buy us coal after fever took our mother, and the very last thing he sold was his own name, writing it down so he wouldn't forget what he was called while looking at us.",
+          "id": "c0p7s9",
+          "text": "Había quemado su memoria entera aquel último invierno para comprarnos carbón después de que la fiebre se llevó a nuestra madre, y lo último que vendió fue su propio nombre; antes lo escribió en ese papel, para que alguien pudiera decírselo mientras nos miraba.",
+          "translation": "He had burned his entire memory that last winter to buy us coal after fever took our mother, and the very last thing he sold was his own name; first he wrote it on that slip, so someone could tell it to him while he looked at us.",
           "words": [],
           "expressions": []
         }
       ]
     },
     {
-      "id": "c0p3",
+      "id": "c0p8",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p3s0",
+          "id": "c0p8s0",
           "text": "Nuestro cuarto estaba en el tercer piso de una vecindad de piedra gris que temblaba cada vez que los montacargas de las minas subían mineral hacia el Anillo de los Gremios.",
           "translation": "Our room sat on the third floor of a gray stone tenement that shuddered every time the mine hoists hauled ore up toward the Guild Ring.",
           "words": [
@@ -490,10 +556,15 @@
               "meaning": "freight hoists, lifts"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "el Anillo de los Gremios",
+              "meaning": "the Guild Ring, the middle ring of crafts and markets"
+            }
+          ]
         },
         {
-          "id": "c0p3s1",
+          "id": "c0p8s1",
           "text": "Al abrir la puerta, el poco calor del brasero apenas alcanzaba para disipar el vaho de nuestra respiración.",
           "translation": "When I opened the door, the meager heat from the brazier barely dispelled the mist of our breath.",
           "words": [
@@ -519,7 +590,7 @@
           "expressions": []
         },
         {
-          "id": "c0p3s2",
+          "id": "c0p8s2",
           "text": "Tam estaba sentado junto a la ventana empañada, con catorce años recién cumplidos y la manta raída sobre las rodillas.",
           "translation": "Tam was sitting by the fogged window, freshly fourteen, with the threadbare blanket over his knees.",
           "words": [
@@ -533,7 +604,7 @@
           "expressions": []
         },
         {
-          "id": "c0p3s3",
+          "id": "c0p8s3",
           "text": "Había quemado sus recuerdos uno tras otro el año pasado para cubrir la deuda heredada de Joren mientras yo estaba en cama con una costilla rota, hasta que un martes dejó de saber quién era yo.",
           "translation": "He had burned his memories one after another last year to pay off Joren's inherited debt while I was laid up with a broken rib, until one Tuesday he stopped knowing who I was.",
           "words": [
@@ -547,8 +618,8 @@
           "expressions": []
         },
         {
-          "id": "c0p3s4",
-          "text": "“¿Qué onda, carnal? Hoy casi me agarra una patrulla en el Tiro Cuatro, pero soy demasiado rápida para esos bueyes”, le conté mientras echaba un puñado de polvo de brasa sobre el carbón apagado.",
+          "id": "c0p8s4",
+          "text": "“¿Qué onda, carnal? Hoy casi me agarra una patrulla en el Tiro Cuatro, pero soy demasiado rápida para esos bueyes”, le conté mientras echaba una pizca de polvo de brasa sobre el carbón apagado.",
           "translation": "\"What's up, little bro? A patrol almost nailed me in Shaft Four today, but I'm way too fast for those idiots,\" I told him as I sprinkled a pinch of ember dust over the dead coals.",
           "words": [
             {
@@ -572,32 +643,36 @@
             {
               "text": "bueyes",
               "meaning": "idiots, fools (mild slang, Mexico)"
+            },
+            {
+              "text": "Qué onda",
+              "meaning": "what's up, what's going on (casual, Mexico)"
             }
           ]
         },
         {
-          "id": "c0p3s5",
+          "id": "c0p8s5",
           "text": "Tam giró despacio hacia mí y me regaló una sonrisa luminosa y completamente vacía, justo en el momento equivocado, como si le hubiera contado el chiste más dulce del mundo.",
           "translation": "Tam turned slowly toward me and gave me a bright, completely empty smile at the exact wrong moment, as if I had just told him the sweetest joke in the world.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p3s6",
+          "id": "c0p8s6",
           "text": "“El fuego es bonito”, murmuró con la voz suave de un niño pequeño, y volvió a mirar las chispas lejanas del Anillo de la Corona.",
           "translation": "\"The fire is pretty,\" he murmured in the soft voice of a small child, and turned back to watch the distant sparks of the Crown Ring.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p3s7",
+          "id": "c0p8s7",
           "text": "Tragué el nudo amargo que me subía a la garganta cada tarde y le acomodé el cuello de la camisa.",
           "translation": "I swallowed the bitter lump that rose in my throat every evening and straightened his shirt collar.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p3s8",
+          "id": "c0p8s8",
           "text": "En ese momento, tres golpes metálicos sacudieron la puerta de madera.",
           "translation": "At that moment, three metallic knocks rattled the wooden door.",
           "words": [],
@@ -606,11 +681,11 @@
       ]
     },
     {
-      "id": "c0p4",
+      "id": "c0p9",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p4s0",
+          "id": "c0p9s0",
           "text": "Era Garro, el cobrador de la Casa Roake, vestido con un abrigo forrado de piel falsa y acompañado de dos matones con garrotes de hierro.",
           "translation": "It was Garro, House Roake's debt collector, wearing a faux-fur-lined coat and flanked by two thugs with iron cudgels.",
           "words": [
@@ -636,14 +711,14 @@
           "expressions": []
         },
         {
-          "id": "c0p4s1",
+          "id": "c0p9s1",
           "text": "Consultó su libro de cuentas con una expresión de aburrimiento cruel, sin molestarse en quitarse el sombrero al entrar.",
           "translation": "He consulted his ledger with an expression of cruel boredom, not bothering to remove his hat as he stepped inside.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p4s2",
+          "id": "c0p9s2",
           "text": "“Cuarenta y dos monedas de interés atrasado, muchacha. El plazo de Joren Vell vence el viernes”, anunció con voz grasosa.",
           "translation": "\"Forty-two coins of overdue interest, girl. Joren Vell's grace period expires Friday,\" he announced in an oily voice.",
           "words": [
@@ -661,44 +736,56 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p10",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p4s3",
+          "id": "c0p10s0",
           "text": "“Ya pagamos tres veces lo que debía mi papá, y sabes perfectamente que aquí no hay cuarenta y dos monedas”, le escupí poniéndome entre él y Tam.",
           "translation": "\"We've already paid three times what my dad owed, and you know damn well there aren't forty-two coins in here,\" I spat, stepping between him and Tam.",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p11",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p4s4",
+          "id": "c0p11s0",
           "text": "Garro miró por encima de mi hombro hacia la ventana, donde Tam sonreía al vacío.",
           "translation": "Garro looked past my shoulder toward the window, where Tam was smiling at nothing.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p4s5",
+          "id": "c0p11s1",
           "text": "“La Casa Roake siempre es flexible”, dijo con una sonrisa que me dio ganas de clavarle mi cuchillo de rascar brasa en la garganta.",
           "translation": "\"House Roake is always flexible,\" he said with a smile that made me want to drive my ember-scraping knife into his throat.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p4s6",
+          "id": "c0p11s2",
           "text": "“El viernes mandamos el carro del quemadero por lo que le quede a tu hermano. Y si ya está vacío del todo, entonces sigues tú, Iria. Diecinueve años dan una brasa de primera calidad.”",
           "translation": "\"On Friday we send the burning-den cart for whatever your brother has left. And if he's completely empty, then you're next, Iria. Nineteen years old makes top-grade ember.\"",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p4s7",
+          "id": "c0p11s3",
           "text": "Cuando la puerta se cerró detrás de ellos, me temblaban tanto las manos que tuve que apretar los puños contra mis costillas para no romper el único plato que teníamos.",
           "translation": "When the door shut behind them, my hands were shaking so hard I had to press my fists against my ribs to keep from smashing the only plate we owned.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p4s8",
+          "id": "c0p11s4",
           "text": "No le quedaba nada a Tam. Y el viernes vendrían por mí.",
           "translation": "Tam had nothing left. And on Friday they would come for me.",
           "words": [],
@@ -707,11 +794,11 @@
       ]
     },
     {
-      "id": "c0p5",
+      "id": "c0p12",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p5s0",
+          "id": "c0p12s0",
           "text": "Bajé corriendo dos calles hasta el sótano donde vivía el viejo Hesk, un antiguo Custodio ciego de más de setenta años que me había enseñado a pelear desde que cumplí catorce.",
           "translation": "I ran two streets down to the basement where Old Hesk lived, a blind former Warden in his seventies who had taught me how to fight since I turned fourteen.",
           "words": [
@@ -720,12 +807,23 @@
               "lemma": "ciego",
               "pos": "adj",
               "meaning": "blind"
+            },
+            {
+              "text": "Custodio",
+              "lemma": "custodio",
+              "pos": "expr",
+              "meaning": "Warden, one of the city's twelve-a-year defenders"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Custodio",
+              "meaning": "Warden, one of the city's twelve-a-year defenders"
+            }
+          ]
         },
         {
-          "id": "c0p5s1",
+          "id": "c0p12s1",
           "text": "Su cuarto olía a hierro viejo, a té amargo de corteza y a leña seca.",
           "translation": "His room smelled of old iron, bitter bark tea, and dry firewood.",
           "words": [
@@ -745,7 +843,7 @@
           "expressions": []
         },
         {
-          "id": "c0p5s2",
+          "id": "c0p12s2",
           "text": "Sin saludar, agarré un bastón de madera del rincón y me lancé contra él; Hesk ni siquiera se giró del todo antes de bloquear mi golpe con un chasquido seco y barrerme los pies con el suyo.",
           "translation": "Without saying hello, I grabbed a wooden staff from the corner and lunged at him; Hesk didn't even fully turn before blocking my strike with a sharp crack and sweeping my feet out from under me with his own.",
           "words": [
@@ -759,14 +857,20 @@
           "expressions": []
         },
         {
-          "id": "c0p5s3",
+          "id": "c0p12s3",
           "text": "Caí de espaldas sobre las tablas polvorientas, maldiciendo entre dientes.",
           "translation": "I hit the dusty floorboards flat on my back, cursing under my breath.",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p13",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p5s4",
+          "id": "c0p13s0",
           "text": "“Peleas con rabia, Iria, y la rabia te vuelve lenta”, dijo Hesk tendiéndome la mano callosa para levantarme.",
           "translation": "\"You fight with rage, Iria, and rage makes you slow,\" Hesk said, offering his calloused hand to haul me up.",
           "words": [
@@ -780,21 +884,27 @@
           "expressions": []
         },
         {
-          "id": "c0p5s5",
+          "id": "c0p13s1",
           "text": "“¿Otra vez vino Garro?”",
           "translation": "\"Garro came by again?\"",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p14",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p5s6",
+          "id": "c0p14s0",
           "text": "“El viernes vienen por lo que queda de Tam, o por mí”, jadeé limpiándome el polvo de la cara.",
           "translation": "\"Friday they're coming for what's left of Tam, or for me,\" I panted, wiping dust off my face.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p5s7",
+          "id": "c0p14s1",
           "text": "“Voy a inscribirme hoy mismo en la Prueba de la Brasa, Don Hesk. Si quedo entre los doce Custodios, los sanadores de la Corona tienen que atender a mi hermano y la deuda se borra.”",
           "translation": "\"I'm signing up for the Kindling today, Don Hesk. If I finish among the twelve Wardens, the Crown's healers have to treat my brother and the debt is wiped clean.\"",
           "words": [
@@ -811,23 +921,28 @@
               "meaning": "healers"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "la Prueba de la Brasa",
+              "meaning": "the Kindling, the thirty-day hunt that chooses the Wardens"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "c0p6",
+      "id": "c0p15",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p6s0",
+          "id": "c0p15s0",
           "text": "El viejo Custodio se quedó completamente quieto, con los ojos blancos fijos en un punto invisible de la pared.",
           "translation": "The old Warden went completely still, his milk-white eyes fixed on an invisible point on the wall.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p6s1",
+          "id": "c0p15s1",
           "text": "“Ocho de cada diez muchachos que cruzan la puerta del Cenizal no regresan, Iria”, advirtió con gravedad.",
           "translation": "\"Eight out of ten kids who cross the gate into the ash wilds never come back, Iria,\" he warned gravely.",
           "words": [
@@ -836,12 +951,23 @@
               "lemma": "gravedad",
               "pos": "noun",
               "meaning": "gravity, seriousness"
+            },
+            {
+              "text": "Cenizal",
+              "lemma": "cenizal",
+              "pos": "expr",
+              "meaning": "the ash wilds outside the crater"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Cenizal",
+              "meaning": "the ash wilds outside the crater"
+            }
+          ]
         },
         {
-          "id": "c0p6s2",
+          "id": "c0p15s2",
           "text": "“Y los del Pozo ni siquiera tienen patrocinador ni armas de acero.”",
           "translation": "\"And Pit kids don't even have a sponsor or steel weapons.\"",
           "words": [
@@ -853,11 +979,17 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p16",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p6s3",
-          "text": "“Si me quedo aquí, las probabilidades de que me vacíen son de cien contra cien”, respondí sin titubear.",
-          "translation": "\"If I stay here, the odds of getting hollowed out are a hundred to a hundred,\" I answered without flinching.",
+          "id": "c0p16s0",
+          "text": "“Si me quedo aquí, las probabilidades de que me vacíen son de cien por ciento”, respondí sin titubear.",
+          "translation": "\"If I stay here, the odds of getting hollowed out are a hundred percent,\" I answered without flinching.",
           "words": [
             {
               "text": "titubear",
@@ -869,14 +1001,20 @@
           "expressions": []
         },
         {
-          "id": "c0p6s4",
+          "id": "c0p16s1",
           "text": "“Además, ¿quién va a cuidar a Tam mientras estoy afuera si usted me dice que no?”",
           "translation": "\"Besides, who's going to watch Tam while I'm out there if you tell me no?\"",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p17",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p6s5",
+          "id": "c0p17s0",
           "text": "Hesk exhaló un suspiro largo y fue hasta un baúl cerrado con candado al fondo del cuarto.",
           "translation": "Hesk let out a long sigh and walked to a padlocked trunk at the back of the room.",
           "words": [
@@ -890,68 +1028,74 @@
           "expressions": []
         },
         {
-          "id": "c0p6s6",
-          "text": "Sacó un cuchillo corto de acero opaco, equilibrado a la perfección, y me lo puso en las manos.",
-          "translation": "He pulled out a short knife of dull steel, balanced to perfection, and placed it in my hands.",
+          "id": "c0p17s1",
+          "text": "Sacó un cuchillo curvo de minero, de acero opaco, que reconocí antes de tocarlo: era el de mi padre, el que Joren le había dejado a guardar el último invierno.",
+          "translation": "He took out a hooked miner's knife of dull steel that I recognized before I touched it: it was my father's, the one Joren had left in his keeping that last winter.",
           "words": [
             {
               "text": "opaco",
               "lemma": "opaco",
               "pos": "adj",
               "meaning": "dull, matte"
-            },
-            {
-              "text": "equilibrado",
-              "lemma": "equilibrado",
-              "pos": "adj",
-              "meaning": "balanced"
             }
           ],
           "expressions": []
         },
         {
-          "id": "c0p6s7",
+          "id": "c0p17s2",
           "text": "“Yo cuidaré de tu hermano”, prometió el viejo.",
           "translation": "\"I will look after your brother,\" the old man promised.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p6s8",
+          "id": "c0p17s3",
           "text": "“Pero escúchame bien una última cosa, muchacha, porque conocí a alguien hace cuarenta años que cometió el mismo error.”",
           "translation": "\"But listen to me closely on one last thing, girl, because I knew someone forty years ago who made the same mistake.\"",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p6s9",
+          "id": "c0p17s4",
           "text": "“Allá afuera, en el Cenizal, la oscuridad habla. Cuando mates a un olvidado, no escuches lo que susurra antes de volverse ceniza. Si escuchas, ya estás muerta.”",
           "translation": "\"Out there in the ash wilds, the dark talks. When you kill a forgotten, do not listen to what it whispers before it turns to ash. If you listen, you're already dead.\"",
-          "words": [],
-          "expressions": []
+          "words": [
+            {
+              "text": "olvidado",
+              "lemma": "olvidado",
+              "pos": "expr",
+              "meaning": "a forgotten: creature of ash and shadow"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "olvidado",
+              "meaning": "a forgotten: creature of ash and shadow"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "c0p7",
+      "id": "c0p18",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p7s0",
+          "id": "c0p18s0",
           "text": "Volví a nuestro cuarto una última vez antes de subir a la oficina de reclutamiento.",
           "translation": "I went back to our room one last time before climbing to the recruitment office.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p7s1",
+          "id": "c0p18s1",
           "text": "Tam ya estaba dormido bajo dos cobijas viejas, con la respiración tranquila y los puños cerrados junto a la barbilla.",
           "translation": "Tam was already asleep beneath two old blankets, breathing evenly with his fists curled beside his chin.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p7s2",
+          "id": "c0p18s2",
           "text": "Me arrodillé junto a su catre y le acomodé el cabello despeinado que le caía sobre la frente.",
           "translation": "I knelt beside his cot and brushed the messy hair falling across his forehead.",
           "words": [
@@ -965,28 +1109,40 @@
           "expressions": []
         },
         {
-          "id": "c0p7s3",
+          "id": "c0p18s3",
           "text": "“Escúchame bien, carnal”, le susurré aunque sabía que dormido o despierto daba igual.",
           "translation": "\"Listen to me closely, little bro,\" I whispered, even though I knew asleep or awake it made no difference.",
+          "words": [
+            {
+              "text": "carnal",
+              "lemma": "carnal",
+              "pos": "expr",
+              "meaning": "brother, close buddy (casual, Mexico)"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "carnal",
+              "meaning": "brother, close buddy (casual, Mexico)"
+            }
+          ]
+        },
+        {
+          "id": "c0p18s4",
+          "text": "“Voy a salir a ese Cenizal maldito, voy a matar suficientes bichos para volverme Custodia y voy a traer a los sanadores de la Corona aunque tenga que arrastrarlos de las orejas.”",
+          "translation": "\"I'm going out into those cursed ash wilds, I'm going to kill enough monsters to become a Warden, and I'm going to drag the Crown's healers down here by their ears if I have to.\"",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p7s4",
-          "text": "“Voy a subir a ese cráter maldito, voy a matar suficientes bichos para volverme Custodia y voy a traer a los sanadores de la Corona aunque tenga que arrastrarlos de las orejas.”",
-          "translation": "\"I'm going up that cursed crater, I'm going to kill enough monsters to become a Warden, and I'm going to drag the Crown's healers down here by their ears if I have to.\"",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c0p7s5",
+          "id": "c0p18s5",
           "text": "“No te atrevas a olvidarte de cómo respirar mientras no estoy.”",
           "translation": "\"Don't you dare forget how to breathe while I'm gone.\"",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c0p7s6",
+          "id": "c0p18s6",
           "text": "Besé su frente fría, comprobé que el papel con el nombre de Joren Vell seguía seguro en mi bolsillo y salí al frío de la noche sin mirar atrás.",
           "translation": "I kissed his cold forehead, checked that the slip with Joren Vell's name was still safe in my pocket, and stepped out into the freezing night without looking back.",
           "words": [],
@@ -995,11 +1151,11 @@
       ]
     },
     {
-      "id": "c0p8",
+      "id": "c0p19",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p8s0",
+          "id": "c0p19s0",
           "text": "Dos horas después subí los trescientos escalones helados hasta la oficina de reclutamiento en el límite inferior del Anillo de los Gremios.",
           "translation": "Two hours later I climbed the three hundred icy steps to the recruitment office on the lower edge of the Guild Ring.",
           "words": [
@@ -1013,7 +1169,7 @@
           "expressions": []
         },
         {
-          "id": "c0p8s1",
+          "id": "c0p19s1",
           "text": "El escribano tenía los dedos manchados de tinta y ni siquiera levantó la vista cuando me acerqué al mostrador de piedra.",
           "translation": "The clerk had ink-stained fingers and didn't even look up when I stepped up to the stone counter.",
           "words": [
@@ -1025,9 +1181,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p20",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p8s2",
+          "id": "c0p20s0",
           "text": "“Nombre, edad y Casa patrocinadora”, recitó con voz monótona.",
           "translation": "\"Name, age, and sponsoring House,\" he droned in a monotone.",
           "words": [
@@ -1039,16 +1201,28 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p21",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p8s3",
+          "id": "c0p21s0",
           "text": "“Iria Vell. Diecinueve. Del Pozo, sin patrocinador.”",
           "translation": "\"Iria Vell. Nineteen. From the Pit, no sponsor.\"",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p22",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p8s4",
+          "id": "c0p22s0",
           "text": "Por fin alzó la cabeza, midió mi estatura escasa, mis botas remendadas con alambre y mi chamarra llena de hollín, y soltó una risita nasal.",
           "translation": "At last he raised his head, took in my small frame, my wire-mended boots, and my soot-stained jacket, and let out a nasal snicker.",
           "words": [
@@ -1063,12 +1237,23 @@
               "lemma": "alambre",
               "pos": "noun",
               "meaning": "wire"
+            },
+            {
+              "text": "chamarra",
+              "lemma": "chamarra",
+              "pos": "expr",
+              "meaning": "jacket (Mexico)"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "chamarra",
+              "meaning": "jacket (Mexico)"
+            }
+          ]
         },
         {
-          "id": "c0p8s5",
+          "id": "c0p22s1",
           "text": "Me acercó el libro enorme de pergamino y una aguja de latón.",
           "translation": "He pushed the massive parchment roll and a brass needle toward me.",
           "words": [
@@ -1088,7 +1273,7 @@
           "expressions": []
         },
         {
-          "id": "c0p8s6",
+          "id": "c0p22s2",
           "text": "Me pinché el pulgar sin pestañear y estampé mi huella de sangre fresca junto a mi nombre.",
           "translation": "I pricked my thumb without blinking and pressed my fresh blood print beside my name.",
           "words": [
@@ -1108,7 +1293,7 @@
           "expressions": []
         },
         {
-          "id": "c0p8s7",
+          "id": "c0p22s3",
           "text": "El escribano mojó su pluma en tinta negra y anotó con caligrafía impecable en el margen derecho:",
           "translation": "The clerk dipped his quill in black ink and wrote in flawless calligraphy in the right margin:",
           "words": [
@@ -1128,7 +1313,7 @@
           "expressions": []
         },
         {
-          "id": "c0p8s8",
+          "id": "c0p22s4",
           "text": "“Pozo. Sin patrocinador. Apuestas: trescientas a una.”",
           "translation": "\"Pit. No sponsor. Odds: three hundred to one.\"",
           "words": [
@@ -1140,13 +1325,31 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c0p23",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c0p8s9",
+          "id": "c0p23s0",
           "text": "“Pues apuéstale diez monedas a mi nombre, carnal”, le dije sonriendo con rabia antes de darme la vuelta. “Te vas a hacer rico.”",
           "translation": "\"Well, put ten coins on my name, pal,\" I told him with a furious smile before turning away. \"You're going to get rich.\"",
-          "words": [],
-          "expressions": []
+          "words": [
+            {
+              "text": "carnal",
+              "lemma": "carnal",
+              "pos": "expr",
+              "meaning": "brother, close buddy (casual, Mexico)"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "carnal",
+              "meaning": "brother, close buddy (casual, Mexico)"
+            }
+          ]
         }
       ]
     }

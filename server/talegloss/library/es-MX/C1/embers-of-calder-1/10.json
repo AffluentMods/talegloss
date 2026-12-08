@@ -6,27 +6,44 @@
       "sentences": [
         {
           "id": "c9p0s0",
-          "text": "“¡Iria, reacciona, regresa acá!”, gritó Daven detrás de mí mientras su Escudo zumbaba iluminando las vigas negras del tiro.",
-          "translation": "\"Iria, snap out of it, get back here!\" Daven shouted behind me while his Ward hummed, lighting up the black beams of the shaft.",
+          "text": "“¡Vell, reaccione, regrese acá!”, gritó Daven detrás de mí mientras su Escudo zumbaba iluminando las vigas negras del tiro.",
+          "translation": "\"Vell, snap out of it, get back here!\" Daven shouted behind me while his Ward hummed, lighting up the black beams of the shaft.",
           "words": [
             {
               "text": "zumbaba",
               "lemma": "zumbar",
               "pos": "verb",
               "meaning": "hummed, buzzed"
+            },
+            {
+              "text": "Escudo",
+              "lemma": "escudo",
+              "pos": "expr",
+              "meaning": "Ward, a shield gift"
             }
           ],
-          "expressions": []
-        },
+          "expressions": [
+            {
+              "text": "Escudo",
+              "meaning": "Ward, a shield gift"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c9p1",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c9p0s1",
+          "id": "c9p1s0",
           "text": "Escuché los pasos rápidos de Nix intentando alcanzarme y la mano pesada de Brin rozándome el hombro para detenerme.",
           "translation": "I heard Nix's quick footsteps trying to reach me and Brin's heavy hand brushing my shoulder to hold me back.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p0s2",
+          "id": "c9p1s1",
           "text": "Me zafé de un tirón sin mirarlos y caminé sola hacia el coloso de ceniza que llenaba casi todo el pozo de extracción.",
           "translation": "I wrenched free without looking at them and walked alone toward the colossus of ash filling nearly the entire extraction shaft.",
           "words": [
@@ -57,21 +74,26 @@
           ]
         },
         {
-          "id": "c9p0s3",
+          "id": "c9p1s2",
           "text": "El calor que salía de aquella montaña viva no quemaba como un incendio: ardía como la fiebre de alguien que lleva demasiado tiempo despierto.",
           "translation": "The heat radiating from that living mountain didn't burn like a fire: it burned like the fever of someone who has been awake far too long.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p0s4",
+          "id": "c9p1s3",
           "text": "Arriba de mi cabeza, el ojo de farol bajó tres metros más con su lente abierta, tragándose cada paso que daba.",
           "translation": "Above my head, the lantern-eye dropped three meters lower with its lens wide open, swallowing every step I took.",
           "words": [],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "ojo de farol",
+              "meaning": "lantern-eye: floating brass sphere that broadcasts the hunt"
+            }
+          ]
         },
         {
-          "id": "c9p0s5",
+          "id": "c9p1s4",
           "text": "No me importó la Corona, ni el Gran Farol, ni la sentencia de herejía que colgaba sobre mi cuello.",
           "translation": "I didn't care about the Crown, or the High Lantern, or the heresy sentence hanging over my neck.",
           "words": [
@@ -82,10 +104,15 @@
               "meaning": "sentence, verdict"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "el Gran Farol",
+              "meaning": "the High Lantern, head of the Houses"
+            }
+          ]
         },
         {
-          "id": "c9p0s6",
+          "id": "c9p1s5",
           "text": "Levanté ambas manos desnudas y apoyé las palmas directamente sobre el costado hirviente del gigante.",
           "translation": "I raised both bare hands and pressed my palms directly against the giant's scalding flank.",
           "words": [
@@ -107,11 +134,11 @@
       ]
     },
     {
-      "id": "c9p1",
+      "id": "c9p2",
       "kind": "text",
       "sentences": [
         {
-          "id": "c9p1s0",
+          "id": "c9p2s0",
           "text": "El pozo desapareció en un estallido silencioso de luz gris, y me hundí hasta el fondo en un océano de vidas robadas.",
           "translation": "The shaft vanished in a silent burst of gray light, and I sank to the bottom of an ocean of stolen lives.",
           "words": [
@@ -125,7 +152,7 @@
           "expressions": []
         },
         {
-          "id": "c9p1s1",
+          "id": "c9p2s1",
           "text": "No eran fragmentos borrosos como en los olvidados pequeños: eran siglos enteros del Pozo amontonados en una sola memoria hambrienta.",
           "translation": "They weren't blurry fragments like in the small forgotten: they were entire centuries of the Pit piled into one hungry memory.",
           "words": [
@@ -140,12 +167,33 @@
               "lemma": "amontonado",
               "pos": "adj",
               "meaning": "piled up, heaped together"
+            },
+            {
+              "text": "Pozo",
+              "lemma": "pozo",
+              "pos": "expr",
+              "meaning": "the Pit, the poor district at the bottom of the crater"
+            },
+            {
+              "text": "olvidados",
+              "lemma": "olvidados",
+              "pos": "expr",
+              "meaning": "a forgotten: creature of ash and shadow"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Pozo",
+              "meaning": "the Pit, the poor district at the bottom of the crater"
+            },
+            {
+              "text": "olvidados",
+              "meaning": "a forgotten: creature of ash and shadow"
+            }
+          ]
         },
         {
-          "id": "c9p1s2",
+          "id": "c9p2s2",
           "text": "Sentí el sabor dulce del pan de boda que una costurera vendió en el tercer invierno para comprar mantas para sus gemelos.",
           "translation": "I tasted the sweet wedding bread a seamstress sold in her third winter to buy blankets for her twins.",
           "words": [
@@ -165,7 +213,7 @@
           "expressions": []
         },
         {
-          "id": "c9p1s3",
+          "id": "c9p2s3",
           "text": "Viví el primer beso tímido de un aprendiz de herrero detrás de un horno apagado y el funeral en el lodo de una abuela.",
           "translation": "I lived through a blacksmith apprentice's shy first kiss behind a cold furnace and a grandmother's funeral in the mud.",
           "words": [
@@ -185,7 +233,7 @@
           "expressions": []
         },
         {
-          "id": "c9p1s4",
+          "id": "c9p2s4",
           "text": "Centenares de familias del Pozo pasaron por mi pecho en segundos: sus chistes en la mesa, sus peleas, sus cumpleaños sin velas y su vergüenza.",
           "translation": "Hundreds of Pit families passed through my chest in seconds: their table jokes, their fights, their candleless birthdays, and their shame.",
           "words": [
@@ -205,7 +253,7 @@
           "expressions": []
         },
         {
-          "id": "c9p1s5",
+          "id": "c9p2s5",
           "text": "Escuché a un viejo minero reír mientras enseñaba a su nieto a reconocer una veta de carbón por el sonido del martillo.",
           "translation": "I heard an old miner laughing as he taught his grandson to recognize a coal seam by the sound of the hammer.",
           "words": [
@@ -225,7 +273,7 @@
           "expressions": []
         },
         {
-          "id": "c9p1s6",
+          "id": "c9p2s6",
           "text": "Sentí el abrazo tibio de dos hermanos escondidos debajo de una escalera durante un toque de queda de las patrullas.",
           "translation": "I felt the warm embrace of two siblings hiding beneath a staircase during a patrol curfew.",
           "words": [],
@@ -237,7 +285,7 @@
           ]
         },
         {
-          "id": "c9p1s7",
+          "id": "c9p2s7",
           "text": "Todas esas vidas olían a sopa aguada, a jabón barato, a sudor de turno doble y a un orgullo terco que el frío nunca había doblado.",
           "translation": "All those lives smelled of watery soup, cheap soap, double-shift sweat, and a stubborn pride the cold had never bent.",
           "words": [
@@ -257,7 +305,7 @@
           "expressions": []
         },
         {
-          "id": "c9p1s8",
+          "id": "c9p2s8",
           "text": "Sentí la mano fría de los encargados de los quemaderos pesando cada recuerdo en balanzas de latón como si fuera carne de res.",
           "translation": "I felt the cold hand of the burning-den clerks weighing each memory on brass scales as if it were beef.",
           "words": [
@@ -272,12 +320,23 @@
               "lemma": "balanza",
               "pos": "noun",
               "meaning": "scales, balances"
+            },
+            {
+              "text": "quemaderos",
+              "lemma": "quemaderos",
+              "pos": "expr",
+              "meaning": "memory-burning den"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "quemaderos",
+              "meaning": "memory-burning den"
+            }
+          ]
         },
         {
-          "id": "c9p1s9",
+          "id": "c9p2s9",
           "text": "Y en el centro más tibio de aquel remolino, donde el dolor dolía distinto, encontré a mi padre.",
           "translation": "And in the warmest center of that whirlpool, where the pain ached differently, I found my father.",
           "words": [
@@ -293,18 +352,18 @@
       ]
     },
     {
-      "id": "c9p2",
+      "id": "c9p3",
       "kind": "text",
       "sentences": [
         {
-          "id": "c9p2s0",
+          "id": "c9p3s0",
           "text": "De pronto yo miraba por los ojos cansados de Joren Vell durante aquel último invierno después de que la fiebre se llevó a nuestra madre.",
           "translation": "Suddenly I was looking through Joren Vell's tired eyes during that final winter after fever took our mother.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p2s1",
+          "id": "c9p3s1",
           "text": "Vi nuestra habitación gris del tercer piso y me vi a mí misma con catorce años, abrazando a un Tam chiquito que temblaba bajo dos sacos viejos.",
           "translation": "I saw our gray third-floor room and saw myself at fourteen, hugging a little Tam who shivered under two old sacks.",
           "words": [
@@ -318,7 +377,7 @@
           "expressions": []
         },
         {
-          "id": "c9p2s2",
+          "id": "c9p3s2",
           "text": "Sentí el terror callado de mi padre al tocar nuestra frente helada y ver el brasero completamente muerto.",
           "translation": "I felt my father's quiet terror as he touched our frozen foreheads and saw the brazier completely dead.",
           "words": [
@@ -332,14 +391,14 @@
           "expressions": []
         },
         {
-          "id": "c9p2s3",
+          "id": "c9p3s3",
           "text": "Lo acompañé fila tras fila frente al quemadero de la calle baja, vendiendo primero sus recuerdos de juventud y luego las canciones que le gustaban.",
           "translation": "I walked with him line after line outside the burning den on the lower street, selling first his memories of youth and then the songs he loved.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p2s4",
+          "id": "c9p3s4",
           "text": "Cada vez volvía a casa con un costal de carbón al hombro y un agujero más grande detrás de la mirada.",
           "translation": "Every time he came home with a sack of coal on his shoulder and a larger hole behind his eyes.",
           "words": [
@@ -353,21 +412,21 @@
           "expressions": []
         },
         {
-          "id": "c9p2s5",
+          "id": "c9p3s5",
           "text": "Primero olvidó el nombre del barrio donde creció, luego la cara de su propio padre y después el sabor del café de verano.",
           "translation": "First he forgot the name of the neighborhood where he grew up, then his own father's face, and after that the taste of summer coffee.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p2s6",
+          "id": "c9p3s6",
           "text": "Recuerdo haberlo visto reír sin saber por qué, mirando la ventana mientras Tam le cantaba bajito para darle calor.",
           "translation": "I remember watching him laugh without knowing why, staring at the window while Tam sang softly to keep him warm.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p2s7",
+          "id": "c9p3s7",
           "text": "Sin embargo, desde dentro de su recuerdo sentí la verdad que yo nunca había entendido de niña: él jamás se arrepintió ni un segundo.",
           "translation": "Yet from inside his memory I felt the truth I had never understood as a child: he never regretted it for a single second.",
           "words": [
@@ -381,7 +440,7 @@
           "expressions": []
         },
         {
-          "id": "c9p2s8",
+          "id": "c9p3s8",
           "text": "Una semana antes del derrumbe del Tiro Cuatro, ya no le quedaba nada valioso que ofrecer por el último saco de la temporada.",
           "translation": "One week before the Shaft Four cave-in, he had nothing valuable left to offer for the last sack of the season.",
           "words": [
@@ -395,7 +454,7 @@
           "expressions": []
         },
         {
-          "id": "c9p2s9",
+          "id": "c9p3s9",
           "text": "Sentí su mano callosa temblar al escribir “Joren Vell” en un pedazo de papel amarillento con un trozo de grafito roto.",
           "translation": "I felt his calloused hand tremble as he wrote \"Joren Vell\" on a yellowed scrap of paper with a broken stub of graphite.",
           "words": [
@@ -415,14 +474,14 @@
           "expressions": []
         },
         {
-          "id": "c9p2s10",
+          "id": "c9p3s10",
           "text": "Dobló el papelito y me lo puso en el bolsillo izquierdo para que yo se lo leyera cuando volviera del quemadero.",
           "translation": "He folded the slip of paper and tucked it into my left pocket so I could read it to him when he came back from the burning den.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p2s11",
+          "id": "c9p3s11",
           "text": "Quemó su propio nombre al final, solo para que Tam y yo tuviéramos lumbre siete noches más, y nunca olvidó que nos quería.",
           "translation": "He burned his own name last, just so Tam and I would have fire for seven more nights, and he never forgot that he loved us.",
           "words": [
@@ -438,11 +497,11 @@
       ]
     },
     {
-      "id": "c9p3",
+      "id": "c9p4",
       "kind": "text",
       "sentences": [
         {
-          "id": "c9p3s0",
+          "id": "c9p4s0",
           "text": "Las lágrimas me corrieron calientes por las mejillas sucias mientras el rompecabezas entero de Calder encajaba de golpe en mi mente.",
           "translation": "Hot tears streamed down my dirty cheeks as the entire puzzle of Calder snapped together in my mind.",
           "words": [
@@ -462,7 +521,7 @@
           "expressions": []
         },
         {
-          "id": "c9p3s1",
+          "id": "c9p4s1",
           "text": "Por fin comprendí la verdad completa, y era tan sucia que daba asco respirar el mismo aire que las Casas.",
           "translation": "At last I understood the whole truth, and it was so filthy it made me sick to breathe the same air as the Houses.",
           "words": [
@@ -473,17 +532,34 @@
               "meaning": "disgust, nausea"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "las Casas",
+              "meaning": "the Houses, Calder's five ruling families"
+            }
+          ]
         },
         {
-          "id": "c9p3s2",
+          "id": "c9p4s2",
           "text": "Cada recuerdo quemado en los quemaderos del Pozo soltaba brasa para los ricos y ceniza que subía fuera del cráter.",
           "translation": "Every memory burned in the Pit's burning dens released ember for the rich and ash that drifted out of the crater.",
-          "words": [],
-          "expressions": []
+          "words": [
+            {
+              "text": "brasa",
+              "lemma": "brasa",
+              "pos": "expr",
+              "meaning": "ember: living heat in the blood, gained by killing forgotten or by burning a memory"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "brasa",
+              "meaning": "ember: living heat in the blood, gained by killing forgotten or by burning a memory"
+            }
+          ]
         },
         {
-          "id": "c9p3s3",
+          "id": "c9p4s3",
           "text": "Afuera en el Cenizal, esa ceniza se juntaba, tomaba forma de olvidados y alargaba cada año un poco más la Larga Noche.",
           "translation": "Out in the ash wilds, that ash gathered, took shape as the forgotten, and stretched the Long Night a little longer every year.",
           "words": [
@@ -494,74 +570,44 @@
               "meaning": "stretched, lengthened"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "la Larga Noche",
+              "meaning": "the Long Night, a hundred sunless days each winter"
+            },
+            {
+              "text": "el Cenizal",
+              "meaning": "the ash wilds outside the crater"
+            }
+          ]
         },
         {
-          "id": "c9p3s4",
+          "id": "c9p4s4",
           "text": "Cuanto más duraba el invierno, más recuerdos quemaba la gente pobre para no congelarse, y más monstruos nacían afuera.",
           "translation": "The longer winter lasted, the more memories poor people burned to keep from freezing, and the more monsters were born outside.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p3s5",
+          "id": "c9p4s5",
           "text": "Y luego las Casas nos mandaban a la Prueba de la Brasa para cosechar a los muertos por los conductos y alimentar el Corazón.",
           "translation": "And then the Houses sent us into the Kindling to harvest the dead through the conduits and feed the Heart.",
           "words": [],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "la Prueba de la Brasa",
+              "meaning": "the Kindling, the thirty-day hunt that chooses the Wardens"
+            },
+            {
+              "text": "el Corazón",
+              "meaning": "the Heart, the ember vein under the Crown Ring"
+            }
+          ]
         },
         {
-          "id": "c9p3s6",
+          "id": "c9p4s6",
           "text": "Era un círculo perfecto donde el Pozo pagaba dos veces: primero con su memoria y después con la sangre de sus hijos.",
           "translation": "It was a perfect circle where the Pit paid twice: first with its memory and then with the blood of its children.",
-          "words": [],
-          "expressions": []
-        }
-      ]
-    },
-    {
-      "id": "c9p4",
-      "kind": "text",
-      "sentences": [
-        {
-          "id": "c9p4s0",
-          "text": "Apreté las palmas contra la ceniza hirviente y abrí mi don de Eco todo lo que pude, intentando devolverles lo que les habían arrancado.",
-          "translation": "I pressed my palms against the scalding ash and opened my Echo gift as wide as I could, trying to give back what had been torn from them.",
-          "words": [
-            {
-              "text": "arrancado",
-              "lemma": "arrancar",
-              "pos": "verb",
-              "meaning": "torn away, ripped out"
-            }
-          ],
-          "expressions": []
-        },
-        {
-          "id": "c9p4s1",
-          "text": "Pero el viento frío del eco rebotó vacío dentro de mí, porque no había ningún dueño vivo a quien regresarle aquellas vidas.",
-          "translation": "Yet the cold wind of the echo bounced back empty inside me, because there was no living owner to return those lives to.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c9p4s2",
-          "text": "Mi padre llevaba años enterrado bajo el derrumbe del Tiro Cuatro, y casi todos los demás del coro ya eran huesos en el fondo del cráter.",
-          "translation": "My father had been buried for years beneath the Shaft Four collapse, and nearly everyone else in the chorus was already bones at the bottom of the crater.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c9p4s3",
-          "text": "“Perdóname, papá, no puedo devolvértelo”, susurré con la voz quebrada contra la pared de ceniza.",
-          "translation": "\"Forgive me, Dad, I can't give it back to you,\" I whispered in a broken voice against the wall of ash.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c9p4s4",
-          "text": "“Pero te escuché. Me sé tu nombre, Joren Vell, y no voy a dejar que nadie lo borre.”",
-          "translation": "\"But I heard you. I know your name, Joren Vell, and I'm not going to let anyone erase it.\"",
           "words": [],
           "expressions": []
         }
@@ -573,13 +619,72 @@
       "sentences": [
         {
           "id": "c9p5s0",
+          "text": "Apreté las palmas contra la ceniza hirviente y abrí mi don de Eco todo lo que pude, intentando devolverles lo que les habían arrancado.",
+          "translation": "I pressed my palms against the scalding ash and opened my Echo gift as wide as I could, trying to give back what had been torn from them.",
+          "words": [
+            {
+              "text": "arrancado",
+              "lemma": "arrancar",
+              "pos": "verb",
+              "meaning": "torn away, ripped out"
+            },
+            {
+              "text": "Eco",
+              "lemma": "eco",
+              "pos": "expr",
+              "meaning": "Echo, the outlawed gift of hearing and returning memories"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "Eco",
+              "meaning": "Echo, the outlawed gift of hearing and returning memories"
+            }
+          ]
+        },
+        {
+          "id": "c9p5s1",
+          "text": "Pero el viento frío del eco rebotó vacío dentro de mí, porque no había ningún dueño vivo a quien regresarle aquellas vidas.",
+          "translation": "Yet the cold wind of the echo bounced back empty inside me, because there was no living owner to return those lives to.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c9p5s2",
+          "text": "Mi padre llevaba años enterrado bajo el derrumbe del Tiro Cuatro, y casi todos los demás del coro ya eran huesos en el fondo del cráter.",
+          "translation": "My father had been buried for years beneath the Shaft Four collapse, and nearly everyone else in the chorus was already bones at the bottom of the crater.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c9p5s3",
+          "text": "“Perdóname, papá, no puedo devolvértelo”, susurré con la voz quebrada contra la pared de ceniza.",
+          "translation": "\"Forgive me, Dad, I can't give it back to you,\" I whispered in a broken voice against the wall of ash.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c9p5s4",
+          "text": "“Pero te escuché. Me sé tu nombre, Joren Vell, y no voy a dejar que nadie lo borre.”",
+          "translation": "\"But I heard you. I know your name, Joren Vell, and I'm not going to let anyone erase it.\"",
+          "words": [],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c9p6",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c9p6s0",
           "text": "El gigante no se disolvió en luz como los otros, ni estalló en brasa para llenar mis venas.",
           "translation": "The giant did not dissolve into light like the others, nor burst into ember to fill my veins.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p5s1",
+          "id": "c9p6s1",
           "text": "En lugar de eso, el rugido frenético de las mil voces se convirtió poco a poco en un suspiro hondo y cansado.",
           "translation": "Instead, the frantic roar of the thousand voices turned little by little into a deep, weary sigh.",
           "words": [
@@ -604,7 +709,7 @@
           ]
         },
         {
-          "id": "c9p5s2",
+          "id": "c9p6s2",
           "text": "Las grietas grises de su pecho se apaciguaron como ascuas dormidas bajo la noche.",
           "translation": "The gray fissures in its chest quieted like sleeping coals beneath the night.",
           "words": [
@@ -624,7 +729,7 @@
           "expressions": []
         },
         {
-          "id": "c9p5s3",
+          "id": "c9p6s3",
           "text": "Ante la mirada atónita de mis compañeros, la bestia tan grande como una colina inclinó despacio su cabeza monumental hasta quedar a mi altura.",
           "translation": "Before the stunned gaze of my companions, the beast as large as a hill slowly bowed its monumental head until it was level with mine.",
           "words": [
@@ -638,7 +743,7 @@
           "expressions": []
         },
         {
-          "id": "c9p5s4",
+          "id": "c9p6s4",
           "text": "Luego replegó sus extremidades de ceniza hacia la pared izquierda del tiro y se tendió en reposo, dejándonos el paso completamente libre hacia la salida.",
           "translation": "Then it folded its ash limbs back against the left wall of the shaft and lay down in rest, leaving our path to the exit completely clear.",
           "words": [
@@ -658,7 +763,7 @@
           "expressions": []
         },
         {
-          "id": "c9p5s5",
+          "id": "c9p6s5",
           "text": "Un silencio reverente se quedó flotando en la galería mientras yo apartaba las manos y caía de rodillas, completamente vacía de fuerzas.",
           "translation": "A reverent silence lingered in the gallery as I pulled my hands away and dropped to my knees, completely drained of strength.",
           "words": [
@@ -674,18 +779,18 @@
       ]
     },
     {
-      "id": "c9p6",
+      "id": "c9p7",
       "kind": "text",
       "sentences": [
         {
-          "id": "c9p6s0",
+          "id": "c9p7s0",
           "text": "El ojo de farol zumbó sobre nosotros con un brillo más intenso, y otros dos bajaron de golpe por el pozo de ventilación.",
           "translation": "The lantern-eye hummed above us with a brighter gleam, and two more dropped suddenly down the ventilation shaft.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p6s1",
+          "id": "c9p7s1",
           "text": "Sus lentes de latón me apuntaban directo a la cara, grabando cada lágrima y la reverencia imposible del gigante detrás de mí.",
           "translation": "Their brass lenses pointed straight at my face, recording every tear and the impossible bow of the giant behind me.",
           "words": [
@@ -699,14 +804,14 @@
           "expressions": []
         },
         {
-          "id": "c9p6s2",
+          "id": "c9p7s2",
           "text": "En ese mismo instante, toda Calder estaba mirando en los vidrios públicos cómo un olvidado colosal se arrodillaba frente a una muchacha del Pozo.",
           "translation": "At that very instant, all of Calder was watching on the public glass as a colossal forgotten knelt before a girl from the Pit.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p6s3",
+          "id": "c9p7s3",
           "text": "Imaginé a los mineros del fondo del cráter dejando caer sus tazas de té frente a las pantallas congeladas de la plaza.",
           "translation": "I imagined the miners at the bottom of the crater dropping their tea mugs in front of the frozen screens in the square.",
           "words": [
@@ -720,7 +825,7 @@
           "expressions": []
         },
         {
-          "id": "c9p6s4",
+          "id": "c9p7s4",
           "text": "Imaginé al viejo Hesk sonriendo en su cuarto oscuro al oír el griterío de la calle y entendiendo al fin lo que yo había despertado.",
           "translation": "I imagined Old Hesk smiling in his dark room hearing the shouting in the street and realizing at last what I had awakened.",
           "words": [
@@ -734,7 +839,7 @@
           "expressions": []
         },
         {
-          "id": "c9p6s5",
+          "id": "c9p7s5",
           "text": "Y también imaginé el silencio helado en los comedores del Anillo de la Corona, donde las copas de cristal dejaban de chocar.",
           "translation": "And I also imagined the icy silence in the dining halls of the Crown Ring, where crystal goblets stopped clinking.",
           "words": [
@@ -745,10 +850,15 @@
               "meaning": "goblets, wineglasses"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Anillo de la Corona",
+              "meaning": "the Crown Ring, the rich ring on the crater rim"
+            }
+          ]
         },
         {
-          "id": "c9p6s6",
+          "id": "c9p7s6",
           "text": "Brin corrió hacia mí, me pasó un brazo enorme por la cintura y me levantó del suelo antes de que perdiera el equilibrio.",
           "translation": "Brin ran to me, wrapped a massive arm around my waist, and lifted me off the ground before I lost my balance.",
           "words": [
@@ -764,18 +874,18 @@
       ]
     },
     {
-      "id": "c9p7",
+      "id": "c9p8",
       "kind": "text",
       "sentences": [
         {
-          "id": "c9p7s0",
+          "id": "c9p8s0",
           "text": "“¡Vámonos de aquí ahora mismo!”, ordenó Daven mirando con furia las tres esferas flotantes.",
           "translation": "\"Let's get out of here right now!\" Daven ordered, glaring furiously at the three floating spheres.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p7s1",
+          "id": "c9p8s1",
           "text": "“Si ya nos vio toda la ciudad, tenemos que cruzar la boca norte antes de que se cierre el cerco.”",
           "translation": "\"If the whole city just saw us, we have to clear the north mouth before the net closes.\"",
           "words": [
@@ -787,9 +897,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c9p9",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c9p7s2",
+          "id": "c9p9s0",
           "text": "Nix recogió mi cuchillo minero de la piedra, me lo metió en el cinturón y corrió adelante guiándonos por la rampa inclinada.",
           "translation": "Nix scooped my miner's knife off the stone, tucked it into my belt, and darted ahead leading us up the steep ramp.",
           "words": [
@@ -803,7 +919,7 @@
           "expressions": []
         },
         {
-          "id": "c9p7s3",
+          "id": "c9p9s1",
           "text": "Mientras pasábamos junto al costado quieto del coloso, ni una sola sombra se movió para atacarnos.",
           "translation": "As we passed beside the colossus's still flank, not a single shadow stirred to attack us.",
           "words": [],
@@ -812,11 +928,11 @@
       ]
     },
     {
-      "id": "c9p8",
+      "id": "c9p10",
       "kind": "text",
       "sentences": [
         {
-          "id": "c9p8s0",
+          "id": "c9p10s0",
           "text": "Al cruzar el umbral del socavón hacia el descampado negro de la Larga Noche, el viento helado me golpeó la cara como una bofetada.",
           "translation": "Crossing the mine adit's threshold into the black wasteland of the Long Night, the freezing wind hit my face like a slap.",
           "words": [
@@ -848,7 +964,7 @@
           "expressions": []
         },
         {
-          "id": "c9p8s1",
+          "id": "c9p10s1",
           "text": "Bajé la vista a mis antebrazos y sentí un escalofrío distinto al frío del aire: mis venas apenas brillaban con un naranja débil.",
           "translation": "I looked down at my forearms and felt a chill different from the cold air: my veins barely glowed a faint orange.",
           "words": [
@@ -862,7 +978,7 @@
           "expressions": []
         },
         {
-          "id": "c9p8s2",
+          "id": "c9p10s2",
           "text": "Usar Eco contra una criatura tan antigua me había dejado exhausta, sin un gramo de brasa nueva y más débil que cualquiera de los cuarenta y un sobrevivientes.",
           "translation": "Using Echo on a creature so ancient had left me exhausted, without a gram of new ember and weaker than any of the forty-one survivors.",
           "words": [
@@ -876,7 +992,7 @@
           "expressions": []
         },
         {
-          "id": "c9p8s3",
+          "id": "c9p10s3",
           "text": "Me castañeteaban los dientes mientras el hedor acre de la ceniza seca se metía en mis pulmones.",
           "translation": "My teeth chattered while the acrid stench of dry ash crept into my lungs.",
           "words": [
@@ -902,7 +1018,7 @@
           "expressions": []
         },
         {
-          "id": "c9p8s4",
+          "id": "c9p10s4",
           "text": "Cada músculo de mis piernas pesaba como plomo mojado, y un zumbido sordo me golpeaba detrás de las sienes.",
           "translation": "Every muscle in my legs weighed like wet lead, and a dull ringing pounded behind my temples.",
           "words": [
@@ -922,7 +1038,7 @@
           "expressions": []
         },
         {
-          "id": "c9p8s5",
+          "id": "c9p10s5",
           "text": "En el Cenizal, la compasión siempre se pagaba caro, y yo acababa de gastar toda mi resistencia en escuchar a un fantasma.",
           "translation": "In the ash wilds, compassion always came at a steep price, and I had just spent all my stamina listening to a ghost.",
           "words": [
@@ -942,14 +1058,14 @@
           "expressions": []
         },
         {
-          "id": "c9p8s6",
+          "id": "c9p10s6",
           "text": "Aun así, si me hubieran dado la oportunidad de volver atrás y clavarle el cuchillo a mi padre, habría elegido exactamente lo mismo.",
           "translation": "Even so, if they had given me the chance to go back and drive my knife into my father, I would have chosen the exact same thing.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p8s7",
+          "id": "c9p10s7",
           "text": "Había perdido brasa en una carrera a muerte, pero por primera vez en cinco años sentía el corazón entero.",
           "translation": "I had lost ember in a race to the death, yet for the first time in five years my heart felt whole.",
           "words": [],
@@ -963,11 +1079,11 @@
       ]
     },
     {
-      "id": "c9p9",
+      "id": "c9p11",
       "kind": "text",
       "sentences": [
         {
-          "id": "c9p9s0",
+          "id": "c9p11s0",
           "text": "“¿Qué chingados acabas de hacer allá abajo, Iria?”, preguntó Nix deteniéndose detrás de una peña para tomar aire.",
           "translation": "\"What the hell did you just do down there, Iria?\" Nix asked, stopping behind a boulder to catch his breath.",
           "words": [
@@ -981,7 +1097,7 @@
           "expressions": []
         },
         {
-          "id": "c9p9s1",
+          "id": "c9p11s1",
           "text": "“Esa cosa era más grande que una vecindad entera y se te inclinó como si fueras la reina del Cenizal.”",
           "translation": "\"That thing was bigger than an entire tenement block and it bowed to you like you were the queen of the ash wilds.\"",
           "words": [
@@ -997,11 +1113,11 @@
       ]
     },
     {
-      "id": "c9p10",
+      "id": "c9p12",
       "kind": "text",
       "sentences": [
         {
-          "id": "c9p10s0",
+          "id": "c9p12s0",
           "text": "“Era mi padre”, respondí limpiándome las mejillas con el dorso del guante.",
           "translation": "\"It was my father,\" I answered, wiping my cheeks with the back of my glove.",
           "words": [
@@ -1015,35 +1131,47 @@
           "expressions": []
         },
         {
-          "id": "c9p10s1",
+          "id": "c9p12s1",
           "text": "“Y medio Pozo estaba atrapado ahí adentro con él, esperando a que alguien los recordara.”",
           "translation": "\"And half the Pit was trapped inside there with him, waiting for someone to remember them.\"",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p10s2",
+          "id": "c9p12s2",
           "text": "Les conté en frases cortas lo que había visto: cómo los quemaderos fabricaban a los olvidados y cómo ellos alargaban la oscuridad.",
           "translation": "I told them in short sentences what I had seen: how the burning dens made the forgotten and how they stretched the darkness.",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c9p13",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c9p10s3",
+          "id": "c9p13s0",
           "text": "“Por eso la Larga Noche llegó nueve días antes”, murmuró Brin apretando su pico con nudillos blancos.",
           "translation": "\"That's why the Long Night came nine days early,\" Brin murmured, gripping his pickaxe with white knuckles.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p10s4",
+          "id": "c9p13s1",
           "text": "“Porque el Pozo quemó más que nunca el invierno pasado para no morir de frío.”",
           "translation": "\"Because the Pit burned more than ever last winter just to keep from freezing to death.\"",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c9p14",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c9p10s5",
+          "id": "c9p14s0",
           "text": "“Y mientras tanto las Casas nos cobran el carbón y nos ponen a pelear con nuestros propios muertos”, escupió Nix sobre la ceniza.",
           "translation": "\"And meanwhile the Houses charge us for coal and make us fight our own dead,\" Nix spat onto the ash.",
           "words": [
@@ -1059,18 +1187,18 @@
       ]
     },
     {
-      "id": "c9p11",
+      "id": "c9p15",
       "kind": "text",
       "sentences": [
         {
-          "id": "c9p11s0",
+          "id": "c9p15s0",
           "text": "Daven no apartaba la vista de las tres esferas de latón que seguían flotando a treinta metros sobre la cresta.",
           "translation": "Daven did not take his eyes off the three brass spheres still hovering thirty meters above the ridge.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p11s1",
+          "id": "c9p15s1",
           "text": "“Mi padre acaba de ver eso en su sala”, dijo con una calma sombría que me puso los pelos de punta.",
           "translation": "\"My father just watched that in his parlor,\" he said with a grim calm that made my hair stand on end.",
           "words": [
@@ -1089,7 +1217,7 @@
           ]
         },
         {
-          "id": "c9p11s2",
+          "id": "c9p15s2",
           "text": "“Sabe exactamente qué don posee usted, Vell, y sabe que toda la ciudad lo vio también.”",
           "translation": "\"He knows exactly what gift you possess, Vell, and he knows the entire city saw it too.\"",
           "words": [
@@ -1103,7 +1231,7 @@
           "expressions": []
         },
         {
-          "id": "c9p11s3",
+          "id": "c9p15s3",
           "text": "“A partir de esta noche, usted no puede llegar viva a las puertas de Calder si él quiere conservar su trono.”",
           "translation": "\"Starting tonight, you cannot reach the gates of Calder alive if he wants to keep his throne.\"",
           "words": [
@@ -1119,11 +1247,11 @@
       ]
     },
     {
-      "id": "c9p12",
+      "id": "c9p16",
       "kind": "text",
       "sentences": [
         {
-          "id": "c9p12s0",
+          "id": "c9p16s0",
           "text": "“Órale, qué panorama tan alentador”, solté con una risa seca mientras me envolvía de nuevo en la capa de lana.",
           "translation": "\"Well, what an encouraging outlook,\" I let out with a dry laugh as I wrapped the wool cloak around myself again.",
           "words": [
@@ -1138,19 +1266,36 @@
               "lemma": "alentador",
               "pos": "adj",
               "meaning": "encouraging, heartening"
+            },
+            {
+              "text": "Órale",
+              "lemma": "órale",
+              "pos": "expr",
+              "meaning": "alright, whoa (casual, Mexico)"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Órale",
+              "meaning": "alright, whoa (casual, Mexico)"
+            }
+          ]
         },
         {
-          "id": "c9p12s1",
+          "id": "c9p16s1",
           "text": "“Entonces supongo que ya no tenemos que preocuparnos por aburrirnos en los próximos nueve días.”",
           "translation": "\"Then I suppose we don't have to worry about getting bored over the next nine days.\"",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c9p17",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c9p12s2",
+          "id": "c9p17s0",
           "text": "Brin se plantó a mi izquierda, Nix a mi derecha con su daga lista y Daven delante de los tres con la espada desenfundada.",
           "translation": "Brin planted himself on my left, Nix on my right with his dagger ready, and Daven ahead of all three of us with his sword drawn.",
           "words": [
@@ -1162,9 +1307,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c9p18",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c9p12s3",
+          "id": "c9p18s0",
           "text": "“Nadie te va a poner un dedo encima mientras yo siga respirando, Iria”, juró Brin con su voz honda de minero.",
           "translation": "\"Nobody is going to lay a finger on you while I'm still breathing, Iria,\" Brin swore in his deep miner's voice.",
           "words": [
@@ -1181,9 +1332,15 @@
               "meaning": "to lay a finger on"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "c9p19",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c9p12s4",
+          "id": "c9p19s0",
           "text": "“Y si alguien se acerca demasiado, me encargo de vaciarle los bolsillos antes de cortarle los tendones”, añadió Nix sonriendo de lado.",
           "translation": "\"And if anyone gets too close, I'll empty their pockets before I slice their tendons,\" Nix added with a sideways grin.",
           "words": [
@@ -1195,9 +1352,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c9p20",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c9p12s5",
+          "id": "c9p20s0",
           "text": "Daven no hizo promesas grandilocuentes; simplemente me tendió su cantimplora y se colocó entre mi cuerpo tembloroso y el viento del sur.",
           "translation": "Daven made no grand promises; he simply handed me his canteen and positioned himself between my shivering body and the south wind.",
           "words": [
@@ -1211,7 +1374,7 @@
           "expressions": []
         },
         {
-          "id": "c9p12s6",
+          "id": "c9p20s1",
           "text": "En mi bolsillo izquierdo toqué el papelito doblado con el nombre de Joren Vell, todavía intacto a pesar de la ceniza y el frío.",
           "translation": "In my left pocket I touched the folded slip of paper with Joren Vell's name, still intact despite the ash and cold.",
           "words": [
@@ -1225,14 +1388,14 @@
           "expressions": []
         },
         {
-          "id": "c9p12s7",
+          "id": "c9p20s2",
           "text": "Yo apenas podía tenerme en pie, pero por primera vez en toda la Prueba no sentí miedo de la oscuridad.",
           "translation": "I could barely stay on my feet, yet for the first time in the entire Kindling I felt no fear of the darkness.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p12s8",
+          "id": "c9p20s3",
           "text": "Porque ahora sabía exactamente contra quién peleaba, y sabía que la ciudad entera acababa de ver la primera grieta en la mentira.",
           "translation": "Because now I knew exactly who I was fighting, and I knew the entire city had just seen the first crack in the lie.",
           "words": [],
@@ -1241,18 +1404,18 @@
       ]
     },
     {
-      "id": "c9p13",
+      "id": "c9p21",
       "kind": "text",
       "sentences": [
         {
-          "id": "c9p13s0",
+          "id": "c9p21s0",
           "text": "Lo que ninguno de nosotros sabía todavía era lo rápido que viajaban las órdenes del Gran Farol a través de los ojos de farol patrocinados.",
           "translation": "What none of us knew yet was how fast the High Lantern's orders traveled through the sponsored lantern-eyes.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c9p13s1",
+          "id": "c9p21s1",
           "text": "A menos de media legua hacia el sur, bajo el abrigo de una cresta de basalto, Selka Thorne sostenía una esfera de latón propia a la altura de sus ojos.",
           "translation": "Less than half a league to the south, under the shelter of a basalt ridge, Selka Thorne held a brass sphere of her own at eye level.",
           "words": [
@@ -1272,7 +1435,7 @@
           "expressions": []
         },
         {
-          "id": "c9p13s2",
+          "id": "c9p21s2",
           "text": "En el vidrio diminuto de la esfera se repitió la imagen del coloso inclinándose ante mí y el brillo pálido de mis venas agotadas.",
           "translation": "In the sphere's tiny glass, the image replayed of the colossus bowing before me and the pale glow of my depleted veins.",
           "words": [
@@ -1286,7 +1449,7 @@
           "expressions": []
         },
         {
-          "id": "c9p13s3",
+          "id": "c9p21s3",
           "text": "Mientras la luz blanca de su don de Filo le iluminaba los dedos en la oscuridad, Selka Thorne observó la retransmisión sin parpadear y sonrió.",
           "translation": "As the white light of her Blade gift lit her fingers in the dark, Selka Thorne watched the feed without blinking and smiled.",
           "words": [
@@ -1301,9 +1464,20 @@
               "lemma": "parpadear",
               "pos": "verb",
               "meaning": "to blink"
+            },
+            {
+              "text": "Filo",
+              "lemma": "filo",
+              "pos": "expr",
+              "meaning": "Blade, a cutting gift"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Filo",
+              "meaning": "Blade, a cutting gift"
+            }
+          ]
         }
       ]
     }

@@ -20,6 +20,10 @@
             {
               "text": "al cabo de",
               "meaning": "after, at the end of"
+            },
+            {
+              "text": "la Larga Noche",
+              "meaning": "the Long Night, a hundred sunless days each winter"
             }
           ]
         },
@@ -55,7 +59,16 @@
               "meaning": "vultures"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "el Cenizal",
+              "meaning": "the ash wilds outside the crater"
+            },
+            {
+              "text": "ojos de farol",
+              "meaning": "lantern-eye: floating brass sphere that broadcasts the hunt"
+            }
+          ]
         },
         {
           "id": "c7p0s3",
@@ -67,9 +80,20 @@
               "lemma": "oleada",
               "pos": "noun",
               "meaning": "wave, surge"
+            },
+            {
+              "text": "olvidados",
+              "lemma": "olvidados",
+              "pos": "expr",
+              "meaning": "a forgotten: creature of ash and shadow"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "olvidados",
+              "meaning": "a forgotten: creature of ash and shadow"
+            }
+          ]
         },
         {
           "id": "c7p0s4",
@@ -120,9 +144,20 @@
               "lemma": "aguantar",
               "pos": "verb",
               "meaning": "holds up, endures"
+            },
+            {
+              "text": "Escudo",
+              "lemma": "escudo",
+              "pos": "expr",
+              "meaning": "Ward, a shield gift"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Escudo",
+              "meaning": "Ward, a shield gift"
+            }
+          ]
         },
         {
           "id": "c7p1s1",
@@ -160,7 +195,7 @@
         },
         {
           "id": "c7p1s3",
-          "text": "Brin se echó la mochila al hombro bueno, agarró su pico de hierro y corrió delante de nosotros abriendo paso a golpes secos.",
+          "text": "Brin se echó la mochila al hombro, agarró su pico de hierro y corrió delante de nosotros abriendo paso a golpes secos.",
           "translation": "Brin slung his pack onto his good shoulder, gripped his iron pick, and ran ahead of us clearing a path with blunt swings.",
           "words": [
             {
@@ -193,9 +228,20 @@
               "lemma": "curvo",
               "pos": "adj",
               "meaning": "hooked, curved"
+            },
+            {
+              "text": "brasa",
+              "lemma": "brasa",
+              "pos": "expr",
+              "meaning": "ember: living heat in the blood, gained by killing forgotten or by burning a memory"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "brasa",
+              "meaning": "ember: living heat in the blood, gained by killing forgotten or by burning a memory"
+            }
+          ]
         },
         {
           "id": "c7p2s1",
@@ -267,7 +313,7 @@
         },
         {
           "id": "c7p2s5",
-          "text": "Me tragué la bilis y seguí corriendo, porque cada olvido que yo mataba para sobrevivir era un recuerdo que elegía destruir para siempre.",
+          "text": "Me tragué la bilis y seguí corriendo, porque cada olvidado que yo mataba para sobrevivir era un recuerdo que elegía destruir para siempre.",
           "translation": "I swallowed the bile and kept running, because every forgotten I killed to survive was a memory I chose to destroy forever.",
           "words": [
             {
@@ -357,12 +403,17 @@
               "meaning": "torn, ripped"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Anillo de los Gremios",
+              "meaning": "the Guild Ring, the middle ring of crafts and markets"
+            }
+          ]
         },
         {
           "id": "c7p3s4",
-          "text": "Se llamaba Ilo Marsk; yo recordaba haberlo visto en la ceremonia del Anillo de la Corona, sonriendo nervioso mientras su madre lloraba en las gradas.",
-          "translation": "His name was Ilo Marsk; I remembered seeing him at the Crown Ring ceremony, smiling nervously while his mother wept in the stands.",
+          "text": "Se llamaba Ilo Marsk: era el hijo del herrero que me había estrechado la mano en la ceremonia, el que sonreía nervioso mientras su madre lloraba en las gradas.",
+          "translation": "His name was Ilo Marsk: the blacksmith's son who had shaken my hand at the ceremony, the one smiling nervously while his mother wept in the stands.",
           "words": [
             {
               "text": "gradas",
@@ -389,9 +440,20 @@
               "lemma": "parpadear",
               "pos": "verb",
               "meaning": "flickered, blinked"
+            },
+            {
+              "text": "Chispa",
+              "lemma": "chispa",
+              "pos": "expr",
+              "meaning": "Spark, the first ember rank"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Chispa",
+              "meaning": "Spark, the first ember rank"
+            }
+          ]
         }
       ]
     },
@@ -412,9 +474,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c7p5",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c7p4s1",
+          "id": "c7p5s0",
           "text": "Antes de que yo pudiera calcular si nos iba a retrasar demasiado, Brin ya se había agachado para levantarlo en vilo sobre sus hombros anchos.",
           "translation": "Before I could calculate whether he would slow us down too much, Brin had already bent down to hoist him cleanly onto his broad shoulders.",
           "words": [
@@ -435,11 +503,11 @@
       ]
     },
     {
-      "id": "c7p5",
+      "id": "c7p6",
       "kind": "text",
       "sentences": [
         {
-          "id": "c7p5s0",
+          "id": "c7p6s0",
           "text": "“Agárrate de mi cuello, chavo, que ya casi llegamos a las rocas”, le dijo Brin con una ternura absurda mientras esquivaba un zarpazo.",
           "translation": "\"Hold onto my neck, kid, we're almost at the rocks,\" Brin told him with an absurd tenderness while dodging a swipe.",
           "words": [
@@ -459,7 +527,7 @@
           "expressions": []
         },
         {
-          "id": "c7p5s1",
+          "id": "c7p6s1",
           "text": "Pero el peso extra le robó el impulso justo cuando media docena de olvidados emergió de la zanja y nos cerró el paso por delante.",
           "translation": "Yet the extra weight stole his momentum just as half a dozen forgotten surged out of the trench and cut off our path ahead.",
           "words": [
@@ -478,7 +546,7 @@
           ]
         },
         {
-          "id": "c7p5s2",
+          "id": "c7p6s2",
           "text": "Daven giró para bloquear tres mandíbulas de humo con su Escudo, pero el brillo dorado se agrietó bajo la presión y le arrancó un quejido.",
           "translation": "Daven spun to block three jaws of smoke with his Ward, yet the golden glow cracked under the pressure and tore a groan from him.",
           "words": [
@@ -504,7 +572,7 @@
           "expressions": []
         },
         {
-          "id": "c7p5s3",
+          "id": "c7p6s3",
           "text": "Yo degollé a dos por el flanco izquierdo, sintiendo cómo mi rango de Llama subía otro peldaño doloroso mientras la brasa me hervía las venas.",
           "translation": "I slit the throats of two on the left flank, feeling my Flame rank climb another painful rung as the ember boiled in my veins.",
           "words": [
@@ -519,12 +587,23 @@
               "lemma": "peldaño",
               "pos": "noun",
               "meaning": "rung, step"
+            },
+            {
+              "text": "Llama",
+              "lemma": "llama",
+              "pos": "expr",
+              "meaning": "Flame, the rank where gifts appear"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Llama",
+              "meaning": "Flame, the rank where gifts appear"
+            }
+          ]
         },
         {
-          "id": "c7p5s4",
+          "id": "c7p6s4",
           "text": "Aun así, un séptimo olvidado, grande como un caballo de tiro, se abalanzó directo sobre la espalda indefensa de Brin.",
           "translation": "Even so, a seventh forgotten, as big as a draft horse, lunged straight at Brin's defenseless back.",
           "words": [
@@ -540,18 +619,18 @@
       ]
     },
     {
-      "id": "c7p6",
+      "id": "c7p7",
       "kind": "text",
       "sentences": [
         {
-          "id": "c7p6s0",
+          "id": "c7p7s0",
           "text": "Yo estaba demasiado lejos para alcanzarlo, y Daven tenía los pies clavados sosteniendo el muro de luz contra el frente.",
           "translation": "I was too far away to reach him, and Daven had his feet planted holding the wall of light against the front.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c7p6s1",
+          "id": "c7p7s1",
           "text": "Fue entonces cuando Nix soltó una maldición tan sucia que habría hecho sonrojar a un capataz del Pozo.",
           "translation": "That was when Nix let out a curse so filthy it would have made a Pit foreman blush.",
           "words": [
@@ -572,12 +651,23 @@
               "lemma": "capataz",
               "pos": "noun",
               "meaning": "foreman, overseer"
+            },
+            {
+              "text": "Pozo",
+              "lemma": "pozo",
+              "pos": "expr",
+              "meaning": "the Pit, the poor district at the bottom of the crater"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Pozo",
+              "meaning": "the Pit, the poor district at the bottom of the crater"
+            }
+          ]
         },
         {
-          "id": "c7p6s2",
+          "id": "c7p7s2",
           "text": "Las venas de sus piernas y su cuello estallaron de golpe en un naranja feroz, rompiendo por fin el límite de Chispa para alcanzar Llama.",
           "translation": "The veins in his legs and neck exploded all at once into a fierce orange, finally breaking past Spark to reach Flame.",
           "words": [
@@ -591,7 +681,7 @@
           "expressions": []
         },
         {
-          "id": "c7p6s3",
+          "id": "c7p7s3",
           "text": "El aire chasqueó detrás de él como un látigo y Nix desapareció de mi vista en un borrón luminoso de puro fuego.",
           "translation": "The air cracked behind him like a whip and Nix vanished from my sight in a luminous blur of pure fire.",
           "words": [
@@ -617,7 +707,7 @@
           "expressions": []
         },
         {
-          "id": "c7p6s4",
+          "id": "c7p7s4",
           "text": "Antes de que la bestia tocara a Brin, Nix reapareció a dos pasos de ella con su daga clavada hasta la empuñadura en su cráneo de ceniza.",
           "translation": "Before the beast could touch Brin, Nix reappeared two paces away with his dagger buried to the hilt in its skull of ash.",
           "words": [
@@ -631,7 +721,7 @@
           "expressions": []
         },
         {
-          "id": "c7p6s5",
+          "id": "c7p7s5",
           "text": "Zancada había despertado en él, dejándonos una estela de chispas doradas flotando donde un instante antes solo había aire negro.",
           "translation": "Stride had woken in him, leaving a trail of golden sparks floating where an instant earlier there had been only black air.",
           "words": [
@@ -640,18 +730,29 @@
               "lemma": "estela",
               "pos": "noun",
               "meaning": "trail, wake"
+            },
+            {
+              "text": "Zancada",
+              "lemma": "zancada",
+              "pos": "expr",
+              "meaning": "Stride, a speed gift"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Zancada",
+              "meaning": "Stride, a speed gift"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "c7p7",
+      "id": "c7p8",
       "kind": "text",
       "sentences": [
         {
-          "id": "c7p7s0",
+          "id": "c7p8s0",
           "text": "“¡A huevo, perros, ya tengo don!”, gritó Nix dando un brinco eléctrico que lo llevó cuatro metros hacia el costado en medio latido.",
           "translation": "\"Hell yeah, bastards, I've got a gift!\" Nix yelled, taking an electric leap that carried him four meters sideways in half a heartbeat.",
           "words": [
@@ -668,9 +769,15 @@
               "meaning": "hell yeah, right on (Mexican slang, vulgar)"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "c7p9",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c7p7s1",
+          "id": "c7p9s0",
           "text": "“¡Cállate y limpia la retaguardia, carterista!”, le grité riéndome a pesar del pánico mientras cortaba otra sombra por la mitad.",
           "translation": "\"Shut up and clear the rear, pickpocket!\" I shouted back, laughing despite the panic as I sliced another shadow in half.",
           "words": [
@@ -688,9 +795,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c7p10",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c7p7s2",
+          "id": "c7p10s0",
           "text": "Con la velocidad imposible de Nix abriendo huecos y el Escudo de Daven cubriéndonos las espaldas, logramos cruzar la llanura hacia las laderas.",
           "translation": "With Nix's impossible speed punching gaps and Daven's Ward covering our backs, we managed to cross the plain toward the slopes.",
           "words": [
@@ -704,7 +817,7 @@
           "expressions": []
         },
         {
-          "id": "c7p7s3",
+          "id": "c7p10s1",
           "text": "Arriba de nosotros, un segundo grupo de ojos de farol se desvió hacia el este, atraído por otra masacre lejana.",
           "translation": "Above us, a second cluster of lantern-eyes veered eastward, drawn by another distant slaughter.",
           "words": [
@@ -720,11 +833,11 @@
       ]
     },
     {
-      "id": "c7p8",
+      "id": "c7p11",
       "kind": "text",
       "sentences": [
         {
-          "id": "c7p8s0",
+          "id": "c7p11s0",
           "text": "Cuando por fin alcanzamos un saliente de basalto que nos resguardó del viento helado, Brin bajó a Ilo Marsk con mucho cuidado sobre la piedra.",
           "translation": "When we finally reached a basalt overhang that sheltered us from the freezing wind, Brin lowered Ilo Marsk very carefully onto the stone.",
           "words": [
@@ -744,14 +857,14 @@
           "expressions": []
         },
         {
-          "id": "c7p8s1",
+          "id": "c7p11s1",
           "text": "Pero el muchacho ya no se movía ni apretaba la camisa de Brin con los dedos.",
           "translation": "Yet the boy was no longer moving or gripping Brin's shirt with his fingers.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c7p8s2",
+          "id": "c7p11s2",
           "text": "“Aguanta, Ilo, ya vamos a vendarte la pierna”, susurró Brin sacando una tira de tela limpia de su morral.",
           "translation": "\"Hold on, Ilo, we're going to bandage your leg now,\" Brin whispered, pulling a clean strip of cloth from his satchel.",
           "words": [
@@ -765,7 +878,7 @@
           "expressions": []
         },
         {
-          "id": "c7p8s3",
+          "id": "c7p11s3",
           "text": "El chico exhaló un último hilo de vaho tibio, dijo el nombre de su madre tan bajito que apenas se oyó, y dejó caer la cabeza hacia un lado.",
           "translation": "The boy exhaled one last thread of warm mist, spoke his mother's name so softly it could barely be heard, and let his head fall to one side.",
           "words": [
@@ -781,18 +894,18 @@
       ]
     },
     {
-      "id": "c7p9",
+      "id": "c7p12",
       "kind": "text",
       "sentences": [
         {
-          "id": "c7p9s0",
+          "id": "c7p12s0",
           "text": "Brin se quedó inmóvil con la venda en la mano, y entonces ocurrió algo que ninguno de los cuatro había visto jamás en su vida.",
           "translation": "Brin froze with the bandage in his hand, and then something happened that none of the four of us had ever seen in our lives.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c7p9s1",
+          "id": "c7p12s1",
           "text": "El débil resplandor naranja de las venas de Ilo no se apagó hacia arriba en el aire frío como el calor de un cadáver común.",
           "translation": "The faint orange glow in Ilo's veins did not fade upward into the cold air like the heat of an ordinary corpse.",
           "words": [
@@ -806,7 +919,7 @@
           "expressions": []
         },
         {
-          "id": "c7p9s2",
+          "id": "c7p12s2",
           "text": "En lugar de eso, la luz corrió hacia abajo por su espalda y se hundió directo en el basalto debajo de él con un chasquido cristalino.",
           "translation": "Instead, the light streamed downward through his back and sank straight into the basalt beneath him with a crystalline snap.",
           "words": [
@@ -820,7 +933,7 @@
           "expressions": []
         },
         {
-          "id": "c7p9s3",
+          "id": "c7p12s3",
           "text": "Delante de nuestros ojos, la piel pálida de sus mejillas y sus manos se volvió rígida, translúcida y lisa como vidrio ahumado.",
           "translation": "Right before our eyes, the pale skin of his cheeks and hands turned rigid, translucent, and smooth like smoked glass.",
           "words": [
@@ -834,7 +947,7 @@
           "expressions": []
         },
         {
-          "id": "c7p9s4",
+          "id": "c7p12s4",
           "text": "En menos de diez segundos, el cuerpo entero de Ilo Marsk se había convertido en una estatua de cristal oscuro que crujía suavemente al enfriarse.",
           "translation": "In less than ten seconds, Ilo Marsk's entire body had turned into a statue of dark glass that ticked softly as it cooled.",
           "words": [
@@ -850,11 +963,11 @@
       ]
     },
     {
-      "id": "c7p10",
+      "id": "c7p13",
       "kind": "text",
       "sentences": [
         {
-          "id": "c7p10s0",
+          "id": "c7p13s0",
           "text": "“¿Qué chingados es eso?”, susurró Nix retrocediendo dos pasos hasta chocar contra la pared de roca.",
           "translation": "\"What the hell is that?\" Nix whispered, backing up two steps until he bumped against the rock wall.",
           "words": [
@@ -871,9 +984,15 @@
               "meaning": "what the hell (Mexican slang, vulgar)"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "c7p14",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c7p10s1",
+          "id": "c7p14s0",
           "text": "“Nunca nos dijeron que los muertos en la Prueba se volvieran vidrio”, murmuré mirando el reflejo deforme de mi propia cara en el brazo helado del chico.",
           "translation": "\"They never told us the dead in the Kindling turn to glass,\" I murmured, staring at the warped reflection of my own face in the boy's frozen arm.",
           "words": [
@@ -885,9 +1004,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c7p15",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c7p10s2",
+          "id": "c7p15s0",
           "text": "Brin tocó con la punta de los dedos la frente cristalina de Ilo y retiró la mano con un estremecimiento silencioso.",
           "translation": "Brin touched Ilo's glassy forehead with his fingertips and drew his hand back with a silent shudder.",
           "words": [
@@ -901,7 +1026,7 @@
           "expressions": []
         },
         {
-          "id": "c7p10s3",
+          "id": "c7p15s1",
           "text": "Daven se arrodilló junto al cadáver vitrificado y apoyó la palma sobre el suelo, con el rostro tan blanco que parecía a punto de vomitar.",
           "translation": "Daven knelt beside the vitrified corpse and pressed his palm against the ground, his face so white he looked ready to vomit.",
           "words": [
@@ -917,11 +1042,11 @@
       ]
     },
     {
-      "id": "c7p11",
+      "id": "c7p16",
       "kind": "text",
       "sentences": [
         {
-          "id": "c7p11s0",
+          "id": "c7p16s0",
           "text": "“La roca está tibia justo debajo de él”, dijo Daven en un hilo de voz.",
           "translation": "\"The rock is warm right underneath him,\" Daven said in a thread of a voice.",
           "words": [],
@@ -933,7 +1058,7 @@
           ]
         },
         {
-          "id": "c7p11s1",
+          "id": "c7p16s1",
           "text": "“El suelo le drenó toda la brasa.”",
           "translation": "\"The ground drained all his ember.\"",
           "words": [
@@ -945,9 +1070,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c7p17",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c7p11s2",
+          "id": "c7p17s0",
           "text": "No tuvimos tiempo de hacer preguntas ni de enterrarlo, porque un aullido múltiple rebotó contra la ladera a menos de cien metros.",
           "translation": "We had no time to ask questions or bury him, because a layered howl echoed off the hillside less than a hundred meters away.",
           "words": [
@@ -961,7 +1092,7 @@
           "expressions": []
         },
         {
-          "id": "c7p11s3",
+          "id": "c7p17s1",
           "text": "Más de treinta formas negras trepaban por la cuesta atraídas por el calor vivo de nuestras venas.",
           "translation": "More than thirty black shapes were scrambling up the slope, drawn by the living heat in our veins.",
           "words": [
@@ -977,11 +1108,11 @@
       ]
     },
     {
-      "id": "c7p12",
+      "id": "c7p18",
       "kind": "text",
       "sentences": [
         {
-          "id": "c7p12s0",
+          "id": "c7p18s0",
           "text": "“¡Allá arriba hay una boca de mina vieja!”, señaló Brin apuntando hacia unas vigas de madera podrida clavadas en la pared del cerro.",
           "translation": "\"Up there, there's an old mine mouth!\" Brin pointed toward rotten wooden beams wedged into the face of the hill.",
           "words": [
@@ -993,9 +1124,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c7p19",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c7p12s1",
+          "id": "c7p19s0",
           "text": "Dejamos a Ilo Marsk quieto bajo el saliente como una escultura rota y trepamos resbalando sobre grava congelada.",
           "translation": "We left Ilo Marsk still beneath the overhang like a broken sculpture and scrambled upward, slipping on frozen gravel.",
           "words": [
@@ -1015,7 +1152,7 @@
           "expressions": []
         },
         {
-          "id": "c7p12s2",
+          "id": "c7p19s1",
           "text": "Nix corrió delante de todos usando su Zancada en ráfagas cortas que iluminaban los escalones naturales de piedra.",
           "translation": "Nix darted ahead of all of us using his Stride in short bursts that lit up the natural steps of stone.",
           "words": [
@@ -1029,7 +1166,7 @@
           "expressions": []
         },
         {
-          "id": "c7p12s3",
+          "id": "c7p19s2",
           "text": "Cuando dos olvidados rápidos nos alcanzaron en la entrada del túnel, yo me giré y les hundí mi cuchillo ardiendo en el pecho uno tras otro.",
           "translation": "When two fast forgotten caught up to us at the tunnel mouth, I spun and drove my burning knife into their chests one after another.",
           "words": [
@@ -1043,7 +1180,7 @@
           "expressions": []
         },
         {
-          "id": "c7p12s4",
+          "id": "c7p19s3",
           "text": "La brasa nueva me quemó las arterias con una fuerza casi embriagadora, pero el sabor a ceniza en mi boca se volvió aún más amargo.",
           "translation": "The new ember scorched my arteries with an almost intoxicating strength, yet the taste of ash in my mouth turned even more bitter.",
           "words": [
@@ -1057,7 +1194,7 @@
           "expressions": []
         },
         {
-          "id": "c7p12s5",
+          "id": "c7p19s4",
           "text": "Me metí de espaldas en la galería oscura justo mientras Brin golpeaba con su pico los puntales podridos de la boca.",
           "translation": "I backed into the dark gallery just as Brin slammed his pickaxe into the rotten support timbers at the entrance.",
           "words": [
@@ -1079,11 +1216,11 @@
       ]
     },
     {
-      "id": "c7p13",
+      "id": "c7p20",
       "kind": "text",
       "sentences": [
         {
-          "id": "c7p13s0",
+          "id": "c7p20s0",
           "text": "Las maderas cedieron con un estruendo sordo y una cortina de piedras y tierra cayó sellando casi toda la entrada.",
           "translation": "The timbers gave way with a dull roar and a curtain of rocks and earth collapsed, sealing almost the entire entrance.",
           "words": [
@@ -1103,7 +1240,7 @@
           "expressions": []
         },
         {
-          "id": "c7p13s1",
+          "id": "c7p20s1",
           "text": "Solo quedó una rendija estrecha junto al techo por donde entraba aire helado y el sonido amortiguado de garras rascando la roca desde afuera.",
           "translation": "Only a narrow slit remained near the ceiling where freezing air slipped in along with the muffled sound of claws scraping rock from outside.",
           "words": [
@@ -1123,7 +1260,7 @@
           "expressions": []
         },
         {
-          "id": "c7p13s2",
+          "id": "c7p20s2",
           "text": "Los cuatro nos desplomamos contra las paredes húmedas del tiro, tosiendo polvo viejo y tratando de recuperar el aliento.",
           "translation": "All four of us slumped against the damp walls of the shaft, coughing up old dust and trying to catch our breath.",
           "words": [
@@ -1137,7 +1274,7 @@
           "expressions": []
         },
         {
-          "id": "c7p13s3",
+          "id": "c7p20s3",
           "text": "Los ojos de farol se habían quedado afuera, bloqueados por el derrumbe, y por primera vez en días nadie en Calder nos estaba mirando.",
           "translation": "The lantern-eyes had been left outside, blocked by the cave-in, and for the first time in days nobody in Calder was watching us.",
           "words": [
@@ -1153,11 +1290,11 @@
       ]
     },
     {
-      "id": "c7p14",
+      "id": "c7p21",
       "kind": "text",
       "sentences": [
         {
-          "id": "c7p14s0",
+          "id": "c7p21s0",
           "text": "“Díganme que no estoy alucinando y que de verdad me volví rapidísimo”, jadeó Nix mirándose las piernas brillantes con una mezcla de orgullo y susto.",
           "translation": "\"Tell me I'm not hallucinating and I really just got crazy fast,\" Nix panted, staring at his glowing legs with a mix of pride and fright.",
           "words": [
@@ -1169,9 +1306,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c7p22",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c7p14s1",
+          "id": "c7p22s0",
           "text": "“Alcanzaste Llama y sacaste Zancada, pinche suertudo”, respondí apoyando la nuca en el basalto.",
           "translation": "\"You hit Flame and pulled Stride, you lucky bastard,\" I answered, resting the back of my neck against the basalt.",
           "words": [
@@ -1180,12 +1323,23 @@
               "lemma": "suertudo",
               "pos": "noun",
               "meaning": "lucky person (colloquial)"
+            },
+            {
+              "text": "pinche",
+              "lemma": "pinche",
+              "pos": "expr",
+              "meaning": "damn, bloody (mild-strong profanity, Mexico)"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "pinche",
+              "meaning": "damn, bloody (mild-strong profanity, Mexico)"
+            }
+          ]
         },
         {
-          "id": "c7p14s2",
+          "id": "c7p22s1",
           "text": "“Aunque casi te estampas contra una piedra por andar presumiendo.”",
           "translation": "\"Even though you nearly smashed into a boulder showing off.\"",
           "words": [
@@ -1203,23 +1357,29 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c7p23",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c7p14s3",
-          "text": "Brin no se rió; tenía la mirada clavada en sus propias palmas vacías, donde todavía brillaba un polvo fino.",
+          "id": "c7p23s0",
+          "text": "Brin no se rio; tenía la mirada clavada en sus propias palmas vacías, donde todavía brillaba un polvo fino.",
           "translation": "Brin didn't laugh; his eyes were fixed on his own empty palms, where a fine dust still glinted.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c7p14s4",
+          "id": "c7p23s1",
           "text": "“Solo tenía diecisiete años”, dijo el minero en voz baja.",
           "translation": "\"He was only seventeen,\" the miner said quietly.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c7p14s5",
+          "id": "c7p23s2",
           "text": "“Y nadie en toda la ciudad nos advirtió nunca lo que pasa cuando mueres allá afuera.”",
           "translation": "\"And nobody in the whole city ever warned us what happens when you die out there.\"",
           "words": [],
@@ -1228,11 +1388,11 @@
       ]
     },
     {
-      "id": "c7p15",
+      "id": "c7p24",
       "kind": "text",
       "sentences": [
         {
-          "id": "c7p15s0",
+          "id": "c7p24s0",
           "text": "Antes de que Daven pudiera responder, una corriente de aire tibio me rozó la mejilla viniendo desde el fondo oscuro de la galería.",
           "translation": "Before Daven could answer, a current of warm air brushed my cheek coming from the dark depths of the gallery.",
           "words": [
@@ -1246,7 +1406,7 @@
           "expressions": []
         },
         {
-          "id": "c7p15s1",
+          "id": "c7p24s1",
           "text": "Me enderecé de golpe, porque en las minas del Pozo conocía bien el olor del aire estancado y aquello no olía a roca muerta.",
           "translation": "I sat straight up, because in the Pit mines I knew the smell of stagnant air well and this did not smell like dead rock.",
           "words": [
@@ -1260,7 +1420,7 @@
           "expressions": []
         },
         {
-          "id": "c7p15s2",
+          "id": "c7p24s2",
           "text": "Olía a brasa viva corriendo por un conducto cerrado, igual que cerca de las tuberías de calefacción que subían al Anillo de los Gremios.",
           "translation": "It smelled of live ember flowing through a closed conduit, just like near the heating pipes that ran up to the Guild Ring.",
           "words": [
@@ -1280,7 +1440,7 @@
           "expressions": []
         },
         {
-          "id": "c7p15s3",
+          "id": "c7p24s3",
           "text": "“¿Ven eso allá adentro?”, susurré poniéndome de pie y alzando el cuchillo para ver más allá de la curva del túnel.",
           "translation": "\"Do you see that back there?\" I whispered, getting to my feet and raising my knife to see past the bend in the tunnel.",
           "words": [],
@@ -1289,11 +1449,11 @@
       ]
     },
     {
-      "id": "c7p16",
+      "id": "c7p25",
       "kind": "text",
       "sentences": [
         {
-          "id": "c7p16s0",
+          "id": "c7p25s0",
           "text": "Caminamos veinte pasos hacia el interior de la mina abandonada, guiados por el latido suave de nuestras venas contra las paredes rugosas.",
           "translation": "We walked twenty paces deeper into the abandoned mine, guided by the soft pulse of our veins against the rough walls.",
           "words": [
@@ -1307,7 +1467,7 @@
           "expressions": []
         },
         {
-          "id": "c7p16s1",
+          "id": "c7p25s1",
           "text": "Al doblar el primer recodo, el suelo irregular de piedra se abría en una cámara ancha que no parecía excavada por mineros comunes.",
           "translation": "Rounding the first bend, the uneven stone floor opened into a wide chamber that did not look dug by ordinary miners.",
           "words": [
@@ -1327,7 +1487,7 @@
           "expressions": []
         },
         {
-          "id": "c7p16s2",
+          "id": "c7p25s2",
           "text": "Tallados con precisión quirúrgica a lo largo del piso y las paredes laterales había canales estrechos de un palmo de ancho.",
           "translation": "Carved with surgical precision along the floor and side walls were narrow channels a handspan wide.",
           "words": [
@@ -1341,7 +1501,7 @@
           "expressions": []
         },
         {
-          "id": "c7p16s3",
+          "id": "c7p25s3",
           "text": "Dentro de cada surco corría un resplandor anaranjado tenue y constante, como venas encendidas abiertas directamente en la carne negra del cerro.",
           "translation": "Inside every groove flowed a faint, steady orange glow, like lit veins cut directly into the black flesh of the hill.",
           "words": [
@@ -1355,7 +1515,7 @@
           "expressions": []
         },
         {
-          "id": "c7p16s4",
+          "id": "c7p25s4",
           "text": "Me agaché a rozar el borde de piedra y sentí un zumbido tibio vibrándome en los huesos, jalando la luz en una sola dirección.",
           "translation": "I crouched to brush the stone rim and felt a warm hum vibrating in my bones, pulling the light in one single direction.",
           "words": [
@@ -1372,16 +1532,21 @@
               "meaning": "pulling, drawing (Mexico)"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "jalando",
+              "meaning": "pulling, working (jalar, Mexico)"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "c7p17",
+      "id": "c7p26",
       "kind": "text",
       "sentences": [
         {
-          "id": "c7p17s0",
+          "id": "c7p26s0",
           "text": "Daven sacó su brújula de latón del bolsillo y la sostuvo sobre el canal central mientras la aguja temblaba y se quedaba fija.",
           "translation": "Daven pulled his brass compass from his pocket and held it over the central channel as the needle trembled and locked in place.",
           "words": [
@@ -1395,7 +1560,7 @@
           "expressions": []
         },
         {
-          "id": "c7p17s1",
+          "id": "c7p26s1",
           "text": "“Todos los canales convergen hacia el este”, dijo con una voz tan seca que apenas lo reconocí.",
           "translation": "\"All the channels converge to the east,\" he said in a voice so dry I barely recognized him.",
           "words": [
@@ -1409,14 +1574,20 @@
           "expressions": []
         },
         {
-          "id": "c7p17s2",
+          "id": "c7p26s2",
           "text": "“Corren directo hacia Calder, pasando por debajo del anillo exterior.”",
           "translation": "\"They run straight toward Calder, passing underneath the outer ring.\"",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c7p27",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c7p17s3",
+          "id": "c7p27s0",
           "text": "“¿Y qué diablos están llevando para allá?”, preguntó Nix asomándose con desconfianza sobre el brillo naranja del piso.",
           "translation": "\"And what the devil are they carrying over there?\" Nix asked, peering suspiciously over the orange glow on the floor.",
           "words": [
@@ -1434,16 +1605,22 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c7p28",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c7p17s4",
+          "id": "c7p28s0",
           "text": "En ese mismo instante, una oleada pequeña de luz naranja bajó por una grieta del techo, justo debajo del saliente donde habíamos dejado a Ilo Marsk.",
           "translation": "At that very instant, a small surge of orange light trickled down a crack in the ceiling, directly beneath the overhang where we had left Ilo Marsk.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c7p17s5",
+          "id": "c7p28s1",
           "text": "El hilo luminoso cayó en el canal tallado, se fundió con la corriente principal y se alejó zumbando hacia el corazón del volcán.",
           "translation": "The luminous thread fell into the carved channel, merged with the main current, and hummed away toward the heart of the volcano.",
           "words": [
@@ -1457,7 +1634,7 @@
           "expressions": []
         },
         {
-          "id": "c7p17s6",
+          "id": "c7p28s2",
           "text": "La luz naranja nos tiñó las caras de un rojo enfermizo mientras escuchábamos el pulso subterráneo.",
           "translation": "The orange light stained our faces a sickly red as we listened to the underground pulse.",
           "words": [
@@ -1477,7 +1654,7 @@
           "expressions": []
         },
         {
-          "id": "c7p17s7",
+          "id": "c7p28s3",
           "text": "Ninguno de los cuatro dijo una palabra, pero todos entendimos que acabábamos de caer dentro de la maquinaria secreta de la ciudad.",
           "translation": "None of the four of us said a word, yet we all understood we had just fallen inside the secret machinery of the city.",
           "words": [
