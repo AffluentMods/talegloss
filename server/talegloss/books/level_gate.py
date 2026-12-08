@@ -52,6 +52,9 @@ _TAKES_NAMES = "names" in inspect.signature(estimate).parameters
 # rare word, which pushes a simple A1 chapter full of Oma, Schlüssel and Bäckerei up to B1, so
 # the gate's own level leaves taught words and names out.
 TAUGHT_AFTER = 3
+# Only where the standards require repetition (A1 and A2). At B1 and up the exemption could only
+# lower the level, and more so the longer the book, so a long B2 or C1 drifted towards B1.
+TAUGHT_LEVELS = {"A1", "A2"}
 # A word is rare below this wordfreq Zipf score. The estimator uses 4.5, but in German and Spanish
 # that makes ordinary A1 verb forms rare (trinke, koche, cocino, compro): a textbook A1 paragraph
 # came out A2 in both languages. At 4.0 it reads A1, and B1 and C1 samples still read B1 and C1.
@@ -202,7 +205,8 @@ def _adjusted_level(
     for t in rare_tokens:
         counts[t] = counts.get(t, 0) + 1
     rarest = sorted(counts, key=lambda w: (zipf_frequency(w, base), -counts[w]))[:12]
-    return LEVELS[min(4, int(round(score)))], share, avg, rarest
+    # Half up (2.5 is B2), not Python's round-half-to-even.
+    return LEVELS[min(4, int(score + 0.5))], share, avg, rarest
 
 
 def _measure(
@@ -291,7 +295,9 @@ def check_book(folder: Path, library: Path = LIBRARY) -> BookReport:
             report.problems.append(f"{f.name}: can't read ({e})")
     everything = [s for _, sentences in chapters for s in sentences]
     # Taught words are counted over the whole book: a word taught in chapter 1 is known in chapter 3.
-    report.taught = taught_words(everything, report.names, language)
+    report.taught = (
+        taught_words(everything, report.names, language) if level in TAUGHT_LEVELS else []
+    )
     for name, sentences in chapters:
         report.chapters.append(
             _measure(name, sentences, language, level, report.names, report.taught)

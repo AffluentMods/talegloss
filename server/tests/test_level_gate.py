@@ -175,3 +175,15 @@ def test_chapters_in_range_have_no_length_flag(tmp_path):
     )  # about 450 words
     ch = check_book(book, book.parents[2]).chapters[0]
     assert not [f for f in ch.flags if "short" in f], ch.words
+
+
+def test_taught_words_only_apply_at_a1_and_a2(tmp_path):
+    story = [
+        "La panadería abre a las nueve.",
+        "En la panadería hay conchas.",
+        "Las conchas son rosas.",
+    ] * 4
+    a1 = _library(tmp_path / "a", "A1", "key-thief", [story], "Sofi")
+    b2 = _library(tmp_path / "b", "B2", "echo", [story], "Sofi")
+    assert check_book(a1, a1.parents[2]).taught
+    assert check_book(b2, b2.parents[2]).taught == []

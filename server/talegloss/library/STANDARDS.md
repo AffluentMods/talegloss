@@ -127,10 +127,12 @@ the share of rare words and whether the sample is big enough to trust. It also p
 
 The gate's level leaves out two kinds of words before it counts rare ones:
 - **names** from the outline's `names` block (hyphenated names are split: *Hamburg-Ottensen*);
-- **taught words**: uncommon words the book uses three or more times. Section 1 asks writers to
+- **taught words** (A1 and A2 only, where section 1 requires repetition): uncommon words the
+  book uses three or more times. Section 1 asks writers to
   repeat new words; the raw estimate counts each repeat as another rare word, which pushed the
   German A1 pilot (*Oma* 17 times, *Schlüssel* 9) from A1 to B1. Taught words still count as words,
-  just not as rare ones.
+  just not as rare ones. From B1 up repeated words are not exempt: there the exemption could
+  only lower the level, more so the longer the book.
 
 A word counts as rare below a wordfreq Zipf score of 4.0 (the raw estimate uses 4.5, which
 made textbook A1 German and Spanish read as A2 because inflected forms like *trinke* and *cocino*
