@@ -134,9 +134,10 @@ The gate's level leaves out two kinds of words before it counts rare ones:
   just not as rare ones. From B1 up repeated words are not exempt: there the exemption could
   only lower the level, more so the longer the book.
 
-A word counts as rare below a wordfreq Zipf score of 4.0 (the raw estimate uses 4.5, which
-made textbook A1 German and Spanish read as A2 because inflected forms like *trinke* and *cocino*
-are rarer than their dictionary forms; at 4.0 those samples read A1 and C1 samples still read C1).
+A word counts as rare below a wordfreq Zipf score of **4.0 at A1 and A2** and **4.5 from B1
+up** (the raw estimate's own value). At 4.5, inflected forms of basic verbs (*trinke*, *cocino*)
+made textbook A1 German and Spanish read A2; at 4.0 a mid-band B2 chapter read B1. A name with a
+German genitive *-s* (*Neles*) counts as the name.
 
 A chapter is **flagged**, and goes back to its writer with the numbers and its rarest words, when:
 - its average sentence length is over the level's maximum, or below the band at B2 and C1;
