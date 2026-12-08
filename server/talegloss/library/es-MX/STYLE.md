@@ -16,7 +16,7 @@ Directory: `server/talegloss/library/es-MX/<level>/<slug>/`
 - Chapter files: `01.json`, `02.json`, ... matching `ChapterContent` (`books/model.py`):
   - Root object: `{"paragraphs": [...]}`
   - Zero-based IDs: paragraph `c{chapter_idx}p{para_idx}`, sentence `c{chapter_idx}p{para_idx}s{sent_idx}` (e.g., `c0p0`, `c0p0s0` for chapter 1, paragraph 1, sentence 1).
-  - `kind`: `"heading"` for chapter title or section heading, `"text"` for prose/dialogue.
+  - `kind`: `"text"` for prose/dialogue; use `"heading"` only for section breaks inside a chapter (never duplicate the chapter title from `book.json`, which the reader already prints at the top).
   - Every `Sentence` has:
     - `id`: zero-based stable ID
     - `text`: UTF-8 Mexican Spanish sentence with proper diacritics (`á é í ó ú ü ñ`, `¿ ? ¡ !`)
@@ -28,8 +28,8 @@ Directory: `server/talegloss/library/es-MX/<level>/<slug>/`
 
 - **Vocabulary:** Natural contemporary Mexican Spanish by default (`carro`, `celular`, `platicar`, `ahorita`, `camión`, `computadora`, `chamba`, `qué padre`, `ni modo`, `no manches`, `órale`, `sale`, `¿mande?`, `¿qué onda?`). Avoid Peninsularisms (`coche`, `móvil`, `ordenador`, `vosotros`, `vale`, `tío`).
 - **Pronouns:** `ustedes` for all plural you; never `vosotros`. Use `tú` among peers, friends, family, and young people; use `usted` with strangers of older age, authorities, or formal service interactions as natural in Mexico.
-- **Dialogue punctuation (CRITICAL):** Because the validation script forbids em dashes and en dashes everywhere in the files, do **not** use Spanish dialogue raya (`—`). Use standard double quotation marks (`"..."`) for spoken dialogue, with natural Mexican Spanish punctuation and inverted question/exclamation marks (`¿...?`, `¡...!`). Never use em dashes or en dashes in prose, translations, or glosses.
-- **Slang & register:** Match the level. At A1, keep everyday neutral Mexican words (`ahorita`, `platicar`, `carro`, `qué padre`). Introduce casual idioms and colloquialisms naturally from A2 upward, always glossed in `expressions` with accurate tone/register notes in the meaning when helpful.
+- **Dialogue punctuation (CRITICAL):** Because the validation script forbids em dashes and en dashes everywhere in the files, do **not** use Spanish dialogue raya (`—`). Use curly double quotation marks (`“...”`) for spoken dialogue (per `STANDARDS.md`), keeping `¿` and `¡` inside the quotes (`“¿Qué onda?”, dice Ana.`). Never use em dashes or en dashes in prose, translations, or glosses.
+- **Slang & register:** Match `STANDARDS.md`. At A1, keep everyday neutral Mexican words (only `Michi` and `¡Qué rico!` as expressions). From A2 upward, gloss casual expressions like `¡Qué padre!` (casual) and context-dependent words like `ahorita` (right now / in a bit) in `expressions` on every use.
 
 ## 3. Level Targets (`es_mx.py` & `difficulty.py`)
 

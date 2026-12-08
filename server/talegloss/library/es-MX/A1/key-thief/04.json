@@ -2,14 +2,100 @@
   "paragraphs": [
     {
       "id": "c3p0",
-      "kind": "heading",
+      "kind": "text",
       "sentences": [
         {
           "id": "c3p0s0",
-          "text": "La fiesta",
-          "translation": "The festival",
+          "text": "Sofi toma la caja con las dos manos.",
+          "translation": "Sofi takes the box with both hands.",
           "words": [
-            {"text": "fiesta", "lemma": "fiesta", "pos": "noun", "meaning": "party, festival"}
+            {
+              "text": "toma",
+              "lemma": "tomar",
+              "pos": "verb",
+              "meaning": "takes"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p0s1",
+          "text": "Ella baja muy rápido por las escaleras.",
+          "translation": "She goes down the stairs very quickly.",
+          "words": [
+            {
+              "text": "baja",
+              "lemma": "bajar",
+              "pos": "verb",
+              "meaning": "goes down"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p0s2",
+          "text": "Cuatro, tres, dos, uno.",
+          "translation": "Four, three, two, one.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p0s3",
+          "text": "Michi baja detrás de ella, muy serio.",
+          "translation": "Michi comes down behind her, very serious.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p0s4",
+          "text": "En la calle ya hay mucha gente.",
+          "translation": "In the street there are already many people.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p0s5",
+          "text": "Todos esperan frente a la puerta azul de la panadería.",
+          "translation": "Everyone is waiting in front of the bakery's blue door.",
+          "words": [
+            {
+              "text": "esperan",
+              "lemma": "esperar",
+              "pos": "verb",
+              "meaning": "wait, are waiting"
+            },
+            {
+              "text": "frente",
+              "lemma": "frente",
+              "pos": "adv",
+              "meaning": "in front"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "frente a",
+              "meaning": "in front of"
+            }
+          ]
+        },
+        {
+          "id": "c3p0s6",
+          "text": "La abuela Lupe mira por la ventana.",
+          "translation": "Grandma Lupe looks through the window.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p0s7",
+          "text": "Ella está muy preocupada.",
+          "translation": "She is very worried.",
+          "words": [
+            {
+              "text": "preocupada",
+              "lemma": "preocupado",
+              "pos": "adj",
+              "meaning": "worried"
+            }
           ],
           "expressions": []
         }
@@ -21,79 +107,111 @@
       "sentences": [
         {
           "id": "c3p1s0",
-          "text": "Sofi toma la caja con las dos manos.",
-          "translation": "Sofi takes the box with both hands.",
-          "words": [
-            {"text": "toma", "lemma": "tomar", "pos": "verb", "meaning": "takes"}
-          ],
+          "text": "Pero Michi no va a la puerta de la casa.",
+          "translation": "But Michi does not go to the door of the house.",
+          "words": [],
           "expressions": []
         },
         {
           "id": "c3p1s1",
-          "text": "Ella baja muy rápido por las escaleras.",
-          "translation": "She goes down the stairs very quickly.",
+          "text": "El gato blanco va directo hacia Chucho.",
+          "translation": "The white cat goes straight toward Chucho.",
           "words": [
-            {"text": "baja", "lemma": "bajar", "pos": "verb", "meaning": "goes down"}
+            {
+              "text": "directo",
+              "lemma": "directo",
+              "pos": "adv",
+              "meaning": "straight, directly"
+            }
           ],
           "expressions": []
         },
         {
           "id": "c3p1s2",
-          "text": "Cuatro, tres, dos, uno.",
-          "translation": "Four, three, two, one.",
-          "words": [],
+          "text": "Chucho toca una canción muy alegre con su guitarra.",
+          "translation": "Chucho plays a very cheerful song on his guitar.",
+          "words": [
+            {
+              "text": "canción",
+              "lemma": "canción",
+              "pos": "noun",
+              "meaning": "song"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p1s3",
-          "text": "Michi baja detrás de ella, muy serio.",
-          "translation": "Michi comes down behind her, very serious.",
+          "text": "Michi llega junto a él.",
+          "translation": "Michi comes up next to him.",
           "words": [],
           "expressions": []
         },
         {
           "id": "c3p1s4",
-          "text": "En la calle ya hay mucha gente.",
-          "translation": "In the street there are already many people.",
-          "words": [],
+          "text": "Se sienta en el estuche abierto de la guitarra.",
+          "translation": "He sits in the open guitar case.",
+          "words": [
+            {
+              "text": "sienta",
+              "lemma": "sentarse",
+              "pos": "verb",
+              "meaning": "sits down"
+            },
+            {
+              "text": "estuche",
+              "lemma": "estuche",
+              "pos": "noun",
+              "meaning": "instrument case"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p1s5",
-          "text": "Todos están frente a la panadería.",
-          "translation": "Everyone is in front of the bakery.",
-          "words": [
-            {"text": "frente", "lemma": "frente", "pos": "adv", "meaning": "in front"}
-          ],
-          "expressions": [
-            {"text": "frente a", "meaning": "in front of"}
-          ]
+          "text": "Sofi va hacia allí y mira dentro.",
+          "translation": "Sofi goes over there and looks inside.",
+          "words": [],
+          "expressions": []
         },
         {
           "id": "c3p1s6",
-          "text": "Todos esperan delante de la puerta azul.",
-          "translation": "Everyone is waiting in front of the blue door.",
+          "text": "Una moneda, una moneda, ¡y la llave!",
+          "translation": "A coin, a coin, and the key!",
           "words": [
-            {"text": "esperan", "lemma": "esperar", "pos": "verb", "meaning": "wait, are waiting"},
-            {"text": "delante", "lemma": "delante", "pos": "adv", "meaning": "in front"}
+            {
+              "text": "moneda",
+              "lemma": "moneda",
+              "pos": "noun",
+              "meaning": "coin"
+            }
           ],
-          "expressions": [
-            {"text": "delante de", "meaning": "in front of"}
-          ]
+          "expressions": []
         },
         {
           "id": "c3p1s7",
-          "text": "La abuela Lupe mira por la ventana.",
-          "translation": "Grandma Lupe looks through the window.",
+          "text": "Allí está el hilo rojo.",
+          "translation": "There is the red string.",
           "words": [],
           "expressions": []
         },
         {
           "id": "c3p1s8",
-          "text": "Ella está muy triste por la hora.",
-          "translation": "She is very sad about the time.",
+          "text": "Michi pone su tesoro junto al dinero.",
+          "translation": "Michi puts his treasure next to the money.",
           "words": [
-            {"text": "triste", "lemma": "triste", "pos": "adj", "meaning": "sad"}
+            {
+              "text": "pone",
+              "lemma": "poner",
+              "pos": "verb",
+              "meaning": "puts"
+            },
+            {
+              "text": "tesoro",
+              "lemma": "tesoro",
+              "pos": "noun",
+              "meaning": "treasure"
+            }
           ],
           "expressions": []
         }
@@ -105,75 +223,35 @@
       "sentences": [
         {
           "id": "c3p2s0",
-          "text": "Pero Michi no va a la puerta de la casa.",
-          "translation": "But Michi does not go to the door of the house.",
+          "text": "“¡Aquí está la llave!”, dice Sofi, muy feliz.",
+          "translation": "\"Here is the key!\" says Sofi, very happy.",
           "words": [],
           "expressions": []
         },
         {
           "id": "c3p2s1",
-          "text": "El gato blanco va directo hacia Chucho.",
-          "translation": "The white cat goes straight toward Chucho.",
-          "words": [
-            {"text": "directo", "lemma": "directo", "pos": "adv", "meaning": "straight, directly"}
-          ],
+          "text": "Chucho se ríe mucho.",
+          "translation": "Chucho laughs a lot.",
+          "words": [],
           "expressions": []
         },
         {
           "id": "c3p2s2",
-          "text": "Chucho toca una canción muy alegre con su guitarra.",
-          "translation": "Chucho plays a very cheerful song on his guitar.",
+          "text": "“¡Tengo un nuevo fan!”, dice él.",
+          "translation": "\"I have a new fan!\" he says.",
           "words": [
-            {"text": "canción", "lemma": "canción", "pos": "noun", "meaning": "song"}
-          ],
-          "expressions": []
-        },
-        {
-          "id": "c3p2s3",
-          "text": "Michi llega junto a él.",
-          "translation": "Michi comes up next to him.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c3p2s4",
-          "text": "Se sienta en la caja abierta de la guitarra.",
-          "translation": "He sits in the open guitar case.",
-          "words": [
-            {"text": "sienta", "lemma": "sentarse", "pos": "verb", "meaning": "sits down"}
-          ],
-          "expressions": []
-        },
-        {
-          "id": "c3p2s5",
-          "text": "Sofi va hacia allí y mira dentro.",
-          "translation": "Sofi goes over there and looks inside.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c3p2s6",
-          "text": "Una moneda, una moneda, ¡y la llave!",
-          "translation": "A coin, a coin, and the key!",
-          "words": [
-            {"text": "moneda", "lemma": "moneda", "pos": "noun", "meaning": "coin"}
-          ],
-          "expressions": []
-        },
-        {
-          "id": "c3p2s7",
-          "text": "Allí está el hilo rojo.",
-          "translation": "There is the red string.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c3p2s8",
-          "text": "Michi pone su tesoro junto al dinero.",
-          "translation": "Michi puts his treasure next to the money.",
-          "words": [
-            {"text": "pone", "lemma": "poner", "pos": "verb", "meaning": "puts"},
-            {"text": "tesoro", "lemma": "tesoro", "pos": "noun", "meaning": "treasure"}
+            {
+              "text": "nuevo",
+              "lemma": "nuevo",
+              "pos": "adj",
+              "meaning": "new"
+            },
+            {
+              "text": "fan",
+              "lemma": "fan",
+              "pos": "noun",
+              "meaning": "fan"
+            }
           ],
           "expressions": []
         }
@@ -185,26 +263,151 @@
       "sentences": [
         {
           "id": "c3p3s0",
-          "text": "“¡Aquí está la llave!”, dice Sofi, muy feliz.",
-          "translation": "\"Here is the key!\" says Sofi, very happy.",
-          "words": [],
-          "expressions": []
+          "text": "Son las nueve y quince.",
+          "translation": "It is nine fifteen.",
+          "words": [
+            {
+              "text": "quince",
+              "lemma": "quince",
+              "pos": "num",
+              "meaning": "fifteen"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "las nueve y quince",
+              "meaning": "nine fifteen"
+            }
+          ]
         },
         {
           "id": "c3p3s1",
-          "text": "Chucho se ríe mucho.",
-          "translation": "Chucho laughs a lot.",
+          "text": "Sofi abre la puerta azul.",
+          "translation": "Sofi opens the blue door.",
           "words": [],
           "expressions": []
         },
         {
           "id": "c3p3s2",
-          "text": "“¡Tengo un nuevo amigo para mi música!”, dice él.",
-          "translation": "\"I have a new fan for my music!\" he says.",
+          "text": "La campana suena muy alegre.",
+          "translation": "The bell rings cheerfully.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s3",
+          "text": "La abuela Lupe da un gran abrazo a su nieta.",
+          "translation": "Grandma Lupe gives her granddaughter a big hug.",
           "words": [
-            {"text": "nuevo", "lemma": "nuevo", "pos": "adj", "meaning": "new"}
+            {
+              "text": "da",
+              "lemma": "dar",
+              "pos": "verb",
+              "meaning": "gives"
+            },
+            {
+              "text": "abrazo",
+              "lemma": "abrazo",
+              "pos": "noun",
+              "meaning": "hug"
+            },
+            {
+              "text": "nieta",
+              "lemma": "nieta",
+              "pos": "noun",
+              "meaning": "granddaughter"
+            }
           ],
           "expressions": []
+        },
+        {
+          "id": "c3p3s4",
+          "text": "“¡Gracias, hija! Eres la mejor”, dice la abuela.",
+          "translation": "\"Thank you, dear! You are the best,\" says Grandma.",
+          "words": [
+            {
+              "text": "mejor",
+              "lemma": "mejor",
+              "pos": "adj",
+              "meaning": "best"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s5",
+          "text": "“De nada, abuela. Ahora vamos a trabajar”, dice Sofi.",
+          "translation": "\"You're welcome, Grandma. Now let's work,\" says Sofi.",
+          "words": [
+            {
+              "text": "trabajar",
+              "lemma": "trabajar",
+              "pos": "verb",
+              "meaning": "to work"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s6",
+          "text": "Todas las personas entran a la panadería.",
+          "translation": "All the people go into the bakery.",
+          "words": [
+            {
+              "text": "entran",
+              "lemma": "entrar",
+              "pos": "verb",
+              "meaning": "enter, go in"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s7",
+          "text": "Todos compran café caliente y mucho pan dulce.",
+          "translation": "Everyone buys hot coffee and lots of sweet bread.",
+          "words": [
+            {
+              "text": "compran",
+              "lemma": "comprar",
+              "pos": "verb",
+              "meaning": "buy"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s8",
+          "text": "Hay conchas de color blanco y rosa.",
+          "translation": "There are white and pink conchas.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s9",
+          "text": "Todo el pan es muy dulce y bueno.",
+          "translation": "All the bread is very sweet and good.",
+          "words": [
+            {
+              "text": "dulce",
+              "lemma": "dulce",
+              "pos": "adj",
+              "meaning": "sweet"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s10",
+          "text": "“¡Qué rico!”, dicen los vecinos.",
+          "translation": "\"How delicious!\" say the neighbors.",
+          "words": [],
+          "expressions": [
+            {
+              "text": "¡Qué rico!",
+              "meaning": "How delicious!"
+            }
+          ]
         }
       ]
     },
@@ -214,100 +417,101 @@
       "sentences": [
         {
           "id": "c3p4s0",
-          "text": "Son las nueve y quince.",
-          "translation": "It is nine fifteen.",
+          "text": "Ahora Sofi devuelve las cosas de la caja.",
+          "translation": "Now Sofi gives back the things from the box.",
           "words": [
-            {"text": "quince", "lemma": "quince", "pos": "num", "meaning": "fifteen"}
+            {
+              "text": "devuelve",
+              "lemma": "devolver",
+              "pos": "verb",
+              "meaning": "gives back, returns"
+            }
           ],
-          "expressions": [
-            {"text": "las nueve y quince", "meaning": "nine fifteen"}
-          ]
+          "expressions": []
         },
         {
           "id": "c3p4s1",
-          "text": "Sofi abre la puerta azul.",
-          "translation": "Sofi opens the blue door.",
-          "words": [],
+          "text": "Primero le da sus lentes a Don Beto.",
+          "translation": "First she gives Don Beto his glasses.",
+          "words": [
+            {
+              "text": "Primero",
+              "lemma": "primero",
+              "pos": "adv",
+              "meaning": "first"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p4s2",
-          "text": "La campana suena muy alegre.",
-          "translation": "The bell rings cheerfully.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c3p4s3",
-          "text": "La abuela Lupe da un gran abrazo a su nieta.",
-          "translation": "Grandma Lupe gives her granddaughter a big hug.",
+          "text": "Don Beto ya puede ver bien.",
+          "translation": "Don Beto can see well now.",
           "words": [
-            {"text": "da", "lemma": "dar", "pos": "verb", "meaning": "gives"},
-            {"text": "abrazo", "lemma": "abrazo", "pos": "noun", "meaning": "hug"},
-            {"text": "nieta", "lemma": "nieta", "pos": "noun", "meaning": "granddaughter"}
+            {
+              "text": "puede",
+              "lemma": "poder",
+              "pos": "verb",
+              "meaning": "can, is able to"
+            }
           ],
           "expressions": []
         },
         {
+          "id": "c3p4s3",
+          "text": "Él está feliz y le da fruta a Sofi.",
+          "translation": "He is happy and gives Sofi fruit.",
+          "words": [],
+          "expressions": []
+        },
+        {
           "id": "c3p4s4",
-          "text": "“¡Gracias, hija! Eres la mejor”, dice la abuela.",
-          "translation": "\"Thank you, dear! You are the best,\" says Grandma.",
+          "text": "Después le da la pelota roja a Mateo.",
+          "translation": "Next she gives Mateo the red ball.",
           "words": [
-            {"text": "mejor", "lemma": "mejor", "pos": "adj", "meaning": "best"}
+            {
+              "text": "Después",
+              "lemma": "después",
+              "pos": "adv",
+              "meaning": "next, afterward"
+            }
           ],
           "expressions": []
         },
         {
           "id": "c3p4s5",
-          "text": "“De nada, abuela. Ahora vamos a trabajar”, dice Sofi.",
-          "translation": "\"You're welcome, Grandma. Now let's work,\" says Sofi.",
-          "words": [
-            {"text": "trabajar", "lemma": "trabajar", "pos": "verb", "meaning": "to work"}
-          ],
+          "text": "El niño se ríe mucho.",
+          "translation": "The boy laughs a lot.",
+          "words": [],
           "expressions": []
         },
         {
           "id": "c3p4s6",
-          "text": "Todas las personas entran a la panadería.",
-          "translation": "All the people go into the bakery.",
+          "text": "Va feliz a jugar en la plaza.",
+          "translation": "He goes happily to play in the square.",
           "words": [
-            {"text": "entran", "lemma": "entrar", "pos": "verb", "meaning": "enter, go in"}
+            {
+              "text": "jugar",
+              "lemma": "jugar",
+              "pos": "verb",
+              "meaning": "to play"
+            }
           ],
           "expressions": []
         },
         {
           "id": "c3p4s7",
-          "text": "Todos compran café caliente y mucho pan dulce.",
-          "translation": "Everyone buys hot coffee and lots of sweet bread.",
-          "words": [
-            {"text": "compran", "lemma": "comprar", "pos": "verb", "meaning": "buy"}
-          ],
+          "text": "Doña Rosa toma su café con su cuchara de plata.",
+          "translation": "Doña Rosa drinks her coffee with her silver spoon.",
+          "words": [],
           "expressions": []
         },
         {
           "id": "c3p4s8",
-          "text": "Hay conchas de color blanco y rosa.",
-          "translation": "There are white and pink conchas.",
+          "text": "Todos están muy contentos.",
+          "translation": "Everyone is very happy.",
           "words": [],
           "expressions": []
-        },
-        {
-          "id": "c3p4s9",
-          "text": "Todo el pan es muy dulce y bueno.",
-          "translation": "All the bread is very sweet and good.",
-          "words": [
-            {"text": "dulce", "lemma": "dulce", "pos": "adj", "meaning": "sweet"}
-          ],
-          "expressions": []
-        },
-        {
-          "id": "c3p4s10",
-          "text": "“¡Qué rico!”, dicen los vecinos.",
-          "translation": "\"How delicious!\" say the neighbors.",
-          "words": [],
-          "expressions": [
-            {"text": "¡Qué rico!", "meaning": "How delicious!"}
-          ]
         }
       ]
     },
@@ -317,75 +521,81 @@
       "sentences": [
         {
           "id": "c3p5s0",
-          "text": "Ahora Sofi da todas las cosas de la caja.",
-          "translation": "Now Sofi gives back all the things from the box.",
+          "text": "En la caja solo quedan un calcetín y un pasador rosa.",
+          "translation": "Only a sock and a pink hair clip are left in the box.",
           "words": [
-            {"text": "da", "lemma": "dar", "pos": "verb", "meaning": "gives"}
+            {
+              "text": "quedan",
+              "lemma": "quedar",
+              "pos": "verb",
+              "meaning": "remain, are left"
+            },
+            {
+              "text": "pasador",
+              "lemma": "pasador",
+              "pos": "noun",
+              "meaning": "hair clip (Mexico)"
+            }
           ],
           "expressions": []
         },
         {
           "id": "c3p5s1",
-          "text": "Primero le da sus lentes a Don Beto.",
-          "translation": "First she gives Don Beto his glasses.",
+          "text": "Nadie en la calle sabe de quién son esas cosas.",
+          "translation": "Nobody in the street knows whose things those are.",
           "words": [
-            {"text": "Primero", "lemma": "primero", "pos": "adv", "meaning": "first"}
+            {
+              "text": "Nadie",
+              "lemma": "nadie",
+              "pos": "pron",
+              "meaning": "nobody"
+            },
+            {
+              "text": "sabe",
+              "lemma": "saber",
+              "pos": "verb",
+              "meaning": "knows"
+            },
+            {
+              "text": "quién",
+              "lemma": "quién",
+              "pos": "pron",
+              "meaning": "who, whose"
+            }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "de quién son",
+              "meaning": "whose they are"
+            }
+          ]
         },
         {
           "id": "c3p5s2",
-          "text": "Don Beto ya puede ver bien.",
-          "translation": "Don Beto can see well now.",
-          "words": [
-            {"text": "puede", "lemma": "poder", "pos": "verb", "meaning": "can, is able to"}
-          ],
+          "text": "“¿De quién es esto?”, pregunta Sofi.",
+          "translation": "\"Whose is this?\" asks Sofi.",
+          "words": [],
           "expressions": []
         },
         {
           "id": "c3p5s3",
-          "text": "Él está feliz y le da fruta a Sofi.",
-          "translation": "He is happy and gives Sofi fruit.",
+          "text": "Nadie dice nada y todos se ríen.",
+          "translation": "Nobody says anything and everyone laughs.",
           "words": [],
           "expressions": []
         },
         {
           "id": "c3p5s4",
-          "text": "Después le da la pelota roja a Mateo.",
-          "translation": "Next she gives Mateo the red ball.",
+          "text": "Sofi guarda las dos cosas.",
+          "translation": "Sofi puts the two things away.",
           "words": [
-            {"text": "Después", "lemma": "después", "pos": "adv", "meaning": "next, afterward"}
+            {
+              "text": "guarda",
+              "lemma": "guardar",
+              "pos": "verb",
+              "meaning": "puts away, keeps"
+            }
           ],
-          "expressions": []
-        },
-        {
-          "id": "c3p5s5",
-          "text": "El niño se ríe mucho.",
-          "translation": "The boy laughs a lot.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c3p5s6",
-          "text": "Va feliz a jugar en la plaza.",
-          "translation": "He goes happily to play in the square.",
-          "words": [
-            {"text": "jugar", "lemma": "jugar", "pos": "verb", "meaning": "to play"}
-          ],
-          "expressions": []
-        },
-        {
-          "id": "c3p5s7",
-          "text": "Doña Rosa toma su café con su cuchara de plata.",
-          "translation": "Doña Rosa drinks her coffee with her silver spoon.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c3p5s8",
-          "text": "Todos están muy contentos.",
-          "translation": "Everyone is very happy.",
-          "words": [],
           "expressions": []
         }
       ]
@@ -396,45 +606,96 @@
       "sentences": [
         {
           "id": "c3p6s0",
-          "text": "En la caja solo quedan un calcetín y un broche rosa.",
-          "translation": "Only a sock and a pink hair clip are left in the box.",
+          "text": "La gente elige a Michi como mascota de la feria.",
+          "translation": "The people choose Michi as the mascot of the festival.",
           "words": [
-            {"text": "quedan", "lemma": "quedar", "pos": "verb", "meaning": "remain, are left"}
+            {
+              "text": "elige",
+              "lemma": "elegir",
+              "pos": "verb",
+              "meaning": "chooses"
+            },
+            {
+              "text": "mascota",
+              "lemma": "mascota",
+              "pos": "noun",
+              "meaning": "mascot"
+            }
           ],
           "expressions": []
         },
         {
           "id": "c3p6s1",
-          "text": "Nadie en la calle sabe de quién son esas cosas.",
-          "translation": "Nobody in the street knows whose things those are.",
+          "text": "Ahora Michi es la gran estrella del día.",
+          "translation": "Now Michi is the big star of the day.",
           "words": [
-            {"text": "Nadie", "lemma": "nadie", "pos": "pron", "meaning": "nobody"},
-            {"text": "sabe", "lemma": "saber", "pos": "verb", "meaning": "knows"},
-            {"text": "quién", "lemma": "quién", "pos": "pron", "meaning": "who, whose"}
+            {
+              "text": "estrella",
+              "lemma": "estrella",
+              "pos": "noun",
+              "meaning": "star"
+            }
           ],
-          "expressions": [
-            {"text": "de quién son", "meaning": "whose they are"}
-          ]
+          "expressions": []
         },
         {
           "id": "c3p6s2",
-          "text": "“¿De quién es esto?”, pregunta Sofi.",
-          "translation": "\"Whose is this?\" asks Sofi.",
-          "words": [],
+          "text": "Le ponen una pequeña corona de papel.",
+          "translation": "They put a small paper crown on him.",
+          "words": [
+            {
+              "text": "ponen",
+              "lemma": "poner",
+              "pos": "verb",
+              "meaning": "put"
+            },
+            {
+              "text": "corona",
+              "lemma": "corona",
+              "pos": "noun",
+              "meaning": "crown"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p6s3",
-          "text": "Nadie dice nada y todos se ríen.",
-          "translation": "Nobody says anything and everyone laughs.",
+          "text": "La corona es de color oro.",
+          "translation": "The crown is gold-colored.",
           "words": [],
           "expressions": []
         },
         {
           "id": "c3p6s4",
-          "text": "Sofi pone las dos cosas en la casa.",
-          "translation": "Sofi puts the two things in the house.",
-          "words": [],
+          "text": "Todos los vecinos toman muchas fotos del gato.",
+          "translation": "All the neighbors take lots of photos of the cat.",
+          "words": [
+            {
+              "text": "fotos",
+              "lemma": "foto",
+              "pos": "noun",
+              "meaning": "photos"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "toman muchas fotos",
+              "meaning": "take lots of photos"
+            }
+          ]
+        },
+        {
+          "id": "c3p6s5",
+          "text": "Michi mira a todos como un rey.",
+          "translation": "Michi looks at everyone like a king.",
+          "words": [
+            {
+              "text": "rey",
+              "lemma": "rey",
+              "pos": "noun",
+              "meaning": "king"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -445,56 +706,100 @@
       "sentences": [
         {
           "id": "c3p7s0",
-          "text": "La gente de la fiesta elige a Michi.",
-          "translation": "The people at the festival choose Michi.",
+          "text": "Por la noche, la abuela cierra la puerta azul.",
+          "translation": "In the evening, Grandma closes the blue door.",
           "words": [
-            {"text": "elige", "lemma": "elegir", "pos": "verb", "meaning": "chooses"}
+            {
+              "text": "noche",
+              "lemma": "noche",
+              "pos": "noun",
+              "meaning": "night, evening"
+            },
+            {
+              "text": "cierra",
+              "lemma": "cerrar",
+              "pos": "verb",
+              "meaning": "closes"
+            }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Por la noche",
+              "meaning": "In the evening, at night"
+            }
+          ]
         },
         {
           "id": "c3p7s1",
-          "text": "Ahora Michi es la gran estrella del día.",
-          "translation": "Now Michi is the big star of the day.",
+          "text": "La cocina está en silencio y huele a pan dulce.",
+          "translation": "The kitchen is quiet and smells of sweet bread.",
           "words": [
-            {"text": "estrella", "lemma": "estrella", "pos": "noun", "meaning": "star"}
+            {
+              "text": "silencio",
+              "lemma": "silencio",
+              "pos": "noun",
+              "meaning": "silence, quiet"
+            }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "en silencio",
+              "meaning": "quiet, silent"
+            }
+          ]
         },
         {
           "id": "c3p7s2",
-          "text": "Le ponen una pequeña corona de papel.",
-          "translation": "They put a small paper crown on him.",
-          "words": [
-            {"text": "ponen", "lemma": "poner", "pos": "verb", "meaning": "put"},
-            {"text": "corona", "lemma": "corona", "pos": "noun", "meaning": "crown"}
-          ],
+          "text": "“Hoy es un gran día, abuela”, dice Sofi.",
+          "translation": "\"Today is a great day, Grandma,\" says Sofi.",
+          "words": [],
           "expressions": []
         },
         {
           "id": "c3p7s3",
-          "text": "La corona es de color oro.",
-          "translation": "The crown is gold-colored.",
+          "text": "“Sí, hija, es un día muy bueno”, dice Lupe.",
+          "translation": "\"Yes, dear, it is a very good day,\" says Lupe.",
           "words": [],
           "expressions": []
         },
         {
           "id": "c3p7s4",
-          "text": "Todos los vecinos toman muchas fotos del gato.",
-          "translation": "All the neighbors take lots of photos of the cat.",
+          "text": "Sofi pone su celular sobre la mesa.",
+          "translation": "Sofi puts her cell phone on the table.",
           "words": [
-            {"text": "fotos", "lemma": "foto", "pos": "noun", "meaning": "photos"}
+            {
+              "text": "celular",
+              "lemma": "celular",
+              "pos": "noun",
+              "meaning": "cell phone (Mexico)"
+            }
           ],
-          "expressions": [
-            {"text": "toman muchas fotos", "meaning": "take lots of photos"}
-          ]
+          "expressions": []
         },
         {
           "id": "c3p7s5",
-          "text": "Michi mira a todos como un rey.",
-          "translation": "Michi looks at everyone like a king.",
+          "text": "Michi sube a la mesa y mira el celular.",
+          "translation": "Michi climbs onto the table and looks at the cell phone.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p7s6",
+          "text": "El celular brilla bajo la luz.",
+          "translation": "The cell phone shines under the light.",
           "words": [
-            {"text": "rey", "lemma": "rey", "pos": "noun", "meaning": "king"}
+            {
+              "text": "bajo",
+              "lemma": "bajo",
+              "pos": "prep",
+              "meaning": "under"
+            },
+            {
+              "text": "luz",
+              "lemma": "luz",
+              "pos": "noun",
+              "meaning": "light"
+            }
           ],
           "expressions": []
         }
@@ -506,89 +811,20 @@
       "sentences": [
         {
           "id": "c3p8s0",
-          "text": "Por la noche, la abuela cierra la puerta azul.",
-          "translation": "In the evening, Grandma closes the blue door.",
-          "words": [
-            {"text": "noche", "lemma": "noche", "pos": "noun", "meaning": "night, evening"},
-            {"text": "cierra", "lemma": "cerrar", "pos": "verb", "meaning": "closes"}
-          ],
-          "expressions": [
-            {"text": "Por la noche", "meaning": "In the evening, at night"}
-          ]
-        },
-        {
-          "id": "c3p8s1",
-          "text": "La cocina está en silencio y huele a pan dulce.",
-          "translation": "The kitchen is quiet and smells of sweet bread.",
-          "words": [
-            {"text": "silencio", "lemma": "silencio", "pos": "noun", "meaning": "silence, quiet"}
-          ],
-          "expressions": [
-            {"text": "en silencio", "meaning": "quiet, silent"}
-          ]
-        },
-        {
-          "id": "c3p8s2",
-          "text": "“Hoy es un gran día, abuela”, dice Sofi.",
-          "translation": "\"Today is a great day, Grandma,\" says Sofi.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c3p8s3",
-          "text": "“Sí, hija, es un día muy bueno”, dice Lupe.",
-          "translation": "\"Yes, dear, it is a very good day,\" says Lupe.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c3p8s4",
-          "text": "Sofi pone su celular sobre la mesa.",
-          "translation": "Sofi puts her cell phone on the table.",
-          "words": [
-            {"text": "celular", "lemma": "celular", "pos": "noun", "meaning": "cell phone (Mexico)"}
-          ],
-          "expressions": []
-        },
-        {
-          "id": "c3p8s5",
-          "text": "Michi sube a la mesa y mira el celular.",
-          "translation": "Michi climbs onto the table and looks at the cell phone.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c3p8s6",
-          "text": "El celular brilla bajo la luz.",
-          "translation": "The cell phone shines under the light.",
-          "words": [
-            {"text": "bajo", "lemma": "bajo", "pos": "prep", "meaning": "under"},
-            {"text": "luz", "lemma": "luz", "pos": "noun", "meaning": "light"}
-          ],
-          "expressions": []
-        }
-      ]
-    },
-    {
-      "id": "c3p9",
-      "kind": "text",
-      "sentences": [
-        {
-          "id": "c3p9s0",
           "text": "“No. ¡Michi, no!”, dice Sofi.",
           "translation": "\"No. Michi, no!\" says Sofi.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c3p9s1",
+          "id": "c3p8s1",
           "text": "Michi la mira un segundo.",
           "translation": "Michi looks at her for a second.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c3p9s2",
+          "id": "c3p8s2",
           "text": "Luego se va poco a poco, muy serio.",
           "translation": "Then he walks away slowly, very seriously.",
           "words": [],
