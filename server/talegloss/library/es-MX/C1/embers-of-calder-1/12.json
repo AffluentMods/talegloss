@@ -6,67 +6,102 @@
       "sentences": [
         {
           "id": "c11p0s0",
-          "text": "Al cumplirse el trigésimo día regresamos a las puertas de Calder solo veintisiete sobrevivientes de los ciento doce que habíamos partido; el cristal medidor de los Custodios dictó la sentencia: Selka quedó primera, Daven y Nix entraron entre los doce.",
-          "translation": "At the end of the thirtieth day only twenty-seven survivors returned to Calder's gates out of the hundred and twelve who had set out; the Wardens' measuring glass passed sentence: Selka placed first, Daven and Nix made the twelve.",
+          "text": "El día treinta llegamos a las puertas de Calder bajo una nevada de ceniza gris que nos cubría los hombros como sudario.",
+          "translation": "On day thirty we reached the gates of Calder beneath a snowfall of gray ash that coated our shoulders like a shroud.",
           "words": [
             {
-              "text": "trigésimo",
-              "lemma": "trigésimo",
-              "pos": "adj",
-              "meaning": "thirtieth"
-            },
-            {
-              "text": "sobrevivientes",
-              "lemma": "sobreviviente",
+              "text": "nevada",
+              "lemma": "nevada",
               "pos": "noun",
-              "meaning": "survivors"
+              "meaning": "snowfall"
             },
             {
-              "text": "medidor",
-              "lemma": "medidor",
-              "pos": "adj",
-              "meaning": "measuring"
-            },
-            {
-              "text": "sentencia",
-              "lemma": "sentencia",
+              "text": "sudario",
+              "lemma": "sudario",
               "pos": "noun",
-              "meaning": "verdict, sentence"
+              "meaning": "shroud"
             }
           ],
           "expressions": []
         },
         {
           "id": "c11p0s1",
-          "text": "Mi Fulgor me colocó en noveno lugar.",
-          "translation": "My Blaze rank placed me ninth.",
-          "words": [],
+          "text": "De los ciento veinte jóvenes que habíamos salido un mes atrás, menos de una cuarta parte cruzamos de vuelta el umbral de hierro.",
+          "translation": "Out of the hundred and twenty youths who had marched out a month earlier, fewer than a quarter of us crossed back over the iron threshold.",
+          "words": [
+            {
+              "text": "umbral",
+              "lemma": "umbral",
+              "pos": "noun",
+              "meaning": "threshold"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c11p0s2",
-          "text": "Durante la ceremonia en el Anillo de la Corona, la multitud aclamó a los doce nuevos Custodios mientras leían el nombre de Brin entre los caídos.",
-          "translation": "During the ceremony in the Crown Ring, the crowd hailed the twelve new Wardens as Brin's name was read among the fallen.",
+          "text": "Éramos veintisiete espectros flacos, apestando a humo viejo y sangre seca, mientras miles de gargantas rugían desde las gradas del anillo exterior.",
+          "translation": "We were twenty-seven gaunt ghosts, reeking of stale smoke and dried blood, while thousands of throats roared from the bleachers of the outer ring.",
           "words": [
             {
-              "text": "aclamó",
-              "lemma": "aclamar",
-              "pos": "verb",
-              "meaning": "hailed, cheered"
+              "text": "espectros",
+              "lemma": "espectro",
+              "pos": "noun",
+              "meaning": "ghosts, specters"
             },
             {
-              "text": "caídos",
-              "lemma": "caído",
+              "text": "apestando",
+              "lemma": "apestar",
+              "pos": "verb",
+              "meaning": "reeking, stinking"
+            },
+            {
+              "text": "gradas",
+              "lemma": "grada",
               "pos": "noun",
-              "meaning": "the fallen"
+              "meaning": "bleachers, stands"
             }
           ],
           "expressions": []
         },
         {
           "id": "c11p0s3",
-          "text": "Me tragué cada lágrima para no regalarle nada a los ojos de farol.",
-          "translation": "I swallowed every tear so I would give the lantern-eyes nothing.",
+          "text": "La ciudad entera aplaudía su espectáculo favorito sin preguntarse cuántas vidas había costado mantener encendidas sus plazas durante la Larga Noche.",
+          "translation": "The entire city applauded its favorite spectacle without asking how many lives it had cost to keep its squares lit through the Long Night.",
+          "words": [
+            {
+              "text": "espectáculo",
+              "lemma": "espectáculo",
+              "pos": "noun",
+              "meaning": "spectacle, show"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p0s4",
+          "text": "Frente a la reja nos esperaba la capitana Maren Sol junto al pedestal del vidrio medidor, escoltada por una fila inmóvil de Custodios.",
+          "translation": "Before the gate waited Captain Maren Sol beside the pedestal of the measuring glass, flanked by a motionless row of Wardens.",
+          "words": [
+            {
+              "text": "reja",
+              "lemma": "reja",
+              "pos": "noun",
+              "meaning": "iron gate, grille"
+            },
+            {
+              "text": "escoltada",
+              "lemma": "escoltado",
+              "pos": "adj",
+              "meaning": "escorted, flanked"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p0s5",
+          "text": "Uno por uno tuvimos que apoyar la palma desnuda sobre el cristal frío para que la máquina calculara nuestra brasa.",
+          "translation": "One by one we had to press our bare palm onto the cold crystal so the machine could measure our ember.",
           "words": [],
           "expressions": []
         }
@@ -78,34 +113,779 @@
       "sentences": [
         {
           "id": "c11p1s0",
-          "text": "Esa noche, en una audiencia privada, el Gran Farol Aurel Roake me ofreció vino tibio y un pacto escalofriante con la cortesía de un verdugo educado.",
-          "translation": "That night, in a private audience, High Lantern Aurel Roake offered me warm wine and a chilling pact with the courtesy of a polite executioner.",
+          "text": "Selka Thorne pasó primero con una venda limpia sobre la quemadura de la mejilla y encendió el vidrio hasta el tope, asegurando el primer puesto.",
+          "translation": "Selka Thorne went first with a clean bandage over the burn on her cheek and lit the glass to the top, locking in first place.",
           "words": [
             {
-              "text": "audiencia",
-              "lemma": "audiencia",
+              "text": "venda",
+              "lemma": "venda",
               "pos": "noun",
-              "meaning": "audience, hearing"
+              "meaning": "bandage"
             },
             {
-              "text": "escalofriante",
-              "lemma": "escalofriante",
-              "pos": "adj",
-              "meaning": "chilling, terrifying"
-            },
-            {
-              "text": "verdugo",
-              "lemma": "verdugo",
+              "text": "tope",
+              "lemma": "tope",
               "pos": "noun",
-              "meaning": "executioner"
+              "meaning": "limit, top"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "hasta el tope",
+              "meaning": "all the way to the top, to the max"
+            }
+          ]
+        },
+        {
+          "id": "c11p1s1",
+          "text": "Al cruzar conmigo me dirigió una mirada corta, sin sonrisa y sin burla, como si hubiera anotado una deuda pendiente para otro día.",
+          "translation": "As she passed me she shot a brief glance, without smile or mockery, as if jotting down an unpaid debt for another day.",
+          "words": [
+            {
+              "text": "burla",
+              "lemma": "burla",
+              "pos": "noun",
+              "meaning": "mockery, taunt"
             }
           ],
           "expressions": []
         },
         {
-          "id": "c11p1s1",
-          "text": "Si servía en silencio a las Casas usando mi Eco solo donde él indicara, los sanadores de la Corona restaurarían a Tam.",
-          "translation": "If I served the Houses quietly using my Echo only where he directed, the Crown's healers would restore Tam.",
+          "id": "c11p1s2",
+          "text": "Daven quedó tercero con un Fulgor parejo y contenido que arrancó vítores apagados del sector donde se sentaban los clientes de la Casa Roake.",
+          "translation": "Daven placed third with an even, controlled Blaze that drew muted cheers from the section where House Roake's clients sat.",
+          "words": [
+            {
+              "text": "parejo",
+              "lemma": "parejo",
+              "pos": "adj",
+              "meaning": "even, steady"
+            },
+            {
+              "text": "vítores",
+              "lemma": "vítor",
+              "pos": "noun",
+              "meaning": "cheers"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p1s3",
+          "text": "Cuando puse mi mano sobre el cristal, el fuego blanco que había nacido del rostro de mi madre subió como un latigazo y marcó el noveno lugar.",
+          "translation": "When I laid my hand on the crystal, the white fire born from my mother's face surged like a whiplash and marked ninth place.",
+          "words": [
+            {
+              "text": "latigazo",
+              "lemma": "latigazo",
+              "pos": "noun",
+              "meaning": "whiplash, sudden jolt"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p1s4",
+          "text": "El vidrio zumbó con un tono grave que hizo parpadear a los escribanos, pero Maren Sol simplemente anotó mi rango sin cambiar de expresión.",
+          "translation": "The glass hummed with a low note that made the clerks blink, yet Maren Sol simply recorded my rank without changing expression.",
+          "words": [
+            {
+              "text": "parpadear",
+              "lemma": "parpadear",
+              "pos": "verb",
+              "meaning": "to blink"
+            },
+            {
+              "text": "escribanos",
+              "lemma": "escribano",
+              "pos": "noun",
+              "meaning": "clerks, scribes"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p1s5",
+          "text": "Nix entró undécimo por apenas un puñado de chispas y soltó un silbido incrédulo al verse entre los doce nuevos Custodios.",
+          "translation": "Nix scraped into eleventh by barely a handful of sparks and let out an incredulous whistle upon seeing himself among the twelve new Wardens.",
+          "words": [
+            {
+              "text": "undécimo",
+              "lemma": "undécimo",
+              "pos": "adj",
+              "meaning": "eleventh"
+            },
+            {
+              "text": "silbido",
+              "lemma": "silbido",
+              "pos": "noun",
+              "meaning": "whistle"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c11p2",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c11p2s0",
+          "text": "“Órale, Iria, ya somos gente fina”, me susurró Nix apretándose el hombro vendado mientras los guardias nos abrían paso por el patio.",
+          "translation": "\"Whoa, Iria, we're fancy folks now,\" Nix whispered to me, clutching his bandaged shoulder while the guards cleared a path across the courtyard.",
+          "words": [
+            {
+              "text": "Órale",
+              "lemma": "órale",
+              "pos": "interj",
+              "meaning": "whoa, alright (colloquial, Mexico)"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "Órale",
+              "meaning": "whoa, come on (colloquial, Mexico)"
+            },
+            {
+              "text": "abrían paso",
+              "meaning": "cleared a path, made way"
+            }
+          ]
+        },
+        {
+          "id": "c11p2s1",
+          "text": "Antes de que nos subieran a los carruajes hacia la Corona, divisé a una mujer menuda de rebozo negro pegada a la valla del Pozo.",
+          "translation": "Before they loaded us into carriages for the Crown, I spotted a small woman in a black shawl pressed against the Pit barrier.",
+          "words": [
+            {
+              "text": "divisé",
+              "lemma": "divisar",
+              "pos": "verb",
+              "meaning": "spotted, made out"
+            },
+            {
+              "text": "menuda",
+              "lemma": "menudo",
+              "pos": "adj",
+              "meaning": "petite, slight"
+            },
+            {
+              "text": "rebozo",
+              "lemma": "rebozo",
+              "pos": "noun",
+              "meaning": "woven shawl (Mexico)"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p2s2",
+          "text": "Era la madre de Brin, con los mismos ojos hondos y serenos de su hijo, esperando junto a la puerta aunque sabía que él no volvería.",
+          "translation": "It was Brin's mother, with her son's same deep, calm eyes, waiting by the gate even though she knew he would not return.",
+          "words": [
+            {
+              "text": "serenos",
+              "lemma": "sereno",
+              "pos": "adj",
+              "meaning": "calm, serene"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p2s3",
+          "text": "Rompí la fila pese a los gritos de un guardia, corrí hasta la valla y le tendí la libreta manchada de carbón con ambas manos.",
+          "translation": "I broke formation despite a guard's shouts, ran to the barrier, and held out the charcoal-smudged notebook to her with both hands.",
+          "words": [
+            {
+              "text": "valla",
+              "lemma": "valla",
+              "pos": "noun",
+              "meaning": "fence, barrier"
+            },
+            {
+              "text": "tendí",
+              "lemma": "tender",
+              "pos": "verb",
+              "meaning": "held out, offered"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p2s4",
+          "text": "“Sostuvo el paso solo para sacarnos vivos”, le dije con la voz hecha piedra.",
+          "translation": "\"He held the pass alone to get us out alive,\" I told her, my voice turned to stone.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p2s5",
+          "text": "“Esto es lo único que pudimos traer de vuelta.”",
+          "translation": "\"This is the only thing we could bring back.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p2s6",
+          "text": "Ella acarició la pasta de cuero durante un segundo, cerró mis dedos alrededor de la libreta y me la devolvió con firmeza.",
+          "translation": "She stroked the leather cover for a second, closed my fingers around the notebook, and pressed it firmly back into my hands.",
+          "words": [
+            {
+              "text": "acarició",
+              "lemma": "acariciar",
+              "pos": "verb",
+              "meaning": "stroked, caressed"
+            },
+            {
+              "text": "pasta",
+              "lemma": "pasta",
+              "pos": "noun",
+              "meaning": "book cover, binding (Mexico)"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c11p3",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c11p3s0",
+          "text": "“Guárdala tú, mija; él escribió esos versos para ustedes tres”, murmuró sin derramar una lágrima delante de los guardias.",
+          "translation": "\"You keep it, dear; he wrote those verses for the three of you,\" she murmured without shedding a tear in front of the guards.",
+          "words": [
+            {
+              "text": "mija",
+              "lemma": "mija",
+              "pos": "noun",
+              "meaning": "my dear, sweetheart (colloquial, Mexico)"
+            },
+            {
+              "text": "derramar",
+              "lemma": "derramar",
+              "pos": "verb",
+              "meaning": "to shed, spill"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "mija",
+              "meaning": "dear, sweetheart (affectionate, Mexico)"
+            }
+          ]
+        },
+        {
+          "id": "c11p3s1",
+          "text": "“Su viga de minero ya cuelga sobre mi puerta en el Pozo, y con eso me basta para acordarme de su fuerza.”",
+          "translation": "\"His miner's beam already hangs over my door in the Pit, and that is enough for me to remember his strength.\"",
+          "words": [
+            {
+              "text": "viga",
+              "lemma": "viga",
+              "pos": "noun",
+              "meaning": "beam, timber"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p3s2",
+          "text": "Asentí con un nudo brutal en el pecho y miré dos metros a su izquierda, donde el viejo Hesk estaba de pie apoyado en su bastón.",
+          "translation": "I nodded with a brutal lump in my chest and looked two meters to her left, where Old Hesk stood leaning on his cane.",
+          "words": [
+            {
+              "text": "bastón",
+              "lemma": "bastón",
+              "pos": "noun",
+              "meaning": "cane, walking stick"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p3s3",
+          "text": "“El chamaco está bien, Iria”, me gritó Hesk levantando la barbilla ciega hacia mi voz.",
+          "translation": "\"The kid is fine, Iria,\" Hesk called out, lifting his blind chin toward my voice.",
+          "words": [
+            {
+              "text": "chamaco",
+              "lemma": "chamaco",
+              "pos": "noun",
+              "meaning": "kid, boy (colloquial, Mexico)"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "chamaco",
+              "meaning": "kid, youngster (colloquial, Mexico)"
+            }
+          ]
+        },
+        {
+          "id": "c11p3s4",
+          "text": "“Le di caldo caliente y le mantuve el brasero encendido durante todo el mes.”",
+          "translation": "\"I fed him hot broth and kept his brazier lit all month long.\"",
+          "words": [
+            {
+              "text": "caldo",
+              "lemma": "caldo",
+              "pos": "noun",
+              "meaning": "broth, soup"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p3s5",
+          "text": "“Gracias, señor Hesk”, logré responder antes de que los Custodios me escoltaran de vuelta a la formación.",
+          "translation": "\"Thank you, Mister Hesk,\" I managed to reply before the Wardens escorted me back into formation.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p3s6",
+          "text": "Saber que Hesk había cuidado a Tam durante toda la Prueba fue la primera bocanada de aire limpio que respiré en treinta días.",
+          "translation": "Knowing Hesk had looked after Tam throughout the trial was the first breath of clean air I had taken in thirty days.",
+          "words": [
+            {
+              "text": "bocanada",
+              "lemma": "bocanada",
+              "pos": "noun",
+              "meaning": "breath, gulp of air"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c11p4",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c11p4s0",
+          "text": "Esa noche nos bañaron, nos cosieron las heridas superficiales y nos metieron en uniformes grises con galones dorados para la ceremonia en el Anillo de la Corona.",
+          "translation": "That night they bathed us, stitched our surface wounds, and stuffed us into gray uniforms with gold trim for the ceremony in the Crown Ring.",
+          "words": [
+            {
+              "text": "cosieron",
+              "lemma": "coser",
+              "pos": "verb",
+              "meaning": "stitched, sewed"
+            },
+            {
+              "text": "galones",
+              "lemma": "galón",
+              "pos": "noun",
+              "meaning": "braid, military trim"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p4s1",
+          "text": "La gran cúpula de vidrio templado rebosaba de calor artificial, olor a flores cultivadas en invierno y risas perfumadas de los herederos de las cinco Casas.",
+          "translation": "The great tempered-glass dome overflowed with artificial heat, the scent of winter-grown flowers, and the perfumed laughter of heirs from the five Houses.",
+          "words": [
+            {
+              "text": "rebosaba",
+              "lemma": "rebosar",
+              "pos": "verb",
+              "meaning": "overflowed, brimmed with"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p4s2",
+          "text": "Cada vez que aspiraba aquel aire tibio pensaba en los cuerpos vitrificados bajo el Cenizal, drenando su vida para que esas flores no se marchitaran.",
+          "translation": "Every time I inhaled that warm air I thought of the vitrified bodies under the ash wilds, draining their lives so those flowers would not wilt.",
+          "words": [
+            {
+              "text": "marchitaran",
+              "lemma": "marchitarse",
+              "pos": "verb",
+              "meaning": "wilted, withered"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p4s3",
+          "text": "Los doce nos alineamos sobre el estrado de mármol mientras una docena de ojos de farol giraban lentamente frente a nuestras caras.",
+          "translation": "The twelve of us lined up on the marble dais while a dozen lantern-eyes slowly orbited in front of our faces.",
+          "words": [
+            {
+              "text": "estrado",
+              "lemma": "estrado",
+              "pos": "noun",
+              "meaning": "dais, platform"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p4s4",
+          "text": "La multitud vitoreó nuestros nombres como si fuéramos héroes de leyenda, y después un heraldo leyó deprisa la lista interminable de los caídos.",
+          "translation": "The crowd cheered our names as if we were heroes of legend, and then a herald briskly read out the endless roll of the fallen.",
+          "words": [
+            {
+              "text": "vitoreó",
+              "lemma": "vitorear",
+              "pos": "verb",
+              "meaning": "cheered"
+            },
+            {
+              "text": "heraldo",
+              "lemma": "heraldo",
+              "pos": "noun",
+              "meaning": "herald"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p4s5",
+          "text": "Cuando pronunció “Brin Asko, del Pozo”, clavé las uñas en mis palmas hasta sangrar, decidida a no regalarles una sola lágrima a los ojos de farol.",
+          "translation": "When he spoke \"Brin Asko, of the Pit,\" I dug my nails into my palms until they bled, determined not to gift the lantern-eyes a single tear.",
+          "words": [
+            {
+              "text": "uñas",
+              "lemma": "uña",
+              "pos": "noun",
+              "meaning": "fingernails"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c11p5",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c11p5s0",
+          "text": "Apenas terminó el brindis ceremonial, dos asistentes de librea azul me interceptaron junto a las columnas y me informaron que el Gran Farol solicitaba mi presencia.",
+          "translation": "The moment the ceremonial toast ended, two attendants in blue livery intercepted me by the columns and informed me that the High Lantern requested my presence.",
+          "words": [
+            {
+              "text": "brindis",
+              "lemma": "brindis",
+              "pos": "noun",
+              "meaning": "toast (drink)"
+            },
+            {
+              "text": "librea",
+              "lemma": "librea",
+              "pos": "noun",
+              "meaning": "livery, uniform"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p5s1",
+          "text": "En el pasillo de piedra pulida que llevaba al salón privado de la Casa Roake, la capitana Maren Sol se cruzó conmigo como por casualidad.",
+          "translation": "In the polished stone corridor leading to House Roake's private salon, Captain Maren Sol crossed paths with me as if by chance.",
+          "words": [
+            {
+              "text": "pulida",
+              "lemma": "pulido",
+              "pos": "adj",
+              "meaning": "polished"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "por casualidad",
+              "meaning": "by chance, coincidentally"
+            }
+          ]
+        },
+        {
+          "id": "c11p5s2",
+          "text": "No se detuvo ni me miró a los ojos, pero al rozar mi hombro murmuró una orden tan baja que solo yo pude oírla.",
+          "translation": "She neither stopped nor met my eyes, yet as she brushed my shoulder she murmured an order so low only I could hear it.",
+          "words": [
+            {
+              "text": "rozar",
+              "lemma": "rozar",
+              "pos": "verb",
+              "meaning": "to brush against"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p5s3",
+          "text": "“No le contestes esta noche”, dijo sin mover apenas los labios.",
+          "translation": "\"Don't answer him tonight,\" she said barely moving her lips.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p5s4",
+          "text": "“Baja al archivo viejo a medianoche si quieres recuperar a tu hermano.”",
+          "translation": "\"Come down to the old archive at midnight if you want your brother back.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p5s5",
+          "text": "Mi corazón dio un vuelco, pero mantuve la cara de piedra mientras los asistentes abrían las puertas altas del despacho de Aurel Roake.",
+          "translation": "My heart lurched, yet I kept my face stone-still as the attendants opened the tall doors of Aurel Roake's study.",
+          "words": [
+            {
+              "text": "vuelco",
+              "lemma": "vuelco",
+              "pos": "noun",
+              "meaning": "lurch, sudden flip"
+            },
+            {
+              "text": "despacho",
+              "lemma": "despacho",
+              "pos": "noun",
+              "meaning": "study, office"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "dio un vuelco",
+              "meaning": "lurched, skipped a beat"
+            }
+          ]
+        },
+        {
+          "id": "c11p5s6",
+          "text": "El Gran Farol estaba de pie junto a un ventanal que dominaba todo el cráter, sosteniendo una copa de vino oscuro con una calma impecable.",
+          "translation": "The High Lantern stood beside a tall window overlooking the entire crater, holding a glass of dark wine with impeccable calm.",
+          "words": [
+            {
+              "text": "ventanal",
+              "lemma": "ventanal",
+              "pos": "noun",
+              "meaning": "large window"
+            },
+            {
+              "text": "impecable",
+              "lemma": "impecable",
+              "pos": "adj",
+              "meaning": "impeccable, flawless"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c11p6",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c11p6s0",
+          "text": "“Pase, señorita Vell, y tome asiento”, me invitó Aurel Roake con una cortesía tan pulcra que daba más miedo que cualquier cuchillo.",
+          "translation": "\"Come in, Miss Vell, and take a seat,\" Aurel Roake invited with a courtesy so neat it was more frightening than any knife.",
+          "words": [
+            {
+              "text": "cortesía",
+              "lemma": "cortesía",
+              "pos": "noun",
+              "meaning": "courtesy, politeness"
+            },
+            {
+              "text": "pulcra",
+              "lemma": "pulcro",
+              "pos": "adj",
+              "meaning": "neat, immaculate"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p6s1",
+          "text": "“Permítame felicitarla por su ascenso a Fulgor; pocos hijos del Pozo demuestran semejante tenacidad en el Cenizal.”",
+          "translation": "\"Allow me to congratulate you on your ascent to Blaze; few children of the Pit display such tenacity in the ash wilds.\"",
+          "words": [
+            {
+              "text": "ascenso",
+              "lemma": "ascenso",
+              "pos": "noun",
+              "meaning": "ascent, rise"
+            },
+            {
+              "text": "tenacidad",
+              "lemma": "tenacidad",
+              "pos": "noun",
+              "meaning": "tenacity, grit"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p6s2",
+          "text": "Me quedé de pie frente a su escritorio de nogal porque no pensaba aceptar ni el calor de sus sillas.",
+          "translation": "I remained standing before his walnut desk because I had no intention of accepting even the warmth of his chairs.",
+          "words": [
+            {
+              "text": "nogal",
+              "lemma": "nogal",
+              "pos": "noun",
+              "meaning": "walnut wood"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p6s3",
+          "text": "“Me sorprende que me felicite, Gran Farol, después de haber mandado a Selka Thorne a degollarme durante una tormenta de ceniza”, le solté sin parpadear.",
+          "translation": "\"I'm surprised you're congratulating me, High Lantern, after sending Selka Thorne to slit my throat during an ash storm,\" I told him without blinking.",
+          "words": [
+            {
+              "text": "degollarme",
+              "lemma": "degollar",
+              "pos": "verb",
+              "meaning": "to slit my throat"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p6s4",
+          "text": "Aurel ni siquiera se inmutó; dejó la copa sobre la mesa y juntó las yemas de los dedos como un maestro paciente.",
+          "translation": "Aurel did not even flinch; he set his glass on the table and steepled his fingertips like a patient teacher.",
+          "words": [
+            {
+              "text": "inmutó",
+              "lemma": "inmutarse",
+              "pos": "verb",
+              "meaning": "flinched, showed emotion"
+            },
+            {
+              "text": "yemas",
+              "lemma": "yema",
+              "pos": "noun",
+              "meaning": "fingertips"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p6s5",
+          "text": "“Usted es inteligente, señorita Vell, así que ahorrémonos el teatro”, respondió con voz aterciopelada.",
+          "translation": "\"You are intelligent, Miss Vell, so let us spare ourselves the theater,\" he replied in a velvety voice.",
+          "words": [
+            {
+              "text": "ahorrémonos",
+              "lemma": "ahorrarse",
+              "pos": "verb",
+              "meaning": "let us spare ourselves"
+            },
+            {
+              "text": "aterciopelada",
+              "lemma": "aterciopelado",
+              "pos": "adj",
+              "meaning": "velvety, smooth"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p6s6",
+          "text": "“El Cenizal es un lugar peligroso y los malentendidos ocurren cada invierno.”",
+          "translation": "\"The ash wilds are a dangerous place and misunderstandings happen every winter.\"",
+          "words": [],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c11p7",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c11p7s0",
+          "text": "“Pero hoy usted está viva, porta un don proscrito y media ciudad vio a un coloso arrodillarse ante sus manos.”",
+          "translation": "\"Yet today you are alive, you carry an outlawed gift, and half the city watched a colossus kneel before your hands.\"",
+          "words": [
+            {
+              "text": "proscrito",
+              "lemma": "proscrito",
+              "pos": "adj",
+              "meaning": "outlawed, banned"
+            },
+            {
+              "text": "arrodillarse",
+              "lemma": "arrodillarse",
+              "pos": "verb",
+              "meaning": "to kneel"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p7s1",
+          "text": "“Esa imagen puede desatar pánico, hambruna y una guerra civil que congelaría a Calder en tres inviernos, si no la manejamos con prudencia.”",
+          "translation": "\"That image could unleash panic, famine, and a civil war that would freeze Calder in three winters, if we do not handle it with prudence.\"",
+          "words": [
+            {
+              "text": "hambruna",
+              "lemma": "hambruna",
+              "pos": "noun",
+              "meaning": "famine"
+            },
+            {
+              "text": "prudencia",
+              "lemma": "prudencia",
+              "pos": "noun",
+              "meaning": "prudence, caution"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p7s2",
+          "text": "Lo escuché hablar de orden y sacrificio con el mismo asco helado con el que había visto las vetas de vidrio bajo la mina.",
+          "translation": "I listened to him speak of order and sacrifice with the same icy disgust I had felt seeing the glass veins under the mine.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p7s3",
+          "text": "Aurel Roake realmente creía ser el salvador de la ciudad, incluso mientras quemaba a su propia esposa y a los niños del Pozo.",
+          "translation": "Aurel Roake genuinely believed he was the city's savior, even while burning his own wife and the children of the Pit.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p7s4",
+          "text": "“Le ofrezco un trato generoso”, continuó rodeando el escritorio hasta quedar a dos pasos de mí.",
+          "translation": "\"I offer you a generous bargain,\" he continued, rounding the desk until he stood two paces from me.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p7s5",
+          "text": "“Sirva a las Casas con discreción y use su Eco solo donde el Consejo lo autorice.”",
+          "translation": "\"Serve the Houses discreetly and use your Echo only where the Council authorizes it.\"",
+          "words": [
+            {
+              "text": "discreción",
+              "lemma": "discreción",
+              "pos": "noun",
+              "meaning": "discretion, secrecy"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p7s6",
+          "text": "“Guarde silencio sobre lo que vio en el Cenizal, y mis sanadores de la Corona restaurarán a su hermano Tam.”",
+          "translation": "\"Keep silent about what you saw in the ash wilds, and my Crown healers will restore your brother Tam.\"",
           "words": [
             {
               "text": "sanadores",
@@ -114,103 +894,594 @@
               "meaning": "healers"
             },
             {
-              "text": "restaurarían",
+              "text": "restaurarán",
               "lemma": "restaurar",
               "pos": "verb",
-              "meaning": "would restore"
+              "meaning": "will restore"
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c11p8",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c11p1s2",
-          "text": "Si me negaba, me colgarían por hereje antes del alba.",
-          "translation": "If I refused, they would hang me as a heretic before dawn.",
-          "words": [
-            {
-              "text": "hereje",
-              "lemma": "hereje",
-              "pos": "noun",
-              "meaning": "heretic"
-            }
-          ],
-          "expressions": []
-        },
-        {
-          "id": "c11p1s3",
-          "text": "En el pasillo, la capitana Maren Sol me susurró sin mirarme que no respondiera todavía.",
-          "translation": "In the corridor, Captain Maren Sol whispered without looking at me not to answer yet.",
+          "id": "c11p8s0",
+          "text": "“¿Y si me niego?”, pregunté sintiendo cómo la rabia me subía hasta los dientes.",
+          "translation": "\"And if I refuse?\" I asked, feeling rage climb up to my teeth.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c11p1s4",
-          "text": "Bajo las arañas colosales del salón ceremonial, los patriarcas de las cinco Casas brindaban con copas talladas mientras los heraldos ensalzaban nuestra matanza.",
-          "translation": "Beneath the ceremonial hall's colossal chandeliers, the patriarchs of the five Houses toasted with carved goblets while heralds praised our slaughter.",
+          "id": "c11p8s1",
+          "text": "“Entonces mañana al alba el tribunal declarará su don una herejía, igual que hace cuarenta años”, dijo Aurel con genuina tristeza fingida.",
+          "translation": "\"Then tomorrow at dawn the tribunal will declare your gift heresy, just as it did forty years ago,\" Aurel said with finely practiced regret.",
           "words": [
             {
-              "text": "patriarcas",
-              "lemma": "patriarca",
+              "text": "alba",
+              "lemma": "alba",
               "pos": "noun",
-              "meaning": "patriarchs"
+              "meaning": "dawn"
             },
             {
-              "text": "heraldos",
-              "lemma": "heraldo",
+              "text": "herejía",
+              "lemma": "herejía",
               "pos": "noun",
-              "meaning": "heralds"
+              "meaning": "heresy"
             },
             {
-              "text": "ensalzaban",
-              "lemma": "ensalzar",
-              "pos": "verb",
-              "meaning": "praised, extolled"
+              "text": "fingida",
+              "lemma": "fingido",
+              "pos": "adj",
+              "meaning": "feigned, fake"
             }
           ],
           "expressions": []
         },
         {
-          "id": "c11p1s5",
-          "text": "Sonreí con hipocresía calculada, sabiendo que el engaño más audaz comenzaba justamente cuando el tirano creía haber domado a su presa.",
-          "translation": "I smiled with calculated hypocrisy, knowing the boldest deception began the very moment the tyrant believed he had tamed his prey.",
+          "id": "c11p8s2",
+          "text": "“Usted será ejecutada antes de la siguiente guardia, su amigo ladrón volverá a las minas y nadie volverá a calentar el cuarto de Tam.”",
+          "translation": "\"You will be executed before the next watch, your thief friend will go back to the mines, and no one will ever warm Tam's room again.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p8s3",
+          "text": "Recordé la advertencia susurrada de Maren Sol en el pasillo: no le contestes esta noche.",
+          "translation": "I remembered Maren Sol's whispered warning in the corridor: don't answer him tonight.",
           "words": [
             {
-              "text": "hipocresía",
-              "lemma": "hipocresía",
+              "text": "advertencia",
+              "lemma": "advertencia",
               "pos": "noun",
-              "meaning": "hypocrisy"
-            },
+              "meaning": "warning"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p8s4",
+          "text": "Pero mientras miraba los ojos calculadores de Aurel Roake, comprendí que si le pedía tiempo para pensar me pondría guardias en la puerta antes de medianoche.",
+          "translation": "Yet as I stared into Aurel Roake's calculating eyes, I realized that if I asked for time to think he would post guards at my door before midnight.",
+          "words": [
             {
-              "text": "audaz",
-              "lemma": "audaz",
+              "text": "calculadores",
+              "lemma": "calculador",
               "pos": "adj",
-              "meaning": "bold, audacious"
-            },
+              "meaning": "calculating"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p8s5",
+          "text": "La única manera de salir libre de ese despacho y llegar al archivo viejo era darle la mentira exacta que quería escuchar.",
+          "translation": "The only way to walk free out of that study and reach the old archive was to feed him the exact lie he wanted to hear.",
+          "words": [],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c11p9",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c11p9s0",
+          "text": "“Acepto”, dije bajando los hombros con un cansancio que ni siquiera tuve que fingir del todo.",
+          "translation": "\"I accept,\" I said, dropping my shoulders with a weariness I did not even have to fake entirely.",
+          "words": [
             {
-              "text": "tirano",
-              "lemma": "tirano",
-              "pos": "noun",
-              "meaning": "tyrant"
-            },
+              "text": "fingir",
+              "lemma": "fingir",
+              "pos": "verb",
+              "meaning": "to fake, pretend"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p9s1",
+          "text": "“Vine a la Prueba por mi hermano, no para salvar a una ciudad que nos dejó morir de frío.”",
+          "translation": "\"I entered the Kindling for my brother, not to save a city that left us to freeze.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p9s2",
+          "text": "“Curen a Tam y haré lo que usted me pida.”",
+          "translation": "\"Heal Tam and I will do whatever you ask.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p9s3",
+          "text": "Por un instante, una sombra de satisfacción cruzó el rostro sereno del Gran Farol; el cazador creyó haber domado a la fiera del Pozo.",
+          "translation": "For a brief instant, a flicker of satisfaction crossed the High Lantern's calm face; the hunter believed he had tamed the stray from the Pit.",
+          "words": [
             {
               "text": "domado",
-              "lemma": "domar",
-              "pos": "verb",
-              "meaning": "tamed"
+              "lemma": "domado",
+              "pos": "adj",
+              "meaning": "tamed, broken in"
+            },
+            {
+              "text": "fiera",
+              "lemma": "fiera",
+              "pos": "noun",
+              "meaning": "wild beast"
             }
           ],
           "expressions": []
         },
         {
-          "id": "c11p1s6",
-          "text": "Aun así volví y acepté el trato delante de Daven, dejando que creyera que me había vendido.",
-          "translation": "I still went back and accepted the deal in front of Daven, letting him believe I had sold out.",
+          "id": "c11p9s4",
+          "text": "“Sabía que entraría en razón, señorita Vell”, respondió tendiéndome la mano enguantada.",
+          "translation": "\"I knew you would see reason, Miss Vell,\" he replied, extending his gloved hand.",
           "words": [
             {
-              "text": "vendido",
-              "lemma": "venderse",
+              "text": "enguantada",
+              "lemma": "enguantado",
+              "pos": "adj",
+              "meaning": "gloved"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "entraría en razón",
+              "meaning": "would see reason, come to one's senses"
+            }
+          ]
+        },
+        {
+          "id": "c11p9s5",
+          "text": "“Mañana firmaremos su juramento y los sanadores revisarán al muchacho.”",
+          "translation": "\"Tomorrow we will sign your oath and the healers will examine the boy.\"",
+          "words": [
+            {
+              "text": "juramento",
+              "lemma": "juramento",
+              "pos": "noun",
+              "meaning": "oath, vow"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p9s6",
+          "text": "Estreché su mano con una repulsión sorda que me quemó la piel, sintiendo el peso de cada mentira que acabábamos de intercambiar.",
+          "translation": "I shook his hand with a dull revulsion that burned my skin, feeling the weight of every lie we had just exchanged.",
+          "words": [
+            {
+              "text": "Estreché",
+              "lemma": "estrechar",
               "pos": "verb",
-              "meaning": "sold out"
+              "meaning": "shook (hands), clasped"
+            },
+            {
+              "text": "repulsión",
+              "lemma": "repulsión",
+              "pos": "noun",
+              "meaning": "revulsion, disgust"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p9s7",
+          "text": "Cuando salí del despacho cerrando la puerta despacio, me encontré de frente con Daven parado en la sombra del arco lateral.",
+          "translation": "When I stepped out of the study, pulling the door shut slowly, I came face to face with Daven standing in the shadow of the side arch.",
+          "words": [
+            {
+              "text": "arco",
+              "lemma": "arco",
+              "pos": "noun",
+              "meaning": "archway"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "de frente",
+              "meaning": "face to face, head-on"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c11p10",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c11p10s0",
+          "text": "Las puertas del despacho no habían cerrado del todo mientras yo hablaba, y bastó mirar la expresión helada de Daven para saber que lo había oído todo.",
+          "translation": "The study doors had not latched completely while I was speaking, and one look at Daven's frozen expression told me he had heard every word.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p10s1",
+          "text": "Había cambiado su chaqueta rota del Cenizal por una túnica oscura de la Casa Roake, pero la cortada sobre su ceja seguía roja.",
+          "translation": "He had traded his torn ash-wilds jacket for a dark House Roake tunic, yet the cut above his eyebrow was still red.",
+          "words": [
+            {
+              "text": "túnica",
+              "lemma": "túnica",
+              "pos": "noun",
+              "meaning": "tunic"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p10s2",
+          "text": "“¿Aceptaste?”, preguntó en voz tan baja que sonó peor que un grito.",
+          "translation": "\"You accepted?\" he asked in a voice so low it sounded worse than a shout.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p10s3",
+          "text": "“¿Después de las vetas? ¿Después de lo que le hicieron a Brin?”",
+          "translation": "\"After the veins? After what they did to Brin?\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p10s4",
+          "text": "Miré de reojo hacia el extremo del pasillo: había dos guardias de su padre mirando y un ojo de farol inmóvil sobre el candelabro.",
+          "translation": "I glanced sideways toward the end of the corridor: two of his father's guards were watching, and a motionless lantern-eye hovered above the chandelier.",
+          "words": [
+            {
+              "text": "candelabro",
+              "lemma": "candelabro",
+              "pos": "noun",
+              "meaning": "chandelier, candelabra"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "de reojo",
+              "meaning": "out of the corner of one's eye"
+            }
+          ]
+        },
+        {
+          "id": "c11p10s5",
+          "text": "Si le decía la verdad allí mismo, nos vendía sin querer ante su padre o se metía en una trampa que lo destruiría.",
+          "translation": "If I told him the truth right there, he would either give us away to his father or walk straight into a trap that would destroy him.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p10s6",
+          "text": "Además, una parte cruel de mí sabía que si Daven creía que me había vendido, su padre bajaría la guardia por completo.",
+          "translation": "Besides, a cruel part of me knew that if Daven believed I had sold out, his father would drop his guard completely.",
+          "words": [],
+          "expressions": [
+            {
+              "text": "bajaría la guardia",
+              "meaning": "would drop his guard"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c11p11",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c11p11s0",
+          "text": "“No todos podemos darnos el lujo de jugar a los rebeldes con el estómago lleno, Roake”, le contesté usando el tono burlón del primer día.",
+          "translation": "\"Not all of us can afford the luxury of playing rebel on a full stomach, Roake,\" I answered in the mocking tone from our first day.",
+          "words": [
+            {
+              "text": "lujo",
+              "lemma": "lujo",
+              "pos": "noun",
+              "meaning": "luxury"
+            },
+            {
+              "text": "burlón",
+              "lemma": "burlón",
+              "pos": "adj",
+              "meaning": "mocking, taunting"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "darnos el lujo",
+              "meaning": "to afford the luxury"
+            }
+          ]
+        },
+        {
+          "id": "c11p11s1",
+          "text": "“Su padre me prometió a los sanadores para Tam, y usted sabe perfectamente que por eso firmé con sangre.”",
+          "translation": "\"Your father promised me the healers for Tam, and you know perfectly well that is why I signed in blood.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p11s2",
+          "text": "El regreso del usted cayó entre nosotros como una cuchillada limpia, y vi algo romperse detrás de sus ojos grises.",
+          "translation": "The return to formal address fell between us like a clean slash, and I watched something break behind his gray eyes.",
+          "words": [
+            {
+              "text": "cuchillada",
+              "lemma": "cuchillada",
+              "pos": "noun",
+              "meaning": "knife slash, stab"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p11s3",
+          "text": "“Los sanadores no pueden curar a un quemado, Vell”, dijo con una amargura helada.",
+          "translation": "\"The healers cannot cure someone who is burnt-out, Vell,\" he said with icy bitterness.",
+          "words": [
+            {
+              "text": "amargura",
+              "lemma": "amargura",
+              "pos": "noun",
+              "meaning": "bitterness"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p11s4",
+          "text": "“Pensé que eras más lista que eso, la verdad.”",
+          "translation": "\"I thought you were smarter than that, honestly.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p11s5",
+          "text": "“Entonces supongo que ambos nos equivocamos el uno con el otro”, respondí sosteniéndole la mirada aunque me ardiera el pecho.",
+          "translation": "\"Then I suppose we were both wrong about each other,\" I replied, holding his gaze even though my chest burned.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p11s6",
+          "text": "Daven dio media vuelta sin despedirse y se alejó por el pasillo de mármol con la espalda tan rígida como la de su padre.",
+          "translation": "Daven turned on his heel without saying goodbye and walked down the marble corridor with his back as rigid as his father's.",
+          "words": [
+            {
+              "text": "rígida",
+              "lemma": "rígido",
+              "pos": "adj",
+              "meaning": "rigid, stiff"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "dio media vuelta",
+              "meaning": "turned around, turned on one's heel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c11p12",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c11p12s0",
+          "text": "Dejé que pensara que me había vendido, porque el odio de un aliado dolía menos que su cadáver en una mazmorra de la Corona.",
+          "translation": "I let him think I had sold out, because an ally's hatred hurt less than his corpse in a Crown dungeon.",
+          "words": [
+            {
+              "text": "cadáver",
+              "lemma": "cadáver",
+              "pos": "noun",
+              "meaning": "corpse"
+            },
+            {
+              "text": "mazmorra",
+              "lemma": "mazmorra",
+              "pos": "noun",
+              "meaning": "dungeon"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p12s1",
+          "text": "Dos horas más tarde, cuando los pasillos de la fortaleza de los Custodios quedaron en silencio, saqué a Nix de su litera con un golpe en las costillas.",
+          "translation": "Two hours later, when the halls of the Wardens' fortress fell silent, I hauled Nix out of his bunk with a jab to the ribs.",
+          "words": [
+            {
+              "text": "litera",
+              "lemma": "litera",
+              "pos": "noun",
+              "meaning": "bunk bed"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p12s2",
+          "text": "“¿Qué pedo, Iria? Apenas llevo una hora en un colchón de verdad”, protestó tallándose los ojos antes de ver mi cuchillo en el cinturón.",
+          "translation": "\"What the hell, Iria? I've barely had an hour on a real mattress,\" he protested, rubbing his eyes before spotting my knife at my belt.",
+          "words": [
+            {
+              "text": "colchón",
+              "lemma": "colchón",
+              "pos": "noun",
+              "meaning": "mattress"
+            },
+            {
+              "text": "tallándose",
+              "lemma": "tallar",
+              "pos": "verb",
+              "meaning": "rubbing (Mexico)"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "Qué pedo",
+              "meaning": "what the hell, what's going on (strong slang, Mexico)"
+            }
+          ]
+        },
+        {
+          "id": "c11p12s3",
+          "text": "“Aurel mintió sobre los sanadores, y Maren Sol nos citó en el archivo viejo a medianoche”, le expliqué poniéndome mi vieja chaqueta del Pozo.",
+          "translation": "\"Aurel lied about the healers, and Maren Sol told us to meet at the old archive at midnight,\" I explained, pulling on my old Pit jacket.",
+          "words": [
+            {
+              "text": "citó",
+              "lemma": "citar",
+              "pos": "verb",
+              "meaning": "summoned, arranged to meet"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p12s4",
+          "text": "“Primero bajamos por Tam al cuarto del Pozo; esta noche no se queda ni un recuerdo robado debajo de esa cúpula.”",
+          "translation": "\"First we go down to the Pit room for Tam; tonight not a single stolen memory stays beneath that dome.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c11p12s5",
+          "text": "Nix soltó un suspiro teatral, se calzó las botas con una sonrisa nerviosa y comprobó el filo de sus dos dagas.",
+          "translation": "Nix let out a theatrical sigh, pulled on his boots with a nervous grin, and checked the edge of his two daggers.",
+          "words": [
+            {
+              "text": "calzó",
+              "lemma": "calzarse",
+              "pos": "verb",
+              "meaning": "put on (shoes/boots)"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c11p13",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c11p13s0",
+          "text": "“Sabía que la chamba de Custodio era demasiado aburrida para ti”, murmuró siguiendo mis pasos hacia las escaleras de servicio.",
+          "translation": "\"I knew the Warden gig was way too boring for you,\" he murmured, following my steps toward the service stairs.",
+          "words": [
+            {
+              "text": "chamba",
+              "lemma": "chamba",
+              "pos": "noun",
+              "meaning": "job, gig (colloquial, Mexico)"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "chamba",
+              "meaning": "job, gig (casual, Mexico)"
+            }
+          ]
+        },
+        {
+          "id": "c11p13s1",
+          "text": "Afuera, el viento de la Larga Noche aullaba contra las murallas de Calder y las luces del Anillo de la Corona brillaban con una arrogancia ciega.",
+          "translation": "Outside, the wind of the Long Night howled against Calder's walls and the lights of the Crown Ring gleamed with blind arrogance.",
+          "words": [
+            {
+              "text": "aullaba",
+              "lemma": "aullar",
+              "pos": "verb",
+              "meaning": "howled"
+            },
+            {
+              "text": "arrogancia",
+              "lemma": "arrogancia",
+              "pos": "noun",
+              "meaning": "arrogance"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p13s2",
+          "text": "Mientras bajábamos hacia el Pozo, palpé la libreta de Brin en mi bolsillo y sentí que las venas me vibraban con un calor impaciente.",
+          "translation": "As we descended toward the Pit, I patted Brin's notebook in my pocket and felt my veins hum with an impatient heat.",
+          "words": [
+            {
+              "text": "palpé",
+              "lemma": "palpar",
+              "pos": "verb",
+              "meaning": "patted, felt"
+            },
+            {
+              "text": "vibraban",
+              "lemma": "vibrar",
+              "pos": "verb",
+              "meaning": "hummed, vibrated"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p13s3",
+          "text": "Aurel Roake pensaba que había comprado mi obediencia con una promesa hueca, pero no sabía que una carroñera del Pozo nunca paga una deuda dos veces.",
+          "translation": "Aurel Roake thought he had bought my obedience with a hollow promise, yet he did not know that a Pit scavenger never pays a debt twice.",
+          "words": [
+            {
+              "text": "obediencia",
+              "lemma": "obediencia",
+              "pos": "noun",
+              "meaning": "obedience"
+            },
+            {
+              "text": "carroñera",
+              "lemma": "carroñero",
+              "pos": "noun",
+              "meaning": "scavenger"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c11p13s4",
+          "text": "Si los recuerdos de Tam estaban atrapados en el Corazón bajo su palacio, bajaría al infierno mismo para arrancárselos uno por uno.",
+          "translation": "If Tam's memories were trapped in the Heart beneath his palace, I would climb down into hell itself to tear them out one by one.",
+          "words": [
+            {
+              "text": "arrancárselos",
+              "lemma": "arrancar",
+              "pos": "verb",
+              "meaning": "to tear them out from him/it"
             }
           ],
           "expressions": []
