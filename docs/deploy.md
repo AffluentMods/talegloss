@@ -32,6 +32,11 @@ Expected: `"status":"ok"`, `"database":true`, `"claude_configured":true`.
 Copy `traefik-talegloss.example.yml` into Traefik's dynamic configuration folder, then set the host
 name and the allow-list to your network. Point the host name at the Docker host in your DNS.
 
+Mutual TLS (`tls.options: mtls@file`, requiring a client certificate signed by your home CA) is the
+recommended setup on a private network, with the IP allow-list kept as a second layer. Enable it on
+Traefik only after the phone app and GPU worker are both configured with their client certificates.
+If you expose TaleGloss without mTLS, replace `options: mtls@file` with `tls: {}`.
+
 The sign-in limiter needs the real client address, which uvicorn takes from `X-Forwarded-For`
 only for requests from `TALEGLOSS_TRUSTED_PROXIES`, which compose requires. Set it to Traefik's
 network subnet in `.env`; the command to find it is in `.env.example`.
@@ -39,8 +44,12 @@ network subnet in `.env`; the command to find it is in `.env.example`.
 ## Phone
 
 If your reverse proxy uses a private certificate authority, install its root certificate on the
-phone as a CA certificate (Settings → Security → Encryption & credentials → Install a certificate →
-CA certificate). The app trusts user-installed CAs for `*.home.lan` only.
+phone as a CA certificate (Settings -> Security -> Encryption & credentials -> Install a
+certificate -> CA certificate). The app trusts user-installed CAs for `*.home.lan` only.
+
+If your Traefik route requires mTLS, also install your client certificate (`.p12` or `.pfx`) as a
+VPN & app user certificate on the phone, then pick it in TaleGloss under **Client certificate** on
+the Connect screen or in **Profile**. Public or non-mTLS servers do not need a client certificate.
 
 Creating the first account asks for a one-time setup code, so nobody else on the network can
 claim the server first. Read it from the log (`docker compose logs app | grep "Setup code"`) or

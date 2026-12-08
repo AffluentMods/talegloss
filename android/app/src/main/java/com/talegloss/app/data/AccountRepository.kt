@@ -4,6 +4,8 @@ import android.os.Build
 import com.talegloss.app.data.api.ApiFactory
 import com.talegloss.app.data.api.ApiHandle
 import com.talegloss.app.data.api.ApiJson
+import com.talegloss.app.data.api.ClientCertException
+import com.talegloss.app.data.api.ClientCertProvider
 import com.talegloss.app.data.api.ErrorDto
 import com.talegloss.app.data.api.LanguageInfoDto
 import com.talegloss.app.data.api.LoginRequestDto
@@ -16,6 +18,7 @@ import com.talegloss.app.data.api.TaleGlossApi
 import com.talegloss.app.data.api.TokenSource
 import com.talegloss.app.data.api.TokensDto
 import com.talegloss.app.data.api.UsageDto
+import com.talegloss.app.data.api.classifySslError
 import com.talegloss.app.data.api.language
 import com.talegloss.app.data.api.normalizeServerUrl
 import com.talegloss.app.data.session.Session
@@ -37,7 +40,10 @@ import retrofit2.HttpException
 class UserFacingException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 @Singleton
-class AccountRepository @Inject constructor(private val store: SessionStore) {
+class AccountRepository @Inject constructor(
+    private val store: SessionStore,
+    private val certProvider: ClientCertProvider,
+) {
 
     private val tokens = object : TokenSource {
         override fun accessToken() = store.currentBlocking().accessToken
@@ -60,17 +66,29 @@ class AccountRepository @Inject constructor(private val store: SessionStore) {
     /** Every language the server supports. */
     val catalog: StateFlow<List<LanguageInfoDto>> = _catalog.asStateFlow()
 
-    private fun handleFor(url: String): ApiHandle {
-        cached?.let { if (it.baseUrl == url) return it }
-        return ApiFactory.handle(url, tokens).also { cached = it }
+    private fun handleFor(url: String, certAlias: String? = store.currentBlocking().clientCertAlias): ApiHandle {
+        cached?.let { if (it.baseUrl == url && it.clientCertAlias == certAlias) return it }
+        return ApiFactory.handle(url, tokens, certAlias, certProvider).also { cached = it }
     }
 
     private fun apiFor(url: String): TaleGlossApi = handleFor(url).api
 
     /** Authenticated client and base URL for loading files (covers, illustrations, audio). */
-    suspend fun files(): ApiHandle? = store.current().serverUrl?.let(::handleFor)
+    suspend fun files(): ApiHandle? {
+        val s = store.current()
+        return s.serverUrl?.let { handleFor(it, s.clientCertAlias) }
+    }
 
-    fun filesBlocking(): ApiHandle? = store.currentBlocking().serverUrl?.let(::handleFor)
+    fun filesBlocking(): ApiHandle? {
+        val s = store.currentBlocking()
+        return s.serverUrl?.let { handleFor(it, s.clientCertAlias) }
+    }
+
+    /** Saves or clears the optional mTLS client certificate alias and rebuilds the HTTP client. */
+    suspend fun setClientCertAlias(alias: String?) {
+        store.setClientCertAlias(alias)
+        cached = null
+    }
 
     private suspend fun api(): TaleGlossApi {
         val url = store.current().serverUrl ?: throw UserFacingException("No server set")
@@ -173,9 +191,16 @@ class AccountRepository @Inject constructor(private val store: SessionStore) {
             if (s.refreshToken == null || s.accessToken == null) store.clearTokens()
         }
         throw UserFacingException(httpMessage(e), e)
-    } catch (e: SSLException) {
+    } catch (e: ClientCertException) {
         throw UserFacingException(
-            "The server's certificate isn't trusted. Install your home CA certificate on this phone.", e,
+            e.message ?: "The selected client certificate is missing or was removed. Choose it again in settings.",
+            e,
+        )
+    } catch (e: SSLException) {
+        val hasClientCert = !store.current().clientCertAlias.isNullOrBlank()
+        throw UserFacingException(
+            classifySslError(e, hasClientCert, cached?.keyManager?.lastLoadError),
+            e,
         )
     } catch (e: IOException) {
         throw UserFacingException("Can't reach the server. Check the address and that you're on your home network.", e)

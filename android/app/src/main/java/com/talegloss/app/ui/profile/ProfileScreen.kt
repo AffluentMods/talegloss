@@ -38,6 +38,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.talegloss.app.R
 import com.talegloss.app.data.api.ProfileDto
+import com.talegloss.app.data.api.chooseClientCertificate
+import com.talegloss.app.data.api.findActivity
 import com.talegloss.app.data.api.language
 import com.talegloss.app.ui.components.ChoiceChip
 import com.talegloss.app.ui.components.BackHeader
@@ -151,6 +153,37 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, onMemory: () -> U
             }
 
             SectionHeader(stringResource(R.string.profile_account))
+            val context = LocalContext.current
+            Tile(
+                onClick = {
+                    context.findActivity()?.let { activity ->
+                        chooseClientCertificate(activity, s.clientCertAlias, s.serverUrl, vm::setClientCertAlias)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            ) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.cert_title), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            s.clientCertAlias ?: stringResource(R.string.cert_optional_none),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (s.clientCertAlias != null) {
+                        TextButton(onClick = { vm.setClientCertAlias(null) }) {
+                            Text(stringResource(R.string.cert_clear), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    } else {
+                        Text(
+                            stringResource(R.string.cert_choose),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = LocalCandy.current.accentText,
+                        )
+                    }
+                }
+            }
             OutlinedButton(onClick = { confirmSignOut = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.profile_sign_out_phone))
             }

@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -45,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talegloss.app.R
+import com.talegloss.app.data.api.chooseClientCertificate
+import com.talegloss.app.data.api.findActivity
 import com.talegloss.app.ui.components.Art
 import com.talegloss.app.ui.components.Button
 import com.talegloss.app.ui.components.ErrorNote
@@ -162,6 +165,41 @@ private fun ServerStep(s: AuthState, vm: AuthViewModel) {
         keyboardActions = KeyboardActions(onGo = { vm.connect() }),
         modifier = Modifier.fillMaxWidth(),
     )
+    val context = LocalContext.current
+    val candy = LocalCandy.current
+    Tile(
+        onClick = {
+            context.findActivity()?.let { activity ->
+                chooseClientCertificate(activity, s.clientCertAlias, s.serverUrl, vm::setClientCertAlias)
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.cert_title), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    s.clientCertAlias ?: stringResource(R.string.cert_optional_none),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (s.clientCertAlias != null) {
+                TextButton(onClick = { vm.setClientCertAlias(null) }) {
+                    Text(stringResource(R.string.cert_clear), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            } else {
+                Text(
+                    stringResource(R.string.cert_choose),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = candy.accentText,
+                )
+            }
+        }
+    }
 }
 
 @Composable

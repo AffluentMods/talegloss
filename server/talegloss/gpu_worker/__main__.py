@@ -7,8 +7,10 @@ images, run the job locally, upload the result. ComfyUI stays on localhost.
 Settings come from %APPDATA%\\TaleGloss\\gpu-worker.env (or ~/.config/talegloss/gpu-worker.env):
     SERVER=https://talegloss.home.lan
     TOKEN=<contents of .gpu_worker_token on the server>
-    CA=C:\\path\\to\\rootCA.crt        (optional, for a private certificate authority)
-    COMFYUI=http://127.0.0.1:8188     (optional)
+    CA=C:\\path\\to\\rootCA.crt            (optional, for a private certificate authority)
+    CLIENT_CERT=C:\\path\\to\\client.crt   (optional, for mTLS; or env TALEGLOSS_CLIENT_CERT)
+    CLIENT_KEY=C:\\path\\to\\client.key    (optional, for mTLS; or env TALEGLOSS_CLIENT_KEY)
+    COMFYUI=http://127.0.0.1:8188          (optional)
 """
 
 import argparse
@@ -18,7 +20,9 @@ import logging
 import os
 import platform
 import signal
+import ssl
 import time
+from collections.abc import Mapping
 from pathlib import Path
 
 import httpx
@@ -49,20 +53,77 @@ def load_config(path: Path) -> dict[str, str]:
     return values
 
 
+def resolve_tls_config(
+    *,
+    ca: str | None = None,
+    client_cert: str | None = None,
+    client_key: str | None = None,
+    cfg: Mapping[str, str] | None = None,
+    env: Mapping[str, str] | None = None,
+) -> tuple[str | None, str | None, str | None]:
+    """Resolve optional CA and mTLS client cert/key paths (CLI > env > config file)."""
+    cfg_map = cfg or {}
+    env_map = os.environ if env is None else env
+    resolved_ca = (ca or env_map.get("TALEGLOSS_CA") or cfg_map.get("CA") or "").strip() or None
+    resolved_cert = (
+        client_cert
+        or env_map.get("TALEGLOSS_CLIENT_CERT")
+        or cfg_map.get("CLIENT_CERT")
+        or cfg_map.get("TALEGLOSS_CLIENT_CERT")
+        or ""
+    ).strip() or None
+    resolved_key = (
+        client_key
+        or env_map.get("TALEGLOSS_CLIENT_KEY")
+        or cfg_map.get("CLIENT_KEY")
+        or cfg_map.get("TALEGLOSS_CLIENT_KEY")
+        or ""
+    ).strip() or None
+    return resolved_ca, resolved_cert, resolved_key
+
+
+def build_ssl_context(
+    ca: str | None,
+    client_cert: str | None = None,
+    client_key: str | None = None,
+) -> ssl.SSLContext:
+    """Build an SSLContext using an explicit CA or the OS trust store, with optional mTLS."""
+    if client_key and not client_cert:
+        raise ValueError("CLIENT_KEY / TALEGLOSS_CLIENT_KEY requires CLIENT_CERT / TALEGLOSS_CLIENT_CERT.")
+    if client_cert and not Path(client_cert).is_file():
+        raise FileNotFoundError(f"Client certificate file not found: {client_cert}")
+    if client_key and not Path(client_key).is_file():
+        raise FileNotFoundError("Client key file not found.")
+
+    if ca:
+        ctx = ssl.create_default_context(cafile=ca)
+    else:
+        import truststore
+
+        ctx = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+
+    if client_cert:
+        ctx.load_cert_chain(certfile=client_cert, keyfile=client_key)
+        log.info("client certificate authentication enabled")
+    return ctx
+
+
 class Worker:
-    def __init__(self, server: str, token: str, ca: str | None, comfy: str, idle: float) -> None:
+    def __init__(
+        self,
+        server: str,
+        token: str,
+        ca: str | None,
+        comfy: str,
+        idle: float,
+        client_cert: str | None = None,
+        client_key: str | None = None,
+    ) -> None:
         self.server = server.rstrip("/")
         self.idle = idle
         # Without an explicit CA file, trust what the operating system trusts (a home CA installed
-        # in Windows works without extra setup).
-        if ca:
-            verify: object = ca
-        else:
-            import ssl
-
-            import truststore
-
-            verify = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        # in Windows works without extra setup). Optional client_cert/client_key enable mTLS.
+        verify = build_ssl_context(ca, client_cert=client_cert, client_key=client_key)
         self.http = httpx.AsyncClient(
             base_url=self.server,
             headers={"Authorization": f"Bearer {token}", "User-Agent": "TaleGloss-GPU-Worker/0.1"},
@@ -290,6 +351,8 @@ async def main() -> None:
     ap.add_argument("--server")
     ap.add_argument("--token")
     ap.add_argument("--ca")
+    ap.add_argument("--client-cert", dest="client_cert")
+    ap.add_argument("--client-key", dest="client_key")
     ap.add_argument("--comfy")
     ap.add_argument("--idle", type=float, default=5.0, help="seconds between polls when idle")
     args = ap.parse_args()
@@ -298,12 +361,20 @@ async def main() -> None:
     token = args.token or cfg.get("TOKEN")
     if not server or not token:
         raise SystemExit(f"Set SERVER and TOKEN in {args.config} (or pass --server and --token).")
+    ca, client_cert, client_key = resolve_tls_config(
+        ca=args.ca,
+        client_cert=args.client_cert,
+        client_key=args.client_key,
+        cfg=cfg,
+    )
     worker = Worker(
         server,
         token,
-        args.ca or cfg.get("CA"),
+        ca,
         args.comfy or cfg.get("COMFYUI", "http://127.0.0.1:8188"),
         args.idle,
+        client_cert=client_cert,
+        client_key=client_key,
     )
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):

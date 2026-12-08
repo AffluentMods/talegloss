@@ -1,12 +1,18 @@
 # Traefik file-provider route. Copy into Traefik's dynamic config folder and edit the host name
-# and the allow-list to match your network. The app has its own login; the allow-list keeps the
-# API reachable from your home network only.
+# and the allow-list to match your network. Mutual TLS (mtls@file) is recommended so only devices
+# with a client certificate from your home CA can reach the API, with the IP allow-list kept as a
+# second layer alongside the app's own login.
+#
+# Enable options: mtls@file only after the Android app and GPU worker both have client certificates
+# configured. If your Traefik config does not already define tls.options.mtls, add the tls block
+# below (pointing clientAuth.caFiles at your home root CA).
 http:
   routers:
     talegloss:
       rule: "Host(`talegloss.home.lan`)"
       entryPoints: [websecure]
-      tls: {}
+      tls:
+        options: mtls@file
       middlewares: [talegloss-allow]
       service: talegloss-svc
   middlewares:
@@ -19,3 +25,12 @@ http:
       loadBalancer:
         servers:
           - url: "http://talegloss:8080"
+
+# Define once in Traefik's dynamic config if not already present:
+# tls:
+#   options:
+#     mtls:
+#       clientAuth:
+#         caFiles:
+#           - /etc/traefik/certs/rootCA.crt
+#         clientAuthType: RequireAndVerifyClientCert

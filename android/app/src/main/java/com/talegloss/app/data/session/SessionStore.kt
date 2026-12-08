@@ -16,7 +16,12 @@ import kotlinx.coroutines.runBlocking
 
 private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore("session")
 
-data class Session(val serverUrl: String?, val accessToken: String?, val refreshToken: String?) {
+data class Session(
+    val serverUrl: String?,
+    val accessToken: String?,
+    val refreshToken: String?,
+    val clientCertAlias: String? = null,
+) {
     val signedIn: Boolean get() = serverUrl != null && refreshToken != null
 }
 
@@ -29,7 +34,7 @@ class SessionStore @Inject constructor(@ApplicationContext context: Context) {
     private val store = context.sessionDataStore
 
     val session: Flow<Session> = store.data.map {
-        Session(it[SERVER_URL], it[ACCESS_TOKEN], it[REFRESH_TOKEN])
+        Session(it[SERVER_URL], it[ACCESS_TOKEN], it[REFRESH_TOKEN], it[CLIENT_CERT_ALIAS])
     }
 
     suspend fun current(): Session = session.first()
@@ -39,6 +44,13 @@ class SessionStore @Inject constructor(@ApplicationContext context: Context) {
 
     suspend fun setServer(url: String) {
         store.edit { it[SERVER_URL] = url }
+    }
+
+    suspend fun setClientCertAlias(alias: String?) {
+        store.edit {
+            val cleaned = alias?.trim()?.takeIf { value -> value.isNotEmpty() }
+            if (cleaned == null) it.remove(CLIENT_CERT_ALIAS) else it[CLIENT_CERT_ALIAS] = cleaned
+        }
     }
 
     suspend fun setTokens(access: String, refresh: String) {
@@ -63,5 +75,6 @@ class SessionStore @Inject constructor(@ApplicationContext context: Context) {
         val SERVER_URL = stringPreferencesKey("server_url")
         val ACCESS_TOKEN = stringPreferencesKey("access_token")
         val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
+        val CLIENT_CERT_ALIAS = stringPreferencesKey("client_cert_alias")
     }
 }

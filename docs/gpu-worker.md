@@ -17,6 +17,16 @@ the server; ComfyUI stays bound to localhost and nothing on the PC accepts conne
    ```
    Optional: `CA=C:\path\to\rootCA.crt` if the server's certificate authority is not installed in
    Windows, and `COMFYUI=http://127.0.0.1:8188` if ComfyUI runs elsewhere.
+
+   If Traefik requires a client certificate (mTLS), add the PEM certificate and private key paths
+   to `gpu-worker.env` (or pass `--client-cert` / `--client-key`, or set the environment variables
+   `TALEGLOSS_CLIENT_CERT` and `TALEGLOSS_CLIENT_KEY`):
+   ```
+   CLIENT_CERT=C:\path\to\client.crt
+   CLIENT_KEY=C:\path\to\client.key
+   ```
+   If the certificate and key are combined in a single PEM file, `CLIENT_CERT` alone is enough.
+   Without these settings, the worker connects without a client certificate.
 3. Start ComfyUI, then the worker:
    ```
    server\scripts\gpu-worker.cmd

@@ -17,6 +17,7 @@ enum class AuthStep { Server, Setup, Languages, Login }
 data class AuthState(
     val step: AuthStep = AuthStep.Server,
     val serverUrl: String = "",
+    val clientCertAlias: String? = null,
     val username: String = "",
     val displayName: String = "",
     val password: String = "",
@@ -36,14 +37,24 @@ class AuthViewModel @Inject constructor(private val repo: AccountRepository) : V
     init {
         viewModelScope.launch {
             repo.session.collect { s ->
-                if (s.serverUrl != null && _state.value.step == AuthStep.Server) {
-                    _state.update { it.copy(serverUrl = s.serverUrl.trimEnd('/')) }
+                _state.update {
+                    it.copy(
+                        serverUrl = if (s.serverUrl != null && it.step == AuthStep.Server) s.serverUrl.trimEnd('/') else it.serverUrl,
+                        clientCertAlias = s.clientCertAlias,
+                    )
                 }
             }
         }
     }
 
     fun edit(transform: AuthState.() -> AuthState) = _state.update { it.transform().copy(error = null) }
+
+    fun setClientCertAlias(alias: String?) {
+        viewModelScope.launch {
+            repo.setClientCertAlias(alias)
+            _state.update { it.copy(clientCertAlias = alias, error = null) }
+        }
+    }
 
     fun back() = _state.update {
         if (it.step == AuthStep.Languages) it.copy(step = AuthStep.Setup, error = null)

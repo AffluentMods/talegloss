@@ -10,6 +10,7 @@ import androidx.media3.session.MediaSessionService
 import com.talegloss.app.data.AccountRepository
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import okhttp3.Call
 import okhttp3.OkHttpClient
 
 /** Keeps narration playing in the background, with lock-screen and notification controls. */
@@ -22,9 +23,12 @@ class PlaybackService : MediaSessionService() {
     override fun onCreate() {
         super.onCreate()
         // Audio files are private to the account, so they load through the signed-in client.
-        val http = account.filesBlocking()?.http ?: OkHttpClient()
+        val fallback = OkHttpClient()
+        val callFactory = Call.Factory { request ->
+            (account.filesBlocking()?.http ?: fallback).newCall(request)
+        }
         val player = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(OkHttpDataSource.Factory(http)))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(OkHttpDataSource.Factory(callFactory)))
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(),
                 true, // pause for calls and other apps' audio

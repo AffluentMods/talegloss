@@ -21,6 +21,8 @@ data class ProfileState(
     val me: MeDto? = null,
     val languages: List<LanguageInfoDto> = emptyList(),
     val usage: UsageDto? = null,
+    val serverUrl: String? = null,
+    val clientCertAlias: String? = null,
     val error: String? = null,
     /** The language just removed and whether it was current, while Undo is offered. */
     val removed: Pair<String, Boolean>? = null,
@@ -31,7 +33,14 @@ class ProfileViewModel @Inject constructor(private val repo: AccountRepository) 
     private val _state = MutableStateFlow(ProfileState())
     val state: StateFlow<ProfileState> = _state
 
-    init { refresh() }
+    init {
+        viewModelScope.launch {
+            repo.session.collect { s ->
+                _state.update { it.copy(serverUrl = s.serverUrl, clientCertAlias = s.clientCertAlias) }
+            }
+        }
+        refresh()
+    }
 
     fun refresh() = launch {
         coroutineScope {
@@ -65,6 +74,14 @@ class ProfileViewModel @Inject constructor(private val repo: AccountRepository) 
     }
 
     fun clearRemoved() = _state.update { it.copy(removed = null) }
+
+    fun setClientCertAlias(alias: String?) {
+        viewModelScope.launch {
+            repo.setClientCertAlias(alias)
+            _state.update { it.copy(clientCertAlias = alias) }
+            refresh()
+        }
+    }
 
     fun signOut() = viewModelScope.launch { repo.logout() }
 
