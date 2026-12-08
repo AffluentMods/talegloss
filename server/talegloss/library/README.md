@@ -40,7 +40,7 @@ their language; record the change here and in the outline.
 | Book | Outline | Writer confirmed es-MX | Writer confirmed de-DE | es-MX drafted | de-DE drafted | Gate | Reviewed |
 |---|---|---|---|---|---|---|---|
 | A1 key-thief | done | yes (Gemini) | | 4 of 4 | 4 of 4 | both A1, pass | |
-| A2 wrong-suitcase | done | | | | | | |
-| B1 last-episode | done | | | | | | |
-| B2 echo-couriers-1 | done | | | | | | |
-| C1 embers-of-calder-1 | done | | | | | | |
+| A2 wrong-suitcase | done | yes (Gemini) | | | | | |
+| B1 last-episode | done | yes (Gemini) | | | | | |
+| B2 echo-couriers-1 | done | yes (Gemini) | | | | | |
+| C1 embers-of-calder-1 | done | yes (Gemini) | | | | | |

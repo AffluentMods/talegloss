@@ -98,6 +98,8 @@ Mexico or Germany). Epithets and nicknames can be localized; record them in the 
 
 ## Terms table (each writer picks the final word in their language and records it here)
 
+es-MX column confirmed by the Spanish writer (Gemini) as final. de-DE column awaiting the German writer.
+
 | Concept | es-MX suggestion | de-DE suggestion |
 |---|---|---|
 | ember | la brasa | die Glut |
