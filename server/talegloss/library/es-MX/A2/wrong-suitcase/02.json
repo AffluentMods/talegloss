@@ -147,7 +147,7 @@
         },
         {
           "id": "c1p0s6",
-          "text": "Debajo de la foto había veintitrés cartas en sus sobres, con dirección pero sin estampillas.",
+          "text": "Debajo de la foto había veintitrés cartas en sus sobres, con dirección pero sin timbres.",
           "translation": "Under the photo were twenty-three letters in their envelopes, addressed but with no stamps.",
           "words": [
             {
@@ -169,8 +169,8 @@
               "meaning": "address"
             },
             {
-              "text": "estampillas",
-              "lemma": "estampilla",
+              "text": "timbres",
+              "lemma": "timbre",
               "pos": "noun",
               "meaning": "postage stamps (Mexico)"
             }
@@ -281,8 +281,8 @@
       "sentences": [
         {
           "id": "c1p2s0",
-          "text": "“¿Mande? Objetos perdidos, buenos días”, dijo el empleado.",
-          "translation": "\"Hello? Lost and found, good morning,\" said the employee.",
+          "text": "“Objetos perdidos, buenos días”, dijo el empleado.",
+          "translation": "\"Lost and found, good morning,\" said the employee.",
           "words": [
             {
               "text": "Objetos",
@@ -295,19 +295,9 @@
               "lemma": "perdido",
               "pos": "adj",
               "meaning": "lost"
-            },
-            {
-              "text": "Mande",
-              "lemma": "mande",
-              "pos": "expr",
-              "meaning": "Pardon? Hello? (polite, Mexico)"
             }
           ],
           "expressions": [
-            {
-              "text": "¿Mande?",
-              "meaning": "Pardon? Hello? (polite, Mexico)"
-            },
             {
               "text": "Objetos perdidos",
               "meaning": "Lost and found"
@@ -457,6 +447,87 @@
       "sentences": [
         {
           "id": "c1p5s0",
+          "text": "“¿El lunes? ¡Pero necesito mi maleta hoy!”, protestó Valeria.",
+          "translation": "\"Monday? But I need my suitcase today!\" Valeria protested.",
+          "words": [
+            {
+              "text": "protestó",
+              "lemma": "protestar",
+              "pos": "verb",
+              "meaning": "protested"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c1p5s1",
+          "text": "“Tengo mi computadora y toda mi ropa adentro.”",
+          "translation": "\"I have my laptop and all my clothes inside.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c1p5s2",
+          "text": "“Lo siento, señorita. Sin sistema no puedo hacer nada”, repitió el hombre.",
+          "translation": "\"I'm sorry, miss. Without the system I can't do anything,\" the man repeated.",
+          "words": [
+            {
+              "text": "repitió",
+              "lemma": "repetir",
+              "pos": "verb",
+              "meaning": "repeated"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c1p5s3",
+          "text": "“¿Al menos puede anotar mi número de celular?”, pidió ella.",
+          "translation": "\"Can you at least write down my cell phone number?\" she asked.",
+          "words": [
+            {
+              "text": "anotar",
+              "lemma": "anotar",
+              "pos": "verb",
+              "meaning": "to write down"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "Al menos",
+              "meaning": "At least"
+            }
+          ]
+        },
+        {
+          "id": "c1p5s4",
+          "text": "“El lunes a las nueve, señorita. Que tenga buen día.”",
+          "translation": "\"Monday at nine, miss. Have a nice day.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c1p5s5",
+          "text": "La línea se cortó de golpe.",
+          "translation": "The line cut off abruptly.",
+          "words": [
+            {
+              "text": "cortó",
+              "lemma": "cortarse",
+              "pos": "verb",
+              "meaning": "cut off"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c1p6",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c1p6s0",
           "text": "Valeria colgó el celular y suspiró.",
           "translation": "Valeria hung up the phone and sighed.",
           "words": [
@@ -478,11 +549,11 @@
       ]
     },
     {
-      "id": "c1p6",
+      "id": "c1p7",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p6s0",
+          "id": "c1p7s0",
           "text": "“Déjala aquí hasta el lunes, Vale”, dijo Andrés desde la cocina.",
           "translation": "\"Leave it here until Monday, Vale,\" said Andrés from the kitchen.",
           "words": [
@@ -496,7 +567,7 @@
           "expressions": []
         },
         {
-          "id": "c1p6s1",
+          "id": "c1p7s1",
           "text": "“No es tu problema.”",
           "translation": "\"It is not your problem.\"",
           "words": [
@@ -512,32 +583,32 @@
       ]
     },
     {
-      "id": "c1p7",
+      "id": "c1p8",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p7s0",
+          "id": "c1p8s0",
           "text": "Valeria caminó a la cocina con la carta todavía en la mano.",
           "translation": "Valeria walked to the kitchen with the letter still in her hand.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c1p7s1",
+          "id": "c1p8s1",
           "text": "Andrés puso dos tazas de café de olla y un plato con conchas sobre la mesa.",
           "translation": "Andrés put two cups of spiced pot coffee and a plate of conchas on the table.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c1p7s2",
+          "id": "c1p8s2",
           "text": "El departamento de Andrés era pequeño, pero tenía mucha luz y plantas en el balcón.",
           "translation": "Andrés's apartment was small, but it had lots of light and plants on the balcony.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c1p7s3",
+          "id": "c1p8s3",
           "text": "Él tenía treinta y dos años y era arquitecto en Oaxaca.",
           "translation": "He was thirty-two years old and was an architect in Oaxaca.",
           "words": [
@@ -551,7 +622,7 @@
           "expressions": []
         },
         {
-          "id": "c1p7s4",
+          "id": "c1p8s4",
           "text": "Siempre era el hermano serio y ordenado de la familia.",
           "translation": "He was always the serious, organized sibling in the family.",
           "words": [
@@ -567,11 +638,11 @@
       ]
     },
     {
-      "id": "c1p8",
+      "id": "c1p9",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p8s0",
+          "id": "c1p9s0",
           "text": "“¿De verdad no te da curiosidad, Andrés?”, preguntó Valeria.",
           "translation": "\"Aren't you really curious, Andrés?\" asked Valeria.",
           "words": [
@@ -590,7 +661,7 @@
           ]
         },
         {
-          "id": "c1p8s1",
+          "id": "c1p9s1",
           "text": "“Son veintitrés cartas de amor que nadie mandó en cincuenta años.”",
           "translation": "\"They are twenty-three love letters that nobody sent in fifty years.\"",
           "words": [
@@ -606,11 +677,11 @@
       ]
     },
     {
-      "id": "c1p9",
+      "id": "c1p10",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p9s0",
+          "id": "c1p10s0",
           "text": "“A mí me da curiosidad cómo vas a pagar la renta el próximo mes”, dijo Andrés.",
           "translation": "\"I'm curious about how you're going to pay rent next month,\" said Andrés.",
           "words": [
@@ -636,7 +707,7 @@
           "expressions": []
         },
         {
-          "id": "c1p9s1",
+          "id": "c1p10s1",
           "text": "“Pero bueno, toma tu café mientras está caliente.”",
           "translation": "\"Anyway, drink your coffee while it is still hot.\"",
           "words": [],
@@ -645,18 +716,18 @@
       ]
     },
     {
-      "id": "c1p10",
+      "id": "c1p11",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p10s0",
+          "id": "c1p11s0",
           "text": "Valeria tomó un sorbo de café y volvió a mirar las cartas.",
           "translation": "Valeria took a sip of coffee and looked at the letters again.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c1p10s1",
+          "id": "c1p11s1",
           "text": "En cada sobre la letra era limpia y cuidadosa.",
           "translation": "On every envelope the handwriting was neat and careful.",
           "words": [
@@ -676,7 +747,7 @@
           "expressions": []
         },
         {
-          "id": "c1p10s2",
+          "id": "c1p11s2",
           "text": "Algunas hojas tenían manchas viejas de agua, como de lágrimas o de lluvia.",
           "translation": "Some sheets had old water stains, as if from tears or rain.",
           "words": [
@@ -702,7 +773,7 @@
           "expressions": []
         },
         {
-          "id": "c1p10s3",
+          "id": "c1p11s3",
           "text": "La última carta tenía la fecha de octubre de mil novecientos ochenta.",
           "translation": "The last letter had the date October nineteen eighty.",
           "words": [
@@ -716,14 +787,14 @@
           "expressions": []
         },
         {
-          "id": "c1p10s4",
+          "id": "c1p11s4",
           "text": "Valeria pensó en su propia maleta, que ahora estaba en manos de un desconocido.",
           "translation": "Valeria thought about her own suitcase, which was now in a stranger's hands.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c1p10s5",
+          "id": "c1p11s5",
           "text": "Adentro estaba su libreta azul con sus recetas de cocina y su número de celular.",
           "translation": "Inside was her blue notebook with her cooking recipes and her cell phone number.",
           "words": [
@@ -735,40 +806,15 @@
             }
           ],
           "expressions": []
-        },
-        {
-          "id": "c1p10s6",
-          "text": "Si ella no iba a buscarlo hoy, el señor Ernesto tal vez iba a perder su oportunidad.",
-          "translation": "If she did not go look for him today, Mr. Ernesto might lose his chance.",
-          "words": [
-            {
-              "text": "perder",
-              "lemma": "perder",
-              "pos": "verb",
-              "meaning": "to lose"
-            },
-            {
-              "text": "oportunidad",
-              "lemma": "oportunidad",
-              "pos": "noun",
-              "meaning": "chance, opportunity"
-            }
-          ],
-          "expressions": [
-            {
-              "text": "tal vez",
-              "meaning": "maybe, perhaps"
-            }
-          ]
         }
       ]
     },
     {
-      "id": "c1p11",
+      "id": "c1p12",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p11s0",
+          "id": "c1p12s0",
           "text": "Pero Valeria tomó el primer sobre, que ya estaba abierto, y sacó una hoja amarilla.",
           "translation": "But Valeria picked up the first envelope, which was already open, and pulled out a yellowed sheet.",
           "words": [
@@ -788,7 +834,7 @@
           "expressions": []
         },
         {
-          "id": "c1p11s1",
+          "id": "c1p12s1",
           "text": "Empezó a leer en silencio.",
           "translation": "She began to read in silence.",
           "words": [
@@ -808,7 +854,7 @@
           "expressions": []
         },
         {
-          "id": "c1p11s2",
+          "id": "c1p12s2",
           "text": "“Querida Elena: perdóname por salir sin decir adiós.”",
           "translation": "\"Dear Elena: forgive me for leaving without saying goodbye.\"",
           "words": [
@@ -822,7 +868,7 @@
           "expressions": []
         },
         {
-          "id": "c1p11s3",
+          "id": "c1p12s3",
           "text": "“Te quiero más que a nada en el mundo.”",
           "translation": "\"I love you more than anything in the world.\"",
           "words": [
@@ -841,7 +887,7 @@
           ]
         },
         {
-          "id": "c1p11s4",
+          "id": "c1p12s4",
           "text": "“Todas las noches pienso en ti y en nuestro Café El Colibrí, en Playa Colibrí.”",
           "translation": "\"Every night I think of you and our Café El Colibrí, in Playa Colibrí.\"",
           "words": [
@@ -860,7 +906,7 @@
           ]
         },
         {
-          "id": "c1p11s5",
+          "id": "c1p12s5",
           "text": "“Algún día voy a volver. Tuyo siempre, Ernesto.”",
           "translation": "\"Someday I am going to come back. Yours always, Ernesto.\"",
           "words": [
@@ -887,25 +933,25 @@
       ]
     },
     {
-      "id": "c1p12",
+      "id": "c1p13",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p12s0",
+          "id": "c1p13s0",
           "text": "Valeria miró la foto otra vez.",
           "translation": "Valeria looked at the photo again.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c1p12s1",
+          "id": "c1p13s1",
           "text": "Sobre la puerta del café en la foto estaba escrito el mismo nombre: Café El Colibrí.",
           "translation": "Above the café door in the photo was written the same name: Café El Colibrí.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c1p12s2",
+          "id": "c1p13s2",
           "text": "Valeria pensó en el señor nervioso de la terminal.",
           "translation": "Valeria thought about the nervous gentleman at the bus terminal.",
           "words": [
@@ -919,7 +965,7 @@
           "expressions": []
         },
         {
-          "id": "c1p12s3",
+          "id": "c1p13s3",
           "text": "Él viajó desde lejos para entregar estas cartas.",
           "translation": "He traveled from far away to deliver these letters.",
           "words": [
@@ -939,7 +985,7 @@
           "expressions": []
         },
         {
-          "id": "c1p12s4",
+          "id": "c1p13s4",
           "text": "Además, el señor Ernesto tenía la maleta de Valeria.",
           "translation": "Besides, Mr. Ernesto had Valeria's suitcase.",
           "words": [
@@ -953,7 +999,7 @@
           "expressions": []
         },
         {
-          "id": "c1p12s5",
+          "id": "c1p13s5",
           "text": "Allí estaban su computadora, su ropa y su libreta con su número de celular.",
           "translation": "Her laptop, her clothes, and her notebook with her cell phone number were in it.",
           "words": [
@@ -979,7 +1025,7 @@
           "expressions": []
         },
         {
-          "id": "c1p12s6",
+          "id": "c1p13s6",
           "text": "Playa Colibrí estaba en la costa de Oaxaca, cerca de Puerto Escondido.",
           "translation": "Playa Colibrí was on the coast of Oaxaca, near Puerto Escondido.",
           "words": [
@@ -993,7 +1039,7 @@
           "expressions": []
         },
         {
-          "id": "c1p12s7",
+          "id": "c1p13s7",
           "text": "Valeria cerró la maleta verde con una idea clara en la cabeza.",
           "translation": "Valeria closed the green suitcase with a clear idea in her head.",
           "words": [
@@ -1015,11 +1061,11 @@
       ]
     },
     {
-      "id": "c1p13",
+      "id": "c1p14",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p13s0",
+          "id": "c1p14s0",
           "text": "“Andrés, voy a ir a la costa ahorita”, dijo ella y tomó su mochila.",
           "translation": "\"Andrés, I'm going to head to the coast right now,\" she said and grabbed her backpack.",
           "words": [
@@ -1044,7 +1090,7 @@
           ]
         },
         {
-          "id": "c1p13s1",
+          "id": "c1p14s1",
           "text": "“Voy a llevar esta maleta a Playa Colibrí.”",
           "translation": "\"I am going to take this suitcase to Playa Colibrí.\"",
           "words": [
@@ -1060,18 +1106,18 @@
       ]
     },
     {
-      "id": "c1p14",
+      "id": "c1p15",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p14s0",
+          "id": "c1p15s0",
           "text": "Andrés abrió los ojos muy grandes.",
           "translation": "Andrés opened his eyes wide.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c1p14s1",
+          "id": "c1p15s1",
           "text": "“¿Estás loca, Valeria?”",
           "translation": "\"Are you crazy, Valeria?\"",
           "words": [
@@ -1087,11 +1133,11 @@
       ]
     },
     {
-      "id": "c1p15",
+      "id": "c1p16",
       "kind": "text",
       "sentences": [
         {
-          "id": "c1p15s0",
+          "id": "c1p16s0",
           "text": "Valeria sonrió desde la puerta.",
           "translation": "Valeria smiled from the doorway.",
           "words": [
@@ -1105,7 +1151,7 @@
           "expressions": []
         },
         {
-          "id": "c1p15s1",
+          "id": "c1p16s1",
           "text": "“Un poquito.”",
           "translation": "\"A little bit.\"",
           "words": [

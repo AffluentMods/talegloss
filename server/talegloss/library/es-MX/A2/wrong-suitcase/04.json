@@ -26,33 +26,15 @@
         },
         {
           "id": "c3p0s1",
-          "text": "Él también estaba en Playa Colibrí desde el día anterior.",
-          "translation": "He had also been in Playa Colibrí since the day before.",
-          "words": [
-            {
-              "text": "desde",
-              "lemma": "desde",
-              "pos": "prep",
-              "meaning": "since"
-            },
-            {
-              "text": "anterior",
-              "lemma": "anterior",
-              "pos": "adj",
-              "meaning": "previous"
-            }
-          ],
-          "expressions": [
-            {
-              "text": "el día anterior",
-              "meaning": "the day before"
-            }
-          ]
+          "text": "Él también estaba en Playa Colibrí desde la mañana.",
+          "translation": "He had also been in Playa Colibrí since that morning.",
+          "words": [],
+          "expressions": []
         },
         {
           "id": "c3p0s2",
-          "text": "Vino al pueblo para buscar a Elena, pero pasó dos días sentado en el zócalo.",
-          "translation": "He came to town to look for Elena, but spent two days sitting in the main square.",
+          "text": "Vino al pueblo para buscar a Elena, pero pasó toda la mañana sentado en el zócalo.",
+          "translation": "He came to town to look for Elena, but spent the whole morning sitting in the main square.",
           "words": [
             {
               "text": "Vino",
@@ -64,13 +46,13 @@
               "text": "pasó",
               "lemma": "pasar",
               "pos": "verb",
-              "meaning": "spent (time)"
+              "meaning": "spent"
             },
             {
               "text": "sentado",
               "lemma": "sentado",
               "pos": "adj",
-              "meaning": "sitting, seated"
+              "meaning": "sitting"
             },
             {
               "text": "zócalo",
@@ -214,16 +196,9 @@
         },
         {
           "id": "c3p2s1",
-          "text": "Hacía mucho calor y el sol brilló con fuerza sobre el quiosco blanco.",
-          "translation": "It was very hot and the sun shone brightly over the white bandstand.",
-          "words": [
-            {
-              "text": "brilló",
-              "lemma": "brillar",
-              "pos": "verb",
-              "meaning": "shone"
-            }
-          ],
+          "text": "Hacía mucho calor sobre el quiosco blanco.",
+          "translation": "It was very hot over the white bandstand.",
+          "words": [],
           "expressions": []
         },
         {
@@ -254,15 +229,9 @@
         },
         {
           "id": "c3p2s3",
-          "text": "“Ayer abrí su maleta en mi cuarto y encontré vestidos y tenis”, dijo él con vergüenza.",
-          "translation": "\"Yesterday I opened your suitcase in my room and found dresses and sneakers,\" he said with embarrassment.",
+          "text": "“Esta mañana abrí su maleta en mi cuarto y encontré vestidos y tenis”, dijo él con vergüenza.",
+          "translation": "\"This morning I opened your suitcase in my room and found dresses and sneakers,\" he said with embarrassment.",
           "words": [
-            {
-              "text": "Ayer",
-              "lemma": "ayer",
-              "pos": "adv",
-              "meaning": "yesterday"
-            },
             {
               "text": "abrí",
               "lemma": "abrir",
@@ -300,34 +269,21 @@
         },
         {
           "id": "c3p2s5",
-          "text": "Valeria se rió y le devolvió su maleta con cuidado.",
-          "translation": "Valeria laughed and handed back his suitcase carefully.",
-          "words": [
-            {
-              "text": "devolvió",
-              "lemma": "devolver",
-              "pos": "verb",
-              "meaning": "handed back, returned"
-            }
-          ],
+          "text": "Valeria se rió.",
+          "translation": "Valeria laughed.",
+          "words": [],
           "expressions": []
         },
         {
           "id": "c3p2s6",
-          "text": "“Lo siento muchísimo, Don Ernesto. Todo es culpa de mi falta de sueño.”",
-          "translation": "\"I am so sorry, Don Ernesto. It is all my lack of sleep's fault.\"",
+          "text": "“Lo siento muchísimo, Don Ernesto. Fue mi culpa: tenía mucho sueño.”",
+          "translation": "\"I am so sorry, Don Ernesto. It was my fault: I was very sleepy.\"",
           "words": [
             {
               "text": "culpa",
               "lemma": "culpa",
               "pos": "noun",
-              "meaning": "fault, blame"
-            },
-            {
-              "text": "falta",
-              "lemma": "falta",
-              "pos": "noun",
-              "meaning": "lack"
+              "meaning": "fault"
             }
           ],
           "expressions": [
@@ -345,17 +301,22 @@
       "sentences": [
         {
           "id": "c3p3s0",
-          "text": "“Perdóneme por el calor, Don Ernesto”, dijo Valeria.",
-          "translation": "\"Forgive me for making you wear that in the heat, Don Ernesto,\" said Valeria.",
+          "text": "“¡Pobre de usted, con ese traje y este calor!”, dijo Valeria.",
+          "translation": "\"Poor you, in that suit and this heat!\" said Valeria.",
           "words": [
             {
-              "text": "Perdóneme",
-              "lemma": "perdonar",
-              "pos": "verb",
-              "meaning": "forgive me (formal)"
+              "text": "Pobre",
+              "lemma": "pobre",
+              "pos": "adj",
+              "meaning": "poor"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Pobre de usted",
+              "meaning": "Poor you (formal)"
+            }
+          ]
         },
         {
           "id": "c3p3s1",
@@ -384,6 +345,81 @@
       "sentences": [
         {
           "id": "c3p4s0",
+          "text": "Una mesera joven les trajo dos tazas grandes de café de olla y pan dulce.",
+          "translation": "A young waitress brought them two big cups of spiced pot coffee and sweet bread.",
+          "words": [
+            {
+              "text": "mesera",
+              "lemma": "mesera",
+              "pos": "noun",
+              "meaning": "waitress (Mexico)"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p4s1",
+          "text": "En el quiosco, dos niños jugaron con un perro flaco.",
+          "translation": "By the bandstand, two children played with a skinny dog.",
+          "words": [
+            {
+              "text": "flaco",
+              "lemma": "flaco",
+              "pos": "adj",
+              "meaning": "skinny"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p4s2",
+          "text": "Una señora vendió nieves de limón y coco bajo una sombrilla azul.",
+          "translation": "A woman sold lime and coconut sorbets under a blue umbrella.",
+          "words": [
+            {
+              "text": "nieves",
+              "lemma": "nieve",
+              "pos": "noun",
+              "meaning": "fruit sorbet, ice cream (Mexico)"
+            },
+            {
+              "text": "sombrilla",
+              "lemma": "sombrilla",
+              "pos": "noun",
+              "meaning": "sun umbrella"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p4s3",
+          "text": "“El pueblo cambió mucho”, dijo Don Ernesto, mirando los árboles.",
+          "translation": "\"The town changed a lot,\" said Don Ernesto, looking at the trees.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p4s4",
+          "text": "“Antes las calles eran de tierra y no había tantos hoteles.”",
+          "translation": "\"Before, the streets were dirt and there weren't so many hotels.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p4s5",
+          "text": "“Pero el olor del mar es exactamente igual.”",
+          "translation": "\"But the smell of the sea is exactly the same.\"",
+          "words": [],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p5",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p5s0",
           "text": "Se sentaron en una mesa pequeña bajo un árbol lleno de flores rosas.",
           "translation": "They sat at a small table under a tree full of pink flowers.",
           "words": [
@@ -397,7 +433,7 @@
           "expressions": []
         },
         {
-          "id": "c3p4s1",
+          "id": "c3p5s1",
           "text": "Valeria confesó que leyó una carta.",
           "translation": "Valeria confessed that she had read one letter.",
           "words": [
@@ -417,7 +453,7 @@
           "expressions": []
         },
         {
-          "id": "c3p4s2",
+          "id": "c3p5s2",
           "text": "Don Ernesto no se enojó.",
           "translation": "Don Ernesto did not get angry.",
           "words": [
@@ -431,7 +467,7 @@
           "expressions": []
         },
         {
-          "id": "c3p4s3",
+          "id": "c3p5s3",
           "text": "Miró su taza de café y empezó a contar su historia.",
           "translation": "He looked at his cup of coffee and began to tell his story.",
           "words": [
@@ -447,147 +483,13 @@
       ]
     },
     {
-      "id": "c3p5",
-      "kind": "text",
-      "sentences": [
-        {
-          "id": "c3p5s0",
-          "text": "“En mil novecientos setenta y cuatro mi familia tuvo una deuda muy grande”, dijo él despacio.",
-          "translation": "\"In nineteen seventy-four my family had a very big debt,\" he said slowly.",
-          "words": [
-            {
-              "text": "familia",
-              "lemma": "familia",
-              "pos": "noun",
-              "meaning": "family"
-            },
-            {
-              "text": "deuda",
-              "lemma": "deuda",
-              "pos": "noun",
-              "meaning": "debt"
-            }
-          ],
-          "expressions": []
-        },
-        {
-          "id": "c3p5s1",
-          "text": "“Salí de Playa Colibrí en una sola noche para trabajar en Estados Unidos, sin papeles.”",
-          "translation": "\"I left Playa Colibrí in a single night to work in the United States, without papers.\"",
-          "words": [
-            {
-              "text": "Salí",
-              "lemma": "salir",
-              "pos": "verb",
-              "meaning": "I left"
-            },
-            {
-              "text": "papeles",
-              "lemma": "papel",
-              "pos": "noun",
-              "meaning": "immigration papers"
-            }
-          ],
-          "expressions": [
-            {
-              "text": "sin papeles",
-              "meaning": "undocumented, without papers"
-            }
-          ]
-        },
-        {
-          "id": "c3p5s2",
-          "text": "“Al principio no pude mandar cartas por el riesgo.”",
-          "translation": "\"At first I couldn't send letters because of the risk.\"",
-          "words": [
-            {
-              "text": "pude",
-              "lemma": "poder",
-              "pos": "verb",
-              "meaning": "I could"
-            },
-            {
-              "text": "mandar",
-              "lemma": "mandar",
-              "pos": "verb",
-              "meaning": "to send"
-            },
-            {
-              "text": "riesgo",
-              "lemma": "riesgo",
-              "pos": "noun",
-              "meaning": "risk"
-            }
-          ],
-          "expressions": [
-            {
-              "text": "Al principio",
-              "meaning": "At first"
-            }
-          ]
-        },
-        {
-          "id": "c3p5s3",
-          "text": "“Luego pasaron cinco años, luego diez, y ya era demasiado tarde.”",
-          "translation": "\"Then five years passed, then ten, and it was already too late.\"",
-          "words": [
-            {
-              "text": "pasaron",
-              "lemma": "pasar",
-              "pos": "verb",
-              "meaning": "passed"
-            },
-            {
-              "text": "tarde",
-              "lemma": "tarde",
-              "pos": "adv",
-              "meaning": "late"
-            }
-          ],
-          "expressions": []
-        },
-        {
-          "id": "c3p5s4",
-          "text": "“Me quedé treinta años allá. Escribí veintitrés cartas, pero nunca las mandé.”",
-          "translation": "\"I stayed thirty years up there. I wrote twenty-three letters, but I never sent them.\"",
-          "words": [
-            {
-              "text": "quedé",
-              "lemma": "quedarse",
-              "pos": "verb",
-              "meaning": "I stayed"
-            },
-            {
-              "text": "treinta",
-              "lemma": "treinta",
-              "pos": "num",
-              "meaning": "thirty"
-            },
-            {
-              "text": "Escribí",
-              "lemma": "escribir",
-              "pos": "verb",
-              "meaning": "I wrote"
-            },
-            {
-              "text": "mandé",
-              "lemma": "mandar",
-              "pos": "verb",
-              "meaning": "I sent"
-            }
-          ],
-          "expressions": []
-        }
-      ]
-    },
-    {
       "id": "c3p6",
       "kind": "text",
       "sentences": [
         {
           "id": "c3p6s0",
-          "text": "“En ese año mi padre enfermó y perdió nuestra pequeña parcela”, siguió Don Ernesto.",
-          "translation": "\"That year my father got sick and lost our small plot of land,\" Don Ernesto continued.",
+          "text": "“En mil novecientos setenta y cuatro mi padre enfermó y perdió nuestra pequeña parcela”, dijo Don Ernesto despacio.",
+          "translation": "\"In nineteen seventy-four my father got sick and lost our small plot of land,\" said Don Ernesto slowly.",
           "words": [
             {
               "text": "padre",
@@ -618,6 +520,20 @@
         },
         {
           "id": "c3p6s1",
+          "text": "“Mi familia tenía una deuda muy grande.”",
+          "translation": "\"My family had a very big debt.\"",
+          "words": [
+            {
+              "text": "deuda",
+              "lemma": "deuda",
+              "pos": "noun",
+              "meaning": "debt"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p6s2",
           "text": "“Un primo me ofreció trabajo en los campos de California.”",
           "translation": "\"A cousin offered me work in the fields of California.\"",
           "words": [
@@ -637,10 +553,16 @@
           "expressions": []
         },
         {
-          "id": "c3p6s2",
-          "text": "“Salí a medianoche porque el camión hacia el norte no esperó a nadie.”",
-          "translation": "\"I left at midnight because the bus north waited for no one.\"",
+          "id": "c3p6s3",
+          "text": "“Salí de Playa Colibrí a medianoche, sin papeles, porque el camión al norte no esperó a nadie.”",
+          "translation": "\"I left Playa Colibrí at midnight, without papers, because the bus north waited for no one.\"",
           "words": [
+            {
+              "text": "Salí",
+              "lemma": "salir",
+              "pos": "verb",
+              "meaning": "I left"
+            },
             {
               "text": "medianoche",
               "lemma": "medianoche",
@@ -654,10 +576,15 @@
               "meaning": "north"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "sin papeles",
+              "meaning": "undocumented, without papers"
+            }
+          ]
         },
         {
-          "id": "c3p6s3",
+          "id": "c3p6s4",
           "text": "“Trabajé catorce horas al día y mandé casi todo mi dinero a mi madre.”",
           "translation": "\"I worked fourteen hours a day and sent almost all my money to my mother.\"",
           "words": [
@@ -681,23 +608,65 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c3p7",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c3p6s4",
-          "text": "“Cada domingo por la noche escribí una carta para Elena.”",
-          "translation": "\"Every Sunday night I wrote a letter to Elena.\"",
+          "id": "c3p7s0",
+          "text": "“Al principio no pude mandar cartas por el riesgo.”",
+          "translation": "\"At first I couldn't send letters because of the risk.\"",
           "words": [
             {
-              "text": "domingo",
-              "lemma": "domingo",
+              "text": "pude",
+              "lemma": "poder",
+              "pos": "verb",
+              "meaning": "I could"
+            },
+            {
+              "text": "mandar",
+              "lemma": "mandar",
+              "pos": "verb",
+              "meaning": "to send"
+            },
+            {
+              "text": "riesgo",
+              "lemma": "riesgo",
               "pos": "noun",
-              "meaning": "Sunday"
+              "meaning": "risk"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Al principio",
+              "meaning": "At first"
+            }
+          ]
         },
         {
-          "id": "c3p6s5",
+          "id": "c3p7s1",
+          "text": "“De vez en cuando le escribí una carta a Elena.”",
+          "translation": "\"From time to time I wrote a letter to Elena.\"",
+          "words": [
+            {
+              "text": "escribí",
+              "lemma": "escribir",
+              "pos": "verb",
+              "meaning": "I wrote"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "De vez en cuando",
+              "meaning": "From time to time"
+            }
+          ]
+        },
+        {
+          "id": "c3p7s2",
           "text": "“Puse su dirección en el sobre, pero nunca tuve el valor de enviarla.”",
           "translation": "\"I put her address on the envelope, but I never had the courage to send it.\"",
           "words": [
@@ -723,15 +692,47 @@
           "expressions": []
         },
         {
-          "id": "c3p6s6",
-          "text": "“Pensé que ella ya era feliz con otra persona.”",
-          "translation": "\"I thought she was already happy with someone else.\"",
+          "id": "c3p7s3",
+          "text": "“Pasaron cinco años, luego diez, y me quedé treinta años allá.”",
+          "translation": "\"Five years passed, then ten, and I stayed thirty years up there.\"",
+          "words": [
+            {
+              "text": "Pasaron",
+              "lemma": "pasar",
+              "pos": "verb",
+              "meaning": "passed"
+            },
+            {
+              "text": "quedé",
+              "lemma": "quedarse",
+              "pos": "verb",
+              "meaning": "I stayed"
+            },
+            {
+              "text": "treinta",
+              "lemma": "treinta",
+              "pos": "num",
+              "meaning": "thirty"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p7s4",
+          "text": "“Pensé que Elena ya era feliz con otra persona. Guardé las veintitrés cartas toda mi vida.”",
+          "translation": "\"I thought Elena was already happy with someone else. I kept the twenty-three letters all my life.\"",
           "words": [
             {
               "text": "Pensé",
               "lemma": "pensar",
               "pos": "verb",
               "meaning": "I thought"
+            },
+            {
+              "text": "Guardé",
+              "lemma": "guardar",
+              "pos": "verb",
+              "meaning": "I kept"
             }
           ],
           "expressions": []
@@ -739,18 +740,18 @@
       ]
     },
     {
-      "id": "c3p7",
+      "id": "c3p8",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p7s0",
+          "id": "c3p8s0",
           "text": "Valeria escuchó en silencio.",
           "translation": "Valeria listened in silence.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c3p7s1",
+          "id": "c3p8s1",
           "text": "“¿Y por qué volvió ahora, Don Ernesto?”, preguntó con suavidad.",
           "translation": "\"And why did you come back now, Don Ernesto?\" she asked gently.",
           "words": [
@@ -766,11 +767,11 @@
       ]
     },
     {
-      "id": "c3p8",
+      "id": "c3p9",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p8s0",
+          "id": "c3p9s0",
           "text": "“Mi esposa murió hace dos años”, respondió él.",
           "translation": "\"My wife died two years ago,\" he replied.",
           "words": [
@@ -795,7 +796,7 @@
           ]
         },
         {
-          "id": "c3p8s1",
+          "id": "c3p9s1",
           "text": "“El doctor dice que mi corazón está cansado.”",
           "translation": "\"The doctor says my heart is tired.\"",
           "words": [
@@ -821,7 +822,7 @@
           "expressions": []
         },
         {
-          "id": "c3p8s2",
+          "id": "c3p9s2",
           "text": "“Solo quiero pedir perdón a Elena antes de morir.”",
           "translation": "\"I just want to ask Elena for forgiveness before I die.\"",
           "words": [
@@ -852,7 +853,7 @@
           ]
         },
         {
-          "id": "c3p8s3",
+          "id": "c3p9s3",
           "text": "El señor bajó la cabeza.",
           "translation": "The gentleman lowered his head.",
           "words": [
@@ -866,7 +867,7 @@
           "expressions": []
         },
         {
-          "id": "c3p8s4",
+          "id": "c3p9s4",
           "text": "“Por favor, no vaya a buscarla, señorita. Ella me odia, y tiene razón.”",
           "translation": "\"Please, don't go look for her, miss. She hates me, and she is right.\"",
           "words": [
@@ -882,11 +883,11 @@
       ]
     },
     {
-      "id": "c3p9",
+      "id": "c3p10",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p9s0",
+          "id": "c3p10s0",
           "text": "Valeria no prometió nada.",
           "translation": "Valeria did not promise anything.",
           "words": [
@@ -900,9 +901,9 @@
           "expressions": []
         },
         {
-          "id": "c3p9s1",
-          "text": "Le dio un abrazo a Don Ernesto y le pidió el número de su pequeño hotel.",
-          "translation": "She gave Don Ernesto a hug and asked him for his small hotel's number.",
+          "id": "c3p10s1",
+          "text": "Le pidió a Don Ernesto el nombre y el número de su pequeño hotel.",
+          "translation": "She asked Don Ernesto for the name and phone number of his small hotel.",
           "words": [
             {
               "text": "pidió",
@@ -914,16 +915,37 @@
           "expressions": []
         },
         {
-          "id": "c3p9s2",
-          "text": "Valeria guardó la vieja foto y la caja de cartas en su mochila.",
-          "translation": "Valeria put the old photo and the box of letters in her backpack.",
-          "words": [],
+          "id": "c3p10s2",
+          "text": "“Don Ernesto, ¿me presta la foto y las cartas solo por hoy?”, preguntó con calma.",
+          "translation": "\"Don Ernesto, will you lend me the photo and the letters just for today?\" she asked calmly.",
+          "words": [
+            {
+              "text": "presta",
+              "lemma": "prestar",
+              "pos": "verb",
+              "meaning": "lend"
+            }
+          ],
           "expressions": []
         },
         {
-          "id": "c3p9s3",
-          "text": "Don Ernesto le prestó la caja con manos temblorosas, sin preguntar por qué.",
-          "translation": "Don Ernesto lent her the box with trembling hands, without asking why.",
+          "id": "c3p10s3",
+          "text": "Él la miró un largo momento y asintió en silencio.",
+          "translation": "He looked at her for a long moment and nodded silently.",
+          "words": [
+            {
+              "text": "asintió",
+              "lemma": "asentir",
+              "pos": "verb",
+              "meaning": "nodded"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s4",
+          "text": "Don Ernesto le prestó la caja y la foto con manos temblorosas, sin hacer más preguntas.",
+          "translation": "Don Ernesto lent her the box and the photo with trembling hands, without asking any more questions.",
           "words": [
             {
               "text": "prestó",
@@ -941,9 +963,78 @@
           "expressions": []
         },
         {
-          "id": "c3p9s4",
-          "text": "Valeria caminó sola hacia la Posada Las Buganvilias.",
-          "translation": "Valeria walked alone toward Posada Las Buganvilias.",
+          "id": "c3p10s5",
+          "text": "Valeria guardó la vieja foto y la caja de cartas en su mochila.",
+          "translation": "Valeria put the old photo and the box of letters in her backpack.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s6",
+          "text": "Le dio un abrazo fuerte al señor y pagó los dos cafés.",
+          "translation": "She gave the gentleman a tight hug and paid for both coffees.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s7",
+          "text": "“Descanse y cámbiese de camisa, Don Ernesto”, dijo ella con una sonrisa.",
+          "translation": "\"Rest and change your shirt, Don Ernesto,\" she said with a smile.",
+          "words": [
+            {
+              "text": "Descanse",
+              "lemma": "descansar",
+              "pos": "verb",
+              "meaning": "rest (formal)"
+            },
+            {
+              "text": "cámbiese",
+              "lemma": "cambiarse",
+              "pos": "verb",
+              "meaning": "change clothes (formal)"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s8",
+          "text": "“El calor de Playa Colibrí no perdona.”",
+          "translation": "\"Playa Colibrí's heat shows no mercy.\"",
+          "words": [
+            {
+              "text": "perdona",
+              "lemma": "perdonar",
+              "pos": "verb",
+              "meaning": "forgives, spares"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s9",
+          "text": "Don Ernesto sonrió por primera vez en toda la mañana.",
+          "translation": "Don Ernesto smiled for the first time all morning.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s10",
+          "text": "Valeria se puso la mochila al hombro y cruzó el zócalo.",
+          "translation": "Valeria slung her backpack over her shoulder and crossed the square.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s11",
+          "text": "Dos cuadras adelante, vio las flores rosas de la Posada Las Buganvilias.",
+          "translation": "Two blocks ahead, she saw the pink flowers of Posada Las Buganvilias.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s12",
+          "text": "Respiró hondo y caminó sola hacia la puerta.",
+          "translation": "She took a deep breath and walked alone toward the door.",
           "words": [
             {
               "text": "sola",

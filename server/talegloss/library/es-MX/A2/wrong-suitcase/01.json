@@ -105,8 +105,8 @@
         },
         {
           "id": "c0p0s3",
-          "text": "Valeria tenía veintiocho años y el viernes renunció a su trabajo en una oficina.",
-          "translation": "Valeria was twenty-eight years old and on Friday she quit her office job.",
+          "text": "Valeria tenía veintiocho años y esa mañana renunció a su trabajo en una oficina.",
+          "translation": "Valeria was twenty-eight years old and that morning she quit her office job.",
           "words": [
             {
               "text": "veintiocho",
@@ -157,14 +157,14 @@
         },
         {
           "id": "c0p0s5",
-          "text": "Ella ama cocinar y tomar fotos con su celular, pero ahora no tiene ningún plan.",
-          "translation": "She loves cooking and taking photos with her phone, but right now she has no plan at all.",
+          "text": "Valeria tenía dos pasiones: cocinar y tomar fotos con su celular.",
+          "translation": "Valeria had two passions: cooking and taking photos with her phone.",
           "words": [
             {
-              "text": "ama",
-              "lemma": "amar",
-              "pos": "verb",
-              "meaning": "loves"
+              "text": "pasiones",
+              "lemma": "pasión",
+              "pos": "noun",
+              "meaning": "passions"
             },
             {
               "text": "cocinar",
@@ -177,12 +177,6 @@
               "lemma": "celular",
               "pos": "noun",
               "meaning": "cell phone (Mexico)"
-            },
-            {
-              "text": "plan",
-              "lemma": "plan",
-              "pos": "noun",
-              "meaning": "plan"
             }
           ],
           "expressions": [
@@ -194,6 +188,20 @@
         },
         {
           "id": "c0p0s6",
+          "text": "Pero no tenía ningún plan.",
+          "translation": "But she had no plan at all.",
+          "words": [
+            {
+              "text": "plan",
+              "lemma": "plan",
+              "pos": "noun",
+              "meaning": "plan"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c0p0s7",
           "text": "Decidió ir a Oaxaca para visitar a su hermano Andrés por una semana.",
           "translation": "She decided to go to Oaxaca to visit her brother Andrés for a week.",
           "words": [
@@ -568,8 +576,8 @@
         },
         {
           "id": "c0p5s5",
-          "text": "Pidió un boleto de ida a Oaxaca, cerca de la ventana.",
-          "translation": "She asked for a one-way ticket to Oaxaca, by the window.",
+          "text": "Pidió un boleto sencillo a Oaxaca, con asiento de ventanilla.",
+          "translation": "She asked for a one-way ticket to Oaxaca, with a window seat.",
           "words": [
             {
               "text": "Pidió",
@@ -578,16 +586,26 @@
               "meaning": "asked for"
             },
             {
-              "text": "ida",
-              "lemma": "ida",
+              "text": "sencillo",
+              "lemma": "sencillo",
+              "pos": "adj",
+              "meaning": "one-way (ticket, Mexico)"
+            },
+            {
+              "text": "ventanilla",
+              "lemma": "ventanilla",
               "pos": "noun",
-              "meaning": "one-way trip"
+              "meaning": "window seat"
             }
           ],
           "expressions": [
             {
-              "text": "boleto de ida",
-              "meaning": "one-way ticket"
+              "text": "boleto sencillo",
+              "meaning": "one-way ticket (Mexico)"
+            },
+            {
+              "text": "asiento de ventanilla",
+              "meaning": "window seat"
             }
           ]
         },
@@ -613,15 +631,9 @@
         },
         {
           "id": "c0p5s7",
-          "text": "Al fin compró su boleto y caminó rápido hacia el andén siete.",
-          "translation": "Finally she bought her ticket and walked quickly toward platform seven.",
+          "text": "Con su boleto en la mano, caminó rápido hacia el andén siete.",
+          "translation": "With her ticket in hand, she walked quickly toward platform seven.",
           "words": [
-            {
-              "text": "compró",
-              "lemma": "comprar",
-              "pos": "verb",
-              "meaning": "bought"
-            },
             {
               "text": "caminó",
               "lemma": "caminar",
@@ -635,12 +647,7 @@
               "meaning": "platform"
             }
           ],
-          "expressions": [
-            {
-              "text": "Al fin",
-              "meaning": "Finally, at last"
-            }
-          ]
+          "expressions": []
         },
         {
           "id": "c0p5s8",
@@ -1026,8 +1033,8 @@
         },
         {
           "id": "c0p11s1",
-          "text": "Un empleado guardó las dos maletas verdes juntas en el equipaje del camión.",
-          "translation": "An employee put the two green suitcases together in the bus luggage bay.",
+          "text": "Un empleado guardó las dos maletas verdes juntas en la bodega del camión.",
+          "translation": "An employee put the two green suitcases together in the bus luggage hold.",
           "words": [
             {
               "text": "empleado",
@@ -1039,19 +1046,13 @@
               "text": "guardó",
               "lemma": "guardar",
               "pos": "verb",
-              "meaning": "put away, stored"
+              "meaning": "put away"
             },
             {
-              "text": "juntas",
-              "lemma": "junto",
-              "pos": "adj",
-              "meaning": "together"
-            },
-            {
-              "text": "equipaje",
-              "lemma": "equipaje",
+              "text": "bodega",
+              "lemma": "bodega",
               "pos": "noun",
-              "meaning": "luggage"
+              "meaning": "luggage hold (bus, Mexico)"
             }
           ],
           "expressions": []
@@ -1410,8 +1411,8 @@
         },
         {
           "id": "c0p14s1",
-          "text": "Valeria puso la maleta sobre la cama y la miró de lado.",
-          "translation": "Valeria put the suitcase on the bed and looked at its side.",
+          "text": "Valeria puso la maleta sobre la cama y miró un lado de la maleta.",
+          "translation": "Valeria put the suitcase on the bed and looked at one side of it.",
           "words": [
             {
               "text": "puso",
