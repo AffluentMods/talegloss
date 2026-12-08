@@ -7,7 +7,7 @@
         {
           "id": "c4p0s0",
           "text": "A la mañana siguiente, la lluvia dio una tregua breve y un sol pálido iluminó los charcos de la Alameda Central.",
-          "translation": "The next morning, the rain took a brief truce and a pale sun lit up the puddles of the Alameda Central.",
+          "translation": "The next morning, the rain let up for a while and a pale sun lit up the puddles of the Alameda Central.",
           "words": [
             {
               "text": "tregua",
@@ -74,40 +74,6 @@
             }
           ],
           "expressions": []
-        },
-        {
-          "id": "c4p0s4",
-          "text": "Xime sacó de su bolsillo el papel arrugado donde había anotado el susurro de Don Fermín: 14-3-88-7-19.",
-          "translation": "Xime pulled from her pocket the crumpled slip where she had jotted Don Fermín's whisper: 14-3-88-7-19.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c4p0s5",
-          "text": "“Creo que tus analistas necesitan mejorar su oído, inspector”, dijo mientras colocaba la secuencia sobre la primera página.",
-          "translation": "\"I think your analysts need to improve their hearing, Inspector,\" she said as she placed the sequence over the first page.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c4p0s6",
-          "text": "“Son coordenadas de página, renglón y letra. Mi papá usaba códigos parecidos para sus planos de relojería.”",
-          "translation": "\"They're page, line, and letter coordinates. My dad used similar codes for his watchmaking blueprints.\"",
-          "words": [
-            {
-              "text": "coordenadas",
-              "lemma": "coordenada",
-              "pos": "noun",
-              "meaning": "coordinates"
-            },
-            {
-              "text": "renglón",
-              "lemma": "renglón",
-              "pos": "noun",
-              "meaning": "line of text"
-            }
-          ],
-          "expressions": []
         }
       ]
     },
@@ -117,13 +83,40 @@
       "sentences": [
         {
           "id": "c4p1s0",
-          "text": "En veinte minutos tenían tres direcciones claras, y un invitado al que nadie había llamado.",
-          "translation": "Within twenty minutes they had three clear addresses, plus a guest nobody had invited.",
+          "text": "Xime sacó de su bolsillo el papel arrugado donde había anotado el susurro de Don Fermín: 14-3-88-7-19.",
+          "translation": "Xime pulled from her pocket the crumpled slip where she had jotted Don Fermín's whisper: 14-3-88-7-19.",
           "words": [],
           "expressions": []
         },
         {
           "id": "c4p1s1",
+          "text": "“Creo que tus analistas necesitan mejorar su oído, inspector”, dijo mientras colocaba la secuencia sobre la primera página.",
+          "translation": "\"I think your analysts need to improve their hearing, Inspector,\" she said as she placed the sequence over the first page.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c4p1s2",
+          "text": "“Son la clave para leer el libro. Mi papá usaba códigos de números parecidos para sus planos de relojería.”",
+          "translation": "\"They're the key to reading the ledger. My dad used similar number codes for his watchmaking blueprints.\"",
+          "words": [],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c4p2",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c4p2s0",
+          "text": "En veinte minutos tenían tres direcciones claras, y un invitado que Cárdenas no esperaba.",
+          "translation": "Within twenty minutes they had three clear addresses, plus a guest Cárdenas hadn't expected.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c4p2s1",
           "text": "Leo Montaño apareció detrás de ellos sosteniendo tres vasos de esquites calientes con chile y limón, como si fuera el guía turístico oficial de la investigación.",
           "translation": "Leo Montaño appeared behind them holding three cups of hot esquites with chili and lime, as if he were the official tour guide of the investigation.",
           "words": [
@@ -135,16 +128,22 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p3",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p1s2",
+          "id": "c4p3s0",
           "text": "“¿Qué haces aquí, Montaño?”, preguntó Cárdenas poniéndose tenso de inmediato.",
           "translation": "\"What are you doing here, Montaño?\" Cárdenas asked, tensing up immediately.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c4p1s3",
+          "id": "c4p3s1",
           "text": "“Si das un paso más, te arresto por obstrucción.”",
           "translation": "\"Take one more step and I'll arrest you for obstruction.\"",
           "words": [
@@ -156,9 +155,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p4",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p1s4",
+          "id": "c4p4s0",
           "text": "“Relájate, policía del año”, bromeó Leo ofreciéndole un vaso.",
           "translation": "\"Relax, cop of the year,\" Leo joked, holding out a cup.",
           "words": [
@@ -172,7 +177,7 @@
           "expressions": []
         },
         {
-          "id": "c4p1s5",
+          "id": "c4p4s1",
           "text": "“Xime me mandó un mensaje porque necesita a alguien que conozca a los proveedores del Mercado de Sonora. Tú entras ahí con ese abrigo planchado y todos cierran la cortina.”",
           "translation": "\"Xime texted me because she needs someone who knows the suppliers at the Mercado de Sonora. You walk in there in that ironed coat and everybody pulls down their shutters.\"",
           "words": [
@@ -189,10 +194,21 @@
               "meaning": "ironed"
             }
           ],
-          "expressions": []
-        },
+          "expressions": [
+            {
+              "text": "cierran la cortina",
+              "meaning": "pull down the shop shutter, close up"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c4p5",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p1s6",
+          "id": "c4p5s0",
           "text": "Cárdenas miró a Xime con reproche silencioso.",
           "translation": "Cárdenas shot Xime a silent look of reproach.",
           "words": [
@@ -206,7 +222,7 @@
           "expressions": []
         },
         {
-          "id": "c4p1s7",
+          "id": "c4p5s1",
           "text": "“Tiene razón, inspector”, dijo Xime encogiéndose de hombros. “Y además trajo esquites.”",
           "translation": "\"He's right, Inspector,\" Xime said, shrugging. \"And besides, he brought esquites.\"",
           "words": [],
@@ -218,7 +234,7 @@
           ]
         },
         {
-          "id": "c4p1s8",
+          "id": "c4p5s2",
           "text": "“El libro de Don Fermín muestra que él no vendía los ecos de las piedras más viejas de la ciudad. Los estaba comprando todos en secreto para esconderlos de alguien.”",
           "translation": "\"Don Fermín's ledger shows he wasn't selling echoes from the city's oldest stones. He was secretly buying them all up to hide them from someone.\"",
           "words": [],
@@ -227,11 +243,11 @@
       ]
     },
     {
-      "id": "c4p2",
+      "id": "c4p6",
       "kind": "text",
       "sentences": [
         {
-          "id": "c4p2s0",
+          "id": "c4p6s0",
           "text": "La primera coordenada los llevó a menos de tres cuadras, al balcón lateral de mármol blanco del Palacio de Bellas Artes.",
           "translation": "The first coordinate took them less than three blocks away, to the white marble side balcony of the Palace of Fine Arts.",
           "words": [
@@ -245,7 +261,7 @@
           "expressions": []
         },
         {
-          "id": "c4p2s1",
+          "id": "c4p6s1",
           "text": "Los turistas tomaban fotos frente a la cúpula dorada mientras Xime se quitaba un guante y apoyaba la yema de los dedos sobre una grieta discreta del barandal.",
           "translation": "Tourists snapped photos in front of the golden dome while Xime pulled off one glove and pressed her fingertips against a discreet crack in the railing.",
           "words": [
@@ -277,14 +293,14 @@
           "expressions": []
         },
         {
-          "id": "c4p2s2",
+          "id": "c4p6s2",
           "text": "El ruido del tráfico de Avenida Juárez se apagó como si alguien hubiera bajado el volumen del mundo.",
           "translation": "The roar of traffic on Avenida Juárez faded as if someone had turned down the volume of the world.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c4p2s3",
+          "id": "c4p6s3",
           "text": "En su lugar, Xime escuchó violines afinando en septiembre de 1934 y el roce de vestidos largos de seda.",
           "translation": "In its place, Xime heard violins tuning in September 1934 and the rustle of long silk gowns.",
           "words": [
@@ -310,7 +326,7 @@
           "expressions": []
         },
         {
-          "id": "c4p2s4",
+          "id": "c4p6s4",
           "text": "Oyó la risa nerviosa de un arquitecto joven prometiéndole a su novia que ese edificio resistiría cien terremotos.",
           "translation": "She heard the nervous laugh of a young architect promising his fiancée that this building would withstand a hundred earthquakes.",
           "words": [
@@ -324,9 +340,9 @@
           "expressions": []
         },
         {
-          "id": "c4p2s5",
+          "id": "c4p6s5",
           "text": "Pero encima de esa capa dulce había una huella reciente, tibia todavía.",
-          "translation": "Yet on top of that sweet layer lay a recent trace, still warm.",
+          "translation": "But on top of that sweet layer lay a recent trace, still warm.",
           "words": [
             {
               "text": "capa",
@@ -338,7 +354,7 @@
           "expressions": []
         },
         {
-          "id": "c4p2s6",
+          "id": "c4p6s6",
           "text": "Sintió las manos temblorosas de Don Fermín midiendo el hundimiento del mármol hace una semana.",
           "translation": "She felt Don Fermín's trembling hands measuring the sinking of the marble a week ago.",
           "words": [
@@ -352,14 +368,14 @@
           "expressions": []
         },
         {
-          "id": "c4p2s7",
+          "id": "c4p6s7",
           "text": "El anciano murmuraba que la piedra madre debajo de la ciudad ya estaba despertando.",
           "translation": "The old man was muttering that the mother stone beneath the city was already waking.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c4p2s8",
+          "id": "c4p6s8",
           "text": "Xime retiró la mano y parpadeó, mareada por la belleza y el vértigo del eco.",
           "translation": "Xime pulled her hand back and blinked, dizzy from the beauty and vertigo of the echo.",
           "words": [
@@ -373,7 +389,7 @@
           "expressions": []
         },
         {
-          "id": "c4p2s9",
+          "id": "c4p6s9",
           "text": "“¿Estás bien?”, preguntó Cárdenas, extendiendo la mano con reflejo inmediato para sostenerla del codo.",
           "translation": "\"Are you all right?\" Cárdenas asked, reaching out instinctively to steady her elbow.",
           "words": [
@@ -385,16 +401,22 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p7",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p2s10",
+          "id": "c4p7s0",
           "text": "Leo tosió con exageración a dos pasos de ellos.",
           "translation": "Leo coughed dramatically two steps away from them.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c4p2s11",
+          "id": "c4p7s1",
           "text": "“Qué caballeroso nos salió el Silenciador”, comentó Leo. “Vamos al Mercado de Sonora antes de que cierre el puesto de Doña Chole.”",
           "translation": "\"How chivalrous our Silencer turned out to be,\" Leo remarked. \"Let's head to the Mercado de Sonora before Doña Chole's stall closes.\"",
           "words": [
@@ -410,11 +432,11 @@
       ]
     },
     {
-      "id": "c4p3",
+      "id": "c4p8",
       "kind": "text",
       "sentences": [
         {
-          "id": "c4p3s0",
+          "id": "c4p8s0",
           "text": "El Mercado de Sonora era un universo aparte de pasillos estrechos, veladoras de colores, manojos de ruda fresca y humo espeso de copal.",
           "translation": "The Mercado de Sonora was a universe of its own, full of narrow aisles, colorful prayer candles, bundles of fresh rue, and thick copal incense smoke.",
           "words": [
@@ -440,7 +462,7 @@
           "expressions": []
         },
         {
-          "id": "c4p3s1",
+          "id": "c4p8s1",
           "text": "Aquí compraban sus frascos, hierbas y piedras los proveedores del Tianguis de los Ecos, mezclados sin que nadie lo notara con los clientes habituales del mercado.",
           "translation": "Here the suppliers of the Market of Echoes bought their vials, herbs, and stones, blending unnoticed among the market's regular shoppers.",
           "words": [
@@ -454,7 +476,7 @@
           "expressions": []
         },
         {
-          "id": "c4p3s2",
+          "id": "c4p8s2",
           "text": "Leo saludó con familiaridad a una anciana rodeada de amuletos y frascos de vidrio soplado, le dejó un billete en la mano y obtuvo permiso para pasar detrás de la cortina trasera.",
           "translation": "Leo greeted an elderly woman surrounded by charms and blown-glass vials like an old friend, slipped a bill into her hand, and got permission to step behind the back curtain.",
           "words": [
@@ -468,7 +490,7 @@
           "expressions": []
         },
         {
-          "id": "c4p3s3",
+          "id": "c4p8s3",
           "text": "Detrás de las cajas de cerámica había un muro viejo de tezontle rojo, sobreviviente de una casona del siglo dieciocho.",
           "translation": "Behind the crates of pottery stood an old wall of red volcanic tezontle stone, surviving from an eighteenth-century mansion.",
           "words": [
@@ -482,7 +504,7 @@
           "expressions": []
         },
         {
-          "id": "c4p3s4",
+          "id": "c4p8s4",
           "text": "Cárdenas se quedó vigilando el pasillo mientras Xime tocaba la piedra porosa.",
           "translation": "Cárdenas stood watch in the aisle while Xime touched the porous stone.",
           "words": [
@@ -496,16 +518,16 @@
           "expressions": []
         },
         {
-          "id": "c4p3s5",
-          "text": "De golpe la golpeó el murmullo de un trato nocturno de los años cincuenta, monedas de plata cambiando de manos y luego la voz agitada de Don Fermín discutiendo con alguien que se negaba a detenerse.",
+          "id": "c4p8s5",
+          "text": "De pronto la golpeó el murmullo de un trato nocturno de los años cincuenta, monedas de plata cambiando de manos y luego la voz agitada de Don Fermín discutiendo con alguien que se negaba a detenerse.",
           "translation": "At once she was hit by the murmur of a 1950s midnight bargain, silver coins changing hands, and then Don Fermín's agitated voice arguing with someone who refused to stop.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c4p3s6",
-          "text": "“Está comprando todas las piedras del lago”, decía la voz de Fermín en el eco. “Si llega a Xochimilco antes que yo, nadie podrá cerrar la cámara.”",
-          "translation": "\"She is buying up all the lake stones,\" Fermín's voice said in the echo. \"If she reaches Xochimilco before I do, nobody will be able to seal the chamber.\"",
+          "id": "c4p8s6",
+          "text": "“Esa mujer está comprando todas las piedras del lago”, decía la voz de Fermín en el eco. “Si llega a Xochimilco antes que yo, nadie podrá cerrar la cámara.”",
+          "translation": "\"That woman is buying up all the lake stones,\" Fermín's voice said in the echo. \"If she reaches Xochimilco before I do, nobody will be able to seal the chamber.\"",
           "words": [
             {
               "text": "cámara",
@@ -517,14 +539,14 @@
           "expressions": []
         },
         {
-          "id": "c4p3s7",
+          "id": "c4p8s7",
           "text": "Xime abrió los ojos con un escalofrío.",
           "translation": "Xime opened her eyes with a shiver.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c4p3s8",
+          "id": "c4p8s8",
           "text": "“Ella”, repitió Xime mirando a Leo y a Cárdenas. “Dijo que una mujer está comprando las piedras del lago. Y nuestra tercera parada es Xochimilco.”",
           "translation": "\"She,\" Xime repeated, looking at Leo and Cárdenas. \"He said a woman is buying up the lake stones. And our third stop is Xochimilco.\"",
           "words": [],
@@ -533,11 +555,11 @@
       ]
     },
     {
-      "id": "c4p4",
+      "id": "c4p9",
       "kind": "text",
       "sentences": [
         {
-          "id": "c4p4s0",
+          "id": "c4p9s0",
           "text": "Llegaron al embarcadero de Cuemanco al caer la tarde, cuando el cielo volvía a cargarse de nubes moradas y casi todas las trajineras ya regresaban a la orilla.",
           "translation": "They reached the Cuemanco pier at dusk, when the sky was loading up with purple clouds again and almost all the flat-bottomed boats were already returning to shore.",
           "words": [
@@ -557,7 +579,7 @@
           "expressions": []
         },
         {
-          "id": "c4p4s1",
+          "id": "c4p9s1",
           "text": "Leo negoció una trajinera pintada de azul y amarillo llamada La Lupita, y un remero silencioso los llevó por un canal estrecho rodeado de ahuejotes altos y chinampas cubiertas de flores.",
           "translation": "Leo negotiated a blue-and-yellow trajinera named La Lupita, and a quiet oarsman poled them down a narrow canal lined with tall willow trees and flower-covered chinampas.",
           "words": [
@@ -583,7 +605,7 @@
           "expressions": []
         },
         {
-          "id": "c4p4s2",
+          "id": "c4p9s2",
           "text": "El agua oscura reflejaba las primeras gotas de lluvia mientras Leo y Cárdenas discutían en voz baja en la proa.",
           "translation": "The dark water reflected the first raindrops while Leo and Cárdenas bickered quietly at the bow.",
           "words": [
@@ -597,7 +619,7 @@
           "expressions": []
         },
         {
-          "id": "c4p4s3",
+          "id": "c4p9s3",
           "text": "“¿De verdad no te quitas ese abrigo ni arriba de una lancha, Cárdenas?”, preguntó Leo riéndose.",
           "translation": "\"Do you seriously not take off that coat even on a boat, Cárdenas?\" Leo asked, laughing.",
           "words": [
@@ -609,9 +631,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p10",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p4s4",
+          "id": "c4p10s0",
           "text": "“¿Y tú no puedes pasar cinco minutos sin coquetear ni mentir, Montaño?”, contestó el inspector sin mirarlo.",
           "translation": "\"And can't you go five minutes without flirting or lying, Montaño?\" the inspector answered without looking at him.",
           "words": [
@@ -623,11 +651,17 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p11",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p4s5",
+          "id": "c4p11s0",
           "text": "“¡Ya bájenle los dos, güeyes, que parecen niños de primaria!”, los calló Xime mientras se inclinaba sobre la borda.",
-          "translation": "\"Knock it off, both of you, dudes, you sound like elementary school kids!\" Xime hushed them as she leaned over the gunwale.",
+          "translation": "\"Knock it off, you two, you sound like a couple of grade-schoolers!\" Xime hushed them as she leaned over the gunwale.",
           "words": [
             {
               "text": "borda",
@@ -637,26 +671,36 @@
             },
             {
               "text": "bájenle",
-              "lemma": "bájenle",
-              "pos": "expr",
+              "lemma": "bajarle",
+              "pos": "verb",
               "meaning": "tone it down, knock it off (casual, Mexico)"
+            },
+            {
+              "text": "güeyes",
+              "lemma": "güeyes",
+              "pos": "expr",
+              "meaning": "dudes (casual, Mexico)"
             }
           ],
           "expressions": [
             {
               "text": "bájenle",
               "meaning": "tone it down, knock it off (casual, Mexico)"
+            },
+            {
+              "text": "güeyes",
+              "meaning": "dudes (casual, Mexico)"
             }
           ]
         }
       ]
     },
     {
-      "id": "c4p5",
+      "id": "c4p12",
       "kind": "text",
       "sentences": [
         {
-          "id": "c4p5s0",
+          "id": "c4p12s0",
           "text": "El remero soltó una risita discreta y siguió empujando su pértiga larga contra el fondo del canal.",
           "translation": "The oarsman let out a quiet chuckle and kept pushing his long pole against the canal bed.",
           "words": [
@@ -670,9 +714,9 @@
           "expressions": []
         },
         {
-          "id": "c4p5s1",
-          "text": "Pasaron junto a otra trajinera que vendía elotes asados y flores de cempasúchil recién cortadas.",
-          "translation": "They glided past another boat selling roasted corn and freshly cut marigolds.",
+          "id": "c4p12s1",
+          "text": "Pasaron junto a otra trajinera que vendía elotes asados y alcatraces recién cortados.",
+          "translation": "They glided past another boat selling roasted corn and freshly cut calla lilies.",
           "words": [
             {
               "text": "elotes",
@@ -681,16 +725,16 @@
               "meaning": "corn on the cob (Mexico)"
             },
             {
-              "text": "cempasúchil",
-              "lemma": "cempasúchil",
+              "text": "alcatraces",
+              "lemma": "alcatraz",
               "pos": "noun",
-              "meaning": "Mexican marigold"
+              "meaning": "calla lilies"
             }
           ],
           "expressions": []
         },
         {
-          "id": "c4p5s2",
+          "id": "c4p12s2",
           "text": "“Me late que a ti te cae gordo Cárdenas porque no te compra tus cuentos”, le dijo Xime a Leo.",
           "translation": "\"I have a feeling you can't stand Cárdenas because he doesn't buy your stories,\" Xime told Leo.",
           "words": [
@@ -711,30 +755,48 @@
               "meaning": "annoys, can't stand (casual, Mexico)"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p13",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p5s3",
+          "id": "c4p13s0",
           "text": "“Y a mí me late que tú lo defiendes porque te gustó su abrigo”, contestó Leo sin perder la sonrisa.",
           "translation": "\"And I have a feeling you defend him because you liked his coat,\" Leo replied without losing his grin.",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p14",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p5s4",
+          "id": "c4p14s0",
           "text": "“Yo no defiendo a nadie”, protestó Xime, sintiendo un calor molesto en las mejillas.",
           "translation": "\"I'm not defending anyone,\" Xime protested, feeling an annoying warmth in her cheeks.",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p15",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p5s5",
+          "id": "c4p15s0",
           "text": "“Si terminaron de pelear, estamos llegando al embarcadero viejo”, interrumpió Cárdenas señalando la orilla.",
           "translation": "\"If you two are done bickering, we're reaching the old landing,\" Cárdenas interrupted, pointing to the bank.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c4p5s6",
+          "id": "c4p15s1",
           "text": "“El libro de Don Fermín marca la piedra justo donde termina el canal del norte.”",
           "translation": "\"Don Fermín's ledger marks the stone right where the north canal ends.\"",
           "words": [],
@@ -743,11 +805,11 @@
       ]
     },
     {
-      "id": "c4p6",
+      "id": "c4p16",
       "kind": "text",
       "sentences": [
         {
-          "id": "c4p6s0",
+          "id": "c4p16s0",
           "text": "En la esquina de una chinampa antigua, medio hundida en el lodo, sobresalía una piedra volcánica gris tallada con espirales gastadas por el agua.",
           "translation": "At the corner of an ancient chinampa, half-sunk in the mud, jutted a gray volcanic stone carved with spirals worn smooth by water.",
           "words": [
@@ -773,14 +835,14 @@
           "expressions": []
         },
         {
-          "id": "c4p6s1",
+          "id": "c4p16s1",
           "text": "Xime rozó la piedra con la mano desnuda.",
           "translation": "Xime brushed the stone with her bare hand.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c4p6s2",
+          "id": "c4p16s2",
           "text": "Una corriente antigua y majestuosa la envolvió al instante.",
           "translation": "An ancient, majestic current wrapped around her instantly.",
           "words": [
@@ -794,9 +856,9 @@
           "expressions": []
         },
         {
-          "id": "c4p6s3",
-          "text": "Escuchó el golpe rítmico de remos de madera hace quinientos años y cantos suaves en náhuatl cruzando la niebla del lago.",
-          "translation": "She heard the rhythmic dip of wooden oars five hundred years ago and soft songs in Nahuatl drifting across the lake mist.",
+          "id": "c4p16s3",
+          "text": "Escuchó el golpe rítmico de remos de madera de hace quinientos años y cantos suaves en náhuatl cruzando la niebla del lago.",
+          "translation": "She heard the rhythmic dip of wooden oars from five hundred years ago and soft songs in Nahuatl drifting across the lake mist.",
           "words": [
             {
               "text": "remos",
@@ -820,16 +882,16 @@
           "expressions": []
         },
         {
-          "id": "c4p6s4",
+          "id": "c4p16s4",
           "text": "Olió la tierra húmeda bajo un cielo abierto y sin edificios.",
           "translation": "She smelled wet earth beneath an open sky without buildings.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c4p6s5",
+          "id": "c4p16s5",
           "text": "Pero en una grieta seca encima del nivel del agua, Xime sintió un eco diminuto de apenas tres días atrás: los dedos de Don Fermín empujando un tubito de latón sellado con cera.",
-          "translation": "Yet in a dry crevice above the waterline, Xime felt a tiny echo from barely three days earlier: Don Fermín's fingers pushing in a wax-sealed brass tube.",
+          "translation": "But in a dry crevice above the waterline, Xime felt a tiny echo from barely three days earlier: Don Fermín's fingers pushing in a wax-sealed brass tube.",
           "words": [
             {
               "text": "tubito",
@@ -847,7 +909,7 @@
           "expressions": []
         },
         {
-          "id": "c4p6s6",
+          "id": "c4p16s6",
           "text": "Metió dos dedos en la grieta y sacó el cilindro intacto.",
           "translation": "She slipped two fingers into the crevice and pulled out the cylinder intact.",
           "words": [
@@ -861,7 +923,7 @@
           "expressions": []
         },
         {
-          "id": "c4p6s7",
+          "id": "c4p16s7",
           "text": "“Lo encontré”, dijo triunfante, alzando el tubo bajo la llovizna.",
           "translation": "\"I found it,\" she said triumphantly, holding the tube up in the drizzle.",
           "words": [
@@ -877,11 +939,11 @@
       ]
     },
     {
-      "id": "c4p7",
+      "id": "c4p17",
       "kind": "text",
       "sentences": [
         {
-          "id": "c4p7s0",
+          "id": "c4p17s0",
           "text": "Una hora después estaban secos y con café de olla caliente en una fonda pequeña de Coyoacán.",
           "translation": "An hour later they were dry and drinking hot spiced pot coffee at a small diner in Coyoacán.",
           "words": [
@@ -895,7 +957,7 @@
           "expressions": []
         },
         {
-          "id": "c4p7s1",
+          "id": "c4p17s1",
           "text": "Dentro del tubo había una sola hoja de papel cebolla con la clave final del libro de cuentas.",
           "translation": "Inside the tube was a single sheet of onionskin paper holding the final key to the ledger.",
           "words": [],
@@ -907,7 +969,7 @@
           ]
         },
         {
-          "id": "c4p7s2",
+          "id": "c4p17s2",
           "text": "Allí aparecían los nombres reales de los compradores privados que habían pagado fortunas por ecos históricos durante veinte años.",
           "translation": "There appeared the real names of the private buyers who had paid fortunes for historic echoes over twenty years.",
           "words": [
@@ -921,28 +983,34 @@
           "expressions": []
         },
         {
-          "id": "c4p7s3",
+          "id": "c4p17s3",
           "text": "Cárdenas comparó los códigos con el libro y leyó en voz alta el nombre que aparecía en el noventa por ciento de las compras más caras.",
           "translation": "Cárdenas matched the codes against the ledger and read aloud the name appearing on ninety percent of the priciest purchases.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c4p7s4",
+          "id": "c4p17s4",
           "text": "“Isabel Durán”, dijo el inspector, y por primera vez su voz sonó realmente asombrada.",
           "translation": "\"Isabel Durán,\" said the inspector, and for the first time his voice sounded genuinely stunned.",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p18",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p7s5",
+          "id": "c4p18s0",
           "text": "Xime dejó caer su cuchara sobre el platito.",
           "translation": "Xime dropped her spoon onto the saucer.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c4p7s6",
+          "id": "c4p18s1",
           "text": "Conocía ese nombre de memoria: estaba grabado en letras de bronce en el vestíbulo de Bellas Artes, en dos museos de Chapultepec y en las revistas de sociedad.",
           "translation": "She knew that name by heart: it was engraved in bronze letters in the lobby of Bellas Artes, in two Chapultepec museums, and in society magazines.",
           "words": [
@@ -956,7 +1024,7 @@
           "expressions": []
         },
         {
-          "id": "c4p7s7",
+          "id": "c4p18s2",
           "text": "Doña Isabel Durán, sesenta y cuatro años, la filántropa y coleccionista más admirada de la Ciudad de México.",
           "translation": "Doña Isabel Durán, sixty-four, Mexico City's most admired philanthropist and collector.",
           "words": [
@@ -976,23 +1044,28 @@
           "expressions": []
         },
         {
-          "id": "c4p7s8",
+          "id": "c4p18s3",
           "text": "Al mirar al otro lado de la mesa, Xime vio que Leo Montaño se había puesto blanco como el papel.",
           "translation": "Looking across the table, Xime saw that Leo Montaño had turned as white as paper.",
           "words": [],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "blanco como el papel",
+              "meaning": "white as a sheet"
+            }
+          ]
         },
         {
-          "id": "c4p7s9",
+          "id": "c4p18s4",
           "text": "“¿La conoces, Leo?”, preguntó Xime despacio.",
           "translation": "\"Do you know her, Leo?\" Xime asked slowly.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c4p7s10",
+          "id": "c4p18s5",
           "text": "Leo apretó su taza sin contestar, pero el silencio en sus ojos fue más elocuente que cualquier respuesta.",
-          "translation": "Leo gripped his cup without answering, yet the silence in his eyes was more eloquent than any reply.",
+          "translation": "Leo gripped his cup without answering, but the silence in his eyes was more eloquent than any reply.",
           "words": [
             {
               "text": "elocuente",
@@ -1006,11 +1079,11 @@
       ]
     },
     {
-      "id": "c4p8",
+      "id": "c4p19",
       "kind": "text",
       "sentences": [
         {
-          "id": "c4p8s0",
+          "id": "c4p19s0",
           "text": "“Habla de una vez, Montaño”, exigió Cárdenas inclinándose sobre la mesa.",
           "translation": "\"Speak up right now, Montaño,\" Cárdenas demanded, leaning across the table.",
           "words": [],
@@ -1022,14 +1095,20 @@
           ]
         },
         {
-          "id": "c4p8s1",
+          "id": "c4p19s1",
           "text": "“¿Qué relación tienes con Isabel Durán?”",
           "translation": "\"What is your connection to Isabel Durán?\"",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p20",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p8s2",
+          "id": "c4p20s0",
           "text": "“Ella no es una coleccionista cualquiera”, murmuró Leo mirando el mantel a cuadros.",
           "translation": "\"She isn't just any collector,\" Leo murmured, staring at the checkered tablecloth.",
           "words": [
@@ -1043,29 +1122,41 @@
           "expressions": []
         },
         {
-          "id": "c4p8s3",
+          "id": "c4p20s1",
           "text": "“Todo el Tianguis sabe que paga el triple por cualquier objeto anterior a 1700. Nadie pregunta para qué los quiere.”",
           "translation": "\"The whole Market knows she pays triple for any object older than 1700. Nobody asks what she wants them for.\"",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p21",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p8s4",
+          "id": "c4p21s0",
           "text": "“Pues nosotros sí vamos a preguntar”, dijo Xime cerrando el libro de cuentas.",
           "translation": "\"Well, we're going to ask,\" Xime said, shutting the ledger.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c4p8s5",
+          "id": "c4p21s1",
           "text": "“Y mira la fecha que está en el periódico de la barra: mañana por la noche Isabel Durán da su gala anual en su casa de las Lomas.”",
           "translation": "\"And look at the date in the newspaper on the counter: tomorrow night Isabel Durán is hosting her annual gala at her house in Lomas.\"",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p22",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p8s6",
-          "text": "“Ni se te ocurra pensar en entrar ahí”, advirtió Cárdenas de inmediato.",
+          "id": "c4p22s0",
+          "text": "“Ni se te ocurra entrar ahí”, advirtió Cárdenas de inmediato.",
           "translation": "\"Don't even think about breaking in there,\" Cárdenas warned at once.",
           "words": [],
           "expressions": [
@@ -1076,14 +1167,20 @@
           ]
         },
         {
-          "id": "c4p8s7",
+          "id": "c4p22s1",
           "text": "“Tiene seguridad privada, cámaras en cada esquina y probablemente al hombre que mató a Don Fermín.”",
           "translation": "\"She has private security, cameras on every corner, and probably the man who killed Don Fermín.\"",
           "words": [],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p23",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p8s8",
+          "id": "c4p23s0",
           "text": "“Entonces habrá que entrar por la cocina”, dijo Xime sonriendo con desafío.",
           "translation": "\"Then we'll just have to go in through the kitchen,\" Xime said with a defiant smile.",
           "words": [
@@ -1095,9 +1192,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p24",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p8s9",
+          "id": "c4p24s0",
           "text": "“No puedes improvisar un asalto a la mansión más vigilada de las Lomas”, insistió Cárdenas.",
           "translation": "\"You can't improvise a break-in at the most guarded mansion in Lomas,\" Cárdenas insisted.",
           "words": [
@@ -1109,9 +1212,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c4p25",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c4p8s10",
+          "id": "c4p25s0",
           "text": "“No es un asalto, inspector. Es un servicio de banquetes con un pequeño desvío al segundo piso.”",
           "translation": "\"It's not a break-in, Inspector. It's a catering gig with a small detour to the second floor.\"",
           "words": [
@@ -1125,7 +1234,7 @@
           "expressions": []
         },
         {
-          "id": "c4p8s11",
+          "id": "c4p25s1",
           "text": "“Y tú vas a esperarnos afuera con el motor encendido.”",
           "translation": "\"And you're going to wait for us outside with the engine running.\"",
           "words": [],
