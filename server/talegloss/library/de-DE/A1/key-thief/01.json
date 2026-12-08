@@ -2,30 +2,10 @@
   "paragraphs": [
     {
       "id": "c0p0",
-      "kind": "heading",
-      "sentences": [
-        {
-          "id": "c0p0s0",
-          "text": "Der Morgen",
-          "translation": "The Morning",
-          "words": [
-            {
-              "text": "Morgen",
-              "lemma": "Morgen",
-              "pos": "noun (m)",
-              "meaning": "morning"
-            }
-          ],
-          "expressions": []
-        }
-      ]
-    },
-    {
-      "id": "c0p1",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p1s0",
+          "id": "c0p0s0",
           "text": "Es ist sieben Uhr am Morgen.",
           "translation": "It is seven o'clock in the morning.",
           "words": [
@@ -60,7 +40,7 @@
           ]
         },
         {
-          "id": "c0p1s1",
+          "id": "c0p0s1",
           "text": "Es ist Samstag in Hamburg-Ottensen.",
           "translation": "It is Saturday in Ottensen, Hamburg.",
           "words": [
@@ -69,6 +49,12 @@
               "lemma": "Samstag",
               "pos": "noun (m)",
               "meaning": "Saturday"
+            },
+            {
+              "text": "Hamburg-Ottensen",
+              "lemma": "Hamburg-Ottensen",
+              "pos": "noun (n)",
+              "meaning": "Ottensen, a lively old neighbourhood in the west of Hamburg"
             }
           ],
           "expressions": [
@@ -79,7 +65,7 @@
           ]
         },
         {
-          "id": "c0p1s2",
+          "id": "c0p0s2",
           "text": "Heute gibt es ein Straßenfest.",
           "translation": "Today there is a street festival.",
           "words": [
@@ -104,7 +90,7 @@
           ]
         },
         {
-          "id": "c0p1s3",
+          "id": "c0p0s3",
           "text": "Mia kommt in die Bäckerei.",
           "translation": "Mia comes into the bakery.",
           "words": [
@@ -124,7 +110,7 @@
           "expressions": []
         },
         {
-          "id": "c0p1s4",
+          "id": "c0p0s4",
           "text": "Sie ist vierundzwanzig Jahre alt.",
           "translation": "She is twenty-four years old.",
           "words": [
@@ -155,7 +141,7 @@
           ]
         },
         {
-          "id": "c0p1s5",
+          "id": "c0p0s5",
           "text": "Am Wochenende hilft sie ihrer Oma.",
           "translation": "At weekends she helps her grandma.",
           "words": [
@@ -188,11 +174,11 @@
       ]
     },
     {
-      "id": "c0p2",
+      "id": "c0p1",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p2s0",
+          "id": "c0p1s0",
           "text": "„Moin, Oma!“, ruft Mia.",
           "translation": "\"Morning, Grandma!\" Mia calls.",
           "words": [
@@ -201,6 +187,12 @@
               "lemma": "rufen",
               "pos": "verb",
               "meaning": "calls, shouts"
+            },
+            {
+              "text": "Moin",
+              "lemma": "moin",
+              "pos": "interj",
+              "meaning": "hi, morning (the northern German greeting, used at any time of day; regional: Hamburg and the north)"
             }
           ],
           "expressions": [
@@ -213,11 +205,11 @@
       ]
     },
     {
-      "id": "c0p3",
+      "id": "c0p2",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p3s0",
+          "id": "c0p2s0",
           "text": "„Moin, Mia!“, sagt Oma Gerda.",
           "translation": "\"Morning, Mia!\" says Grandma Gerda.",
           "words": [
@@ -226,6 +218,12 @@
               "lemma": "sagen",
               "pos": "verb",
               "meaning": "says"
+            },
+            {
+              "text": "Moin",
+              "lemma": "moin",
+              "pos": "interj",
+              "meaning": "hi, morning (northern German greeting, any time of day)"
             }
           ],
           "expressions": [
@@ -238,11 +236,11 @@
       ]
     },
     {
-      "id": "c0p4",
+      "id": "c0p3",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p4s0",
+          "id": "c0p3s0",
           "text": "Oma Gerda ist zweiundsiebzig.",
           "translation": "Grandma Gerda is seventy-two.",
           "words": [
@@ -256,7 +254,7 @@
           "expressions": []
         },
         {
-          "id": "c0p4s1",
+          "id": "c0p3s1",
           "text": "Die Bäckerei gehört Oma.",
           "translation": "The bakery belongs to Grandma.",
           "words": [
@@ -270,7 +268,7 @@
           "expressions": []
         },
         {
-          "id": "c0p4s2",
+          "id": "c0p3s2",
           "text": "Ihre Hände sind immer weiß.",
           "translation": "Her hands are always white.",
           "words": [
@@ -296,7 +294,7 @@
           "expressions": []
         },
         {
-          "id": "c0p4s3",
+          "id": "c0p3s3",
           "text": "Warum?",
           "translation": "Why?",
           "words": [
@@ -310,7 +308,7 @@
           "expressions": []
         },
         {
-          "id": "c0p4s4",
+          "id": "c0p3s4",
           "text": "Das ist Mehl.",
           "translation": "That's flour.",
           "words": [
@@ -326,11 +324,11 @@
       ]
     },
     {
-      "id": "c0p5",
+      "id": "c0p4",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p5s0",
+          "id": "c0p4s0",
           "text": "Die Bäckerei ist klein und alt.",
           "translation": "The bakery is small and old.",
           "words": [
@@ -350,7 +348,7 @@
           "expressions": []
         },
         {
-          "id": "c0p5s1",
+          "id": "c0p4s1",
           "text": "Vorne ist der Laden, und hinten ist die Küche.",
           "translation": "The shop is at the front, and the kitchen is at the back.",
           "words": [
@@ -382,7 +380,7 @@
           "expressions": []
         },
         {
-          "id": "c0p5s2",
+          "id": "c0p4s2",
           "text": "Die Tür vom Laden ist blau.",
           "translation": "The shop door is blue.",
           "words": [
@@ -397,6 +395,12 @@
               "lemma": "blau",
               "pos": "adj",
               "meaning": "blue"
+            },
+            {
+              "text": "vom",
+              "lemma": "von",
+              "pos": "prep",
+              "meaning": "from the, of the (von + dem)"
             }
           ],
           "expressions": [
@@ -407,7 +411,7 @@
           ]
         },
         {
-          "id": "c0p5s3",
+          "id": "c0p4s3",
           "text": "Über der Tür hängt eine Glocke.",
           "translation": "A bell hangs above the door.",
           "words": [
@@ -435,11 +439,11 @@
       ]
     },
     {
-      "id": "c0p6",
+      "id": "c0p5",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p6s0",
+          "id": "c0p5s0",
           "text": "In der Küche riecht es gut.",
           "translation": "It smells good in the kitchen.",
           "words": [
@@ -464,7 +468,7 @@
           ]
         },
         {
-          "id": "c0p6s1",
+          "id": "c0p5s1",
           "text": "Es riecht nach Brot und Kaffee.",
           "translation": "It smells of bread and coffee.",
           "words": [
@@ -489,7 +493,7 @@
           ]
         },
         {
-          "id": "c0p6s2",
+          "id": "c0p5s2",
           "text": "Auf dem Tisch liegen Franzbrötchen.",
           "translation": "There are Franzbrötchen on the table.",
           "words": [
@@ -504,6 +508,12 @@
               "lemma": "liegen",
               "pos": "verb",
               "meaning": "lie, are lying"
+            },
+            {
+              "text": "Franzbrötchen",
+              "lemma": "Franzbrötchen",
+              "pos": "noun (n)",
+              "meaning": "a Hamburg pastry: flat, sticky and swirled with butter, sugar and cinnamon"
             }
           ],
           "expressions": [
@@ -514,7 +524,7 @@
           ]
         },
         {
-          "id": "c0p6s3",
+          "id": "c0p5s3",
           "text": "Sie sind süß und braun und riechen nach Zimt.",
           "translation": "They are sweet and brown and smell of cinnamon.",
           "words": [
@@ -551,7 +561,7 @@
           ]
         },
         {
-          "id": "c0p6s4",
+          "id": "c0p5s4",
           "text": "Daneben liegen Rundstücke.",
           "translation": "Next to them are Rundstücke.",
           "words": [
@@ -566,6 +576,12 @@
               "lemma": "liegen",
               "pos": "verb",
               "meaning": "lie, are lying"
+            },
+            {
+              "text": "Rundstücke",
+              "lemma": "Rundstück",
+              "pos": "noun (n)",
+              "meaning": "bread rolls (regional: Hamburg; elsewhere Brötchen)"
             }
           ],
           "expressions": [
@@ -576,7 +592,7 @@
           ]
         },
         {
-          "id": "c0p6s5",
+          "id": "c0p5s5",
           "text": "So heißen Brötchen in Hamburg.",
           "translation": "That's what bread rolls are called in Hamburg.",
           "words": [
@@ -603,11 +619,11 @@
       ]
     },
     {
-      "id": "c0p7",
+      "id": "c0p6",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p7s0",
+          "id": "c0p6s0",
           "text": "Und dann ist da noch Moritz.",
           "translation": "And then there's Moritz.",
           "words": [],
@@ -619,7 +635,7 @@
           ]
         },
         {
-          "id": "c0p7s1",
+          "id": "c0p6s1",
           "text": "Moritz ist ein Kater.",
           "translation": "Moritz is a tomcat.",
           "words": [
@@ -633,7 +649,7 @@
           "expressions": []
         },
         {
-          "id": "c0p7s2",
+          "id": "c0p6s2",
           "text": "Er ist dick und weiß.",
           "translation": "He is fat and white.",
           "words": [
@@ -653,7 +669,7 @@
           "expressions": []
         },
         {
-          "id": "c0p7s3",
+          "id": "c0p6s3",
           "text": "Nur ein Ohr ist schwarz, das linke Ohr.",
           "translation": "Only one ear is black, the left one.",
           "words": [
@@ -685,7 +701,7 @@
           "expressions": []
         },
         {
-          "id": "c0p7s4",
+          "id": "c0p6s4",
           "text": "Moritz liebt glänzende Sachen.",
           "translation": "Moritz loves shiny things.",
           "words": [
@@ -711,7 +727,7 @@
           "expressions": []
         },
         {
-          "id": "c0p7s5",
+          "id": "c0p6s5",
           "text": "Moritz rennt nie.",
           "translation": "Moritz never runs.",
           "words": [
@@ -731,9 +747,9 @@
           "expressions": []
         },
         {
-          "id": "c0p7s6",
+          "id": "c0p6s6",
           "text": "Er geht schnell und elegant.",
-          "translation": "He walks, fast and elegant.",
+          "translation": "He walks quickly and gracefully.",
           "words": [
             {
               "text": "geht",
@@ -759,11 +775,11 @@
       ]
     },
     {
-      "id": "c0p8",
+      "id": "c0p7",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p8s0",
+          "id": "c0p7s0",
           "text": "„Mia, heute ist ein großer Tag“, sagt Oma.",
           "translation": "\"Mia, today is a big day,\" says Grandma.",
           "words": [
@@ -789,7 +805,7 @@
           "expressions": []
         },
         {
-          "id": "c0p8s1",
+          "id": "c0p7s1",
           "text": "„Um neun Uhr öffnen wir die Bäckerei.",
           "translation": "\"We open the bakery at nine o'clock.",
           "words": [
@@ -814,7 +830,7 @@
           ]
         },
         {
-          "id": "c0p8s2",
+          "id": "c0p7s2",
           "text": "Heute kommen viele Leute.“",
           "translation": "Lots of people are coming today.\"",
           "words": [
@@ -842,11 +858,11 @@
       ]
     },
     {
-      "id": "c0p9",
+      "id": "c0p8",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p9s0",
+          "id": "c0p8s0",
           "text": "Mia lacht.",
           "translation": "Mia laughs.",
           "words": [
@@ -860,7 +876,7 @@
           "expressions": []
         },
         {
-          "id": "c0p9s1",
+          "id": "c0p8s1",
           "text": "„Super! Ich freue mich.“",
           "translation": "\"Great! I'm looking forward to it.\"",
           "words": [
@@ -881,11 +897,11 @@
       ]
     },
     {
-      "id": "c0p10",
+      "id": "c0p9",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p10s0",
+          "id": "c0p9s0",
           "text": "„Wir brauchen den Schlüssel“, sagt Oma.",
           "translation": "\"We need the key,\" says Grandma.",
           "words": [
@@ -905,7 +921,7 @@
           "expressions": []
         },
         {
-          "id": "c0p10s1",
+          "id": "c0p9s1",
           "text": "„Den Schlüssel für die Tür vom Laden.“",
           "translation": "\"The key to the shop door.\"",
           "words": [
@@ -938,11 +954,11 @@
       ]
     },
     {
-      "id": "c0p11",
+      "id": "c0p10",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p11s0",
+          "id": "c0p10s0",
           "text": "Der Schlüssel ist groß und alt.",
           "translation": "The key is big and old.",
           "words": [
@@ -962,7 +978,7 @@
           "expressions": []
         },
         {
-          "id": "c0p11s1",
+          "id": "c0p10s1",
           "text": "Er ist gelb wie Gold.",
           "translation": "It's as yellow as gold.",
           "words": [
@@ -987,7 +1003,7 @@
           ]
         },
         {
-          "id": "c0p11s2",
+          "id": "c0p10s2",
           "text": "Er hat eine rote Schnur.",
           "translation": "It has a red string.",
           "words": [
@@ -1013,7 +1029,7 @@
           "expressions": []
         },
         {
-          "id": "c0p11s3",
+          "id": "c0p10s3",
           "text": "Der Schlüssel hängt immer am Haken.",
           "translation": "The key always hangs on the hook.",
           "words": [
@@ -1044,7 +1060,7 @@
           ]
         },
         {
-          "id": "c0p11s4",
+          "id": "c0p10s4",
           "text": "Der Haken ist neben der Tür.",
           "translation": "The hook is next to the door.",
           "words": [
@@ -1064,7 +1080,7 @@
           "expressions": []
         },
         {
-          "id": "c0p11s5",
+          "id": "c0p10s5",
           "text": "Mia sieht zum Haken.",
           "translation": "Mia looks at the hook.",
           "words": [
@@ -1089,7 +1105,7 @@
           ]
         },
         {
-          "id": "c0p11s6",
+          "id": "c0p10s6",
           "text": "Der Haken ist leer.",
           "translation": "The hook is empty.",
           "words": [
@@ -1105,11 +1121,11 @@
       ]
     },
     {
-      "id": "c0p12",
+      "id": "c0p11",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p12s0",
+          "id": "c0p11s0",
           "text": "„Oma, der Schlüssel ist nicht da!“",
           "translation": "\"Grandma, the key isn't there!\"",
           "words": [
@@ -1136,11 +1152,11 @@
       ]
     },
     {
-      "id": "c0p13",
+      "id": "c0p12",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p13s0",
+          "id": "c0p12s0",
           "text": "„Nicht da?“, fragt Oma.",
           "translation": "\"Not there?\" asks Grandma.",
           "words": [
@@ -1154,7 +1170,7 @@
           "expressions": []
         },
         {
-          "id": "c0p13s1",
+          "id": "c0p12s1",
           "text": "„Das gibt es nicht!“",
           "translation": "\"That can't be!\"",
           "words": [],
@@ -1168,11 +1184,11 @@
       ]
     },
     {
-      "id": "c0p14",
+      "id": "c0p13",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p14s0",
+          "id": "c0p13s0",
           "text": "Sie suchen den Schlüssel.",
           "translation": "They look for the key.",
           "words": [
@@ -1186,7 +1202,7 @@
           "expressions": []
         },
         {
-          "id": "c0p14s1",
+          "id": "c0p13s1",
           "text": "Mia sucht in der ganzen Küche.",
           "translation": "Mia searches the whole kitchen.",
           "words": [
@@ -1212,7 +1228,7 @@
           "expressions": []
         },
         {
-          "id": "c0p14s2",
+          "id": "c0p13s2",
           "text": "Er ist nicht hier.",
           "translation": "It isn't here.",
           "words": [
@@ -1226,7 +1242,7 @@
           "expressions": []
         },
         {
-          "id": "c0p14s3",
+          "id": "c0p13s3",
           "text": "Oma sucht auf dem Tisch.",
           "translation": "Grandma searches the table.",
           "words": [
@@ -1246,7 +1262,7 @@
           "expressions": []
         },
         {
-          "id": "c0p14s4",
+          "id": "c0p13s4",
           "text": "Er ist nicht hier.",
           "translation": "It isn't here.",
           "words": [
@@ -1260,7 +1276,7 @@
           "expressions": []
         },
         {
-          "id": "c0p14s5",
+          "id": "c0p13s5",
           "text": "Mia sucht in der Tasche von Oma.",
           "translation": "Mia searches Grandma's bag.",
           "words": [
@@ -1279,7 +1295,7 @@
           ]
         },
         {
-          "id": "c0p14s6",
+          "id": "c0p13s6",
           "text": "In der Tasche sind ein Handy, ein Apfel und viel Mehl.",
           "translation": "In the bag there's a phone, an apple and a lot of flour.",
           "words": [
@@ -1311,7 +1327,7 @@
           "expressions": []
         },
         {
-          "id": "c0p14s7",
+          "id": "c0p13s7",
           "text": "Aber der Schlüssel ist nicht hier.",
           "translation": "But the key isn't here.",
           "words": [
@@ -1331,7 +1347,7 @@
           "expressions": []
         },
         {
-          "id": "c0p14s8",
+          "id": "c0p13s8",
           "text": "Oma sucht unter dem Brot.",
           "translation": "Grandma looks under the bread.",
           "words": [
@@ -1357,7 +1373,7 @@
           "expressions": []
         },
         {
-          "id": "c0p14s9",
+          "id": "c0p13s9",
           "text": "Sie findet nur Brot.",
           "translation": "She only finds bread.",
           "words": [
@@ -1383,7 +1399,7 @@
           "expressions": []
         },
         {
-          "id": "c0p14s10",
+          "id": "c0p13s10",
           "text": "„Er ist nicht hier“, sagt Oma.",
           "translation": "\"It isn't here,\" says Grandma.",
           "words": [
@@ -1399,11 +1415,11 @@
       ]
     },
     {
-      "id": "c0p15",
+      "id": "c0p14",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p15s0",
+          "id": "c0p14s0",
           "text": "„Und wo ist meine Brille?“",
           "translation": "\"And where are my glasses?\"",
           "words": [
@@ -1425,11 +1441,11 @@
       ]
     },
     {
-      "id": "c0p16",
+      "id": "c0p15",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p16s0",
+          "id": "c0p15s0",
           "text": "Mia lacht.",
           "translation": "Mia laughs.",
           "words": [
@@ -1443,7 +1459,7 @@
           "expressions": []
         },
         {
-          "id": "c0p16s1",
+          "id": "c0p15s1",
           "text": "„Oma, die Brille ist auf deinem Kopf!“",
           "translation": "\"Grandma, your glasses are on your head!\"",
           "words": [
@@ -1465,11 +1481,11 @@
       ]
     },
     {
-      "id": "c0p17",
+      "id": "c0p16",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p17s0",
+          "id": "c0p16s0",
           "text": "Oma nimmt die Brille vom Kopf.",
           "translation": "Grandma takes the glasses off her head.",
           "words": [
@@ -1500,7 +1516,7 @@
           ]
         },
         {
-          "id": "c0p17s1",
+          "id": "c0p16s1",
           "text": "„Ach so!“, sagt sie.",
           "translation": "\"Oh, I see!\" she says.",
           "words": [],
@@ -1512,7 +1528,7 @@
           ]
         },
         {
-          "id": "c0p17s2",
+          "id": "c0p16s2",
           "text": "„Danke, Schatz.“",
           "translation": "\"Thanks, sweetheart.\"",
           "words": [
@@ -1521,6 +1537,12 @@
               "lemma": "danke",
               "pos": "interj",
               "meaning": "thanks"
+            },
+            {
+              "text": "Schatz",
+              "lemma": "Schatz",
+              "pos": "noun (m)",
+              "meaning": "darling, sweetheart (literally \"treasure\")"
             }
           ],
           "expressions": [
@@ -1533,11 +1555,11 @@
       ]
     },
     {
-      "id": "c0p18",
+      "id": "c0p17",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p18s0",
+          "id": "c0p17s0",
           "text": "Die Brille ist da.",
           "translation": "The glasses are there.",
           "words": [
@@ -1557,7 +1579,7 @@
           "expressions": []
         },
         {
-          "id": "c0p18s1",
+          "id": "c0p17s1",
           "text": "Der Schlüssel ist nicht da.",
           "translation": "The key is not.",
           "words": [
@@ -1579,11 +1601,11 @@
       ]
     },
     {
-      "id": "c0p19",
+      "id": "c0p18",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p19s0",
+          "id": "c0p18s0",
           "text": "„Moritz?“, ruft Mia.",
           "translation": "\"Moritz?\" Mia calls.",
           "words": [
@@ -1597,7 +1619,7 @@
           "expressions": []
         },
         {
-          "id": "c0p19s1",
+          "id": "c0p18s1",
           "text": "Kein Kater.",
           "translation": "No cat.",
           "words": [
@@ -1617,7 +1639,7 @@
           "expressions": []
         },
         {
-          "id": "c0p19s2",
+          "id": "c0p18s2",
           "text": "Moritz ist nicht in der Küche und nicht im Laden.",
           "translation": "Moritz isn't in the kitchen or in the shop.",
           "words": [
@@ -1637,16 +1659,10 @@
           "expressions": []
         },
         {
-          "id": "c0p19s3",
+          "id": "c0p18s3",
           "text": "Er ist auch nicht auf dem Tisch.",
           "translation": "He isn't on the table either.",
           "words": [
-            {
-              "text": "auch nicht",
-              "lemma": "auch nicht",
-              "pos": "adv",
-              "meaning": "not ... either"
-            },
             {
               "text": "Tisch",
               "lemma": "Tisch",
@@ -1654,10 +1670,15 @@
               "meaning": "table"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "auch nicht",
+              "meaning": "not ... either"
+            }
+          ]
         },
         {
-          "id": "c0p19s4",
+          "id": "c0p18s4",
           "text": "Mia geht noch einmal zum Haken.",
           "translation": "Mia goes back over to the hook.",
           "words": [
@@ -1682,7 +1703,7 @@
           ]
         },
         {
-          "id": "c0p19s5",
+          "id": "c0p18s5",
           "text": "Am Haken sind Haare.",
           "translation": "There are hairs on the hook.",
           "words": [
@@ -1702,7 +1723,7 @@
           "expressions": []
         },
         {
-          "id": "c0p19s6",
+          "id": "c0p18s6",
           "text": "Weiße Haare.",
           "translation": "White hairs.",
           "words": [
@@ -1722,7 +1743,7 @@
           "expressions": []
         },
         {
-          "id": "c0p19s7",
+          "id": "c0p18s7",
           "text": "Haare von Moritz!",
           "translation": "Moritz's hairs!",
           "words": [
@@ -1743,11 +1764,11 @@
       ]
     },
     {
-      "id": "c0p20",
+      "id": "c0p19",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p20s0",
+          "id": "c0p19s0",
           "text": "„Oma, ich habe eine Idee.“",
           "translation": "\"Grandma, I have an idea.\"",
           "words": [
@@ -1769,11 +1790,11 @@
       ]
     },
     {
-      "id": "c0p21",
+      "id": "c0p20",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p21s0",
+          "id": "c0p20s0",
           "text": "Mia geht zum Fenster.",
           "translation": "Mia goes to the window.",
           "words": [
@@ -1793,15 +1814,15 @@
           "expressions": []
         },
         {
-          "id": "c0p21s1",
-          "text": "Draußen ist die Straße.",
-          "translation": "Outside is the street.",
+          "id": "c0p20s1",
+          "text": "Mia sieht die Straße.",
+          "translation": "Mia sees the street.",
           "words": [
             {
-              "text": "Draußen",
-              "lemma": "draußen",
-              "pos": "adv",
-              "meaning": "outside"
+              "text": "sieht",
+              "lemma": "sehen",
+              "pos": "verb",
+              "meaning": "sees"
             },
             {
               "text": "Straße",
@@ -1813,7 +1834,7 @@
           "expressions": []
         },
         {
-          "id": "c0p21s2",
+          "id": "c0p20s2",
           "text": "Die Leute bauen das Fest auf.",
           "translation": "People are setting up the festival.",
           "words": [
@@ -1839,7 +1860,7 @@
           "expressions": []
         },
         {
-          "id": "c0p21s3",
+          "id": "c0p20s3",
           "text": "Es gibt bunte Fahnen und viele Stände.",
           "translation": "There are colourful flags and lots of stalls.",
           "words": [
@@ -1876,7 +1897,7 @@
           ]
         },
         {
-          "id": "c0p21s4",
+          "id": "c0p20s4",
           "text": "Gegenüber ist eine Mauer.",
           "translation": "Across the street there is a wall.",
           "words": [
@@ -1896,7 +1917,7 @@
           "expressions": []
         },
         {
-          "id": "c0p21s5",
+          "id": "c0p20s5",
           "text": "Auf der Mauer sitzt ein Kater.",
           "translation": "A tomcat is sitting on the wall.",
           "words": [
@@ -1922,7 +1943,7 @@
           "expressions": []
         },
         {
-          "id": "c0p21s6",
+          "id": "c0p20s6",
           "text": "Er ist dick und weiß, und ein Ohr ist schwarz.",
           "translation": "He is fat and white, and one ear is black.",
           "words": [
@@ -1954,7 +1975,7 @@
           "expressions": []
         },
         {
-          "id": "c0p21s7",
+          "id": "c0p20s7",
           "text": "In seinem Maul ist etwas.",
           "translation": "There is something in his mouth.",
           "words": [
@@ -1974,7 +1995,7 @@
           "expressions": []
         },
         {
-          "id": "c0p21s8",
+          "id": "c0p20s8",
           "text": "Es glänzt in der Sonne, und es hat eine rote Schnur.",
           "translation": "It glints in the sun, and it has a red string.",
           "words": [
@@ -2014,11 +2035,11 @@
       ]
     },
     {
-      "id": "c0p22",
+      "id": "c0p21",
       "kind": "text",
       "sentences": [
         {
-          "id": "c0p22s0",
+          "id": "c0p21s0",
           "text": "Mia macht große Augen.",
           "translation": "Mia's eyes go wide.",
           "words": [],
@@ -2030,7 +2051,7 @@
           ]
         },
         {
-          "id": "c0p22s1",
+          "id": "c0p21s1",
           "text": "„Oma! Moritz hat den Schlüssel!“",
           "translation": "\"Grandma! Moritz has the key!\"",
           "words": [
