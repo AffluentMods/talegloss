@@ -54,6 +54,15 @@ was **Café Elbblick**, now a launderette. Erika's guesthouse: **Pension Erika**
 Ernst and Erika until Erika offers *du* in the last chapter. A little Saxon dialect from the
 taxi driver, glossed.
 
+**de-DE canon from the German draft** (recorded by the outline owner; the es-MX edition keeps
+its own details):
+- Ernst has waited at the market-square fountain since the night before (Friday train,
+  Saturday trip), not two days.
+- After fleeing in 1974 Ernst lived in Köln, married Ingrid, and has a daughter.
+- How he fled: a joke at work brought a visit from the Stasi; a friend's plan got him out in the
+  boot of a car.
+- Erika's guesthouse cat is called Wanda. Lea cooks lentil soup with lemon in the last chapter.
+
 ## Chapters
 
 ### 1. En la terminal / Am Bahnhof (about 750 words)
