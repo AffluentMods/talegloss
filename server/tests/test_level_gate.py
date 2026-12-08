@@ -154,6 +154,24 @@ def test_one_level_too_hard_with_short_sentences_is_a_note_not_a_flag(tmp_path, 
     monkeypatch.setattr(level_gate, "_adjusted_level", lambda *a: ("A2", 0.1, 5.0, ["zimt"]))
     report = check_book(book, book.parents[2])
     ch = report.chapters[0]
-    assert not ch.flags and ch.notes and ch.rarest == ["zimt"]
+    level_flags = [f for f in ch.flags if "short" not in f]
+    assert not level_flags and ch.notes and ch.rarest == ["zimt"]
     monkeypatch.setattr(level_gate, "_adjusted_level", lambda *a: ("B1", 0.2, 5.0, ["zimt"]))
-    assert check_book(book, book.parents[2]).chapters[0].flags
+    assert [f for f in check_book(book, book.parents[2]).chapters[0].flags if "harder" in f]
+
+
+def test_summaries_are_flagged_as_too_short(tmp_path):
+    # A C1 "chapter" of a few hundred words is a summary of the chapter, not the chapter.
+    long_sentence = [LONG_ES] * 6  # about 380 words
+    book = _library(tmp_path, "C1", "embers", [long_sentence] * 3, "Ximena")
+    report = check_book(book, book.parents[2])
+    assert any("chapter too short" in f for f in report.chapters[0].flags)
+    assert any("book too short" in f for f in report.book.flags)
+
+
+def test_chapters_in_range_have_no_length_flag(tmp_path):
+    book = _library(
+        tmp_path, "A1", "key-thief", [A1_ES * 9], "Sofi, Lupe, Michi, Beto"
+    )  # about 450 words
+    ch = check_book(book, book.parents[2]).chapters[0]
+    assert not [f for f in ch.flags if "short" in f], ch.words
