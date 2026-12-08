@@ -24,7 +24,10 @@ import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from wordfreq import zipf_frequency
+
 from talegloss.books.difficulty import estimate
+from talegloss.books.segment import words
 from talegloss.languages import get_language
 
 LIBRARY = Path(__file__).resolve().parents[1] / "library"
@@ -34,6 +37,13 @@ BAND_LOW = {"A1": 5, "A2": 7, "B1": 10, "B2": 12, "C1": 14}
 # Below the band only matters where too-simple text is a real problem.
 CHECK_LOW = {"B2", "C1"}
 _TAKES_NAMES = "names" in inspect.signature(estimate).parameters
+# STANDARDS.md asks writers to repeat every new word at least three times. A word the book uses
+# that often has been taught by the book itself. The raw estimate counts every repeat as another
+# rare word, which pushes a simple A1 chapter full of Oma, Schlüssel and Bäckerei up to B1, so
+# the gate's own level leaves taught words and names out.
+TAUGHT_AFTER = 3
+COMMON_ZIPF = 4.5  # the estimator's threshold for a common word
+CAPITALISED_NOUNS = {"de"}  # languages where a capital letter doesn't mean a name
 
 
 @dataclass
@@ -42,10 +52,13 @@ class Result:
     words: int
     avg_sentence: float
     max_sentence: int
-    estimate: str
+    estimate: str  # the gate's level: names and taught words left out
+    raw_estimate: str  # difficulty.estimate() as it stands
     rare_share: float | None
     reliable: bool
-    flags: list[str] = field(default_factory=list)
+    flags: list[str] = field(default_factory=list)  # sends the chapter back to its writer
+    notes: list[str] = field(default_factory=list)  # for the reviewer; doesn't flag
+    rarest: list[str] = field(default_factory=list)  # the least common words, for the writer
 
 
 @dataclass
@@ -58,6 +71,7 @@ class BookReport:
     chapters: list[Result]
     book: Result | None
     problems: list[str] = field(default_factory=list)
+    taught: list[str] = field(default_factory=list)
 
     @property
     def flagged(self) -> bool:
@@ -83,12 +97,13 @@ def outline_names(slug: str, level: str, language: str, library: Path = LIBRARY)
 
 
 def chapter_files(folder: Path) -> list[Path]:
-    """Chapter JSON files in reading order (chapter-2 before chapter-10)."""
+    """Chapter files in reading order (01.json, 02.json ... 10.json; any numbering sorts right)."""
 
     def key(p: Path):
         return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", p.stem)]
 
-    return sorted((p for p in folder.glob("*.json")), key=key)
+    # book.json is the edition's manifest (FORMAT.md), not a chapter.
+    return sorted((p for p in folder.glob("*.json") if p.name != "book.json"), key=key)
 
 
 def chapter_sentences(path: Path) -> list[str]:
@@ -111,8 +126,79 @@ def chapter_sentences(path: Path) -> list[str]:
     return out
 
 
+def _tokens(sentence: str, base: str, skip: set[str]) -> list[str]:
+    """Lower-cased words, leaving out names, taught words and (outside German) capitalised words."""
+    out = []
+    for i, word in enumerate(words(sentence)):
+        for w in word.split("-"):  # "Hamburg-Ottensen" is two names, not one odd word
+            low = w.lower()
+            if not low or low in skip or not any(c.isalpha() for c in low):
+                continue
+            if i > 0 and w[:1].isupper() and base not in CAPITALISED_NOUNS:
+                continue  # mid-sentence capital: most likely a name the outline missed
+            out.append(low)
+    return out
+
+
+def taught_words(sentences: list[str], names: list[str], language: str = "") -> list[str]:
+    """Uncommon words the book repeats at least TAUGHT_AFTER times, apart from names."""
+    known = {part.lower() for n in names for part in n.split()}
+    counts: dict[str, int] = {}
+    for sentence in sentences:
+        for w in words(sentence):
+            counts[w.lower()] = counts.get(w.lower(), 0) + 1
+    base = language.split("-")[0]
+    return sorted(
+        w
+        for w, c in counts.items()
+        if c >= TAUGHT_AFTER
+        and w not in known
+        and (not base or zipf_frequency(w, base) < COMMON_ZIPF)
+    )
+
+
+def _length_score(avg: float, limits: tuple[int, ...]) -> float:
+    """0..4: 0 at or below the A1 limit, i at level i's limit, linear in between (as the estimator)."""
+    if avg <= limits[0]:
+        return 0.0
+    for i in range(1, len(limits)):
+        if avg <= limits[i]:
+            return i - 1 + (avg - limits[i - 1]) / (limits[i] - limits[i - 1])
+    return 4.0
+
+
+def _adjusted_level(
+    sentences: list[str], language: str, names: list[str], taught: list[str]
+) -> tuple[str, float | None, float, list[str]]:
+    """The level, rare-word share and average sentence length, with names and taught words left out."""
+    lang = get_language(language)
+    base = language.split("-")[0]
+    lengths = [len(words(s)) for s in sentences if words(s)]
+    if not lengths:
+        return "", None, 0.0, []
+    avg = sum(lengths) / len(lengths)
+    limits = tuple(lang.levels[lvl].max_avg_sentence_words for lvl in LEVELS)
+    skip = {part.lower() for n in names for part in n.split()}
+    tokens = [t for s in sentences for t in _tokens(s, base, skip)]
+    known = set(taught)  # taught words stay in the count, as known words
+    rare_tokens = [t for t in tokens if t not in known and zipf_frequency(t, base) < COMMON_ZIPF]
+    share = len(rare_tokens) / max(1, len(tokens))
+    rare_score = min(4.0, max(0.0, (share - 0.05) / 0.04))  # 5% -> A1, 21%+ -> C1, as the estimator
+    score = (_length_score(avg, limits) + rare_score) / 2
+    counts: dict[str, int] = {}
+    for t in rare_tokens:
+        counts[t] = counts.get(t, 0) + 1
+    rarest = sorted(counts, key=lambda w: (zipf_frequency(w, base), -counts[w]))[:12]
+    return LEVELS[min(4, int(round(score)))], share, avg, rarest
+
+
 def _measure(
-    name: str, sentences: list[str], language: str, level: str, names: list[str]
+    name: str,
+    sentences: list[str],
+    language: str,
+    level: str,
+    names: list[str],
+    taught: list[str] = (),
 ) -> Result:
     guide = get_language(language).levels[level]
     # Names are left out of the vocabulary count when the estimator supports it.
@@ -121,15 +207,19 @@ def _measure(
     else:
         est, detail = estimate(sentences, language)
     lengths = [len(s.split()) for s in sentences] or [0]
+    level_now, share, avg, rarest = _adjusted_level(sentences, language, names, list(taught))
     r = Result(
         name=name,
         words=int(detail.get("words", 0)),
-        avg_sentence=float(detail.get("avg_sentence_words", 0.0)),
+        avg_sentence=round(avg, 1),
         max_sentence=max(lengths),
-        estimate=est,
-        rare_share=detail.get("rare_word_share"),
+        estimate=level_now,
+        raw_estimate=est,
+        rare_share=round(share, 3) if share is not None else None,
         reliable=bool(detail.get("reliable", False)),
+        rarest=rarest,
     )
+    est = level_now
     if r.avg_sentence > guide.max_avg_sentence_words:
         r.flags.append(
             f"sentences too long: {r.avg_sentence} > {guide.max_avg_sentence_words} words on average"
@@ -140,8 +230,13 @@ def _measure(
         )
     if est and r.reliable:
         gap = LEVELS.index(est) - LEVELS.index(level)
-        if gap >= 1:
+        length_ok = not any("too long" in f for f in r.flags)
+        if gap >= 2 or (gap == 1 and not length_ok):
             r.flags.append(f"reads harder than {level}: estimated {est}")
+        elif gap == 1:
+            r.notes.append(
+                f"vocabulary nearer {est} than {level}: reviewer to check the rarest words"
+            )
         elif gap <= -2 or (gap == -1 and level in CHECK_LOW):
             r.flags.append(f"reads easier than {level}: estimated {est}")
     return r
@@ -165,17 +260,21 @@ def check_book(folder: Path, library: Path = LIBRARY) -> BookReport:
     if not files:
         report.problems.append("no chapter files")
         return report
-    everything: list[str] = []
+    chapters: list[tuple[str, list[str]]] = []
     for f in files:
         try:
-            sentences = chapter_sentences(f)
+            chapters.append((f.name, chapter_sentences(f)))
         except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as e:
             report.problems.append(f"{f.name}: can't read ({e})")
-            continue
-        everything += sentences
-        report.chapters.append(_measure(f.name, sentences, language, level, report.names))
+    everything = [s for _, sentences in chapters for s in sentences]
+    # Taught words are counted over the whole book: a word taught in chapter 1 is known in chapter 3.
+    report.taught = taught_words(everything, report.names, language)
+    for name, sentences in chapters:
+        report.chapters.append(
+            _measure(name, sentences, language, level, report.names, report.taught)
+        )
     if everything:
-        report.book = _measure("book", everything, language, level, report.names)
+        report.book = _measure("book", everything, language, level, report.names, report.taught)
     return report
 
 
@@ -189,16 +288,25 @@ def _print(report: BookReport) -> None:
     )
     for p in report.problems:
         print(f"  ! {p}")
+    if report.taught:
+        more = " ..." if len(report.taught) > 30 else ""
+        print(
+            f"  taught by repetition (not counted as rare): {', '.join(report.taught[:30])}{more}"
+        )
     rows = [*report.chapters, *([report.book] if report.book else [])]
     for r in rows:
         rare = f"{r.rare_share:.1%}" if r.rare_share is not None else "n/a"
         trust = "" if r.reliable else " (too short to trust)"
         print(
             f"  {r.name:<22} {r.words:>6} words  avg {r.avg_sentence:>5} (longest {r.max_sentence:>3})"
-            f"  rare {rare:>6}  estimate {r.estimate or '?'}{trust}"
+            f"  rare {rare:>6}  level {r.estimate or '?'} (raw estimate {r.raw_estimate or '?'}){trust}"
         )
         for flag in r.flags:
             print(f"      ! {flag}")
+        for note in r.notes:
+            print(f"      note: {note}")
+        if (r.flags or r.notes) and r.rarest:
+            print(f"      rarest words: {', '.join(r.rarest)}")
 
 
 def main(argv: list[str] | None = None) -> int:

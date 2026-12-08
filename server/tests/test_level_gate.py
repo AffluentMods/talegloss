@@ -122,3 +122,38 @@ def test_the_real_outlines_have_names_for_both_languages():
         level, slug = path.stem.split("-", 1)
         for lang in ("es-MX", "de-DE"):
             assert outline_names(slug, level.upper(), lang), f"{path.name} has no names for {lang}"
+
+
+def test_the_manifest_is_not_a_chapter(tmp_path):
+    book = _library(tmp_path, "A1", "key-thief", [A1_ES, A1_ES], "Sofi")
+    (book / "book.json").write_text(
+        '{"title": "Michi y la llave", "chapters": []}', encoding="utf-8"
+    )
+    assert "book.json" not in [p.name for p in level_gate.chapter_files(book)]
+    assert len(check_book(book, book.parents[2]).chapters) == 2
+
+
+def test_words_the_book_repeats_count_as_taught(tmp_path):
+    # "panadería" and "conchas" are uncommon words, but the story repeats them: they're taught.
+    story = [
+        "La panadería abre a las nueve.",
+        "Sofi limpia la panadería.",
+        "En la panadería hay conchas.",
+        "Las conchas son rosas.",
+        "Abuela hace conchas.",
+    ] * 4 + A1_ES
+    book = _library(tmp_path, "A1", "key-thief", [story], "Sofi, Lupe, Michi, Beto")
+    report = check_book(book, book.parents[2])
+    assert "panadería" in report.taught and "conchas" in report.taught
+    assert "la" not in report.taught  # common words are never "taught", they're just common
+    assert report.chapters[0].rare_share < 0.12
+
+
+def test_one_level_too_hard_with_short_sentences_is_a_note_not_a_flag(tmp_path, monkeypatch):
+    book = _library(tmp_path, "A1", "key-thief", [A1_ES * 3], "Sofi, Lupe, Michi, Beto")
+    monkeypatch.setattr(level_gate, "_adjusted_level", lambda *a: ("A2", 0.1, 5.0, ["zimt"]))
+    report = check_book(book, book.parents[2])
+    ch = report.chapters[0]
+    assert not ch.flags and ch.notes and ch.rarest == ["zimt"]
+    monkeypatch.setattr(level_gate, "_adjusted_level", lambda *a: ("B1", 0.2, 5.0, ["zimt"]))
+    assert check_book(book, book.parents[2]).chapters[0].flags
