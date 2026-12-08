@@ -6,20 +6,47 @@
       "sentences": [
         {
           "id": "c3p0s0",
-          "text": "“Episodio cuatro: El comandante. Tres días bastaron para cerrar la desaparición de Lucía Benítez.”",
-          "translation": "\"Episode four: The Chief. Three days were enough to close the disappearance of Lucía Benítez.\"",
+          "text": "“Episodio cuatro de Lo que no se dice. Cuando Lucía Benítez desapareció, la policía municipal tardó setenta y dos horas en cerrar el expediente.”",
+          "translation": "\"Episode four of What Goes Unsaid. When Lucía Benítez disappeared, the local police took seventy-two hours to close the case file.\"",
           "words": [
             {
-              "text": "bastaron",
-              "lemma": "bastar",
+              "text": "expediente",
+              "lemma": "expediente",
+              "pos": "noun",
+              "meaning": "case file, dossier"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p0s1",
+          "text": "“Tres días para decidir que una estudiante brillante abandonó su casa, su pasaporte y sus ahorros sin mirar atrás.”",
+          "translation": "\"Three days to decide that a brilliant student abandoned her home, her passport, and her savings without looking back.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p0s2",
+          "text": "“Hoy fui a hablar con el hombre que firmó ese cierre: el comandante retirado Saúl Treviño.”",
+          "translation": "\"Today I went to speak with the man who signed off on that closure: retired commander Saúl Treviño.\"",
+          "words": [
+            {
+              "text": "firmó",
+              "lemma": "firmar",
               "pos": "verb",
-              "meaning": "were enough"
+              "meaning": "signed"
             },
             {
-              "text": "desaparición",
-              "lemma": "desaparición",
+              "text": "cierre",
+              "lemma": "cierre",
               "pos": "noun",
-              "meaning": "disappearance"
+              "meaning": "closure"
+            },
+            {
+              "text": "retirado",
+              "lemma": "retirado",
+              "pos": "adj",
+              "meaning": "retired"
             }
           ],
           "expressions": []
@@ -32,26 +59,109 @@
       "sentences": [
         {
           "id": "c3p1s0",
-          "text": "Encontré al comandante retirado Saúl Treviño en el huerto de su casa, regando jitomates rojos.",
-          "translation": "I found retired Chief Saúl Treviño in his backyard garden, watering red tomatoes.",
+          "text": "Antes de buscar al comandante, pasé toda la mañana en el archivo municipal de Santa Inés.",
+          "translation": "Before looking for the commander, I spent the whole morning in Santa Inés's municipal archive.",
           "words": [
             {
-              "text": "retirado",
-              "lemma": "retirado",
-              "pos": "adj",
-              "meaning": "retired"
-            },
-            {
-              "text": "huerto",
-              "lemma": "huerto",
+              "text": "archivo",
+              "lemma": "archivo",
               "pos": "noun",
-              "meaning": "vegetable garden"
+              "meaning": "archive"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p1s1",
+          "text": "El encargado era un señor aburrido que tomaba café en vaso de unicel y apenas levantó la vista.",
+          "translation": "The clerk was a bored man drinking coffee from a foam cup who barely looked up.",
+          "words": [
+            {
+              "text": "encargado",
+              "lemma": "encargado",
+              "pos": "noun",
+              "meaning": "clerk, person in charge"
             },
             {
-              "text": "regando",
-              "lemma": "regar",
-              "pos": "verb",
-              "meaning": "watering"
+              "text": "unicel",
+              "lemma": "unicel",
+              "pos": "noun",
+              "meaning": "polystyrene foam (Mexico)"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p1s2",
+          "text": "“Las carpetas de 2006 están en las cajas del fondo, llenas de polvo”, me dijo.",
+          "translation": "\"The 2006 folders are in the boxes in the back, covered in dust,\" he told me.",
+          "words": [
+            {
+              "text": "polvo",
+              "lemma": "polvo",
+              "pos": "noun",
+              "meaning": "dust"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p1s3",
+          "text": "“Si encuentras lo que buscas, te regalo un café.”",
+          "translation": "\"If you find what you're looking for, I'll buy you a coffee.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p1s4",
+          "text": "Tardé dos horas entre cajas húmedas, pero al final encontré la carpeta delgada de Lucía Benítez.",
+          "translation": "It took me two hours among damp boxes, yet at last I found Lucía Benítez's thin folder.",
+          "words": [
+            {
+              "text": "húmedas",
+              "lemma": "húmedo",
+              "pos": "adj",
+              "meaning": "damp"
+            },
+            {
+              "text": "delgada",
+              "lemma": "delgado",
+              "pos": "adj",
+              "meaning": "thin"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p1s5",
+          "text": "Solo tenía cuatro hojas.",
+          "translation": "It had only four sheets.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p1s6",
+          "text": "Le tomé fotos con mi celular y salí rumbo a la casa de Saúl Treviño.",
+          "translation": "I took photos of them with my phone and headed to Saúl Treviño's house.",
+          "words": [],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p2",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p2s0",
+          "text": "El comandante Treviño tenía sesenta y ocho años y ahora dedicaba sus mañanas a cuidar una huerta de jitomates detrás de su casa.",
+          "translation": "Commander Treviño was sixty-eight and now spent his mornings tending a tomato garden behind his house.",
+          "words": [
+            {
+              "text": "huerta",
+              "lemma": "huerta",
+              "pos": "noun",
+              "meaning": "garden, orchard"
             },
             {
               "text": "jitomates",
@@ -63,23 +173,9 @@
           "expressions": []
         },
         {
-          "id": "c3p1s1",
-          "text": "Tenía sesenta y ocho años y un bigote blanco muy cuidado.",
-          "translation": "He was sixty-eight with a neatly trimmed white mustache.",
-          "words": [
-            {
-              "text": "bigote",
-              "lemma": "bigote",
-              "pos": "noun",
-              "meaning": "mustache"
-            }
-          ],
-          "expressions": []
-        },
-        {
-          "id": "c3p1s2",
-          "text": "Tenía la sonrisa encantadora de quien sabe evitar preguntas incómodas.",
-          "translation": "He had the charming smile of someone who knows how to dodge uncomfortable questions.",
+          "id": "c3p2s1",
+          "text": "Me recibió con una sonrisa encantadora, sombrero de paja y una jarra de agua de limón con chía.",
+          "translation": "He welcomed me with a charming smile, a straw hat, and a pitcher of lime water with chia seeds.",
           "words": [
             {
               "text": "encantadora",
@@ -88,43 +184,49 @@
               "meaning": "charming"
             },
             {
-              "text": "incómodas",
-              "lemma": "incómodo",
-              "pos": "adj",
-              "meaning": "uncomfortable"
-            }
-          ],
-          "expressions": []
-        }
-      ]
-    },
-    {
-      "id": "c3p2",
-      "kind": "text",
-      "sentences": [
-        {
-          "id": "c3p2s0",
-          "text": "“Marisol, qué gusto verla”, dijo sin soltar la manguera.",
-          "translation": "\"Marisol, how nice to see you,\" he said without letting go of the hose.",
-          "words": [
-            {
-              "text": "manguera",
-              "lemma": "manguera",
+              "text": "paja",
+              "lemma": "paja",
               "pos": "noun",
-              "meaning": "hose"
+              "meaning": "straw"
+            },
+            {
+              "text": "jarra",
+              "lemma": "jarra",
+              "pos": "noun",
+              "meaning": "pitcher"
             }
           ],
           "expressions": [
             {
-              "text": "qué gusto",
-              "meaning": "how nice, what a pleasure"
+              "text": "agua de limón",
+              "meaning": "fresh limeade (Mexico)"
             }
           ]
         },
         {
-          "id": "c3p2s1",
-          "text": "“Esa muchacha se escapó, como todos los jóvenes que quieren salir de este pueblo.”",
-          "translation": "\"That girl ran away, like all the young people who want to get out of this town.\"",
+          "id": "c3p2s2",
+          "text": "Nos sentamos bajo un árbol de limón mientras las abejas zumbaban entre las plantas.",
+          "translation": "We sat under a lemon tree while bees hummed among the plants.",
+          "words": [
+            {
+              "text": "abejas",
+              "lemma": "abeja",
+              "pos": "noun",
+              "meaning": "bees"
+            },
+            {
+              "text": "zumbaban",
+              "lemma": "zumbar",
+              "pos": "verb",
+              "meaning": "were buzzing"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p2s3",
+          "text": "Parecía un abuelo tranquilo, pero sus ojos pequeños observaban cada movimiento de mis manos y de mi grabadora.",
+          "translation": "He looked like a peaceful grandfather, yet his small eyes watched every move of my hands and my recorder.",
           "words": [],
           "expressions": []
         }
@@ -136,37 +238,35 @@
       "sentences": [
         {
           "id": "c3p3s0",
-          "text": "“Comandante, usted cerró el caso el 22 de agosto, solo tres días después de la fiesta”, le señalé.",
-          "translation": "\"Chief, you closed the case on August 22, just three days after the festival,\" I pointed out to him.",
+          "text": "“Qué gusto ver a la hija de los Ortega haciendo periodismo”, dijo con voz suave.",
+          "translation": "\"What a pleasure to see the Ortegas' daughter doing journalism,\" he said in a smooth voice.",
           "words": [
             {
-              "text": "caso",
-              "lemma": "caso",
+              "text": "periodismo",
+              "lemma": "periodismo",
               "pos": "noun",
-              "meaning": "case"
+              "meaning": "journalism"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Qué gusto",
+              "meaning": "What a pleasure"
+            }
+          ]
         },
         {
           "id": "c3p3s1",
-          "text": "“Pero los registros de la línea de camiones no llegaron hasta una semana después.”",
-          "translation": "\"Yet the bus company's records didn't arrive until a week later.\"",
+          "text": "“Aunque le confieso que me sorprende que reviva un caso tan viejo y tan sencillo.”",
+          "translation": "\"Though I confess I'm surprised you're reviving a case so old and so simple.\"",
           "words": [
             {
-              "text": "registros",
-              "lemma": "registro",
-              "pos": "noun",
-              "meaning": "records"
+              "text": "reviva",
+              "lemma": "revivir",
+              "pos": "verb",
+              "meaning": "revive (subjunctive)"
             }
           ],
-          "expressions": []
-        },
-        {
-          "id": "c3p3s2",
-          "text": "“¿Cómo pudo cerrar el expediente sin verlos?”",
-          "translation": "\"How could you close the file without seeing them?\"",
-          "words": [],
           "expressions": []
         }
       ]
@@ -177,42 +277,16 @@
       "sentences": [
         {
           "id": "c3p4s0",
-          "text": "La sonrisa del comandante se congeló apenas un segundo.",
-          "translation": "The chief's smile froze for barely a second.",
-          "words": [
-            {
-              "text": "congeló",
-              "lemma": "congelarse",
-              "pos": "verb",
-              "meaning": "froze"
-            },
-            {
-              "text": "apenas",
-              "lemma": "apenas",
-              "pos": "adv",
-              "meaning": "barely"
-            }
-          ],
+          "text": "“¿Sencillo, comandante?”, pregunté mientras tomaba un sorbo de agua de limón.",
+          "translation": "\"Simple, Commander?\" I asked while taking a sip of limeade.",
+          "words": [],
           "expressions": []
         },
         {
           "id": "c3p4s1",
-          "text": "“La testigo la vio subir al camión, señorita. Con eso fue suficiente. Que tenga buena tarde.”",
-          "translation": "\"The witness saw her get on the bus, miss. That was enough. Have a good afternoon.\"",
-          "words": [
-            {
-              "text": "testigo",
-              "lemma": "testigo",
-              "pos": "noun",
-              "meaning": "witness"
-            },
-            {
-              "text": "suficiente",
-              "lemma": "suficiente",
-              "pos": "adj",
-              "meaning": "enough"
-            }
-          ],
+          "text": "“Doña Graciela dice que Lucía dejó su pasaporte y cuatro mil pesos en su cuarto.”",
+          "translation": "\"Doña Graciela says Lucía left her passport and four thousand pesos in her room.\"",
+          "words": [],
           "expressions": []
         }
       ]
@@ -223,59 +297,82 @@
       "sentences": [
         {
           "id": "c3p5s0",
-          "text": "Esa noche, Kevin me llamó por videollamada desde Guadalajara con los ojos abiertos como platos.",
-          "translation": "That night, Kevin called me on video from Guadalajara with his eyes wide open.",
-          "words": [],
+          "text": "Treviño movió la mano con calma, restándole importancia.",
+          "translation": "Treviño waved his hand calmly, brushing it off.",
+          "words": [
+            {
+              "text": "restándole",
+              "lemma": "restar",
+              "pos": "verb",
+              "meaning": "taking away from"
+            }
+          ],
           "expressions": [
             {
-              "text": "ojos abiertos como platos",
-              "meaning": "eyes wide as saucers"
+              "text": "restándole importancia",
+              "meaning": "downplaying it, brushing it off"
             }
           ]
         },
         {
           "id": "c3p5s1",
-          "text": "Había encontrado en un archivo digital la vieja lista de boletos vendidos en Santa Inés el 19 de agosto de 2006.",
-          "translation": "He had found in a digital archive the old list of tickets sold in Santa Inés on August 19, 2006.",
-          "words": [
-            {
-              "text": "archivo",
-              "lemma": "archivo",
-              "pos": "noun",
-              "meaning": "archive"
-            },
-            {
-              "text": "vendidos",
-              "lemma": "vendido",
-              "pos": "adj",
-              "meaning": "sold"
-            }
-          ],
-          "expressions": []
-        },
-        {
-          "id": "c3p5s2",
-          "text": "No había ningún boleto a nombre de Lucía Benítez en el camión de las once.",
-          "translation": "There was not a single ticket in Lucía Benítez's name on the eleven o'clock bus.",
+          "text": "“Mire, señorita Marisol. Yo fui jefe de policía veinticinco años aquí.”",
+          "translation": "\"Look, Miss Marisol. I was police chief here for twenty-five years.\"",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c3p5s3",
-          "text": "Publicamos el hallazgo en el episodio cuatro, y la reacción del pueblo no tardó ni doce horas.",
-          "translation": "We published the finding in episode four, and the town's backlash took less than twelve hours.",
+          "id": "c3p5s2",
+          "text": "“La muchacha se escapó. Todos los jóvenes listos se quieren ir de este pueblo en cuanto pueden.”",
+          "translation": "\"The girl ran away. All the smart young people want to leave this town the moment they can.\"",
           "words": [
             {
-              "text": "hallazgo",
-              "lemma": "hallazgo",
+              "text": "listos",
+              "lemma": "listo",
+              "pos": "adj",
+              "meaning": "smart, clever"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "en cuanto",
+              "meaning": "as soon as"
+            }
+          ]
+        },
+        {
+          "id": "c3p5s3",
+          "text": "“Ella era mayor de edad, tenía diecinueve años, y una testigo de toda confianza la vio subir al camión de las once rumbo a Querétaro.”",
+          "translation": "\"She was legally an adult, nineteen years old, and a completely trustworthy witness saw her get on the eleven o'clock bus to Querétaro.\"",
+          "words": [
+            {
+              "text": "confianza",
+              "lemma": "confianza",
               "pos": "noun",
-              "meaning": "finding, discovery"
+              "meaning": "trust"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "mayor de edad",
+              "meaning": "of legal age, an adult"
             },
             {
-              "text": "reacción",
-              "lemma": "reacción",
-              "pos": "noun",
-              "meaning": "reaction, backlash"
+              "text": "de toda confianza",
+              "meaning": "completely trustworthy"
+            }
+          ]
+        },
+        {
+          "id": "c3p5s4",
+          "text": "“Cuando una adulta decide irse, la policía no puede obligarla a regresar.”",
+          "translation": "\"When an adult decides to leave, the police cannot force her to come back.\"",
+          "words": [
+            {
+              "text": "obligarla",
+              "lemma": "obligar",
+              "pos": "verb",
+              "meaning": "to force her"
             }
           ],
           "expressions": []
@@ -288,76 +385,779 @@
       "sentences": [
         {
           "id": "c3p6s0",
-          "text": "A la mañana siguiente encontré una llanta de mi carro cortada con navaja frente a la casa.",
-          "translation": "The next morning I found one of my car's tires slashed with a blade in front of the house.",
+          "text": "Abrí mi libreta en la página donde tenía una copia del informe municipal que conseguí en el archivo público.",
+          "translation": "I opened my notebook to the page where I had a copy of the municipal report I obtained from the public archive.",
           "words": [
             {
-              "text": "carro",
-              "lemma": "carro",
+              "text": "informe",
+              "lemma": "informe",
               "pos": "noun",
-              "meaning": "car (Mexico)"
+              "meaning": "report"
             },
             {
-              "text": "cortada",
-              "lemma": "cortado",
-              "pos": "adj",
-              "meaning": "slashed, cut"
-            },
-            {
-              "text": "navaja",
-              "lemma": "navaja",
+              "text": "archivo",
+              "lemma": "archivo",
               "pos": "noun",
-              "meaning": "pocketknife, blade"
+              "meaning": "archive"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p6s1",
-          "text": "Al salir de misa, dos señoras hablaron con mi mamá.",
-          "translation": "Leaving mass, two women spoke to my mom.",
+          "text": "“Tengo una duda sobre las fechas, comandante”, dije mirándolo directo a los ojos.",
+          "translation": "\"I have a question about the dates, Commander,\" I said, looking straight into his eyes.",
           "words": [
             {
-              "text": "misa",
-              "lemma": "misa",
+              "text": "duda",
+              "lemma": "duda",
               "pos": "noun",
-              "meaning": "church mass"
+              "meaning": "doubt, question"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p6s2",
-          "text": "Le pidieron que me calle antes de meter en problemas a todo Santa Inés.",
-          "translation": "They asked her to quiet me before I get all of Santa Inés into trouble.",
+          "text": "“Usted cerró el expediente el martes 22 de agosto de 2006.”",
+          "translation": "\"You closed the case file on Tuesday, August 22, 2006.\"",
           "words": [],
           "expressions": []
         },
         {
           "id": "c3p6s3",
-          "text": "Semanas después supe lo que había pasado esa misma tarde en casa del comandante Treviño.",
-          "translation": "Weeks later I learned what had happened that very afternoon at Chief Treviño's house.",
+          "text": "“Pero la carta pidiendo la lista de boletos a la línea de camiones tiene sello del jueves 24 de agosto.”",
+          "translation": "\"Yet the letter requesting the ticket list from the bus company is stamped Thursday, August 24.\"",
           "words": [
             {
-              "text": "supe",
-              "lemma": "saber",
-              "pos": "verb",
-              "meaning": "I found out, learned"
+              "text": "sello",
+              "lemma": "sello",
+              "pos": "noun",
+              "meaning": "official stamp"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p6s4",
-          "text": "Solo en su cocina, el viejo policía marcó un número con la mano temblorosa.",
-          "translation": "Alone in his kitchen, the old policeman dialed a number with a trembling hand.",
+          "text": "“¿Cómo cerró el caso dos días antes de recibir los registros del camión?”",
+          "translation": "\"How did you close the case two days before receiving the bus records?\"",
+          "words": [
+            {
+              "text": "registros",
+              "lemma": "registro",
+              "pos": "noun",
+              "meaning": "records"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p7",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p7s0",
+          "text": "Por primera vez, la sonrisa amable del comandante se borró de su cara.",
+          "translation": "For the first time, the commander's friendly smile vanished from his face.",
+          "words": [
+            {
+              "text": "borró",
+              "lemma": "borrar",
+              "pos": "verb",
+              "meaning": "vanished, erased"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p7s1",
+          "text": "Dejó su vaso sobre la mesa con un golpe seco.",
+          "translation": "He set his glass down on the table with a sharp clink.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c3p6s5",
-          "text": "Susurró al teléfono: “La periodista sabe lo del camión.”",
-          "translation": "He whispered into the phone: \"The journalist knows about the bus.\"",
+          "id": "c3p7s2",
+          "text": "“Eran otros tiempos, señorita. En una oficina pequeña el papeleo siempre se atrasa.”",
+          "translation": "\"Those were different times, miss. In a small office paperwork always falls behind.\"",
+          "words": [
+            {
+              "text": "papeleo",
+              "lemma": "papeleo",
+              "pos": "noun",
+              "meaning": "paperwork"
+            },
+            {
+              "text": "atrasa",
+              "lemma": "atrasar",
+              "pos": "verb",
+              "meaning": "falls behind"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p7s3",
+          "text": "“Con la declaración de Mónica Ruelas bastaba y sobraba.”",
+          "translation": "\"Mónica Ruelas's statement was more than enough.\"",
+          "words": [
+            {
+              "text": "bastaba",
+              "lemma": "bastar",
+              "pos": "verb",
+              "meaning": "was enough"
+            },
+            {
+              "text": "sobraba",
+              "lemma": "sobrar",
+              "pos": "verb",
+              "meaning": "was left over"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "bastaba y sobraba",
+              "meaning": "was more than enough (idiom)"
+            }
+          ]
+        },
+        {
+          "id": "c3p7s4",
+          "text": "“Y le doy un consejo de amigo: no revuelva agua sucia en un pueblo donde vive su familia.”",
+          "translation": "\"And I'll give you a friendly piece of advice: don't stir up muddy water in a town where your family lives.\"",
+          "words": [
+            {
+              "text": "consejo",
+              "lemma": "consejo",
+              "pos": "noun",
+              "meaning": "advice"
+            },
+            {
+              "text": "revuelva",
+              "lemma": "revolver",
+              "pos": "verb",
+              "meaning": "stir up (subjunctive)"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "revuelva agua sucia",
+              "meaning": "stir up muddy water / trouble"
+            }
+          ]
+        },
+        {
+          "id": "c3p7s5",
+          "text": "Se levantó y me acompañó hasta la reja sin ofrecerme más agua de limón.",
+          "translation": "He stood up and walked me to the gate without offering any more limeade.",
+          "words": [
+            {
+              "text": "reja",
+              "lemma": "reja",
+              "pos": "noun",
+              "meaning": "iron gate"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p8",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p8s0",
+          "text": "Caminé de regreso por las calles empedradas con las manos frías.",
+          "translation": "I walked back along the cobbled streets with cold hands.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s1",
+          "text": "La advertencia del comandante me dio vueltas en la cabeza todo el camino.",
+          "translation": "The commander's warning spun around in my head the whole way.",
+          "words": [
+            {
+              "text": "advertencia",
+              "lemma": "advertencia",
+              "pos": "noun",
+              "meaning": "warning"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "me dio vueltas en la cabeza",
+              "meaning": "kept spinning in my head"
+            }
+          ]
+        },
+        {
+          "id": "c3p8s2",
+          "text": "No me habló como un policía retirado y tranquilo.",
+          "translation": "He hadn't spoken to me like a calm retired policeman.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s3",
+          "text": "Me habló como alguien que todavía cuida las espaldas de otra persona.",
+          "translation": "He spoke to me like someone still watching somebody else's back.",
+          "words": [],
+          "expressions": [
+            {
+              "text": "cuida las espaldas",
+              "meaning": "watches someone's back"
+            }
+          ]
+        },
+        {
+          "id": "c3p8s4",
+          "text": "Pasé frente a la plaza y miré la oficina del ayuntamiento.",
+          "translation": "I walked past the square and looked at the town hall office.",
+          "words": [
+            {
+              "text": "ayuntamiento",
+              "lemma": "ayuntamiento",
+              "pos": "noun",
+              "meaning": "town hall"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s5",
+          "text": "Ahí despachaba el alcalde, el hermano menor de Nacho Valdés.",
+          "translation": "The mayor worked there, Nacho Valdés's younger brother.",
+          "words": [
+            {
+              "text": "despachaba",
+              "lemma": "despachar",
+              "pos": "verb",
+              "meaning": "worked, held office"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s6",
+          "text": "En Santa Inés, todos los hilos terminaban en el mismo apellido.",
+          "translation": "In Santa Inés, every thread ended at the same surname.",
+          "words": [
+            {
+              "text": "hilos",
+              "lemma": "hilo",
+              "pos": "noun",
+              "meaning": "threads"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s7",
+          "text": "Necesitaba una prueba dura antes de acusar a nadie.",
+          "translation": "I needed hard proof before accusing anyone.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s8",
+          "text": "Por suerte, no tuve que esperar mucho.",
+          "translation": "Luckily, I didn't have to wait long.",
+          "words": [
+            {
+              "text": "suerte",
+              "lemma": "suerte",
+              "pos": "noun",
+              "meaning": "luck"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "Por suerte",
+              "meaning": "Luckily"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c3p9",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p9s0",
+          "text": "Al volver a casa, Kevin me llamó por videollamada con una sonrisa enorme.",
+          "translation": "When I got back home, Kevin called me on video with a huge grin.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p9s1",
+          "text": "“¡Mari, siéntate porque encontré oro puro!”, gritó desde Guadalajara.",
+          "translation": "\"Mari, sit down because I found pure gold!\" he shouted from Guadalajara.",
+          "words": [
+            {
+              "text": "oro",
+              "lemma": "oro",
+              "pos": "noun",
+              "meaning": "gold"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "oro puro",
+              "meaning": "pure gold"
+            }
+          ]
+        },
+        {
+          "id": "c3p9s2",
+          "text": "“Un primo mío trabaja en sistemas para la línea de camiones del Bajío.”",
+          "translation": "\"A cousin of mine works in IT for the Bajío bus line.\"",
+          "words": [
+            {
+              "text": "sistemas",
+              "lemma": "sistema",
+              "pos": "noun",
+              "meaning": "IT, computer systems"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p9s3",
+          "text": "“Buscó en los archivos viejos digitalizados la corrida de las 11:00 de la noche del 19 de agosto de 2006.”",
+          "translation": "\"He searched the old digitized archives for the 11:00 pm bus run on August 19, 2006.\"",
+          "words": [
+            {
+              "text": "digitalizados",
+              "lemma": "digitalizado",
+              "pos": "adj",
+              "meaning": "digitized"
+            },
+            {
+              "text": "corrida",
+              "lemma": "corrida",
+              "pos": "noun",
+              "meaning": "scheduled bus run (Mexico)"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p9s4",
+          "text": "“Escucha esto: en Santa Inés solo se vendieron tres boletos esa noche.”",
+          "translation": "\"Listen to this: in Santa Inés only three tickets were sold that night.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p9s5",
+          "text": "“Dos señores mayores y una mujer con un bebé. Ninguna Lucía Benítez. Ninguna muchacha sola de diecinueve años.”",
+          "translation": "\"Two older men and a woman with a baby. No Lucía Benítez. No nineteen-year-old girl traveling alone.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p9s6",
+          "text": "Sentí un escalofrío recorrerme la espalda.",
+          "translation": "I felt a chill run down my spine.",
+          "words": [
+            {
+              "text": "escalofrío",
+              "lemma": "escalofrío",
+              "pos": "noun",
+              "meaning": "chill, shiver"
+            },
+            {
+              "text": "recorrerme",
+              "lemma": "recorrer",
+              "pos": "verb",
+              "meaning": "to run through me"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p9s7",
+          "text": "El mensaje anónimo de la primera noche decía la verdad: Lucía nunca se subió a ese camión.",
+          "translation": "The anonymous text from the first night was telling the truth: Lucía never got on that bus.",
+          "words": [],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p10",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p10s0",
+          "text": "Publiqué el episodio cuatro esa misma noche, con la contradicción de las fechas y la lista de boletos.",
+          "translation": "I published episode four that very night, with the contradiction in the dates and the ticket list.",
+          "words": [
+            {
+              "text": "contradicción",
+              "lemma": "contradicción",
+              "pos": "noun",
+              "meaning": "contradiction"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s1",
+          "text": "La respuesta del pueblo no tardó ni doce horas.",
+          "translation": "The town's response did not even take twelve hours.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s2",
+          "text": "El domingo a las ocho de la mañana salí a la calle y encontré la llanta delantera de mi coche completamente desinflada.",
+          "translation": "On Sunday at eight in the morning I stepped outside and found my car's front tire completely flat.",
+          "words": [
+            {
+              "text": "delantera",
+              "lemma": "delantero",
+              "pos": "adj",
+              "meaning": "front"
+            },
+            {
+              "text": "desinflada",
+              "lemma": "desinflado",
+              "pos": "adj",
+              "meaning": "flat, deflated"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s3",
+          "text": "Al agacharme vi un corte limpio de navaja en un costado del hule.",
+          "translation": "When I crouched down I saw a clean knife slash along the side of the rubber.",
+          "words": [
+            {
+              "text": "agacharme",
+              "lemma": "agacharse",
+              "pos": "verb",
+              "meaning": "to crouch down"
+            },
+            {
+              "text": "navaja",
+              "lemma": "navaja",
+              "pos": "noun",
+              "meaning": "pocketknife, blade"
+            },
+            {
+              "text": "hule",
+              "lemma": "hule",
+              "pos": "noun",
+              "meaning": "rubber (Mexico)"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s4",
+          "text": "No fue un clavo de la calle empedrada. Fue un aviso.",
+          "translation": "It was not a nail from the cobbled street. It was a warning.",
+          "words": [
+            {
+              "text": "clavo",
+              "lemma": "clavo",
+              "pos": "noun",
+              "meaning": "nail"
+            },
+            {
+              "text": "aviso",
+              "lemma": "aviso",
+              "pos": "noun",
+              "meaning": "warning, notice"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s5",
+          "text": "Dos horas después, mi mamá volvió de misa con los ojos llorosos y las manos temblando.",
+          "translation": "Two hours later, my mom came back from mass with watery eyes and trembling hands.",
+          "words": [
+            {
+              "text": "misa",
+              "lemma": "misa",
+              "pos": "noun",
+              "meaning": "church mass"
+            },
+            {
+              "text": "llorosos",
+              "lemma": "lloroso",
+              "pos": "adj",
+              "meaning": "watery, tearful"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s6",
+          "text": "Me contó que en el atrio de la parroquia, la esposa del alcalde y otra vecina la detuvieron frente a todos.",
+          "translation": "She told me that in the church courtyard, the mayor's wife and another neighbor stopped her in front of everyone.",
+          "words": [
+            {
+              "text": "atrio",
+              "lemma": "atrio",
+              "pos": "noun",
+              "meaning": "church courtyard"
+            },
+            {
+              "text": "alcalde",
+              "lemma": "alcalde",
+              "pos": "noun",
+              "meaning": "mayor"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s7",
+          "text": "Le dijeron que tenía que pararme antes de meter a toda nuestra familia en un problema serio.",
+          "translation": "They told her she had to stop me before getting our whole family into serious trouble.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s8",
+          "text": "“Por favor, mija, deja ese pódcast”, me rogó mi mamá en la cocina.",
+          "translation": "\"Please, sweetheart, drop that podcast,\" my mom begged me in the kitchen.",
+          "words": [
+            {
+              "text": "mija",
+              "lemma": "mija",
+              "pos": "noun",
+              "meaning": "my daughter, sweetheart (affectionate, Mexico)"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "mija",
+              "meaning": "sweetheart, my daughter (warm, Mexico)"
+            }
+          ]
+        },
+        {
+          "id": "c3p10s9",
+          "text": "“Aquí vivimos todos. No podemos pelearnos con la gente que manda en el pueblo.”",
+          "translation": "\"We all live here. We can't pick a fight with the people who run this town.\"",
+          "words": [
+            {
+              "text": "pelearnos",
+              "lemma": "pelearse",
+              "pos": "verb",
+              "meaning": "to fight with"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s10",
+          "text": "No supe qué contestarle.",
+          "translation": "I didn't know what to answer her.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s11",
+          "text": "Salí al patio para cambiar la llanta ponchada con la refacción de la cajuela.",
+          "translation": "I went out to the yard to swap the flat tire with the spare from the trunk.",
+          "words": [
+            {
+              "text": "ponchada",
+              "lemma": "ponchado",
+              "pos": "adj",
+              "meaning": "flat, punctured (Mexico)"
+            },
+            {
+              "text": "cajuela",
+              "lemma": "cajuela",
+              "pos": "noun",
+              "meaning": "car trunk (Mexico)"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s12",
+          "text": "Cinco minutos después, Carmen salió de la casa sin decir nada.",
+          "translation": "Five minutes later, Carmen came out of the house without saying a word.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s13",
+          "text": "Me pasó el gato hidráulico y sostuvo la llave mientras yo aflojaba los birlos.",
+          "translation": "She handed me the jack and held the wrench while I loosened the lug bolts.",
+          "words": [
+            {
+              "text": "gato",
+              "lemma": "gato",
+              "pos": "noun",
+              "meaning": "car jack"
+            },
+            {
+              "text": "birlos",
+              "lemma": "birlo",
+              "pos": "noun",
+              "meaning": "lug bolts (Mexico)"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "gato hidráulico",
+              "meaning": "hydraulic car jack"
+            }
+          ]
+        },
+        {
+          "id": "c3p10s14",
+          "text": "“Sigues siendo igual de terca”, me dijo al terminar, limpiándose el polvo de las manos.",
+          "translation": "\"You're still just as stubborn,\" she told me when we finished, brushing dust off her hands.",
+          "words": [
+            {
+              "text": "terca",
+              "lemma": "terco",
+              "pos": "adj",
+              "meaning": "stubborn"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s15",
+          "text": "“Y tú sigues ocultándome algo de esa noche”, le respondí.",
+          "translation": "\"And you're still hiding something from me about that night,\" I answered.",
+          "words": [
+            {
+              "text": "ocultándome",
+              "lemma": "ocultar",
+              "pos": "verb",
+              "meaning": "hiding from me"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s16",
+          "text": "Carmen no contestó, pero tampoco me pidió borrar el episodio cuatro.",
+          "translation": "Carmen didn't answer, yet she didn't ask me to delete episode four either.",
+          "words": [],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p11",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p11s0",
+          "text": "Lo que sigue no lo grabé yo esa tarde, sino que lo reconstruí semanas después gracias a un vecino que vive pared con pared con el comandante.",
+          "translation": "What follows I did not record myself that afternoon, but reconstructed weeks later thanks to a neighbor who lives right next door to the commander.",
+          "words": [
+            {
+              "text": "reconstruí",
+              "lemma": "reconstruir",
+              "pos": "verb",
+              "meaning": "I reconstructed"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "pared con pared",
+              "meaning": "right next door, sharing a wall"
+            }
+          ]
+        },
+        {
+          "id": "c3p11s1",
+          "text": "Al caer el sol de aquel domingo, Saúl Treviño salió solo a su huerta de jitomates.",
+          "translation": "At sunset that Sunday, Saúl Treviño walked out alone into his tomato garden.",
+          "words": [],
+          "expressions": [
+            {
+              "text": "Al caer el sol",
+              "meaning": "At sunset"
+            }
+          ]
+        },
+        {
+          "id": "c3p11s2",
+          "text": "No regó las plantas ni se puso su sombrero de paja.",
+          "translation": "He did not water the plants or put on his straw hat.",
+          "words": [
+            {
+              "text": "regó",
+              "lemma": "regar",
+              "pos": "verb",
+              "meaning": "watered"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p11s3",
+          "text": "Caminó hasta el rincón más apartado del patio, sacó un celular viejo y marcó un número de memoria.",
+          "translation": "He walked to the most secluded corner of the yard, pulled out an old cell phone, and dialed a number from memory.",
+          "words": [
+            {
+              "text": "apartado",
+              "lemma": "apartado",
+              "pos": "adj",
+              "meaning": "secluded, out of the way"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "de memoria",
+              "meaning": "from memory"
+            }
+          ]
+        },
+        {
+          "id": "c3p11s4",
+          "text": "Cuando contestaron al otro lado, el excomandante bajó la voz hasta casi un susurro.",
+          "translation": "When someone answered on the other end, the former commander lowered his voice to almost a whisper.",
+          "words": [
+            {
+              "text": "susurro",
+              "lemma": "susurro",
+              "pos": "noun",
+              "meaning": "whisper"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p11s5",
+          "text": "“Don Nacho... tenemos un problema”, dijo mirando nervioso hacia la barda.",
+          "translation": "\"Don Nacho... we have a problem,\" he said, glancing nervously toward the garden wall.",
+          "words": [
+            {
+              "text": "barda",
+              "lemma": "barda",
+              "pos": "noun",
+              "meaning": "garden wall, perimeter wall (Mexico)"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p11s6",
+          "text": "“La periodista sabe lo del camión.”",
+          "translation": "\"The journalist knows about the bus.\"",
           "words": [
             {
               "text": "periodista",
