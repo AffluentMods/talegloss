@@ -118,24 +118,30 @@ uv run python -m talegloss.books.level_gate --all          # every book
 uv run python -m talegloss.books.level_gate --all --json   # for scripts
 ```
 
-Chapter files are `*.json` in the book folder, read in natural order (`chapter-2` before
-`chapter-10`), in the `ChapterContent` shape (or wrapped under `"content"`). Headings are not
-counted.
+Chapter files follow FORMAT.md (`01.json`, `02.json` ..., ChapterContent); `book.json` is the
+manifest and is skipped. Headings are not counted.
 
-For each chapter and for the whole book the gate reports the estimated level, the average
-sentence length against the level's maximum and band, the share of rare words, and whether the
-sample is big enough to trust. Character and place names come from the outline's `names` block,
-so they don't count as hard vocabulary.
+For each chapter and for the whole book the gate reports the level, the average sentence length,
+the share of rare words and whether the sample is big enough to trust. It also prints
+`difficulty.estimate()` unchanged as the "raw estimate", for comparison.
 
-A chapter is **flagged** when:
+The gate's level leaves out two kinds of words before it counts rare ones:
+- **names** from the outline's `names` block (hyphenated names are split: *Hamburg-Ottensen*);
+- **taught words**: uncommon words the book uses three or more times. Section 1 asks writers to
+  repeat new words; the raw estimate counts each repeat as another rare word, which pushed the
+  German A1 pilot (*Oma* 17 times, *Schlüssel* 9) from A1 to B1. Taught words still count as words,
+  just not as rare ones.
+
+A chapter is **flagged**, and goes back to its writer with the numbers and its rarest words, when:
 - its average sentence length is over the level's maximum, or below the band at B2 and C1;
-- the estimate is two levels away from the target, or one level above it;
-- the estimate is one level below the target at B2 or C1 (too easy for a book sold as that level).
+- the level is two or more above the target, or one above with sentences over the limit;
+- the level is two or more below the target, or one below at B2 or C1.
 
-A flagged chapter goes back to its writer with the numbers. Short chapters (under 150 words)
-report "not reliable" and are judged on the book total. The reviewer makes the final level call:
-the estimator measures sentence length and word rarity, not whether a learner at the level can
-follow the story.
+A level one above the target with sentences in range is a **note** for the reviewer, not a flag:
+on short chapters, word rarity is the noisier signal (inflected forms of basic verbs such as
+*lacht* or *riecht* score as rare). Short chapters (under 150 words) say "too short to trust"
+and are judged on the book total. The reviewer makes the final level call: the gate measures
+sentence length and word rarity, not whether a learner at the level can follow the story.
 
 ## 6. Continuity
 
