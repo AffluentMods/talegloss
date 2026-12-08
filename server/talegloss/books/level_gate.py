@@ -34,6 +34,16 @@ LIBRARY = Path(__file__).resolve().parents[1] / "library"
 LEVELS = ["A1", "A2", "B1", "B2", "C1"]
 # The low end of the "aim for" band in STANDARDS.md; the high end is LevelGuide's maximum.
 BAND_LOW = {"A1": 5, "A2": 7, "B1": 10, "B2": 12, "C1": 14}
+# Chapter length range and book target per level (STANDARDS.md section 1). A chapter or book well
+# under its length is a summary of the story, not the story, whatever its level reads as.
+LENGTH = {
+    "A1": (400, 500, 1800),
+    "A2": (650, 850, 4500),
+    "B1": (1000, 1250, 9000),
+    "B2": (1400, 1800, 16000),
+    "C1": (1800, 2400, 29000),
+}
+SHORT = 0.85  # under 85% of the low end (chapter) or of the target (book) is flagged
 # Below the band only matters where too-simple text is a real problem.
 CHECK_LOW = {"B2", "C1"}
 _TAKES_NAMES = "names" in inspect.signature(estimate).parameters
@@ -227,6 +237,16 @@ def _measure(
         r.flags.append(
             f"sentences too long: {r.avg_sentence} > {guide.max_avg_sentence_words} words on average"
         )
+    low, high, target = LENGTH[level]
+    if name == "book":
+        if r.words < SHORT * target:
+            r.flags.append(
+                f"book too short: {r.words} words, the target for {level} is about {target}"
+            )
+    elif r.words < SHORT * low:
+        r.flags.append(f"chapter too short: {r.words} words, {level} chapters are {low} to {high}")
+    elif r.words > 1.25 * high:
+        r.notes.append(f"chapter long: {r.words} words, {level} chapters are {low} to {high}")
     if level in CHECK_LOW and r.avg_sentence < BAND_LOW[level]:
         r.flags.append(
             f"sentences too short for {level}: {r.avg_sentence} < {BAND_LOW[level]} words on average"

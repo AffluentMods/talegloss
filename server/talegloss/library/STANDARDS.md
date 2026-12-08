@@ -138,6 +138,8 @@ are rarer than their dictionary forms; at 4.0 those samples read A1 and C1 sampl
 
 A chapter is **flagged**, and goes back to its writer with the numbers and its rarest words, when:
 - its average sentence length is over the level's maximum, or below the band at B2 and C1;
+- the chapter has under 85% of the low end of the level's chapter length (section 1), or the
+  book under 85% of its target: a short version of the story is a summary, not the book;
 - the level is two or more above the target, or one above with sentences over the limit;
 - the level is two or more below the target, or one below at B2 or C1.
 
