@@ -508,6 +508,12 @@
           "translation": "Moritz sits down in the case.",
           "words": [
             {
+              "text": "setzt",
+              "lemma": "sich setzen",
+              "pos": "verb",
+              "meaning": "sits (setzt sich: sits down)"
+            },
+            {
               "text": "Koffer",
               "lemma": "Koffer",
               "pos": "noun (m)",
@@ -821,7 +827,7 @@
         },
         {
           "id": "c3p4s5",
-          "text": "„Sie glänzen, wie der Schlüssel.“",
+          "text": "„Sie glänzen wie der Schlüssel.“",
           "translation": "\"They're shiny, like the key.\"",
           "words": [
             {
@@ -1395,6 +1401,31 @@
         },
         {
           "id": "c3p8s4",
+          "text": "Mia gibt Frau Petersen den Löffel zurück.",
+          "translation": "Mia gives Mrs Petersen her spoon back.",
+          "words": [
+            {
+              "text": "gibt",
+              "lemma": "zurückgeben",
+              "pos": "verb",
+              "meaning": "gives (gibt ... zurück: gives back)"
+            },
+            {
+              "text": "Löffel",
+              "lemma": "Löffel",
+              "pos": "noun (m)",
+              "meaning": "spoon"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "gibt Frau Petersen den Löffel zurück",
+              "meaning": "gives back"
+            }
+          ]
+        },
+        {
+          "id": "c3p8s5",
           "text": "Und Frau Petersen isst ein Franzbrötchen mit ihrem Löffel aus Silber.",
           "translation": "And Mrs Petersen eats a Franzbrötchen with her silver spoon.",
           "words": [
@@ -1562,7 +1593,7 @@
         {
           "id": "c3p10s0",
           "text": "Der Mann mit dem Mikrofon steht auf dem Platz.",
-          "translation": "The man with the microphone is standing on the square.",
+          "translation": "The man with the microphone is standing in the square.",
           "words": [
             {
               "text": "Mann",

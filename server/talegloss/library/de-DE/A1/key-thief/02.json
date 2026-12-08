@@ -186,7 +186,7 @@
         {
           "id": "c1p1s3",
           "text": "Er rennt nicht, er geht langsam weg, sehr elegant.",
-          "translation": "He doesn't run, he walks slowly away, very elegantly.",
+          "translation": "He doesn't run, but walks away slowly, with great dignity.",
           "words": [
             {
               "text": "rennt",
@@ -689,7 +689,7 @@
         },
         {
           "id": "c1p4s3",
-          "text": "Herr Yilmaz ist oft böse, aber er ist auch sehr nett.",
+          "text": "Herr Yilmaz ist oft schlecht gelaunt, aber er ist auch sehr nett.",
           "translation": "Mr Yilmaz is often grumpy, but he's also very kind.",
           "words": [
             {
@@ -699,10 +699,16 @@
               "meaning": "often"
             },
             {
-              "text": "böse",
-              "lemma": "böse",
+              "text": "schlecht",
+              "lemma": "schlecht",
               "pos": "adj",
-              "meaning": "cross, grumpy"
+              "meaning": "bad (schlecht gelaunt: in a bad mood)"
+            },
+            {
+              "text": "gelaunt",
+              "lemma": "gelaunt",
+              "pos": "adj",
+              "meaning": "in a mood (schlecht gelaunt: grumpy)"
             },
             {
               "text": "aber",
@@ -729,7 +735,12 @@
               "meaning": "nice, kind"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "schlecht gelaunt",
+              "meaning": "grumpy, in a bad mood"
+            }
+          ]
         }
       ]
     },
@@ -1540,6 +1551,12 @@
           "text": "Mia setzt sich neben ihn.",
           "translation": "Mia sits down next to him.",
           "words": [
+            {
+              "text": "setzt",
+              "lemma": "sich setzen",
+              "pos": "verb",
+              "meaning": "sits (setzt sich: sits down)"
+            },
             {
               "text": "neben",
               "lemma": "neben",
