@@ -40,8 +40,8 @@ be, go, open.
 **es-MX:** a colourful street in Coyoacán, Mexico City. The *kermés* or *feria del barrio* on a
 Saturday: papel picado, music, food stalls, the church square. The bakery is a *panadería*
 with *pan dulce*: *conchas*, *orejas*, *cuernitos*. People greet each other: *¡Buenos días,
-Doña Rosa!* Prices in pesos. Use *usted* with Abuela's elderly friends and *tú* between Sofi and
-Mateo.
+Doña Rosa!* Prices in pesos. *Usted* with Don Beto and Doña Rosa; *tú* with Abuela Lupe, Mateo and
+Chucho (confirmed by the es-MX writer).
 
 **de-DE:** a street in Hamburg-Ottensen. The *Straßenfest* on a Saturday: bunting, music, stalls,
 the little square. The bakery is a *Bäckerei* famous for *Franzbrötchen* (a Hamburg pastry) and

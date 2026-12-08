@@ -39,7 +39,7 @@ their language; record the change here and in the outline.
 
 | Book | Outline | Writer confirmed es-MX | Writer confirmed de-DE | es-MX drafted | de-DE drafted | Gate | Reviewed |
 |---|---|---|---|---|---|---|---|
-| A1 key-thief | done | | | | | | |
+| A1 key-thief | done | yes (Gemini) | | drafting | pilot ch. 1 | de-DE ch. 1: A1 | |
 | A2 wrong-suitcase | done | | | | | | |
 | B1 last-episode | done | | | | | | |
 | B2 echo-couriers-1 | done | | | | | | |
