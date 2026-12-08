@@ -52,6 +52,26 @@ most of the village's jobs. A little Swabian in dialogue from older characters (
 *schaffe*, *-le* diminutives), always glossed. *Sie* with Frau Brandt and the retired
 inspector.
 
+**de-DE canon from the German draft** (recorded by the outline owner; es-MX keeps its own details):
+- "R." in Lisa's diary: since primary school the village has called Marco Seidel "Rocco" (he
+  loved boxing films), so everyone assumes R. is Rocco. It is Rafael.
+- Gabi Rothe's son Tobias (12 in 2006) had a rare spinal disease; the Swiss clinic's therapy
+  wasn't covered by the Krankenkasse. The bribe: 5,000 euros in an envelope on a Sunday morning,
+  a man in sunglasses, a white pickup with the green H logo of "Hollmann Kalkwerk".
+- Bus evidence: Regiobus Alb went bankrupt in 2011; its files went to the Kreisarchiv and were
+  scanned. The night bus needed name reservations; 7 passengers; the driver's sheet shows nobody
+  boarding at Kaltenbach. That night Hollmann's man drove Lisa to Ulm station.
+- Rafael Sousa, 22, from Porto; his sister Inês is a nurse who worked in Freiburg. The
+  "accident" was on the Landstraße near Ulm, night of 15 to 16 July 2006, report signed W. Fuchs
+  (his district); item in the Alb-Bote on 18 July 2006. Grave in Kaltenbach paid by the
+  Kalkwerk; white roses every 16 July, paid from a Hamburg bank.
+- Jana's late father worked 20 years at the quarry. Lisa's late father owed Hollmann money.
+  Monika's lease (Pacht) is being terminated for the expansion.
+- Lisa's voice note is placed by the Landungsbrücken ferry announcement and her Swabian
+  "umsonscht", matched to a 2006 camcorder clip. The Hamburg meeting is in Café Lisboa in the
+  Portuguese quarter.
+- Season-two hook: an email from a village on the Baltic coast, subject "Mein Bruder war es nicht."
+
 ## What really happened (the secret, for the writers)
 
 In August 2006, on the festival night, Lucía/Lisa took a shortcut past the quarry and saw an
