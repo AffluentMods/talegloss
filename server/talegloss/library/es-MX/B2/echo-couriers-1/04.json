@@ -6,54 +6,101 @@
       "sentences": [
         {
           "id": "c3p0s0",
-          "text": "La oficina de los Silenciadores se escondía detrás de un archivo polvoriento en un edificio federal del Centro.",
-          "translation": "The Silencers' office was hidden behind a dusty archive inside a federal building in Centro.",
+          "text": "La sede de los Silenciadores no parecía un cuartel secreto de película, sino la parte más aburrida y fría de un edificio de gobierno en el Centro Histórico.",
+          "translation": "The Silencers' headquarters didn't look like a movie secret base, but like the coldest, most boring wing of a government building in the Historic Center.",
           "words": [
             {
-              "text": "polvoriento",
-              "lemma": "polvoriento",
-              "pos": "adj",
-              "meaning": "dusty"
+              "text": "sede",
+              "lemma": "sede",
+              "pos": "noun",
+              "meaning": "headquarters"
             },
             {
-              "text": "federal",
-              "lemma": "federal",
-              "pos": "adj",
-              "meaning": "federal"
+              "text": "cuartel",
+              "lemma": "cuartel",
+              "pos": "noun",
+              "meaning": "station, barracks"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p0s1",
-          "text": "Allí Ximena conoció la ley más cruel del gremio: cualquier oyente sin registro debía ser silenciado.",
-          "translation": "There Ximena learned the guild's cruelest law: any unregistered listener had to be silenced.",
+          "text": "Entraron por un elevador de carga que bajaba dos niveles por debajo del estacionamiento, detrás de una puerta de bronce sin placa.",
+          "translation": "They entered through a freight elevator that dropped two levels below the parking garage, behind an unmarked bronze door.",
           "words": [
             {
-              "text": "cruel",
-              "lemma": "cruel",
+              "text": "elevador",
+              "lemma": "elevador",
+              "pos": "noun",
+              "meaning": "elevator (Mexico)"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "elevador de carga",
+              "meaning": "freight elevator"
+            }
+          ]
+        },
+        {
+          "id": "c3p0s2",
+          "text": "Adentro todo era piedra gris, vidrio esmerilado y un silencio tan absoluto que a Xime le zumbaban los oídos.",
+          "translation": "Inside everything was gray stone, frosted glass, and a silence so absolute that Xime's ears rang.",
+          "words": [
+            {
+              "text": "esmerilado",
+              "lemma": "esmerilado",
               "pos": "adj",
-              "meaning": "cruel"
+              "meaning": "frosted (glass)"
             }
           ],
           "expressions": []
         },
         {
-          "id": "c3p0s2",
-          "text": "Ese procedimiento quemaba el don y dejaba a la persona sorda a medio mundo.",
-          "translation": "That procedure burned out the gift and left the person deaf to half the world.",
+          "id": "c3p0s3",
+          "text": "En una vitrina larga del pasillo había docenas de frascos, anillos y cuchillos confiscados, etiquetados con códigos negros.",
+          "translation": "In a long hallway display case sat dozens of confiscated vials, rings, and knives, tagged with black codes.",
           "words": [
             {
-              "text": "procedimiento",
-              "lemma": "procedimiento",
-              "pos": "noun",
-              "meaning": "procedure"
+              "text": "confiscados",
+              "lemma": "confiscado",
+              "pos": "adj",
+              "meaning": "confiscated"
             },
             {
-              "text": "sorda",
-              "lemma": "sordo",
+              "text": "etiquetados",
+              "lemma": "etiquetado",
               "pos": "adj",
-              "meaning": "deaf"
+              "meaning": "labeled, tagged"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p0s4",
+          "text": "La metieron en una sala de interrogatorios con una mesa metálica y dos sillas incómodas.",
+          "translation": "They put her in an interrogation room with a metal table and two uncomfortable chairs.",
+          "words": [
+            {
+              "text": "interrogatorios",
+              "lemma": "interrogatorio",
+              "pos": "noun",
+              "meaning": "interrogations"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p0s5",
+          "text": "Sobre la mesa, dentro de una bolsa de evidencia transparente, estaba el reloj de latón de su padre.",
+          "translation": "On the table, inside a clear evidence bag, lay her father's brass watch.",
+          "words": [
+            {
+              "text": "evidencia",
+              "lemma": "evidencia",
+              "pos": "noun",
+              "meaning": "evidence"
             }
           ],
           "expressions": []
@@ -66,52 +113,81 @@
       "sentences": [
         {
           "id": "c3p1s0",
-          "text": "“Sé que no mataste a Don Fermín”, le dijo Cárdenas del otro lado de la mesa metálica, con la corbata floja y ojeras profundas.",
-          "translation": "\"I know you didn't kill Don Fermín,\" Cárdenas told her from across the metal table, his tie loose and dark circles under his eyes.",
+          "text": "Cinco minutos después entró Cárdenas, sin su abrigo gris, con las mangas de la camisa remangadas hasta los antebrazos.",
+          "translation": "Five minutes later Cárdenas walked in without his gray coat, his shirtsleeves rolled up to his forearms.",
           "words": [
             {
-              "text": "corbata",
-              "lemma": "corbata",
-              "pos": "noun",
-              "meaning": "tie"
+              "text": "remangadas",
+              "lemma": "remangado",
+              "pos": "adj",
+              "meaning": "rolled up"
             },
             {
-              "text": "ojeras",
-              "lemma": "ojera",
+              "text": "antebrazos",
+              "lemma": "antebrazo",
               "pos": "noun",
-              "meaning": "dark circles under the eyes"
+              "meaning": "forearms"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p1s1",
-          "text": "“Pero el consejo exige un culpable. Te doy siete días para ayudarme a encontrar al asesino, con un brazalete rastreador.”",
-          "translation": "\"But the council demands a culprit. I'm giving you seven days to help me find the killer, wearing a tracking bracelet.\"",
+          "text": "Dejó una carpeta gruesa sobre la mesa y se sentó frente a ella.",
+          "translation": "He set a thick folder on the table and sat down across from her.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p1s2",
+          "text": "“¿Café?”, preguntó sin mucha cortesía.",
+          "translation": "\"Coffee?\" he asked without much warmth.",
           "words": [
             {
-              "text": "consejo",
-              "lemma": "consejo",
+              "text": "cortesía",
+              "lemma": "cortesía",
               "pos": "noun",
-              "meaning": "council"
+              "meaning": "courtesy, politeness"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p1s3",
+          "text": "“Depende. ¿Me van a cobrar la taza o viene incluida con el arresto ilegal?”, replicó Xime.",
+          "translation": "\"Depends. Are you going to charge me for the cup or does it come included with the illegal arrest?\" Xime shot back.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p1s4",
+          "text": "“No es ilegal, señorita Álvarez. Es la ley de las tres Casas desde 1894.”",
+          "translation": "\"It isn't illegal, Miss Álvarez. It has been the law of the three Houses since 1894.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p1s5",
+          "text": "“Todo oyente debe registrarse al manifestar su don. Quien se esconde en el Tianguis y trafica con objetos de alto riesgo recibe una sola sanción: el silenciamiento.”",
+          "translation": "\"Every listener must register upon manifesting their gift. Anyone who hides in the Market and traffics in high-risk objects receives one penalty: silencing.\"",
+          "words": [
+            {
+              "text": "manifestar",
+              "lemma": "manifestar",
+              "pos": "verb",
+              "meaning": "to manifest, show"
             },
             {
-              "text": "culpable",
-              "lemma": "culpable",
+              "text": "sanción",
+              "lemma": "sanción",
               "pos": "noun",
-              "meaning": "culprit"
+              "meaning": "penalty, sanction"
             },
             {
-              "text": "asesino",
-              "lemma": "asesino",
+              "text": "silenciamiento",
+              "lemma": "silenciamiento",
               "pos": "noun",
-              "meaning": "killer"
-            },
-            {
-              "text": "brazalete",
-              "lemma": "brazalete",
-              "pos": "noun",
-              "meaning": "bracelet"
+              "meaning": "silencing"
             }
           ],
           "expressions": []
@@ -124,101 +200,883 @@
       "sentences": [
         {
           "id": "c3p2s0",
-          "text": "“Chale, qué ofertón tan generoso”, se burló Ximena mientras él le cerraba la banda negra y tibia en la muñeca.",
-          "translation": "\"Man, what a generous bargain,\" Ximena mocked as he clasped the warm black band around her wrist.",
+          "text": "Xime sintió un escalofrío bajarle por la columna, aunque mantuvo la barbilla en alto.",
+          "translation": "Xime felt a chill slide down her spine, though she kept her chin up.",
           "words": [
             {
-              "text": "muñeca",
-              "lemma": "muñeca",
+              "text": "columna",
+              "lemma": "columna",
               "pos": "noun",
-              "meaning": "wrist"
+              "meaning": "spine"
             },
             {
-              "text": "Chale",
-              "lemma": "chale",
-              "pos": "expr",
-              "meaning": "Darn, man, come on (casual, Mexico)"
-            }
-          ],
-          "expressions": [
-            {
-              "text": "Chale",
-              "meaning": "Darn, man, come on (casual, Mexico)"
-            }
-          ]
-        },
-        {
-          "id": "c3p2s1",
-          "text": "El brazalete zumbó suavemente contra su piel cuando intentó ocultar que aún tenía el reloj.",
-          "translation": "The bracelet buzzed softly against her skin when she tried to hide that she still had the watch.",
-          "words": [
-            {
-              "text": "zumbó",
-              "lemma": "zumbar",
-              "pos": "verb",
-              "meaning": "buzzed"
+              "text": "barbilla",
+              "lemma": "barbilla",
+              "pos": "noun",
+              "meaning": "chin"
             }
           ],
           "expressions": []
         },
         {
+          "id": "c3p2s1",
+          "text": "“¿Y qué se siente exactamente eso de que te quemen el don?”, preguntó.",
+          "translation": "\"And what does having your gift burned out feel like, exactly?\" she asked.",
+          "words": [],
+          "expressions": []
+        },
+        {
           "id": "c3p2s2",
-          "text": "Aun así, pese a su rigidez casi militar, Cárdenas fue la primera persona en hablarle sin mentiras.",
-          "translation": "Even so, despite his almost military rigidity, Cárdenas was the first person to speak to her without lies.",
+          "text": "Cárdenas desvió la vista un instante hacia la pared gris; por primera vez, pareció cansado de verdad.",
+          "translation": "Cárdenas looked away for a second toward the gray wall; for the first time, he looked genuinely tired.",
           "words": [
             {
-              "text": "rigidez",
-              "lemma": "rigidez",
-              "pos": "noun",
-              "meaning": "rigidity"
+              "text": "desvió",
+              "lemma": "desviar",
+              "pos": "verb",
+              "meaning": "looked away, deflected"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p2s3",
-          "text": "Le confirmó que Don Fermín pertenecía a los Guardianes y le mostró una carpeta amarillenta del archivo de registro.",
-          "translation": "He confirmed that Don Fermín belonged to the Keepers and showed her a yellowed folder from the registry archive.",
+          "text": "“Como quedarte sorda de la mitad del mundo”, respondió en voz baja.",
+          "translation": "\"Like going deaf to half the world,\" he answered quietly.",
           "words": [
             {
-              "text": "pertenecía",
-              "lemma": "pertenecer",
-              "pos": "verb",
-              "meaning": "belonged"
-            },
-            {
-              "text": "carpeta",
-              "lemma": "carpeta",
-              "pos": "noun",
-              "meaning": "folder"
+              "text": "sorda",
+              "lemma": "sordo",
+              "pos": "adj",
+              "meaning": "deaf (female)"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p2s4",
-          "text": "Su padre, Julián Álvarez, también había sido un oyente registrado bajo un nombre falso.",
-          "translation": "Her father, Julián Álvarez, had also been a registered listener under an alias.",
-          "words": [],
+          "text": "“Algunos se recuperan. Otros pasan meses sin poder reconocer la voz de su propia madre. Yo no disfruto hacerlo, pero he visto lo que pasa cuando un oyente sin entrenamiento toca un eco demasiado viejo.”",
+          "translation": "\"Some recover. Others spend months unable to recognize their own mother's voice. I don't enjoy doing it, yet I have seen what happens when an untrained listener touches an echo that is too old.\"",
+          "words": [
+            {
+              "text": "entrenamiento",
+              "lemma": "entrenamiento",
+              "pos": "noun",
+              "meaning": "training"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p2s5",
-          "text": "Al final del expediente leyó el nombre del Silenciador que investigó el supuesto accidente de su padre.",
-          "translation": "At the end of the file she read the name of the Silencer who had investigated her father's supposed accident.",
+          "text": "“Hablas como si conocieras un caso de cerca”, señaló Xime.",
+          "translation": "\"You talk like you know a case up close,\" Xime pointed out.",
+          "words": [],
+          "expressions": [
+            {
+              "text": "de cerca",
+              "meaning": "up close, firsthand"
+            }
+          ]
+        },
+        {
+          "id": "c3p2s6",
+          "text": "La mandíbula del inspector se tensó un milímetro.",
+          "translation": "The inspector's jaw tightened a millimeter.",
+          "words": [
+            {
+              "text": "tensó",
+              "lemma": "tensar",
+              "pos": "verb",
+              "meaning": "tensed, tightened"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p2s7",
+          "text": "“Mi hermana menor es oyente”, admitió después de un segundo.",
+          "translation": "\"My younger sister is a listener,\" he admitted after a second.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c3p2s6",
-          "text": "Era Rubén Salas, alias el Güero, quien abandonó el gremio ese mismo mes.",
-          "translation": "It was Rubén Salas, known as el Güero, who left the guild that very month.",
+          "id": "c3p2s8",
+          "text": "“Nadie la entrenó a tiempo. A los diecisiete años tocó la piedra de una iglesia derrumbada y pasó dos años oyendo llantos que nadie más escuchaba. Por eso creo en las reglas, Ximena.”",
+          "translation": "\"Nobody trained her in time. At seventeen she touched a stone from a collapsed church and spent two years hearing weeping nobody else could hear. That is why I believe in the rules, Ximena.\"",
           "words": [
             {
-              "text": "abandonó",
-              "lemma": "abandonar",
+              "text": "derrumbada",
+              "lemma": "derrumbado",
+              "pos": "adj",
+              "meaning": "collapsed"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p3",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p3s0",
+          "text": "Xime lo observó en silencio durante unos segundos.",
+          "translation": "Xime watched him in silence for a few seconds.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s1",
+          "text": "“¿Cómo se llama tu hermana?”, preguntó con menos filo en la voz.",
+          "translation": "\"What is your sister's name?\" she asked with less edge in her voice.",
+          "words": [
+            {
+              "text": "filo",
+              "lemma": "filo",
+              "pos": "noun",
+              "meaning": "edge, sharpness"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s2",
+          "text": "“Clara”, respondió Cárdenas. “Ahora está bien. Vive en Puebla, pinta acuarelas y usa guantes siempre que sale a la calle.”",
+          "translation": "\"Clara,\" Cárdenas answered. \"She's fine now. She lives in Puebla, paints watercolors, and wears gloves whenever she goes out.\"",
+          "words": [
+            {
+              "text": "acuarelas",
+              "lemma": "acuarela",
+              "pos": "noun",
+              "meaning": "watercolors"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s3",
+          "text": "“¿Y tú también eres oyente?”",
+          "translation": "\"And are you a listener too?\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s4",
+          "text": "“Apenas un poco”, admitió él. “Puedo sentir si un objeto tiene un eco fuerte, pero no escucho voces claras como tú.”",
+          "translation": "\"Barely a little,\" he admitted. \"I can feel whether an object holds a strong echo, yet I don't hear clear voices like you do.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s5",
+          "text": "“Por eso los Silenciadores me pusieron en investigaciones. Tengo la cabeza fría y no me tumba el ruido.”",
+          "translation": "\"That's why the Silencers put me in investigations. I keep a cool head and the noise doesn't knock me down.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s6",
+          "text": "“Y también tienes el sentido del humor de un ladrillo”, comentó Xime.",
+          "translation": "\"And you also have the sense of humor of a brick,\" Xime remarked.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p3s7",
+          "text": "“El sentido del humor no resuelve homicidios, señorita Álvarez.”",
+          "translation": "\"A sense of humor doesn't solve homicides, Miss Álvarez.\"",
+          "words": [
+            {
+              "text": "homicidios",
+              "lemma": "homicidio",
+              "pos": "noun",
+              "meaning": "homicides, murders"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p4",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p4s0",
+          "text": "El silencio cayó entre los dos, distinto al de hace un minuto.",
+          "translation": "Silence fell between them, different from a minute ago.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p4s1",
+          "text": "Xime bajó un poco la guardia. Por primera vez desde que empezó esta pesadilla, alguien la miraba a los ojos y le hablaba sin adornos ni mentiras.",
+          "translation": "Xime lowered her guard a little. For the first time since this nightmare began, someone was looking her in the eye and speaking without embellishment or lies.",
+          "words": [
+            {
+              "text": "pesadilla",
+              "lemma": "pesadilla",
+              "pos": "noun",
+              "meaning": "nightmare"
+            },
+            {
+              "text": "adornos",
+              "lemma": "adorno",
+              "pos": "noun",
+              "meaning": "embellishments, frills"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "bajó un poco la guardia",
+              "meaning": "lowered her guard"
+            }
+          ]
+        },
+        {
+          "id": "c3p4s2",
+          "text": "“¿Entonces me vas a silenciar ahora mismo o me vas a escuchar?”, preguntó ella.",
+          "translation": "\"So are you going to silence me right now or are you going to listen to me?\" she asked.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p4s3",
+          "text": "“Yo no creo que tú hayas matado a Don Fermín”, dijo Cárdenas, abriendo su carpeta.",
+          "translation": "\"I don't believe you killed Don Fermín,\" Cárdenas said, opening his folder.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p4s4",
+          "text": "“Pero el Consejo del gremio tiene prisa por cerrar el escándalo y necesita un culpable antes del próximo miércoles.”",
+          "translation": "\"But the Guild Council is in a hurry to close the scandal and wants someone to blame before next Wednesday.\"",
+          "words": [
+            {
+              "text": "escándalo",
+              "lemma": "escándalo",
+              "pos": "noun",
+              "meaning": "scandal"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p4s5",
+          "text": "“Así que te propongo un trato. Siete días. Me ayudas a encontrar al hombre rubio que mató a Don Fermín y a descubrir qué buscaba en ese reloj.”",
+          "translation": "\"So I am offering you a deal. Seven days. You help me find the blond man who killed Don Fermín and figure out what he wanted with that watch.\"",
+          "words": [
+            {
+              "text": "trato",
+              "lemma": "trato",
+              "pos": "noun",
+              "meaning": "deal, agreement"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p4s6",
+          "text": "“Si lo logramos, te registro oficialmente y sigues libre. Si fallas o intentas escapar, el Consejo ordena tu silenciamiento.”",
+          "translation": "\"If we pull it off, I register you officially and you walk free. If you fail or try to run, the Council orders your silencing.\"",
+          "words": [
+            {
+              "text": "fallas",
+              "lemma": "fallar",
               "pos": "verb",
-              "meaning": "left, abandoned"
+              "meaning": "you fail"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p5",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p5s0",
+          "text": "Cárdenas sacó de su bolsillo un brazalete delgado de metal negro mate y lo dejó sobre la mesa.",
+          "translation": "Cárdenas pulled a slim matte-black metal bracelet from his pocket and set it on the table.",
+          "words": [
+            {
+              "text": "brazalete",
+              "lemma": "brazalete",
+              "pos": "noun",
+              "meaning": "bracelet"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p5s1",
+          "text": "“Tendrás que usar esto durante la semana. Es un rastreador del gremio. Está tibio al tacto y vibra fuerte cada vez que le mientes a un Silenciador.”",
+          "translation": "\"You'll have to wear this for the week. It's a guild tracker. It's warm to the touch and buzzes sharply every time you lie to a Silencer.\"",
+          "words": [
+            {
+              "text": "rastreador",
+              "lemma": "rastreador",
+              "pos": "noun",
+              "meaning": "tracker"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p5s2",
+          "text": "Xime tomó el brazalete y se lo abrochó en la muñeca izquierda con una mueca.",
+          "translation": "Xime picked up the bracelet and snapped it onto her left wrist with a grimace.",
+          "words": [
+            {
+              "text": "abrochó",
+              "lemma": "abrochar",
+              "pos": "verb",
+              "meaning": "fastened, snapped on"
+            },
+            {
+              "text": "mueca",
+              "lemma": "mueca",
+              "pos": "noun",
+              "meaning": "grimace, wry face"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p5s3",
+          "text": "“Qué padre, un detector de mentiras fashion. Me encanta tu estilo, inspector.”",
+          "translation": "\"How cool, a fashionable lie detector. I love your style, Inspector.\"",
+          "words": [],
+          "expressions": [
+            {
+              "text": "Qué padre",
+              "meaning": "How cool (casual, Mexico)"
+            }
+          ]
+        },
+        {
+          "id": "c3p5s4",
+          "text": "El brazalete soltó un zumbido corto y picante contra su piel.",
+          "translation": "The bracelet gave a short, stinging buzz against her skin.",
+          "words": [
+            {
+              "text": "picante",
+              "lemma": "picante",
+              "pos": "adj",
+              "meaning": "stinging, sharp"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p5s5",
+          "text": "“¡Ay, no manches! ¡Sí funciona!”, exclamó Xime sacudiendo la mano.",
+          "translation": "\"Ow, no way! It actually works!\" Xime exclaimed, shaking her hand.",
+          "words": [],
+          "expressions": [
+            {
+              "text": "no manches",
+              "meaning": "no way (casual, Mexico)"
+            }
+          ]
+        },
+        {
+          "id": "c3p5s6",
+          "text": "La comisura de la boca de Cárdenas se levantó apenas un milímetro; lo más parecido a una sonrisa que Xime le había visto.",
+          "translation": "The corner of Cárdenas's mouth lifted a single millimeter; the closest thing to a smile Xime had seen from him.",
+          "words": [
+            {
+              "text": "comisura",
+              "lemma": "comisura",
+              "pos": "noun",
+              "meaning": "corner of the mouth"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p5s7",
+          "text": "“Te recomiendo decir la verdad de aquí en adelante. Ahorra tiempo y descargas.”",
+          "translation": "\"I recommend telling the truth from here on out. Saves time and shocks.\"",
+          "words": [
+            {
+              "text": "descargas",
+              "lemma": "descarga",
+              "pos": "noun",
+              "meaning": "electric shocks, jolts"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "de aquí en adelante",
+              "meaning": "from here on out"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c3p6",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p6s0",
+          "text": "“Entonces empieza tú siendo honesto”, dijo Xime señalando el reloj dentro de la bolsa de evidencia.",
+          "translation": "\"Then you start by being honest,\" Xime said, pointing at the watch inside the evidence bag.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p6s1",
+          "text": "“Don Fermín me dijo que conoció a mi papá. Dijo que heredé su oído. ¿Mi papá también era oyente?”",
+          "translation": "\"Don Fermín told me he knew my dad. He said I inherited his ear. Was my dad a listener too?\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p6s2",
+          "text": "Cárdenas dudó un segundo, luego se levantó y le hizo un gesto para que lo siguiera.",
+          "translation": "Cárdenas hesitated a second, then stood up and gestured for her to follow him.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p6s3",
+          "text": "Caminaron hasta el cuarto de archivos de los Silenciadores, una bóveda con estantes metálicos llenos de cajas azules.",
+          "translation": "They walked to the Silencers' archive room, a vault with metal shelves packed with blue boxes.",
+          "words": [
+            {
+              "text": "bóveda",
+              "lemma": "bóveda",
+              "pos": "noun",
+              "meaning": "vault"
+            },
+            {
+              "text": "estantes",
+              "lemma": "estante",
+              "pos": "noun",
+              "meaning": "shelves"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p6s4",
+          "text": "El inspector sacó dos expedientes viejos y los extendió sobre una mesa de lectura.",
+          "translation": "The inspector pulled out two old files and spread them across a reading table.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p6s5",
+          "text": "“Fermín Ortiz era Guardián registrado desde 1982”, explicó.",
+          "translation": "\"Fermín Ortiz was a registered Keeper since 1982,\" he explained.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p6s6",
+          "text": "“Y este segundo expediente nos tomó horas encontrarlo, porque tu padre no estaba registrado como Julián Álvarez.”",
+          "translation": "\"And this second file took us hours to find, because your father wasn't registered as Julián Álvarez.\"",
+          "words": [],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p7",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p7s0",
+          "text": "Xime se acercó a la mesa y sintió que el piso se hundía bajo sus tenis.",
+          "translation": "Xime stepped closer to the table and felt the floor sink beneath her sneakers.",
+          "words": [
+            {
+              "text": "hundía",
+              "lemma": "hundirse",
+              "pos": "verb",
+              "meaning": "sank"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p7s1",
+          "text": "En la ficha amarillenta había una fotografía en blanco y negro de su padre, más joven, sonriendo con su bata de relojero.",
+          "translation": "On the yellowed record card was a black-and-white photograph of her father, younger, smiling in his watchmaker's coat.",
+          "words": [
+            {
+              "text": "ficha",
+              "lemma": "ficha",
+              "pos": "noun",
+              "meaning": "index card, record"
+            },
+            {
+              "text": "bata",
+              "lemma": "bata",
+              "pos": "noun",
+              "meaning": "work coat, smock"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p7s2",
+          "text": "El nombre escrito a máquina arriba decía: “Julián Reyes. Casa de los Guardianes. Nivel 4. Especialidad: cerraduras de eco.”",
+          "translation": "The name typed at the top read: \"Julián Reyes. House of Keepers. Level 4. Specialty: echo locks.\"",
+          "words": [
+            {
+              "text": "Especialidad",
+              "lemma": "especialidad",
+              "pos": "noun",
+              "meaning": "specialty"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p7s3",
+          "text": "“¿Por qué usaba otro apellido?”, susurró Xime, pasando el dedo por el borde del papel sin tocar la foto.",
+          "translation": "\"Why did he use another last name?\" Xime whispered, tracing the edge of the paper without touching the photo.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p7s4",
+          "text": "“Para protegerte a ti y a tu mamá”, respondió Cárdenas en voz baja.",
+          "translation": "\"To protect you and your mom,\" Cárdenas answered softly.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p7s5",
+          "text": "“Los Guardianes de nivel alto saben demasiado sobre los secretos de la ciudad. Si tu apellido está en el registro, tu familia se vuelve un blanco.”",
+          "translation": "\"High-level Keepers know too much about the city's secrets. If your last name is in the registry, your family becomes a target.\"",
+          "words": [
+            {
+              "text": "blanco",
+              "lemma": "blanco",
+              "pos": "noun",
+              "meaning": "target"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p8",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p8s0",
+          "text": "Xime se quedó mirando la fotografía de su padre en la ficha vieja.",
+          "translation": "Xime stared at her father's photograph on the old record card.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s1",
+          "text": "Recordó las tardes enteras en que lo veía trabajar en su mesa llena de lupas, pinzas y resortes diminutos.",
+          "translation": "She remembered whole afternoons watching him work at his bench covered in magnifiers, tweezers, and tiny springs.",
+          "words": [
+            {
+              "text": "pinzas",
+              "lemma": "pinza",
+              "pos": "noun",
+              "meaning": "tweezers, pliers"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s2",
+          "text": "Él siempre se ponía unos guantes blancos de algodón cuando clientes importantes llegaban con relojes antiguos.",
+          "translation": "He always put on white cotton gloves when important clients arrived with antique watches.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s3",
+          "text": "De niña, Xime pensaba que lo hacía para no dejar huellas de grasa en el oro.",
+          "translation": "As a child, Xime thought he did it so he wouldn't leave grease smudges on the gold.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s4",
+          "text": "Ahora todo encajaba con una claridad dolorosa.",
+          "translation": "Now everything clicked into place with painful clarity.",
+          "words": [
+            {
+              "text": "encajaba",
+              "lemma": "encajar",
+              "pos": "verb",
+              "meaning": "fit together, clicked"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s5",
+          "text": "“¿Mi mamá sabía de esto?”, preguntó Xime en voz baja.",
+          "translation": "\"Did my mom know about this?\" Xime asked softly.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s6",
+          "text": "Cárdenas consultó una segunda hoja dentro de la carpeta.",
+          "translation": "Cárdenas checked a second sheet inside the folder.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s7",
+          "text": "“No hay registro de que tu madre fuera oyente”, dijo él.",
+          "translation": "\"There's no record of your mother being a listener,\" he said.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s8",
+          "text": "“Tu padre dejó una nota pidiendo que nunca la involucraran en asuntos del gremio. Quería que crecieras en un mundo normal.”",
+          "translation": "\"Your father left a note asking that she never be dragged into guild business. He wanted you to grow up in a normal world.\"",
+          "words": [
+            {
+              "text": "involucraran",
+              "lemma": "involucrar",
+              "pos": "verb",
+              "meaning": "involved, dragged in"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s9",
+          "text": "“Pues vaya que le falló el plan”, murmuró Xime secándose los ojos rápido.",
+          "translation": "\"Well, his plan sure backfired,\" Xime muttered, wiping her eyes quickly.",
+          "words": [],
+          "expressions": [
+            {
+              "text": "vaya que",
+              "meaning": "boy, it really / sure did"
+            }
+          ]
+        },
+        {
+          "id": "c3p8s10",
+          "text": "“Cuando murió mi papá, me dijeron que chocó solo en una curva mojada del Periférico.”",
+          "translation": "\"When my dad died, they told me he crashed alone on a wet curve of the Periférico.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p8s11",
+          "text": "“Él manejaba como abuelita, inspector. Jamás pasaba de sesenta kilómetros por hora.”",
+          "translation": "\"He drove like a little old lady, Inspector. He never went over sixty kilometers an hour.\"",
+          "words": [],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p9",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p9s0",
+          "text": "Xime pasó las páginas del expediente con las manos temblando hasta llegar al informe final, fechado hace once años.",
+          "translation": "Xime flipped through the pages of the file with trembling hands until she reached the final report, dated eleven years ago.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p9s1",
+          "text": "Ella tenía quince años cuando la policía llegó a su casa para decirle que su padre había muerto en un accidente de coche en el Periférico, a las 11:52 de la noche.",
+          "translation": "She had been fifteen when the police came to their door to tell her that her father had died in a car accident on the Periférico ring road, at 11:52 at night.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p9s2",
+          "text": "La hora exacta en que se habían detenido las manecillas del reloj de latón.",
+          "translation": "The exact time at which the hands of the brass watch had stopped.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p9s3",
+          "text": "Miró la línea inferior del informe de defunción del gremio: “Caso cerrado sin indicios de delito. Investigador asignado: Inspector Rubén Salas.”",
+          "translation": "She stared at the bottom line of the guild's death report: \"Case closed with no sign of foul play. Assigned investigator: Inspector Rubén Salas.\"",
+          "words": [
+            {
+              "text": "defunción",
+              "lemma": "defunción",
+              "pos": "noun",
+              "meaning": "death (official)"
+            },
+            {
+              "text": "indicios",
+              "lemma": "indicio",
+              "pos": "noun",
+              "meaning": "signs, clues"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p9s4",
+          "text": "Debajo había una nota breve añadida con sello rojo meses después: “Baja voluntaria del agente Rubén Salas en noviembre del mismo año.”",
+          "translation": "Beneath it was a brief note added in red ink months later: \"Voluntary resignation of Agent Rubén Salas in November of the same year.\"",
+          "words": [
+            {
+              "text": "Baja",
+              "lemma": "baja",
+              "pos": "noun",
+              "meaning": "resignation, discharge"
+            }
+          ],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p10",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p10s0",
+          "text": "“Salas renunció apenas tres meses después de cerrar el caso de tu padre”, murmuró Cárdenas pasando la hoja.",
+          "translation": "\"Salas resigned barely three months after closing your father's case,\" Cárdenas murmured, turning the page.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s1",
+          "text": "“Nadie hizo preguntas porque era uno de los mejores agentes del Consejo.”",
+          "translation": "\"Nobody asked questions because he was one of the Council's top agents.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s2",
+          "text": "“Ahora sabemos para quién empezó a trabajar después de quitarse la placa.”",
+          "translation": "\"Now we know who he started working for after he took off his badge.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p10s3",
+          "text": "“Y mañana vamos a abrir el libro de cuentas de Don Fermín para encontrar a su jefa.”",
+          "translation": "\"And tomorrow we're going to open Don Fermín's ledger to find his boss.\"",
+          "words": [],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c3p11",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c3p11s0",
+          "text": "Xime levantó la mirada hacia Cárdenas y señaló el nombre.",
+          "translation": "Xime looked up at Cárdenas and pointed at the name.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p11s1",
+          "text": "“Muéstrame la foto de ese tipo. De Rubén Salas.”",
+          "translation": "\"Show me a photo of that guy. Of Rubén Salas.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p11s2",
+          "text": "Cárdenas frunció el ceño, caminó hasta un archivero lateral y sacó la carpeta de exagentes.",
+          "translation": "Cárdenas frowned, walked over to a side filing cabinet, and pulled out the former-agents folder.",
+          "words": [
+            {
+              "text": "archivero",
+              "lemma": "archivero",
+              "pos": "noun",
+              "meaning": "filing cabinet (Mexico)"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p11s3",
+          "text": "Cuando la abrió sobre la mesa, la sangre se le heló a Xime en las venas.",
+          "translation": "When he opened it on the table, Xime's blood froze in her veins.",
+          "words": [
+            {
+              "text": "venas",
+              "lemma": "vena",
+              "pos": "noun",
+              "meaning": "veins"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p11s4",
+          "text": "Desde la fotografía oficial de credencial la miraban los mismos ojos fríos y el mismo pelo rubio pálido del hombre que había salido de la trastienda de Don Fermín limpiando una navaja.",
+          "translation": "From the official ID photograph stared back the exact same cold eyes and pale blond hair of the man who had stepped out of Don Fermín's back room wiping a knife.",
+          "words": [
+            {
+              "text": "credencial",
+              "lemma": "credencial",
+              "pos": "noun",
+              "meaning": "ID badge, credential"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p11s5",
+          "text": "“Es él”, susurró Xime.",
+          "translation": "\"It's him,\" Xime whispered.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p11s6",
+          "text": "“Rubén Salas mató a Don Fermín anoche... y hace once años cerró el caso de la muerte de mi papá.”",
+          "translation": "\"Rubén Salas killed Don Fermín last night... and eleven years ago he closed the case on my dad's death.\"",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c3p11s7",
+          "text": "Cárdenas cerró la carpeta con un golpe seco, y en sus ojos apareció una furia fría que Xime no le había visto antes.",
+          "translation": "Cárdenas shut the folder with a sharp slap, and a cold fury appeared in his eyes that Xime had not seen before.",
+          "words": [
+            {
+              "text": "furia",
+              "lemma": "furia",
+              "pos": "noun",
+              "meaning": "fury"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p11s8",
+          "text": "“Empiezan tus siete días, Ximena”, dijo él. “Vamos a cazar a un ex-Silenciador.”",
+          "translation": "\"Your seven days start now, Ximena,\" he said. \"We're going to hunt an ex-Silencer.\"",
+          "words": [
+            {
+              "text": "cazar",
+              "lemma": "cazar",
+              "pos": "verb",
+              "meaning": "to hunt"
             }
           ],
           "expressions": []
