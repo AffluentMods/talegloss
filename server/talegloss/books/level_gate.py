@@ -55,10 +55,18 @@ TAUGHT_AFTER = 3
 # Only where the standards require repetition (A1 and A2). At B1 and up the exemption could only
 # lower the level, and more so the longer the book, so a long B2 or C1 drifted towards B1.
 TAUGHT_LEVELS = {"A1", "A2"}
-# A word is rare below this wordfreq Zipf score. The estimator uses 4.5, but in German and Spanish
-# that makes ordinary A1 verb forms rare (trinke, koche, cocino, compro): a textbook A1 paragraph
-# came out A2 in both languages. At 4.0 it reads A1, and B1 and C1 samples still read B1 and C1.
-COMMON_ZIPF = 4.0
+# A word is rare below this wordfreq Zipf score. The estimator uses 4.5. At A1 and A2 that makes
+# ordinary verb forms rare (trinke, koche, cocino, compro), so a textbook A1 paragraph read A2 in
+# both languages; 4.0 reads it A1. From B1 up, 4.0 lowers the rare share so much that a mid-band B2
+# chapter reads B1 (the German B2 did), so the estimator's own 4.5 applies there.
+COMMON_ZIPF = 4.0  # A1 and A2
+COMMON_ZIPF_HIGHER = 4.5  # B1 and up
+
+
+def _threshold(level: str) -> float:
+    return COMMON_ZIPF if level in TAUGHT_LEVELS else COMMON_ZIPF_HIGHER
+
+
 CAPITALISED_NOUNS = {"de"}  # languages where a capital letter doesn't mean a name
 
 
@@ -150,6 +158,8 @@ def _tokens(sentence: str, base: str, skip: set[str]) -> list[str]:
             low = w.lower()
             if not low or low in skip or not any(c.isalpha() for c in low):
                 continue
+            if low.endswith("s") and low[:-1] in skip:
+                continue  # a name in the genitive: "Neles", "Wellers", "Lisas"
             if i > 0 and w[:1].isupper() and base not in CAPITALISED_NOUNS:
                 continue  # mid-sentence capital: most likely a name the outline missed
             out.append(low)
@@ -184,7 +194,11 @@ def _length_score(avg: float, limits: tuple[int, ...]) -> float:
 
 
 def _adjusted_level(
-    sentences: list[str], language: str, names: list[str], taught: list[str]
+    sentences: list[str],
+    language: str,
+    names: list[str],
+    taught: list[str],
+    threshold: float = COMMON_ZIPF_HIGHER,
 ) -> tuple[str, float | None, float, list[str]]:
     """The level, rare-word share and average sentence length, with names and taught words left out."""
     lang = get_language(language)
@@ -197,7 +211,7 @@ def _adjusted_level(
     skip = {part.lower() for n in names for part in n.split()}
     tokens = [t for s in sentences for t in _tokens(s, base, skip)]
     known = set(taught)  # taught words stay in the count, as known words
-    rare_tokens = [t for t in tokens if t not in known and zipf_frequency(t, base) < COMMON_ZIPF]
+    rare_tokens = [t for t in tokens if t not in known and zipf_frequency(t, base) < threshold]
     share = len(rare_tokens) / max(1, len(tokens))
     rare_score = min(4.0, max(0.0, (share - 0.05) / 0.04))  # 5% -> A1, 21%+ -> C1, as the estimator
     score = (_length_score(avg, limits) + rare_score) / 2
@@ -224,7 +238,9 @@ def _measure(
     else:
         est, detail = estimate(sentences, language)
     lengths = [len(s.split()) for s in sentences] or [0]
-    level_now, share, avg, rarest = _adjusted_level(sentences, language, names, list(taught))
+    level_now, share, avg, rarest = _adjusted_level(
+        sentences, language, names, list(taught), _threshold(level)
+    )
     r = Result(
         name=name,
         words=int(detail.get("words", 0)),

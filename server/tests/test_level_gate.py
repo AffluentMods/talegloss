@@ -187,3 +187,15 @@ def test_taught_words_only_apply_at_a1_and_a2(tmp_path):
     b2 = _library(tmp_path / "b", "B2", "echo", [story], "Sofi")
     assert check_book(a1, a1.parents[2]).taught
     assert check_book(b2, b2.parents[2]).taught == []
+
+
+def test_threshold_is_looser_at_a1_and_a2_than_from_b1():
+    assert level_gate._threshold("A1") < level_gate._threshold("B2")
+    assert level_gate._threshold("A2") == level_gate._threshold("A1")
+    assert level_gate._threshold("C1") == level_gate._threshold("B1")
+
+
+def test_a_name_in_the_german_genitive_is_still_a_name():
+    tokens = level_gate._tokens("Neles Fahrrad steht vor Wellers Büro.", "de", {"nele", "weller"})
+    assert "neles" not in tokens and "wellers" not in tokens
+    assert "fahrrad" in tokens

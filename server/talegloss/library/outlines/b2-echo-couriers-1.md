@@ -83,6 +83,24 @@ on a line closed since the Wall. The Heart is a stone of the medieval city wall 
 beneath Museum Island, reached through old U-Bahn tunnels. Food: *Currywurst* at 2 am, *Döner*,
 *Schrippen*, coffee from a Späti. Berlin dialect in dialogue (*icke, wa, det*), glossed.
 
+**de-DE canon from the German draft** (recorded by the outline owner; es-MX can match or
+localize these):
+- The chapter 1 package came from Brandauer's Grunewald villa: a walnut-sized glass bead holding
+  the scream of the murdered previous keeper of the amber brooch, a threat to Otten. Reimers took
+  the bead back after killing Otten. Otten slipped the watch into Nele's bag during the delivery.
+  Nele finds the bead again in Brandauer's gallery in chapter 7.
+- The watch's code numbers 7-14-3-29-11-52 decode Otten's ledger (11:52 is the time of death).
+- Thomas was registered under the alias "Thomas Kern"; Reimers signed his death file as the
+  investigator.
+- Weller's sister is a listener who was hidden and never trained; at 17 she touched an old sabre
+  and now lives in a care home. That is why he believes in rules.
+- Brandauer filled a vial before the lock reversed and took the amber brooch. The council blames
+  Reimers alone after she donates a million.
+- Nele keeps the watch as Keeper of the third key and works as a Keeper courier. Weller offers
+  "Jakob", and they switch to du.
+- Minor characters: Hotte (a Mauerpark trader), Jonas (Leo's cousin). Nele's mother exists (she
+  sorted the photos).
+
 ## Chapters
 
 ### 1. La entrega / Die Lieferung (about 1,600 words)
@@ -247,5 +265,5 @@ beneath Museum Island, reached through old U-Bahn tunnels. Food: *Currywurst* at
 
 ```names
 es-MX: Ximena, Xime, Álvarez, Julián, Leo, Montaño, Sebastián, Cárdenas, Pato, Patricio, Gómez, Fermín, Ortiz, Isabel, Durán, Rubén, Salas, Güero, Bellas Artes, Mercado de Sonora, Xochimilco, Torre Latinoamericana, Templo Mayor, Polanco, Lomas, Roma, Condesa, Coyoacán, Centro, Guanajuato
-de-DE: Nele, Hartmann, Thomas, Leo, Falk, Jakob, Weller, Malte, Jensen, Friedrich, Fritz, Otten, Isolde, Brandauer, Kai, Reimers, Mauerpark, Teufelsberg, Spree, Grunewald, Schöneberg, Kreuzberg, Neukölln, Mitte, Cölln, Hamburg, Speicherstadt
+de-DE: Nele, Hartmann, Thomas, Kern, Hotte, Jonas, Leo, Falk, Jakob, Weller, Malte, Jensen, Friedrich, Fritz, Otten, Isolde, Brandauer, Kai, Reimers, Mauerpark, Teufelsberg, Spree, Grunewald, Schöneberg, Kreuzberg, Neukölln, Mitte, Cölln, Hamburg, Speicherstadt
 ```
