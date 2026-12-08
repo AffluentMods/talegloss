@@ -40,7 +40,7 @@ their language; record the change here and in the outline.
 | Book | Outline | Writer confirmed es-MX | Writer confirmed de-DE | es-MX drafted | de-DE drafted | Gate | Reviewed |
 |---|---|---|---|---|---|---|---|
 | A1 key-thief | done | yes (Gemini) | yes (TaleGloss 1) | 4 of 4 | 4 of 4 | both A1, pass | es-MX by TaleGloss 1 |
-| A2 wrong-suitcase | done | yes (Gemini) | yes (TaleGloss 1) | | 6 of 6 | de-DE: passes | |
-| B1 last-episode | done | yes (Gemini) | | | | | |
-| B2 echo-couriers-1 | done | yes (Gemini) | | | | | |
-| C1 embers-of-calder-1 | done | yes (Gemini) | | | | | |
+| A2 wrong-suitcase | done | yes (Gemini) | yes (TaleGloss 1) | 6 of 6, short (3,308 words) | 6 of 6 | es-MX: flagged, too short; de-DE: passes | |
+| B1 last-episode | done | yes (Gemini) | | summary only (2,545 words) | | es-MX: flagged, too short | |
+| B2 echo-couriers-1 | done | yes (Gemini) | | summary only (2,604 words) | | es-MX: flagged, too short | |
+| C1 embers-of-calder-1 | done | yes (Gemini) | | summary only (3,063 words) | | es-MX: flagged, too short | |
