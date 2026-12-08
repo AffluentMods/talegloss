@@ -98,7 +98,7 @@ Mexico or Germany). Epithets and nicknames can be localized; record them in the 
 
 ## Terms table (each writer picks the final word in their language and records it here)
 
-es-MX column confirmed by the Spanish writer (Gemini) as final. de-DE column awaiting the German writer.
+es-MX column confirmed by the Spanish writer (Gemini) as final. de-DE column confirmed by the German writer (TaleGloss 1) as final; „Glück auf“ is the Pit's greeting.
 
 | Concept | es-MX suggestion | de-DE suggestion |
 |---|---|---|
