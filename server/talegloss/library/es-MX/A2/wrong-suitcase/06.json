@@ -97,6 +97,101 @@
       "sentences": [
         {
           "id": "c5p1s0",
+          "text": "Por la tarde, Valeria ayudó a Doña Paty a colgar los focos de colores.",
+          "translation": "In the afternoon, Valeria helped Doña Paty hang the colorful string lights.",
+          "words": [
+            {
+              "text": "colgar",
+              "lemma": "colgar",
+              "pos": "verb",
+              "meaning": "to hang"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c5p1s1",
+          "text": "Chuy bajó cuatro mesas de su colectivo y discutió con todos sobre el mejor lugar.",
+          "translation": "Chuy unloaded four tables from his van and argued with everyone about the best spot.",
+          "words": [
+            {
+              "text": "discutió",
+              "lemma": "discutir",
+              "pos": "verb",
+              "meaning": "argued"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c5p1s2",
+          "text": "“Aquí da la brisa del mar”, dijo él muy serio.",
+          "translation": "\"Here we get the sea breeze,\" he said very seriously.",
+          "words": [
+            {
+              "text": "brisa",
+              "lemma": "brisa",
+              "pos": "noun",
+              "meaning": "breeze"
+            },
+            {
+              "text": "serio",
+              "lemma": "serio",
+              "pos": "adj",
+              "meaning": "serious"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c5p1s3",
+          "text": "“Así no entra el humo de las tlayudas.”",
+          "translation": "\"That way the smoke from the tlayudas doesn't drift in.\"",
+          "words": [
+            {
+              "text": "humo",
+              "lemma": "humo",
+              "pos": "noun",
+              "meaning": "smoke"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c5p1s4",
+          "text": "Doña Paty puso flores frescas en frascos de vidrio sobre cada mesa.",
+          "translation": "Doña Paty put fresh flowers in glass jars on every table.",
+          "words": [
+            {
+              "text": "frascos",
+              "lemma": "frasco",
+              "pos": "noun",
+              "meaning": "jars"
+            },
+            {
+              "text": "vidrio",
+              "lemma": "vidrio",
+              "pos": "noun",
+              "meaning": "glass"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c5p1s5",
+          "text": "“Hoy es una noche especial para Playa Colibrí”, dijo ella con una gran sonrisa.",
+          "translation": "\"Tonight is a special night for Playa Colibrí,\" she said with a big smile.",
+          "words": [],
+          "expressions": []
+        }
+      ]
+    },
+    {
+      "id": "c5p2",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c5p2s0",
           "text": "A las ocho en punto llegó Don Ernesto.",
           "translation": "At eight o'clock sharp Don Ernesto arrived.",
           "words": [
@@ -115,14 +210,14 @@
           ]
         },
         {
-          "id": "c5p1s1",
+          "id": "c5p2s1",
           "text": "Tenía su traje gris y una camisa limpia.",
           "translation": "He wore his gray suit and a clean shirt.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c5p1s2",
+          "id": "c5p2s2",
           "text": "Estaba pálido y tenía mucho miedo.",
           "translation": "He was pale and very afraid.",
           "words": [
@@ -134,15 +229,80 @@
             }
           ],
           "expressions": []
+        },
+        {
+          "id": "c5p2s3",
+          "text": "Tenía en la mano un pequeño ramo de flores blancas.",
+          "translation": "In his hand he held a small bouquet of white flowers.",
+          "words": [
+            {
+              "text": "ramo",
+              "lemma": "ramo",
+              "pos": "noun",
+              "meaning": "bouquet"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c5p2s4",
+          "text": "“¿Y si ella no viene, Valeria?”, preguntó en voz baja.",
+          "translation": "\"What if she doesn't come, Valeria?\" he asked in a low voice.",
+          "words": [],
+          "expressions": [
+            {
+              "text": "en voz baja",
+              "meaning": "in a low voice"
+            }
+          ]
+        },
+        {
+          "id": "c5p2s5",
+          "text": "Valeria le acomodó el cuello de la camisa y le sonrió.",
+          "translation": "Valeria straightened his shirt collar and smiled at him.",
+          "words": [
+            {
+              "text": "acomodó",
+              "lemma": "acomodar",
+              "pos": "verb",
+              "meaning": "straightened, fixed"
+            },
+            {
+              "text": "cuello",
+              "lemma": "cuello",
+              "pos": "noun",
+              "meaning": "collar"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c5p2s6",
+          "text": "“Respire hondo, Don Ernesto. Ella va a venir.”",
+          "translation": "\"Take a deep breath, Don Ernesto. She is going to come.\"",
+          "words": [
+            {
+              "text": "Respire",
+              "lemma": "respirar",
+              "pos": "verb",
+              "meaning": "breathe (formal command)"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "Respire hondo",
+              "meaning": "Take a deep breath (formal)"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "c5p2",
+      "id": "c5p3",
       "kind": "text",
       "sentences": [
         {
-          "id": "c5p2s0",
+          "id": "c5p3s0",
           "text": "El cielo de la costa se puso naranja y luego morado sobre el mar.",
           "translation": "The coastal sky turned orange and then purple over the sea.",
           "words": [
@@ -162,7 +322,7 @@
           "expressions": []
         },
         {
-          "id": "c5p2s1",
+          "id": "c5p3s1",
           "text": "Los focos de colores se encendieron frente a la lavandería de Doña Paty.",
           "translation": "The colorful lights turned on in front of Doña Paty's laundry.",
           "words": [
@@ -176,7 +336,7 @@
           "expressions": []
         },
         {
-          "id": "c5p2s2",
+          "id": "c5p3s2",
           "text": "Chuy sirvió vasos pequeños de mezcal.",
           "translation": "Chuy poured small glasses of mezcal.",
           "words": [
@@ -190,7 +350,7 @@
           "expressions": []
         },
         {
-          "id": "c5p2s3",
+          "id": "c5p3s3",
           "text": "También repartió tlayudas calientes con queso y frijol.",
           "translation": "He also handed out warm tlayudas with cheese and beans.",
           "words": [
@@ -216,7 +376,7 @@
           "expressions": []
         },
         {
-          "id": "c5p2s4",
+          "id": "c5p3s4",
           "text": "Todos los vecinos estaban muy emocionados.",
           "translation": "All the neighbors were very excited.",
           "words": [
@@ -230,14 +390,14 @@
           "expressions": []
         },
         {
-          "id": "c5p2s5",
+          "id": "c5p3s5",
           "text": "Valeria tomó algunas fotos con su celular.",
           "translation": "Valeria took a few photos with her phone.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c5p2s6",
+          "id": "c5p3s6",
           "text": "Doña Elena llegó diez minutos tarde, a propósito.",
           "translation": "Doña Elena arrived ten minutes late, on purpose.",
           "words": [
@@ -256,7 +416,7 @@
           ]
         },
         {
-          "id": "c5p2s7",
+          "id": "c5p3s7",
           "text": "Tenía un vestido blanco, flores en el pelo y una mirada firme.",
           "translation": "She wore a white dress, flowers in her hair, and a steady gaze.",
           "words": [
@@ -276,7 +436,7 @@
           "expressions": []
         },
         {
-          "id": "c5p2s8",
+          "id": "c5p3s8",
           "text": "Cuando apareció por la esquina, todo el grupo guardó silencio.",
           "translation": "When she appeared around the corner, the whole group fell silent.",
           "words": [],
@@ -285,11 +445,11 @@
       ]
     },
     {
-      "id": "c5p3",
+      "id": "c5p4",
       "kind": "text",
       "sentences": [
         {
-          "id": "c5p3s0",
+          "id": "c5p4s0",
           "text": "Los dos caminaron juntos hacia la orilla de la playa para hablar a solas.",
           "translation": "The two of them walked together toward the edge of the beach to talk alone.",
           "words": [
@@ -314,7 +474,7 @@
           ]
         },
         {
-          "id": "c5p3s1",
+          "id": "c5p4s1",
           "text": "Valeria y los vecinos miraron desde lejos, sin molestar.",
           "translation": "Valeria and the neighbors watched from a distance, without bothering them.",
           "words": [
@@ -339,7 +499,7 @@
           ]
         },
         {
-          "id": "c5p3s2",
+          "id": "c5p4s2",
           "text": "Nadie escuchó sus palabras, solo el sonido de las olas.",
           "translation": "Nobody heard their words, only the sound of the waves.",
           "words": [
@@ -359,7 +519,7 @@
           "expressions": []
         },
         {
-          "id": "c5p3s3",
+          "id": "c5p4s3",
           "text": "Después de diez minutos, Doña Elena se rió con ganas.",
           "translation": "After ten minutes, Doña Elena laughed heartily.",
           "words": [
@@ -378,7 +538,34 @@
           ]
         },
         {
-          "id": "c5p3s4",
+          "id": "c5p4s4",
+          "text": "“Sigues igual de terco con ese traje gris”, le dijo ella cuando volvieron a las mesas.",
+          "translation": "\"You're still just as stubborn with that gray suit,\" she told him when they returned to the tables.",
+          "words": [
+            {
+              "text": "Sigues",
+              "lemma": "seguir",
+              "pos": "verb",
+              "meaning": "you are still"
+            },
+            {
+              "text": "terco",
+              "lemma": "terco",
+              "pos": "adj",
+              "meaning": "stubborn"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c5p4s5",
+          "text": "Don Ernesto se rió como un muchacho joven y le tomó la mano.",
+          "translation": "Don Ernesto laughed like a young boy and took her hand.",
+          "words": [],
+          "expressions": []
+        },
+        {
+          "id": "c5p4s6",
           "text": "Volvieron juntos a las mesas y un joven vecino sacó una guitarra.",
           "translation": "They came back together to the tables and a young neighbor pulled out a guitar.",
           "words": [
@@ -392,7 +579,7 @@
           "expressions": []
         },
         {
-          "id": "c5p3s5",
+          "id": "c5p4s7",
           "text": "Doña Elena cerró los ojos y cantó el viejo bolero del Café El Colibrí.",
           "translation": "Doña Elena closed her eyes and sang the old bolero from Café El Colibrí.",
           "words": [
@@ -406,7 +593,7 @@
           "expressions": []
         },
         {
-          "id": "c5p3s6",
+          "id": "c5p4s8",
           "text": "Era una canción lenta y dulce sobre el mar, la espera y el regreso.",
           "translation": "It was a slow, sweet song about the sea, waiting, and coming home.",
           "words": [
@@ -432,7 +619,7 @@
           "expressions": []
         },
         {
-          "id": "c5p3s7",
+          "id": "c5p4s9",
           "text": "Su voz era más grave que hace cincuenta años, pero todavía hermosa.",
           "translation": "Her voice was deeper than fifty years ago, yet still beautiful.",
           "words": [
@@ -452,7 +639,7 @@
           "expressions": []
         },
         {
-          "id": "c5p3s8",
+          "id": "c5p4s10",
           "text": "Cuando terminó la canción, todos aplaudieron con alegría.",
           "translation": "When the song ended, everyone applauded with joy.",
           "words": [
@@ -480,11 +667,11 @@
       ]
     },
     {
-      "id": "c5p4",
+      "id": "c5p5",
       "kind": "text",
       "sentences": [
         {
-          "id": "c5p4s0",
+          "id": "c5p5s0",
           "text": "“¡Bravo, Elena! ¡Otra canción!”, gritó Chuy levantando su vaso.",
           "translation": "\"Bravo, Elena! Another song!\" Chuy shouted, raising his glass.",
           "words": [
@@ -498,7 +685,7 @@
           "expressions": []
         },
         {
-          "id": "c5p4s1",
+          "id": "c5p5s1",
           "text": "Doña Paty se secó una lágrima con el delantal y rió fuerte.",
           "translation": "Doña Paty wiped away a tear with her apron and laughed loudly.",
           "words": [
@@ -512,28 +699,28 @@
           "expressions": []
         },
         {
-          "id": "c5p4s2",
+          "id": "c5p5s2",
           "text": "“Cincuenta años esperé para escuchar eso otra vez”, dijo ella.",
           "translation": "\"Fifty years I waited to hear that again,\" she said.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c5p4s3",
+          "id": "c5p5s3",
           "text": "Don Ernesto no dejó de mirar a Elena ni un segundo.",
           "translation": "Don Ernesto did not stop looking at Elena for a single second.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c5p4s4",
+          "id": "c5p5s4",
           "text": "Tenía los ojos húmedos, pero por fin estaba tranquilo.",
           "translation": "His eyes were damp, yet at last he was at peace.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c5p4s5",
+          "id": "c5p5s5",
           "text": "Los vecinos compartieron tlayudas, café y risas hasta casi la medianoche.",
           "translation": "The neighbors shared tlayudas, coffee, and laughter until nearly midnight.",
           "words": [
@@ -547,7 +734,7 @@
           "expressions": []
         },
         {
-          "id": "c5p4s6",
+          "id": "c5p5s6",
           "text": "Valeria sintió un calor muy bonito en el pecho.",
           "translation": "Valeria felt a lovely warmth in her chest.",
           "words": [
@@ -561,7 +748,7 @@
           "expressions": []
         },
         {
-          "id": "c5p4s7",
+          "id": "c5p5s7",
           "text": "Por una maleta equivocada, dos vidas volvieron a encontrarse.",
           "translation": "Because of one wrong suitcase, two lives found each other again.",
           "words": [],
@@ -570,11 +757,11 @@
       ]
     },
     {
-      "id": "c5p5",
+      "id": "c5p6",
       "kind": "text",
       "sentences": [
         {
-          "id": "c5p5s0",
+          "id": "c5p6s0",
           "text": "Más tarde, Don Ernesto se acercó a Valeria con su vieja cámara de rollo.",
           "translation": "Later, Don Ernesto came over to Valeria with his old film camera.",
           "words": [
@@ -593,14 +780,14 @@
           ]
         },
         {
-          "id": "c5p5s1",
+          "id": "c5p6s1",
           "text": "“Es para usted, Valeria”, dijo él.",
           "translation": "\"It is for you, Valeria,\" he said.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c5p5s2",
+          "id": "c5p6s2",
           "text": "“Usted ve cosas que otras personas no ven. Úsela.”",
           "translation": "\"You see things other people don't see. Use it.\"",
           "words": [
@@ -616,11 +803,11 @@
       ]
     },
     {
-      "id": "c5p6",
+      "id": "c5p7",
       "kind": "text",
       "sentences": [
         {
-          "id": "c5p6s0",
+          "id": "c5p7s0",
           "text": "Doña Elena abrazó a Valeria con fuerza.",
           "translation": "Doña Elena hugged Valeria tightly.",
           "words": [
@@ -645,7 +832,7 @@
           ]
         },
         {
-          "id": "c5p6s1",
+          "id": "c5p7s1",
           "text": "“Gracias, muchacha. Y ya no me hables de usted, háblame de tú.”",
           "translation": "\"Thank you, girl. And stop using formal usted with me, call me tú.\"",
           "words": [
@@ -666,11 +853,11 @@
       ]
     },
     {
-      "id": "c5p7",
+      "id": "c5p8",
       "kind": "text",
       "sentences": [
         {
-          "id": "c5p7s0",
+          "id": "c5p8s0",
           "text": "Durante los días siguientes, Valeria ayudó todas las mañanas en la cocina de la posada.",
           "translation": "During the following days, Valeria helped every morning in the guesthouse kitchen.",
           "words": [
@@ -684,7 +871,7 @@
           "expressions": []
         },
         {
-          "id": "c5p7s1",
+          "id": "c5p8s1",
           "text": "Preparó chilaquiles verdes, fruta fresca y café de olla para los huéspedes.",
           "translation": "She made green chilaquiles, fresh fruit, and spiced pot coffee for the guests.",
           "words": [
@@ -704,14 +891,14 @@
           "expressions": []
         },
         {
-          "id": "c5p7s2",
+          "id": "c5p8s2",
           "text": "Por las tardes caminó por la playa con la cámara vieja de Don Ernesto.",
           "translation": "In the afternoons she walked along the beach with Don Ernesto's old camera.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c5p7s3",
+          "id": "c5p8s3",
           "text": "Tomó fotos de los pescadores y de los niños jugando.",
           "translation": "She took photos of the fishermen and of the children playing.",
           "words": [
@@ -725,14 +912,14 @@
           "expressions": []
         },
         {
-          "id": "c5p7s4",
+          "id": "c5p8s4",
           "text": "También tomó fotos de Elena y Ernesto tomando café juntos.",
           "translation": "She also took photos of Elena and Ernesto having coffee together.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c5p7s5",
+          "id": "c5p8s5",
           "text": "Por primera vez en años, Valeria se despertó cada día con ganas de empezar.",
           "translation": "For the first time in years, Valeria woke up every day eager to begin.",
           "words": [
@@ -753,18 +940,18 @@
       ]
     },
     {
-      "id": "c5p8",
+      "id": "c5p9",
       "kind": "text",
       "sentences": [
         {
-          "id": "c5p8s0",
+          "id": "c5p9s0",
           "text": "Una semana después, Valeria llamó a Andrés desde el patio de la posada.",
           "translation": "A week later, Valeria called Andrés from the guesthouse courtyard.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c5p8s1",
+          "id": "c5p9s1",
           "text": "“Me voy a quedar un mes aquí, Andrés”, le dijo.",
           "translation": "\"I'm going to stay a month here, Andrés,\" she told him.",
           "words": [
@@ -784,7 +971,7 @@
           "expressions": []
         },
         {
-          "id": "c5p8s2",
+          "id": "c5p9s2",
           "text": "“Elena necesita ayuda en la cocina de la posada, y yo cocino muy bien.”",
           "translation": "\"Elena needs help in the guesthouse kitchen, and I am a very good cook.\"",
           "words": [
@@ -800,11 +987,11 @@
       ]
     },
     {
-      "id": "c5p9",
+      "id": "c5p10",
       "kind": "text",
       "sentences": [
         {
-          "id": "c5p9s0",
+          "id": "c5p10s0",
           "text": "“¿Y después de ese mes qué vas a hacer?”, preguntó su hermano.",
           "translation": "\"And after that month, what are you going to do?\" asked her brother.",
           "words": [],
@@ -813,18 +1000,18 @@
       ]
     },
     {
-      "id": "c5p10",
+      "id": "c5p11",
       "kind": "text",
       "sentences": [
         {
-          "id": "c5p10s0",
+          "id": "c5p11s0",
           "text": "Valeria miró las buganvilias rosas, la vieja cámara sobre la mesa y el cielo azul.",
           "translation": "Valeria looked at the pink bougainvillea, the old camera on the table, and the blue sky.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c5p10s1",
+          "id": "c5p11s1",
           "text": "“No sé. Qué padre, ¿no?”",
           "translation": "\"I don't know. Pretty awesome, right?\"",
           "words": [],
@@ -838,11 +1025,85 @@
       ]
     },
     {
-      "id": "c5p11",
+      "id": "c5p12",
       "kind": "text",
       "sentences": [
         {
-          "id": "c5p11s0",
+          "id": "c5p12s0",
+          "text": "Del otro lado de la línea, Andrés se quedó callado dos segundos.",
+          "translation": "On the other end of the line, Andrés was quiet for two seconds.",
+          "words": [
+            {
+              "text": "callado",
+              "lemma": "callado",
+              "pos": "adj",
+              "meaning": "quiet"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "Del otro lado",
+              "meaning": "On the other end"
+            }
+          ]
+        },
+        {
+          "id": "c5p12s1",
+          "text": "Luego se rió.",
+          "translation": "Then he laughed.",
+          "words": [
+            {
+              "text": "rió",
+              "lemma": "reír",
+              "pos": "verb",
+              "meaning": "laughed"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c5p12s2",
+          "text": "“Tienes razón, Vale. Te escuchas más feliz que nunca.”",
+          "translation": "\"You're right, Vale. You sound happier than ever.\"",
+          "words": [
+            {
+              "text": "escuchas",
+              "lemma": "escuchar",
+              "pos": "verb",
+              "meaning": "you sound"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "Tienes razón",
+              "meaning": "You're right"
+            },
+            {
+              "text": "más feliz que nunca",
+              "meaning": "happier than ever"
+            }
+          ]
+        },
+        {
+          "id": "c5p12s3",
+          "text": "“El próximo fin de semana voy a ir a comer tus chilaquiles.”",
+          "translation": "\"Next weekend I'm going to come eat your chilaquiles.\"",
+          "words": [],
+          "expressions": [
+            {
+              "text": "fin de semana",
+              "meaning": "weekend"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c5p13",
+      "kind": "text",
+      "sentences": [
+        {
+          "id": "c5p13s0",
           "text": "Varios meses después, Valeria volvió a la terminal TAPO con la cámara colgada del cuello.",
           "translation": "Several months later, Valeria returned to the TAPO terminal with the camera hanging around her neck.",
           "words": [
@@ -868,7 +1129,7 @@
           "expressions": []
         },
         {
-          "id": "c5p11s1",
+          "id": "c5p13s1",
           "text": "Cerca del andén siete vio a un muchacho con una maleta verde oscuro.",
           "translation": "Near platform seven she saw a young man with a dark green suitcase.",
           "words": [
@@ -882,14 +1143,14 @@
           "expressions": []
         },
         {
-          "id": "c5p11s2",
+          "id": "c5p13s2",
           "text": "La maleta tenía un rayón a un lado.",
           "translation": "The suitcase had a scratch on the side.",
           "words": [],
           "expressions": []
         },
         {
-          "id": "c5p11s3",
+          "id": "c5p13s3",
           "text": "Valeria miró su propia maleta, con su calcomanía de limón, y sonrió.",
           "translation": "Valeria looked at her own suitcase, with its lemon sticker, and smiled.",
           "words": [],
