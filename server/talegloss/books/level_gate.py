@@ -42,7 +42,10 @@ _TAKES_NAMES = "names" in inspect.signature(estimate).parameters
 # rare word, which pushes a simple A1 chapter full of Oma, Schlüssel and Bäckerei up to B1, so
 # the gate's own level leaves taught words and names out.
 TAUGHT_AFTER = 3
-COMMON_ZIPF = 4.5  # the estimator's threshold for a common word
+# A word is rare below this wordfreq Zipf score. The estimator uses 4.5, but in German and Spanish
+# that makes ordinary A1 verb forms rare (trinke, koche, cocino, compro): a textbook A1 paragraph
+# came out A2 in both languages. At 4.0 it reads A1, and B1 and C1 samples still read B1 and C1.
+COMMON_ZIPF = 4.0
 CAPITALISED_NOUNS = {"de"}  # languages where a capital letter doesn't mean a name
 
 

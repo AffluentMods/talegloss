@@ -132,6 +132,10 @@ The gate's level leaves out two kinds of words before it counts rare ones:
   German A1 pilot (*Oma* 17 times, *Schlüssel* 9) from A1 to B1. Taught words still count as words,
   just not as rare ones.
 
+A word counts as rare below a wordfreq Zipf score of 4.0 (the raw estimate uses 4.5, which
+made textbook A1 German and Spanish read as A2 because inflected forms like *trinke* and *cocino*
+are rarer than their dictionary forms; at 4.0 those samples read A1 and C1 samples still read C1).
+
 A chapter is **flagged**, and goes back to its writer with the numbers and its rarest words, when:
 - its average sentence length is over the level's maximum, or below the band at B2 and C1;
 - the level is two or more above the target, or one above with sentences over the limit;
