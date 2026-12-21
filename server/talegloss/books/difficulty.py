@@ -7,6 +7,7 @@ estimate and need a reasonable amount of text to mean anything.
 """
 
 import math
+from collections.abc import Iterable
 from functools import lru_cache
 from statistics import mean
 
@@ -45,13 +46,15 @@ def zipf(word: str, base: str) -> float:
     return round(math.log10(freq) + 9, 2) if freq > 0 else 0.0
 
 
-def _content_tokens(sentence: str, base: str) -> list[str]:
-    """Lower-cased words, skipping proper names (capitalised words inside a sentence, and a
+def _content_tokens(sentence: str, base: str, names: set[str]) -> list[str]:
+    """Lower-cased words, skipping proper names (capitalised words inside a sentence outside German, and a
     capitalised first word the language doesn't know in lower case)."""
     out = []
     for i, w in enumerate(words(sentence)):
+        if w.casefold() in names:
+            continue
         if w[:1].isupper():
-            if i > 0:
+            if i > 0 and base != "de":
                 continue
             if zipf(w.lower(), base) == 0:
                 continue
@@ -59,13 +62,14 @@ def _content_tokens(sentence: str, base: str) -> list[str]:
     return out
 
 
-def estimate(sentences: list[str], language: str) -> tuple[str, dict]:
+def estimate(sentences: list[str], language: str, names: Iterable[str] = ()) -> tuple[str, dict]:
     base = language.split("-")[0]
     sample = sentences[:4000]
     lengths = [len(words(s)) for s in sample if words(s)]
     if not lengths:
         return "", {}
-    tokens = [t for s in sample for t in _content_tokens(s, base)]
+    proper_names = {part.casefold() for name in names for part in words(name)}
+    tokens = [t for s in sample for t in _content_tokens(s, base, proper_names)]
     distinct = set(tokens)
     rare_types = {w for w in distinct if zipf(w, base) < _COMMON}
     # Share of running words that are rare: stable as a book gets longer, unlike a share of types.

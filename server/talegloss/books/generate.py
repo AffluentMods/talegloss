@@ -212,7 +212,8 @@ async def write_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
         )
         content = _segment(index, draft.paragraphs, book.language)
         sentences = [s.text for p in content.paragraphs for s in p.sentences]
-        measured, detail = estimate(sentences, book.language)
+        names = [c.name for c in plan.characters] + [loc.name for loc in plan.locations]
+        measured, detail = estimate(sentences, book.language, names)
         gap = _level_gap(measured, level) if detail.get("reliable") else 0
 
         text = "\n\n".join(draft.paragraphs)

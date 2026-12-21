@@ -252,6 +252,14 @@ fun ReaderContent(
                             color = colors.ink,
                             modifier = Modifier.padding(top = 6.dp),
                         )
+                        if (ch.index == 0) {
+                            Text(
+                                "Tap a word for its meaning. Touch and hold a sentence to translate it.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.soft,
+                                modifier = Modifier.padding(top = 12.dp),
+                            )
+                        }
                     }
                 }
                 itemsIndexed(ch.content.paragraphs, key = { _, p -> p.id }) { _, p ->

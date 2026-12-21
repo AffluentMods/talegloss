@@ -44,3 +44,30 @@ their language; record the change here and in the outline.
 | B1 last-episode | done | yes (Gemini) | yes (TaleGloss 1) | 8 of 8 (8,199 words) | 8 of 8 (8,162 words) | both pass (es-MX vocabulary nearer B2: reviewer note) | |
 | B2 echo-couriers-1 | done | yes (Gemini) | yes (TaleGloss 1) | 10 of 10 (14,015 words) | 10 of 10 (15,416 words) | both B2, pass | |
 | C1 embers-of-calder-1 | done | yes (Gemini) | yes (TaleGloss 1) | 14 of 14 (26,307 words) | 14 of 14 (28,183 words) | both C1, pass (de-DE ch. 4 reads B2: accepted) | |
+
+See [FORMAT.md](FORMAT.md) for the manifest and seed command.
+
+## Review queue
+
+| Edition | Writer | Prose and translation | CEFR | Stage |
+| --- | --- | --- | --- | --- |
+| A1 de-DE pilot | TaleGloss 1 | TaleGloss | TaleGloss 2 | Chapter 1 backend checks passed. Live Android pilot pending. |
+| A1 es-MX | Gemini | TaleGloss 1 | TaleGloss 2 | bc86377 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
+| A1 de-DE | TaleGloss 1 | TaleGloss | TaleGloss 2 | Four revised chapters at 668e120 validated and seeded. Editorial sign-off complete. |
+| A2 es-MX | Gemini | TaleGloss 1 | TaleGloss 2 | 9a4b620 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
+| A2 de-DE | TaleGloss 1 | TaleGloss | TaleGloss 2 | Six revised chapters validated and seeded. Editorial recheck passed. |
+| B1 es-MX | Gemini | TaleGloss 1 | TaleGloss 2 | cfff2f5 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
+| B1 de-DE | TaleGloss 1 | TaleGloss | TaleGloss 2 | Eight revised chapters at 4fc79c1 validated and seeded. Follow-up edits verified; full line review open. |
+| B2 es-MX | Gemini | TaleGloss 1 | TaleGloss 2 | cfb05a1 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
+| B2 de-DE | TaleGloss 1 | TaleGloss | TaleGloss 2 | Revised c7d8cb3 validated and seeded. Initial fixes verified; full line review open. |
+| C1 es-MX | Gemini | TaleGloss 1 | TaleGloss 2 | 44cffdd validated and seeded with the full Spanish shelf. Editorial and level sign-off complete. |
+| C1 de-DE | TaleGloss 1 | TaleGloss | TaleGloss 2 | Revised 9d1b55b validated and seeded. Focused edits verified; full line review open. |
+
+Read the German prose on its own first for idiom, register and rhythm. Then compare
+it to the outline and check every English sentence and gloss against the German.
+Track revisions by edition, chapter and sentence ID and recheck changes before
+sign-off. Advance in level when both editions pass validation, CEFR and language review.
+
+Pilot gate covers the English toggle, stored translation on hold, model-backed
+lookup after removing one word gloss, restoring that gloss and duplicate-free
+reseeding. Use the result to set the word-gloss tier before full drafting.
