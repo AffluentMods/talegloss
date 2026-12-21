@@ -39,15 +39,23 @@ class ProfileViewModel @Inject constructor(private val repo: AccountRepository) 
                 _state.update { it.copy(serverUrl = s.serverUrl, clientCertAlias = s.clientCertAlias) }
             }
         }
+        viewModelScope.launch {
+            repo.profile.collect { me ->
+                if (me != null) _state.update { it.copy(me = me) }
+            }
+        }
         refresh()
     }
 
     fun refresh() = launch {
         coroutineScope {
             val me = async { repo.me() }
-            val langs = async { repo.languages() }
-            val usage = async { repo.usage() }
-            _state.update { it.copy(me = me.await(), languages = langs.await(), usage = usage.await()) }
+            val langs = async { runCatching { repo.languages() }.getOrNull() }
+            val usage = async { runCatching { repo.usage() }.getOrNull() }
+            val m = me.await()
+            val l = langs.await()
+            val u = usage.await()
+            _state.update { it.copy(me = m, languages = l ?: it.languages, usage = u ?: it.usage) }
         }
     }
 

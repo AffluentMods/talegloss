@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -131,6 +132,8 @@ fun TappableParagraph(
     modifier: Modifier = Modifier,
 ) {
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val currentOnWord by rememberUpdatedState(onWord)
+    val currentOnSentence by rememberUpdatedState(onSentence)
     val annotated: AnnotatedString = remember(layout, selectedSentence, selectedWord, highlight) {
         buildAnnotatedString {
             append(layout.text)
@@ -153,11 +156,11 @@ fun TappableParagraph(
                     val offset = tl.getOffsetForPosition(pos)
                     val (sentence, _) = layout.sentenceAt(offset) ?: return@detectTapGestures
                     val word = layout.wordAt(offset)
-                    if (word != null) onWord(sentence, word.first, word.second) else onSentence(sentence)
+                    if (word != null) currentOnWord(sentence, word.first, word.second) else currentOnSentence(sentence)
                 },
                 onLongPress = { pos ->
                     val tl = textLayout ?: return@detectTapGestures
-                    layout.sentenceAt(tl.getOffsetForPosition(pos))?.let { onSentence(it.first) }
+                    layout.sentenceAt(tl.getOffsetForPosition(pos))?.let { currentOnSentence(it.first) }
                 },
             )
         },

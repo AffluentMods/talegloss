@@ -92,6 +92,7 @@ interface ReaderActions {
     fun imageUrl(key: String): String?
     fun next()
     fun previous()
+    fun retry() = Unit
 }
 
 @HiltViewModel
@@ -111,6 +112,8 @@ class ReaderViewModel @Inject constructor(
     val prefs: StateFlow<ReaderPrefs> = settings.prefs.stateIn(viewModelScope, SharingStarted.Eagerly, ReaderPrefs())
     private var progressJob: Job? = null
     private var panelJob: Job? = null
+    private var chapterJob: Job? = null
+    private var lastRequestedChapter: Int = -1
 
     init {
         // When a chapter's narration ends, continue with the next chapter.
@@ -123,7 +126,13 @@ class ReaderViewModel @Inject constructor(
                 }
             }
         }
-        viewModelScope.launch {
+        loadInitial()
+    }
+
+    private fun loadInitial() {
+        chapterJob?.cancel()
+        chapterJob = viewModelScope.launch {
+            _state.update { it.copy(loading = true, error = null) }
             try {
                 val book = books.book(route.bookId)
                 _state.update { it.copy(book = book, bookmarked = book.bookmarks.map { m -> m.sentenceId }.toSet()) }
@@ -136,25 +145,35 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
+    override fun retry() {
+        if (_state.value.book == null) loadInitial()
+        else loadChapter(if (lastRequestedChapter >= 0) lastRequestedChapter else (_state.value.chapter?.index ?: 0))
+    }
+
     private val language get() = _state.value.book?.language ?: "es-MX"
 
-    fun loadChapter(index: Int, resumeSentence: String? = null) = viewModelScope.launch {
-        _state.update { it.copy(loading = true, error = null, panel = null, selectedSentence = null, selectedWord = null) }
-        try {
-            val ch = books.chapter(route.bookId, index)
-            val para = resumeSentence?.let { sid -> ch.content.paragraphs.indexOfFirst { p -> p.sentences.any { it.id == sid } } }
-            _state.update { it.copy(chapter = ch, initialParagraph = (para ?: 0).coerceAtLeast(0)) }
-            onVisible(para ?: 0)
-            if (autoplayNext) {
-                autoplayNext = false
-                // Opened with Listen: start where the learner left off. After a chapter ends: from the top.
-                if (ch.audio.available) playFrom(resumeSentence)
+    fun loadChapter(index: Int, resumeSentence: String? = null): Job {
+        lastRequestedChapter = index
+        chapterJob?.cancel()
+        panelJob?.cancel()
+        return viewModelScope.launch {
+            _state.update { it.copy(loading = true, error = null, panel = null, selectedSentence = null, selectedWord = null) }
+            try {
+                val ch = books.chapter(route.bookId, index)
+                val para = resumeSentence?.let { sid -> ch.content.paragraphs.indexOfFirst { p -> p.sentences.any { it.id == sid } } }
+                _state.update { it.copy(chapter = ch, initialParagraph = (para ?: 0).coerceAtLeast(0)) }
+                onVisible(para ?: 0)
+                if (autoplayNext) {
+                    autoplayNext = false
+                    // Opened with Listen: start where the learner left off. After a chapter ends: from the top.
+                    if (ch.audio.available) playFrom(resumeSentence)
+                }
+            } catch (e: UserFacingException) {
+                _state.update { it.copy(error = e.message) }
+            } finally {
+                _state.update { it.copy(loading = false) }
             }
-        } catch (e: UserFacingException) {
-            _state.update { it.copy(error = e.message) }
-        } finally {
-            _state.update { it.copy(loading = false) }
-        }
+        }.also { chapterJob = it }
     }
 
     override fun next() { _state.value.chapter?.let { if (it.hasNext) loadChapter(it.index + 1) } }
@@ -209,10 +228,11 @@ class ReaderViewModel @Inject constructor(
     override fun setSpeed(speed: Float) { player.setSpeed(speed) }
 
     override fun tapWord(paragraph: ParagraphDto, sentence: SentenceDto, word: String, range: IntRange) {
+        panelJob?.cancel()
         if (player.state.value.playing) player.pause() // look up words without losing the place
         // AI-written books carry a gloss for every word: show it instantly, offline, at no cost.
         val gloss = sentence.words.firstOrNull { it.text.equals(word, ignoreCase = true) }
-        val expression = sentence.expressions.firstOrNull { e -> e.text.split(' ').any { it.trim(',', '.', '!', '?', '¡', '¿').equals(word, ignoreCase = true) } }
+        val expression = matchExpression(sentence, word)
         _state.update {
             it.copy(
                 selectedSentence = sentence.id,
@@ -251,6 +271,7 @@ class ReaderViewModel @Inject constructor(
     override fun translateParagraph(paragraph: ParagraphDto, sentence: SentenceDto) { translate(paragraph, sentence, whole = true) }
 
     private fun translate(paragraph: ParagraphDto, sentence: SentenceDto, whole: Boolean) {
+        panelJob?.cancel()
         val precomputed = if (whole) paragraph.sentences.joinToString(" ") { it.translation }.trim() else sentence.translation
         _state.update {
             it.copy(
@@ -260,7 +281,6 @@ class ReaderViewModel @Inject constructor(
             )
         }
         if (precomputed.isNotBlank() && (whole && paragraph.sentences.all { it.translation.isNotBlank() } || !whole)) return
-        panelJob?.cancel()
         panelJob = viewModelScope.launch {
             val text = if (whole) paragraph.sentences.joinToString(" ") { it.text } else sentence.text
             val context = if (whole) "" else paragraph.sentences.joinToString(" ") { it.text }
@@ -328,3 +348,8 @@ class ReaderViewModel @Inject constructor(
 
     override fun imageUrl(key: String): String? = books.imageUrl(route.bookId, key)
 }
+
+internal fun matchExpression(sentence: SentenceDto, word: String): com.talegloss.app.data.api.ExpressionGlossDto? =
+    sentence.expressions.firstOrNull { e ->
+        e.text.split(' ').any { token -> token.trim { c -> !c.isLetterOrDigit() }.equals(word, ignoreCase = true) }
+    }

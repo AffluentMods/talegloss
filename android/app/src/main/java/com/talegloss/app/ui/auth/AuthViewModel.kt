@@ -34,14 +34,25 @@ class AuthViewModel @Inject constructor(private val repo: AccountRepository) : V
     private val _state = MutableStateFlow(AuthState())
     val state: StateFlow<AuthState> = _state
 
+    private var wasSignedIn: Boolean? = null
+
     init {
         viewModelScope.launch {
             repo.session.collect { s ->
+                val signedOutTransition = wasSignedIn == true && !s.signedIn
+                wasSignedIn = s.signedIn
                 _state.update {
-                    it.copy(
-                        serverUrl = if (s.serverUrl != null && it.step == AuthStep.Server) s.serverUrl.trimEnd('/') else it.serverUrl,
-                        clientCertAlias = s.clientCertAlias,
-                    )
+                    if (signedOutTransition) {
+                        AuthState(
+                            serverUrl = s.serverUrl?.trimEnd('/') ?: it.serverUrl,
+                            clientCertAlias = s.clientCertAlias,
+                        )
+                    } else {
+                        it.copy(
+                            serverUrl = if (it.serverUrl.isBlank() && s.serverUrl != null) s.serverUrl.trimEnd('/') else it.serverUrl,
+                            clientCertAlias = s.clientCertAlias,
+                        )
+                    }
                 }
             }
         }

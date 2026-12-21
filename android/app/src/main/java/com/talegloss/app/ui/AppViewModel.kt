@@ -9,8 +9,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -39,12 +37,16 @@ class AppViewModel @Inject constructor(
     }
 
     init {
-        // Load the learner as soon as there is a session, so the theme and header know the language.
+        // Load the learner as soon as there is a session, and reset state on sign-out so re-login reloads cleanly.
         viewModelScope.launch {
-            signedIn.filter { it == true }.distinctUntilChanged().collect {
-                runCatching { repo.me() }
-                refreshStreak()
-                runCatching { repo.languages() }
+            signedIn.collect { isSignedIn ->
+                if (isSignedIn == true) {
+                    runCatching { repo.me() }
+                    refreshStreak()
+                    runCatching { repo.languages() }
+                } else if (isSignedIn == false) {
+                    _streak.value = 0
+                }
             }
         }
     }

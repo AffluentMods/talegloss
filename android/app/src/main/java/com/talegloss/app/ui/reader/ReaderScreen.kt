@@ -82,6 +82,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -104,6 +105,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talegloss.app.R
 import com.talegloss.app.audio.Narration
+import com.talegloss.app.data.api.findActivity
 import kotlin.math.roundToInt
 import com.talegloss.app.data.ReaderPrefs
 import com.talegloss.app.data.ReaderTheme
@@ -186,7 +188,8 @@ fun ReaderContent(
 
     val list = rememberLazyListState()
     val snackbar = remember { SnackbarHostState() }
-    var settingsOpen by remember { mutableStateOf(false) }
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var scrolledChapter by rememberSaveable { mutableIntStateOf(-1) }
     // Chrome hides while reading forward and comes back on any scroll up or at the ends.
     var chrome by remember { mutableStateOf(true) }
     var lastIndex by remember { mutableIntStateOf(0) }
@@ -195,9 +198,13 @@ fun ReaderContent(
     val bodyStyle = TaleType.reading(19 * prefs.fontScale, prefs.lineSpacing, prefs.serif).copy(color = colors.ink, localeList = look.locale)
 
     LaunchedEffect(s.chapter?.index) {
-        // Item 0 is the chapter title: show it when starting at the first paragraph.
-        if (s.chapter != null) list.scrollToItem(if (s.initialParagraph <= 0) 0 else s.initialParagraph + 1)
-        chrome = true
+        // Item 0 is the chapter title: scroll to initialParagraph once per chapter, preserving scroll across rotation.
+        val chapterIdx = s.chapter?.index
+        if (chapterIdx != null && scrolledChapter != chapterIdx) {
+            scrolledChapter = chapterIdx
+            list.scrollToItem(if (s.initialParagraph <= 0) 0 else s.initialParagraph + 1)
+            chrome = true
+        }
     }
     LaunchedEffect(list, s.chapter?.index) {
         snapshotFlow { list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset }.collect { (i, off) ->
@@ -358,7 +365,16 @@ fun ReaderContent(
         }
 
         s.error?.let {
-            Text(it, color = colors.error, modifier = Modifier.align(Alignment.Center).padding(32.dp))
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.align(Alignment.Center).padding(32.dp),
+            ) {
+                Text(it, color = colors.error)
+                TextButton(onClick = vm::retry) {
+                    Text(stringResource(R.string.common_try_again), color = colors.accent)
+                }
+            }
         }
 
         // Audio player, floating above the page
@@ -419,7 +435,7 @@ fun ReaderContent(
 private fun StatusBarIcons(lightBackground: Boolean) {
     val view = LocalView.current
     DisposableEffect(lightBackground) {
-        val window = (view.context as? android.app.Activity)?.window
+        val window = view.context.findActivity()?.window
         val controller = window?.let { WindowCompat.getInsetsController(it, view) }
         val before = controller?.isAppearanceLightStatusBars
         controller?.isAppearanceLightStatusBars = lightBackground

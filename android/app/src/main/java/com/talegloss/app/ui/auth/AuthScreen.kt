@@ -235,7 +235,9 @@ private fun AccountStep(s: AuthState, vm: AuthViewModel, setup: Boolean) {
     )
     val password = rememberTextFieldState(s.password)
     LaunchedEffect(password) {
-        snapshotFlow { password.text.toString() }.collect { v -> vm.edit { copy(password = v) } }
+        snapshotFlow { password.text.toString() }.collect { v ->
+            if (v != vm.state.value.password) vm.edit { copy(password = v) }
+        }
     }
     OutlinedSecureTextField(
         state = password,

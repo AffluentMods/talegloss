@@ -1,5 +1,6 @@
 package com.talegloss.app.ui.reader
 
+import com.talegloss.app.data.api.ExpressionGlossDto
 import com.talegloss.app.data.api.ParagraphDto
 import com.talegloss.app.data.api.SentenceDto
 import org.junit.Assert.assertEquals
@@ -51,5 +52,16 @@ class ParagraphLayoutTest {
         assertEquals("c0p0s0", layout.sentenceAt(2)!!.first.id)
         assertEquals("c0p0s1", layout.sentenceAt(layout.text.indexOf("zorro"))!!.first.id)
         assertEquals("c0p0s2", layout.sentenceAt(layout.text.length - 1)!!.first.id)
+    }
+
+    @Test fun matchExpressionHandlesGermanAndSpanishQuotes() {
+        val sentence = SentenceDto(
+            id = "c0p0s0",
+            text = "Auf dem Herz stand „Kleine Hexe“.",
+            expressions = listOf(ExpressionGlossDto("„Kleine Hexe“", "Little Witch")),
+        )
+        assertEquals("Little Witch", matchExpression(sentence, "Kleine")?.meaning)
+        assertEquals("Little Witch", matchExpression(sentence, "hexe")?.meaning)
+        assertNull(matchExpression(sentence, "Herz"))
     }
 }
