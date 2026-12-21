@@ -97,11 +97,11 @@ class BooksRepository @Inject constructor(
         account.request { narrate(id, com.talegloss.app.data.api.NarrateRequestDto(narrator, mode)) }
 
     /** Absolute URL for a server path such as /api/books/<id>/files/audio/... */
-    fun absolute(path: String): String? = account.filesBlocking()?.baseUrl?.let { it.trimEnd('/') + path }
+    fun absolute(path: String): String? = account.cachedBaseUrl()?.let { it.trimEnd('/') + path }
 
     /** Absolute URL of a book file (cover, illustration) for the image loader. */
     fun fileUrl(bookId: String, path: String): String? =
-        account.filesBlocking()?.baseUrl?.let { "${it}api/books/$bookId/files/$path" }
+        account.cachedBaseUrl()?.let { "${it}api/books/$bookId/files/$path" }
 
     /** The server names the cover file; older servers only ever wrote cover.webp. */
     fun coverUrl(bookId: String, hasCover: Boolean, coverPath: String?): String? =

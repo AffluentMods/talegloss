@@ -92,6 +92,9 @@ class AccountRepository @Inject constructor(
         return s.serverUrl?.let { handleFor(it, s.clientCertAlias) }
     }
 
+    /** Non-blocking base URL from the single-writer session snapshot, for Compose UI URL builders. */
+    fun cachedBaseUrl(): String? = store.currentServerUrlNonBlocking() ?: cached?.baseUrl
+
     /** Saves or clears the optional mTLS client certificate alias and rebuilds the HTTP client. */
     suspend fun setClientCertAlias(alias: String?) {
         store.setClientCertAlias(alias)
