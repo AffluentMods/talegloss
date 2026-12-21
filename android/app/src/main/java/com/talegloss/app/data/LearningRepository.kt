@@ -57,11 +57,15 @@ class LearningRepository @Inject constructor(private val account: AccountReposit
     suspend fun recordActivity(wordsRead: Int, secondsListened: Int) =
         runCatching { account.request { recordActivity(com.talegloss.app.data.api.ActivityInDto(wordsRead, secondsListened)) } }
 
+    companion object {
+        const val MAX_SPEECH_ASSESS_CHARS = 500
+    }
+
     suspend fun assess(file: File, text: String, language: String?): AssessmentDto {
         val audio = MultipartBody.Part.createFormData("file", "practice.m4a", file.readBytes().toRequestBody("audio/mp4".toMediaType()))
         val plain = "text/plain".toMediaType()
-        // Server enforces max_length=500 on speech assessment text.
-        return account.request { assess(audio, text.trim().take(500).toRequestBody(plain), language?.toRequestBody(plain)) }
+        // Server enforces max_length=500 on speech assessment text; callers display the same bounded text.
+        return account.request { assess(audio, text.trim().take(MAX_SPEECH_ASSESS_CHARS).toRequestBody(plain), language?.toRequestBody(plain)) }
     }
 
     suspend fun assessment(id: String): AssessmentDto = account.request { assessment(id) }

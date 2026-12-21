@@ -71,10 +71,12 @@ class PracticeViewModel @Inject constructor(
     private val speaker: Speaker,
 ) : ViewModel() {
     private val route = savedState.toRoute<PracticeRoute>()
-    private val _state = MutableStateFlow(PracticeState(route.text, route.language))
+    // Bound once so the text shown, spoken, and sent to /api/speech/assess (max 500 chars) are identical.
+    private val targetText = route.text.trim().take(LearningRepository.MAX_SPEECH_ASSESS_CHARS)
+    private val _state = MutableStateFlow(PracticeState(targetText, route.language))
     val state: StateFlow<PracticeState> = _state
 
-    fun listen(slow: Boolean = false) = speaker.speak(route.text, route.language, slow)
+    fun listen(slow: Boolean = false) = speaker.speak(targetText, route.language, slow)
     fun playMine() = recorder.play()
 
     fun startRecording() {
@@ -95,7 +97,7 @@ class PracticeViewModel @Inject constructor(
         _state.update { it.copy(stage = PracticeStage.Assessing, status = "Uploading…") }
         viewModelScope.launch {
             try {
-                var a = repo.assess(recorder.file, route.text, route.language)
+                var a = repo.assess(recorder.file, targetText, route.language)
                 var waited = 0
                 while (a.status == "queued" || a.status == "running") {
                     _state.update { it.copy(status = a.message) }
