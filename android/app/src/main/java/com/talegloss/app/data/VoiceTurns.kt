@@ -5,9 +5,11 @@ import com.talegloss.app.data.api.CorrectionDto
 import com.talegloss.app.data.api.ErrorDto
 import com.talegloss.app.data.api.MessageDto
 import com.talegloss.app.data.api.VocabItemDto
+import com.talegloss.app.data.api.classifySslError
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
+import javax.net.ssl.SSLException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
@@ -97,6 +100,14 @@ class VoiceTurns @Inject constructor(private val account: AccountRepository) {
         currentCoroutineContext()[Job]?.invokeOnCompletion { if (it != null) call.cancel() }
         val response = try {
             call.execute()
+        } catch (e: SSLException) {
+            currentCoroutineContext().ensureActive()
+            val loadError = handle.keyManager?.lastLoadError
+            handle.keyManager?.invalidate()
+            throw UserFacingException(
+                classifySslError(e, !handle.clientCertAlias.isNullOrBlank(), loadError),
+                e,
+            )
         } catch (e: IOException) {
             currentCoroutineContext().ensureActive() // cancelled on purpose: not an error
             throw UserFacingException("Can't reach the server. Check that you're on your home network.", e)
@@ -116,18 +127,36 @@ class VoiceTurns @Inject constructor(private val account: AccountRepository) {
                 }
                 when {
                     line.startsWith("event:") -> event = line.removePrefix("event:").trim()
-                    line.startsWith("data:") -> data.append(line.removePrefix("data:").trim())
+                    line.startsWith("data:") -> {
+                        if (data.isNotEmpty()) data.append('\n')
+                        data.append(line.removePrefix("data:").trim())
+                    }
                     line.isEmpty() && event.isNotEmpty() -> {
-                        parse(event, data.toString())?.let { emit(it) }
+                        parseVoiceEvent(event, data.toString())?.let { emit(it) }
                         event = ""
                         data.clear()
                     }
                 }
             }
+            if (event.isNotEmpty() && data.isNotEmpty()) {
+                parseVoiceEvent(event, data.toString())?.let { emit(it) }
+            }
         }
     }.flowOn(Dispatchers.IO)
 
-    private fun parse(event: String, data: String): VoiceEvent? = when (event) {
+    internal fun errorText(code: Int, body: String): String {
+        val detail = runCatching { ApiJson.decodeFromString(ErrorDto.serializer(), body).detail }.getOrNull()
+        val text = (detail as? JsonPrimitive)?.takeIf { it.isString }?.jsonPrimitive?.content
+        return when {
+            text != null -> text
+            code == 422 -> "Please check your message and try again."
+            else -> "Server error ($code)."
+        }
+    }
+}
+
+internal fun parseVoiceEvent(event: String, data: String): VoiceEvent? = try {
+    when (event) {
         "say" -> ApiJson.decodeFromString(SayData.serializer(), data).let { VoiceEvent.Say(it.text, it.lang, it.pace) }
         "control" -> ApiJson.decodeFromString(ControlData.serializer(), data).let { VoiceEvent.Control(it.kind, it.value, it.meaning) }
         "delta" -> VoiceEvent.Delta(ApiJson.decodeFromString(TextData.serializer(), data).text)
@@ -137,10 +166,6 @@ class VoiceTurns @Inject constructor(private val account: AccountRepository) {
         "error" -> throw UserFacingException(ApiJson.decodeFromString(ErrorData.serializer(), data).detail.ifBlank { "The tutor couldn't answer." })
         else -> null
     }
-
-    private fun errorText(code: Int, body: String): String {
-        val detail = runCatching { ApiJson.decodeFromString(ErrorDto.serializer(), body).detail }.getOrNull()
-        val text = (detail as? JsonPrimitive)?.takeIf { it.isString }?.jsonPrimitive?.content
-        return text ?: "Server error ($code)."
-    }
+} catch (e: SerializationException) {
+    throw UserFacingException("Received an unreadable reply from the server.", e)
 }

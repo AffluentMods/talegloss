@@ -32,41 +32,46 @@ data class Session(
 @Singleton
 class SessionStore @Inject constructor(@ApplicationContext context: Context) {
     private val store = context.sessionDataStore
+    @Volatile private var cached: Session? = null
 
     val session: Flow<Session> = store.data.map {
-        Session(it[SERVER_URL], it[ACCESS_TOKEN], it[REFRESH_TOKEN], it[CLIENT_CERT_ALIAS])
+        Session(it[SERVER_URL], it[ACCESS_TOKEN], it[REFRESH_TOKEN], it[CLIENT_CERT_ALIAS]).also { s -> cached = s }
     }
 
     suspend fun current(): Session = session.first()
 
-    /** For OkHttp's interceptor and authenticator, which run on background threads and cannot suspend. */
-    fun currentBlocking(): Session = runBlocking { current() }
+    /** For OkHttp's interceptor/authenticator and synchronous URL builders. Avoids DataStore I/O once loaded. */
+    fun currentBlocking(): Session = cached ?: runBlocking { current() }
 
     suspend fun setServer(url: String) {
-        store.edit { it[SERVER_URL] = url }
+        val prefs = store.edit { it[SERVER_URL] = url }
+        cached = Session(prefs[SERVER_URL], prefs[ACCESS_TOKEN], prefs[REFRESH_TOKEN], prefs[CLIENT_CERT_ALIAS])
     }
 
     suspend fun setClientCertAlias(alias: String?) {
-        store.edit {
+        val prefs = store.edit {
             val cleaned = alias?.trim()?.takeIf { value -> value.isNotEmpty() }
             if (cleaned == null) it.remove(CLIENT_CERT_ALIAS) else it[CLIENT_CERT_ALIAS] = cleaned
         }
+        cached = Session(prefs[SERVER_URL], prefs[ACCESS_TOKEN], prefs[REFRESH_TOKEN], prefs[CLIENT_CERT_ALIAS])
     }
 
     suspend fun setTokens(access: String, refresh: String) {
-        store.edit {
+        val prefs = store.edit {
             it[ACCESS_TOKEN] = access
             it[REFRESH_TOKEN] = refresh
         }
+        cached = Session(prefs[SERVER_URL], prefs[ACCESS_TOKEN], prefs[REFRESH_TOKEN], prefs[CLIENT_CERT_ALIAS])
     }
 
     fun setTokensBlocking(access: String, refresh: String) = runBlocking { setTokens(access, refresh) }
 
     suspend fun clearTokens() {
-        store.edit {
+        val prefs = store.edit {
             it.remove(ACCESS_TOKEN)
             it.remove(REFRESH_TOKEN)
         }
+        cached = Session(prefs[SERVER_URL], prefs[ACCESS_TOKEN], prefs[REFRESH_TOKEN], prefs[CLIENT_CERT_ALIAS])
     }
 
     fun clearTokensBlocking() = runBlocking { clearTokens() }

@@ -94,6 +94,13 @@ class SingleAliasKeyManager(
     @Volatile var lastLoadError: ClientCertException? = null
         private set
 
+    /** Drops cached key material so a revoked or replaced certificate under the same alias is reloaded. */
+    fun invalidate() {
+        synchronized(this) {
+            cached = null
+        }
+    }
+
     private fun material(): ClientCertMaterial? {
         cached?.let { return it }
         return synchronized(this) {
@@ -157,18 +164,33 @@ object ClientTls {
         provider: ClientCertProvider?,
         trustManager: X509TrustManager = defaultTrustManager(),
     ): SingleAliasKeyManager? {
+        val tls = create(alias, provider, trustManager) ?: return null
+        builder.sslSocketFactory(tls.socketFactory, tls.trustManager)
+        return tls.keyManager
+    }
+
+    internal data class ConfiguredTls(
+        val socketFactory: javax.net.ssl.SSLSocketFactory,
+        val trustManager: X509TrustManager,
+        val keyManager: SingleAliasKeyManager,
+    )
+
+    internal fun create(
+        alias: String?,
+        provider: ClientCertProvider?,
+        trustManager: X509TrustManager = defaultTrustManager(),
+    ): ConfiguredTls? {
         if (alias.isNullOrBlank() || provider == null) return null
         val keyManager = SingleAliasKeyManager(alias, provider)
         val context = SSLContext.getInstance("TLS")
         context.init(arrayOf<KeyManager>(keyManager), arrayOf<TrustManager>(trustManager), null)
-        builder.sslSocketFactory(context.socketFactory, trustManager)
-        return keyManager
+        return ConfiguredTls(context.socketFactory, trustManager, keyManager)
     }
 }
 
 /**
  * Translates a TLS failure into a plain message that distinguishes server trust errors,
- * missing/revoked client certificates, and servers requesting a client certificate.
+ * hostname mismatches, missing/revoked client certificates, and servers requesting a client certificate.
  */
 fun classifySslError(
     error: Throwable,
@@ -182,13 +204,17 @@ fun classifySslError(
     var cur: Throwable? = error
     val messages = StringBuilder()
     var sawServerTrustError = false
+    var sawHostnameMismatch = false
     while (cur != null) {
         if (cur is ClientCertException) {
             return cur.message
                 ?: "The selected client certificate is missing or was removed. Choose it again in settings."
         }
-        if (cur is CertPathValidatorException || cur is SSLPeerUnverifiedException) {
+        if (cur is CertPathValidatorException) {
             sawServerTrustError = true
+        }
+        if (cur is SSLPeerUnverifiedException) {
+            sawHostnameMismatch = true
         }
         cur.message?.let { messages.append(' ').append(it) }
         cur = cur.cause
@@ -196,6 +222,9 @@ fun classifySslError(
     val text = messages.toString().lowercase()
     if (sawServerTrustError || "trust anchor" in text || "certpathvalidator" in text) {
         return "The server's certificate isn't trusted. Install your home CA certificate on this phone."
+    }
+    if (sawHostnameMismatch) {
+        return "The server's certificate doesn't match this address. Check the server URL."
     }
     val certAlert =
         "certificate_required" in text ||
@@ -209,8 +238,7 @@ fun classifySslError(
             "unknown_ca" in text ||
             "unknown ca" in text ||
             "handshake_failure" in text ||
-            "handshake failure" in text ||
-            "alert" in text
+            "handshake failure" in text
     if (certAlert) {
         return if (hasClientCert) {
             "The server rejected your client certificate. It may be missing, expired, or revoked. Choose another in settings."

@@ -53,6 +53,7 @@ class AccountRepository @Inject constructor(
     }
 
     @Volatile private var cached: ApiHandle? = null
+    private val handleLock = Any()
 
     val session: Flow<Session> = store.session
 
@@ -66,12 +67,19 @@ class AccountRepository @Inject constructor(
     /** Every language the server supports. */
     val catalog: StateFlow<List<LanguageInfoDto>> = _catalog.asStateFlow()
 
-    private fun handleFor(url: String, certAlias: String? = store.currentBlocking().clientCertAlias): ApiHandle {
+    private fun handleFor(url: String, certAlias: String?): ApiHandle {
         cached?.let { if (it.baseUrl == url && it.clientCertAlias == certAlias) return it }
-        return ApiFactory.handle(url, tokens, certAlias, certProvider).also { cached = it }
+        return synchronized(handleLock) {
+            cached?.let { if (it.baseUrl == url && it.clientCertAlias == certAlias) return@synchronized it }
+            val old = cached
+            ApiFactory.handle(url, tokens, certAlias, certProvider).also {
+                cached = it
+                old?.http?.connectionPool?.evictAll()
+            }
+        }
     }
 
-    private fun apiFor(url: String): TaleGlossApi = handleFor(url).api
+    private fun apiFor(url: String, certAlias: String?): TaleGlossApi = handleFor(url, certAlias).api
 
     /** Authenticated client and base URL for loading files (covers, illustrations, audio). */
     suspend fun files(): ApiHandle? {
@@ -87,12 +95,16 @@ class AccountRepository @Inject constructor(
     /** Saves or clears the optional mTLS client certificate alias and rebuilds the HTTP client. */
     suspend fun setClientCertAlias(alias: String?) {
         store.setClientCertAlias(alias)
-        cached = null
+        val old = synchronized(handleLock) {
+            cached.also { cached = null }
+        }
+        old?.http?.connectionPool?.evictAll()
     }
 
     private suspend fun api(): TaleGlossApi {
-        val url = store.current().serverUrl ?: throw UserFacingException("No server set")
-        return apiFor(url)
+        val s = store.current()
+        val url = s.serverUrl ?: throw UserFacingException("No server set")
+        return apiFor(url, s.clientCertAlias)
     }
 
     /** Checks the address and reports whether the server still needs its owner account. */
@@ -102,8 +114,9 @@ class AccountRepository @Inject constructor(
         if (url.toHttpUrlOrNull() == null) {
             throw UserFacingException("That doesn't look like a web address. It should be like https://talegloss.example")
         }
+        val certAlias = store.current().clientCertAlias
         val api = try {
-            apiFor(url)
+            apiFor(url, certAlias)
         } catch (e: IllegalArgumentException) {
             throw UserFacingException("That doesn't look like a web address. It should be like https://talegloss.example", e)
         }
@@ -198,8 +211,12 @@ class AccountRepository @Inject constructor(
         )
     } catch (e: SSLException) {
         val hasClientCert = !store.current().clientCertAlias.isNullOrBlank()
+        val keyManager = cached?.keyManager
+        val loadError = keyManager?.lastLoadError
+        // Drop cached key material so if the cert was replaced under the same alias, the next try reloads it.
+        keyManager?.invalidate()
         throw UserFacingException(
-            classifySslError(e, hasClientCert, cached?.keyManager?.lastLoadError),
+            classifySslError(e, hasClientCert, loadError),
             e,
         )
     } catch (e: IOException) {

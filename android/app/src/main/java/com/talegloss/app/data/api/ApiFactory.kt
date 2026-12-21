@@ -40,6 +40,7 @@ object ApiFactory {
         refreshApi: () -> RefreshApi,
         clientCertAlias: String? = null,
         certProvider: ClientCertProvider? = null,
+        configuredTls: ClientTls.ConfiguredTls? = null,
     ): Pair<OkHttpClient, SingleAliasKeyManager?> {
         val builder = OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS)
@@ -51,8 +52,9 @@ object ApiFactory {
                 chain.proceed(chain.request().newBuilder().header("X-Timezone", java.util.TimeZone.getDefault().id).build())
             }
             .authenticator(TokenAuthenticator(tokens, refreshApi))
-        val keyManager = ClientTls.configure(builder, clientCertAlias, certProvider)
-        return builder.build() to keyManager
+        val tls = configuredTls ?: ClientTls.create(clientCertAlias, certProvider)
+        if (tls != null) builder.sslSocketFactory(tls.socketFactory, tls.trustManager)
+        return builder.build() to tls?.keyManager
     }
 
     fun retrofit(baseUrl: String, client: OkHttpClient): Retrofit =
@@ -77,11 +79,13 @@ object ApiFactory {
         clientCertAlias: String? = null,
         certProvider: ClientCertProvider? = null,
     ): ApiHandle {
+        // Share one SingleAliasKeyManager across both RefreshApi and the main client so cert load errors stay visible.
+        val tls = ClientTls.create(clientCertAlias, certProvider)
         val plainBuilder = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS)
-        ClientTls.configure(plainBuilder, clientCertAlias, certProvider)
+        if (tls != null) plainBuilder.sslSocketFactory(tls.socketFactory, tls.trustManager)
         val plain = retrofit(baseUrl, plainBuilder.build())
         val refreshApi = plain.create(RefreshApi::class.java)
-        val (http, keyManager) = clientWithKeyManager(tokens, { refreshApi }, clientCertAlias, certProvider)
+        val (http, keyManager) = clientWithKeyManager(tokens, { refreshApi }, clientCertAlias, certProvider, tls)
         return ApiHandle(
             baseUrl = baseUrl,
             api = retrofit(baseUrl, http).create(TaleGlossApi::class.java),

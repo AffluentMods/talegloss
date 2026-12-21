@@ -51,6 +51,10 @@ class ClientCertificateTest {
         assertNull(km.getPrivateKey("other-alias"))
         assertNull(km.getCertificateChain("other-alias"))
         assertNull(km.lastLoadError)
+        // Invalidating drops the cache so a replaced certificate under the same alias is reloaded.
+        km.invalidate()
+        assertSame(key, km.getPrivateKey("home-client"))
+        assertEquals(2, loadCalls)
     }
 
     @Test
@@ -85,6 +89,12 @@ class ClientCertificateTest {
         val peerUnverified = SSLPeerUnverifiedException("Hostname not verified")
         assertTrue(
             classifySslError(peerUnverified, hasClientCert = true)
+                .contains("doesn't match this address"),
+        )
+
+        val nonCertAlert = SSLHandshakeException("Received fatal alert: protocol_version")
+        assertTrue(
+            classifySslError(nonCertAlert, hasClientCert = false)
                 .contains("home CA certificate"),
         )
 

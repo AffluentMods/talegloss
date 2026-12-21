@@ -9,6 +9,7 @@ import coil3.request.crossfade
 import com.talegloss.app.data.AccountRepository
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
+import okhttp3.Call
 import okhttp3.OkHttpClient
 
 @HiltAndroidApp
@@ -21,7 +22,16 @@ class TaleGlossApp : Application(), SingletonImageLoader.Factory {
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
             .components {
-                add(OkHttpNetworkFetcherFactory(callFactory = { account.filesBlocking()?.http ?: fallback }))
+                add(
+                    OkHttpNetworkFetcherFactory(
+                        callFactory = {
+                            // Resolve per request so sign-in, server switches, and client-cert changes take effect.
+                            Call.Factory { request ->
+                                (account.filesBlocking()?.http ?: fallback).newCall(request)
+                            }
+                        },
+                    ),
+                )
             }
             .crossfade(true)
             .build()
