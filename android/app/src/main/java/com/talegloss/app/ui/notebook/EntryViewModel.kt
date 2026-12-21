@@ -18,9 +18,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
@@ -57,6 +60,8 @@ class EntryViewModel @Inject constructor(
 
     /** Set by the screen: the strokes on the page right now. */
     var currentInk: () -> InkPage = { _state.value.ink }
+    private val saveMutex = Mutex()
+    private val supportedCache = mutableMapOf<String, Boolean>()
 
     init {
         viewModelScope.launch {
@@ -86,19 +91,19 @@ class EntryViewModel @Inject constructor(
 
     fun setTitle(t: String) = _state.update { it.copy(title = t, dirty = true) }
     fun setBody(t: String) = _state.update { it.copy(body = t, dirty = true) }
-    fun inkChanged() = _state.update { it.copy(dirty = true) }
+    fun inkChanged(page: InkPage = currentInk()) = _state.update { it.copy(ink = page, dirty = true) }
     fun setHandwriting(on: Boolean) = _state.update { it.copy(handwriting = on, ink = currentInk()) }
     fun dismissError() = _state.update { it.copy(error = null) }
     fun opened() = _state.update { it.copy(openId = null) }
 
     /** Saves if anything changed. Returns the entry id, or null if there is nothing to save. */
-    suspend fun saveNow(): String? {
+    suspend fun saveNow(): String? = saveMutex.withLock {
         val s = _state.value
         val ink = currentInk()
-        if (s.id != null && !s.dirty) return s.id
-        if (s.id == null && s.title.isBlank() && s.body.isBlank() && ink.isEmpty) return null
+        if (s.id != null && !s.dirty) return@withLock s.id
+        if (s.id == null && s.title.isBlank() && s.body.isBlank() && ink.isEmpty) return@withLock null
         _state.update { it.copy(busy = Busy.Saving) }
-        return try {
+        try {
             val e = if (s.id == null) repo.create(s.kind, s.title, s.body, ink.toJson())
             else repo.update(s.id, title = s.title, body = s.body, ink = ink.toJson())
             _state.update { it.copy(id = e.id, entry = e, ink = ink, dirty = false) }
@@ -123,11 +128,14 @@ class EntryViewModel @Inject constructor(
 
     /** Reads the handwriting and adds it to the text, keeping the written page. */
     fun convert() = viewModelScope.launch {
+        if (_state.value.busy != Busy.None) return@launch
         val page = currentInk()
         if (page.isEmpty) return@launch
         val lang = _state.value.language
+        var neededDownload = false
         try {
             if (!handwriting.isReady(lang)) {
+                neededDownload = true
                 _state.update { it.copy(busy = Busy.Downloading) }
                 handwriting.prepare(lang)
             }
@@ -138,16 +146,22 @@ class EntryViewModel @Inject constructor(
                 it.copy(body = body, ink = page, dirty = true, handwriting = false)
             }
             saveNow()
+        } catch (ex: CancellationException) {
+            throw ex
         } catch (ex: Exception) {
-            _state.update {
-                it.copy(error = if (ex is IllegalStateException) ex.message else "Couldn't read the handwriting. Check your connection the first time, so the language can download.")
+            val msg = when {
+                ex is IllegalStateException && !ex.message.isNullOrBlank() -> ex.message
+                neededDownload -> "Couldn't download handwriting recognition. Check your connection and try again."
+                else -> "Couldn't read the handwriting. Try writing a little larger or clearer."
             }
+            _state.update { it.copy(error = msg) }
         } finally {
             _state.update { it.copy(busy = Busy.None) }
         }
     }
 
     fun check() = viewModelScope.launch {
+        if (_state.value.busy != Busy.None) return@launch
         val id = saveNow() ?: return@launch
         _state.update { it.copy(busy = Busy.Checking) }
         try {
@@ -161,6 +175,7 @@ class EntryViewModel @Inject constructor(
     }
 
     fun makeStudySheet() = viewModelScope.launch {
+        if (_state.value.busy != Busy.None) return@launch
         val id = saveNow() ?: return@launch
         _state.update { it.copy(busy = Busy.Studying) }
         try {
@@ -174,6 +189,7 @@ class EntryViewModel @Inject constructor(
     }
 
     fun delete() = viewModelScope.launch {
+        if (_state.value.busy != Busy.None) return@launch
         val id = _state.value.id
         try {
             if (id != null) repo.delete(id)
@@ -185,5 +201,6 @@ class EntryViewModel @Inject constructor(
 
     fun speak(text: String) = speaker.speak(text, _state.value.language)
 
-    fun handwritingSupported() = handwriting.supports(_state.value.language)
+    fun handwritingSupported(): Boolean =
+        supportedCache.getOrPut(_state.value.language) { handwriting.supports(_state.value.language) }
 }

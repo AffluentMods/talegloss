@@ -147,9 +147,14 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
     val look = Languages.look(s.language)
     val ink = rememberInkState(s.ink)
     var stylusOnly by rememberSaveable { mutableStateOf(false) }
+    val savedStrokeCount = androidx.compose.runtime.rememberUpdatedState(s.ink.strokes.size)
     // Handing the page to the view model is a side effect, not part of composing the screen.
     SideEffect { vm.currentInk = { ink.page() } }
-    LaunchedEffect(ink) { snapshotFlow { ink.strokes.size }.collect { if (it != s.ink.strokes.size) vm.inkChanged() } }
+    LaunchedEffect(ink) {
+        snapshotFlow { ink.strokes.size }.collect { count ->
+            if (count != savedStrokeCount.value) vm.inkChanged(ink.page())
+        }
+    }
     val working = s.busy != Busy.None
 
     // The page fills the screen while handwriting; typing scrolls.
@@ -232,7 +237,7 @@ private fun Editor(s: EntryState, vm: EntryViewModel) {
                 enabled = !ink.isEmpty && !working,
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).heightIn(min = 52.dp),
             ) {
-                if (s.busy == Busy.Converting || s.busy == Busy.Downloading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                if (s.busy == Busy.Converting || s.busy == Busy.Downloading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = LocalCandy.current.accentText)
                 else Text(stringResource(R.string.notebook_turn_into_text))
             }
             return@Column

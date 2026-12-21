@@ -60,7 +60,8 @@ class LearningRepository @Inject constructor(private val account: AccountReposit
     suspend fun assess(file: File, text: String, language: String?): AssessmentDto {
         val audio = MultipartBody.Part.createFormData("file", "practice.m4a", file.readBytes().toRequestBody("audio/mp4".toMediaType()))
         val plain = "text/plain".toMediaType()
-        return account.request { assess(audio, text.toRequestBody(plain), language?.toRequestBody(plain)) }
+        // Server enforces max_length=500 on speech assessment text.
+        return account.request { assess(audio, text.trim().take(500).toRequestBody(plain), language?.toRequestBody(plain)) }
     }
 
     suspend fun assessment(id: String): AssessmentDto = account.request { assessment(id) }

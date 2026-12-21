@@ -252,7 +252,7 @@ class TutorChatViewModel @Inject constructor(
 
     fun send() {
         val text = _state.value.draft.trim()
-        if (text.isEmpty() || _state.value.sending) return
+        if (text.isEmpty() || _state.value.sending || id == "new") return
         val pending = MessageDto(id = "pending", role = "user", content = text, createdAt = "")
         _state.update { it.copy(messages = it.messages + pending, draft = "", sending = true, error = null) }
         viewModelScope.launch {

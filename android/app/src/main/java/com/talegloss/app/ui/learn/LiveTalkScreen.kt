@@ -151,6 +151,7 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
 /** What the live talk screen can ask for. The view model does it; tests can fake it. */
 interface LiveTalkActions {
     fun pause()
+    fun retryInit() = Unit
     fun dismissError()
     fun sendTyped(text: String)
     fun setSpeed(speed: Speed)
@@ -241,7 +242,14 @@ fun LiveTalkContent(
             }
             TextButton(onClick = { vm.pause(); onEnd() }) { Text(stringResource(R.string.learn_talk_end), color = MaterialTheme.colorScheme.error) }
         }
-        ErrorNote(s.error, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), onRetry = { vm.dismissError(); onTap() })
+        ErrorNote(
+            s.error,
+            Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            onRetry = {
+                vm.dismissError()
+                if (s.conversationId == null) vm.retryInit() else onTap()
+            },
+        )
 
         // The conversation.
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -338,7 +346,7 @@ fun LiveTalkContent(
             if (line.isNotBlank()) {
                 SendKey(
                     onClick = { vm.sendTyped(line); line = "" },
-                    enabled = s.phase != TalkPhase.Thinking,
+                    enabled = s.conversationId != null && s.phase != TalkPhase.Thinking && s.phase != TalkPhase.Starting,
                     modifier = Modifier.padding(start = 8.dp),
                 )
             } else {
@@ -351,7 +359,14 @@ fun LiveTalkContent(
                 onDismissRequest = { options = false },
                 sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
             ) {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 28.dp)) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .navigationBarsPadding()
+                        .padding(horizontal = 24.dp)
+                        .padding(bottom = 28.dp),
+                ) {
                     Text(stringResource(R.string.learn_talk_options_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 8.dp))
                     OptionRow(stringResource(R.string.learn_talk_opt_talk_over), stringResource(R.string.learn_talk_opt_talk_over_detail), s.interruptByTalking, vm::setInterruptByTalking)
                     OptionRow(stringResource(R.string.learn_talk_opt_more_time), stringResource(R.string.learn_talk_opt_more_time_detail), s.extraTime, vm::setExtraTime)

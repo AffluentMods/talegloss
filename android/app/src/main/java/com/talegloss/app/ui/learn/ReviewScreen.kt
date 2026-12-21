@@ -75,7 +75,7 @@ data class ReviewState(
     val error: String? = null,
 ) {
     val current: ReviewCardDto? get() = cards.getOrNull(index)
-    val done: Boolean get() = !loading && current == null
+    val done: Boolean get() = !loading && error == null && current == null
 }
 
 @HiltViewModel
@@ -89,7 +89,7 @@ class ReviewViewModel @Inject constructor(
 
     init { load() }
 
-    private fun load() = viewModelScope.launch {
+    fun load() = viewModelScope.launch {
         _state.update { it.copy(loading = true, error = null) }
         try {
             // Only the language being learned now, as on the Learn tab that opened this.
@@ -143,7 +143,7 @@ fun ReviewScreen(onBack: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
             ChunkyProgress(s.index.toFloat() / s.cards.size, Modifier.padding(horizontal = 20.dp), color = candy.correct, height = 14.dp)
         }
         if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 20.dp))
-        ErrorNote(s.error, Modifier.padding(16.dp))
+        ErrorNote(s.error, Modifier.padding(16.dp), onRetry = vm::load)
 
         if (s.done) {
             Done(s.reviewed, onBack)

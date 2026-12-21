@@ -163,9 +163,16 @@ class LiveTalkViewModel @Inject constructor(
     private var savedNotice: String? = null
 
     init {
+        retryInit()
+    }
+
+    override fun retryInit() {
+        if (voice != null && _state.value.conversationId != null) return
+        _state.update { it.copy(phase = TalkPhase.Starting, error = null) }
         viewModelScope.launch {
             try {
-                val id = if (route.id == "new") repo.newConversation(route.scenario, route.correctionMode).id else route.id
+                val id = _state.value.conversationId
+                    ?: if (route.id == "new") repo.newConversation(route.scenario, route.correctionMode).id else route.id
                 val c = repo.conversation(id)
                 val level = account.profile.value?.languages?.firstOrNull { it.language == c.language }?.cefrLevel ?: "A1"
                 // A resumed talk shows the conversation so far, like any chat.
@@ -428,12 +435,17 @@ class LiveTalkViewModel @Inject constructor(
         }
     }
 
-    /** Leaving the screen or the app: stop the mic and the voice, wait for a tap to carry on. */
+    /** Leaving the screen or the app: stop the mic, voice, and any streaming turn so nothing starts in the background. */
     override fun pause() {
+        turnJob?.cancel()
+        turnJob = null
+        replyEnded = true
         voice?.cancelListening()
         voice?.stopSpeaking()
         val p = _state.value.phase
-        if (p == TalkPhase.Listening || p == TalkPhase.Hearing || p == TalkPhase.Speaking) _state.update { it.copy(phase = TalkPhase.Ready) }
+        if (p == TalkPhase.Listening || p == TalkPhase.Hearing || p == TalkPhase.Speaking || p == TalkPhase.Thinking) {
+            _state.update { it.copy(phase = TalkPhase.Ready) }
+        }
     }
 
     override fun dismissError() = _state.update { it.copy(error = null) }

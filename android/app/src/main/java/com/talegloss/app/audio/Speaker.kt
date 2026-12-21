@@ -13,12 +13,18 @@ import javax.inject.Singleton
  */
 @Singleton
 class Speaker @Inject constructor(@ApplicationContext context: Context) {
-    private var ready = false
-    private val pending = mutableListOf<Pair<String, String>>()
+    @Volatile private var ready = false
+    private val lock = Any()
+    private val pending = mutableListOf<Triple<String, String, Boolean>>()
     private val tts: TextToSpeech = TextToSpeech(context) { status ->
-        ready = status == TextToSpeech.SUCCESS
-        if (ready) pending.forEach { (t, l) -> speak(t, l) }
-        pending.clear()
+        val queued = synchronized(lock) {
+            ready = status == TextToSpeech.SUCCESS
+            if (ready) pending.toList().also { pending.clear() } else {
+                pending.clear()
+                emptyList()
+            }
+        }
+        queued.forEach { (t, l, slow) -> speak(t, l, slow) }
     }
 
     /** True if the device has a voice for this language. */
@@ -26,9 +32,11 @@ class Speaker @Inject constructor(@ApplicationContext context: Context) {
         ready && tts.isLanguageAvailable(Locale.forLanguageTag(languageTag)) >= TextToSpeech.LANG_AVAILABLE
 
     fun speak(text: String, languageTag: String, slow: Boolean = false) {
-        if (!ready) {
-            pending += text to languageTag
-            return
+        synchronized(lock) {
+            if (!ready) {
+                pending += Triple(text, languageTag, slow)
+                return
+            }
         }
         tts.language = Locale.forLanguageTag(languageTag)
         tts.setSpeechRate(if (slow) 0.6f else 0.95f)

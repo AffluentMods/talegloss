@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -38,7 +39,10 @@ class InkState(initial: InkPage = InkPage()) {
         if (strokes.isNotEmpty()) strokes.removeAt(strokes.lastIndex)
     }
 
-    fun clear() = strokes.clear()
+    fun clear() {
+        strokes.clear()
+        current = emptyList()
+    }
 
     fun page() = InkPage(strokes.toList(), width, height)
 }
@@ -69,27 +73,36 @@ fun InkCanvas(
             }
             .pointerInput(stylusOnly) {
                 awaitPointerEventScope {
+                    var activePointer: PointerId? = null
                     while (true) {
                         val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull() ?: continue
+                        val change = activePointer?.let { id -> event.changes.firstOrNull { it.id == id } }
+                            ?: event.changes.firstOrNull()
+                            ?: continue
                         val accepted = !stylusOnly || change.type == PointerType.Stylus || change.type == PointerType.Eraser
                         if (!accepted) continue
                         when (event.type) {
-                            PointerEventType.Press -> {
+                            PointerEventType.Press -> if (activePointer == null) {
+                                activePointer = change.id
                                 state.current = listOf(StrokePoint(change.position.x, change.position.y, change.uptimeMillis))
                                 change.consume()
                             }
-                            PointerEventType.Move -> if (state.current.isNotEmpty()) {
+                            PointerEventType.Move -> if (activePointer == change.id && state.current.isNotEmpty()) {
                                 // Include the in-between samples for smooth, accurate strokes.
                                 val points = change.historical.map { StrokePoint(it.position.x, it.position.y, it.uptimeMillis) } +
                                     StrokePoint(change.position.x, change.position.y, change.uptimeMillis)
                                 state.current = state.current + points
                                 change.consume()
                             }
-                            PointerEventType.Release -> if (state.current.isNotEmpty()) {
-                                state.strokes.add(state.current)
+                            PointerEventType.Release -> if (activePointer == change.id) {
+                                if (state.current.isNotEmpty()) state.strokes.add(state.current)
                                 state.current = emptyList()
+                                activePointer = null
                                 change.consume()
+                            }
+                            else -> if (activePointer == change.id && !change.pressed) {
+                                state.current = emptyList()
+                                activePointer = null
                             }
                         }
                     }

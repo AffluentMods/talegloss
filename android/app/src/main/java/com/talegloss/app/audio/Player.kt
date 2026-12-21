@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player as Media3Player
 import androidx.media3.session.MediaController
@@ -22,6 +23,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class PlayerState(
     val itemId: String? = null, // "<bookId>/<chapter>"
@@ -30,24 +33,38 @@ data class PlayerState(
     val durationMs: Long = 0,
     val speed: Float = 1f,
     val ended: Boolean = false,
+    val error: String? = null,
 )
 
 /** Talks to [PlaybackService] through a MediaController and publishes position for highlighting. */
 @Singleton
 class Player @Inject constructor(@ApplicationContext private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val controllerMutex = Mutex()
     private var controller: MediaController? = null
     private var ticker: Job? = null
     private val _state = MutableStateFlow(PlayerState())
     val state: StateFlow<PlayerState> = _state
 
-    private suspend fun controller(): MediaController {
-        controller?.let { return it }
+    private suspend fun controller(): MediaController = controllerMutex.withLock {
+        controller?.takeIf { it.isConnected }?.let { return@withLock it }
+        controller = null
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
-        val c = MediaController.Builder(context, token).buildAsync().await()
+        val c = MediaController.Builder(context, token)
+            .setListener(object : MediaController.Listener {
+                override fun onDisconnected(c: MediaController) {
+                    if (controller === c) {
+                        controller = null
+                        ticker?.cancel()
+                        _state.update { it.copy(playing = false) }
+                    }
+                }
+            })
+            .buildAsync()
+            .await()
         c.addListener(object : Media3Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                _state.update { it.copy(playing = isPlaying) }
+                _state.update { it.copy(playing = isPlaying, error = if (isPlaying) null else it.error) }
                 if (isPlaying) startTicker() else publish()
             }
 
@@ -55,9 +72,13 @@ class Player @Inject constructor(@ApplicationContext private val context: Contex
                 _state.update { it.copy(ended = playbackState == Media3Player.STATE_ENDED) }
                 publish()
             }
+
+            override fun onPlayerError(error: PlaybackException) {
+                _state.update { it.copy(playing = false, error = "Couldn't play audio. Check your connection and try again.") }
+            }
         })
         controller = c
-        return c
+        c
     }
 
     private fun publish() {
@@ -79,7 +100,7 @@ class Player @Inject constructor(@ApplicationContext private val context: Contex
     /** Loads a chapter's audio (if not already loaded) and starts at [startMs]. */
     fun play(itemId: String, url: String, title: String, subtitle: String, startMs: Long = 0) = scope.launch {
         val c = controller()
-        if (_state.value.itemId != itemId) {
+        if (c.currentMediaItem?.mediaId != itemId) {
             val item = MediaItem.Builder()
                 .setUri(url)
                 .setMediaId(itemId)
@@ -87,9 +108,10 @@ class Player @Inject constructor(@ApplicationContext private val context: Contex
                 .build()
             c.setMediaItem(item, startMs)
             c.prepare()
-            _state.update { it.copy(itemId = itemId, ended = false) }
+            _state.update { it.copy(itemId = itemId, ended = false, error = null) }
         } else {
             c.seekTo(startMs)
+            _state.update { it.copy(error = null) }
         }
         c.playbackParameters = PlaybackParameters(_state.value.speed)
         c.play()

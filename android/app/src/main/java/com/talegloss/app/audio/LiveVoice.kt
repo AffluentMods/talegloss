@@ -132,9 +132,11 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
     private var nativeInitDone = false
     private var nativeUsable = false
     private var speechStartedAt = 0L
+    @Volatile private var released = false
 
     private val targetTts: TextToSpeech = TextToSpeech(appContext) { status ->
         main.post {
+            if (released) return@post
             targetInitDone = true
             targetReady = status == TextToSpeech.SUCCESS
             if (targetReady) {
@@ -150,6 +152,7 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
 
     private val nativeTts: TextToSpeech = TextToSpeech(appContext) { status ->
         main.post {
+            if (released) return@post
             nativeInitDone = true
             nativeReady = status == TextToSpeech.SUCCESS
             if (nativeReady) {
@@ -165,10 +168,14 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
     private val progress = object : UtteranceProgressListener() {
         override fun onStart(utteranceId: String?) {
             main.post {
-                if (isCurrent(utteranceId)) {
+                if (!released && isCurrent(utteranceId)) {
                     _speaking.value = true
                     if (speechStartedAt == 0L) speechStartedAt = SystemClock.elapsedRealtime()
-                    if (bargeInEnabled) bargeIn.start()
+                    val hasMic = androidx.core.content.ContextCompat.checkSelfPermission(
+                        appContext,
+                        android.Manifest.permission.RECORD_AUDIO,
+                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    if (bargeInEnabled && hasMic) bargeIn.start()
                 }
             }
         }
@@ -181,7 +188,7 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
         override fun onStop(utteranceId: String?, interrupted: Boolean) = Unit // stopSpeaking() handles it
 
         private fun finished(utteranceId: String?) {
-            main.post { if (isCurrent(utteranceId)) { playing = false; playNext() } }
+            main.post { if (!released && isCurrent(utteranceId)) { playing = false; playNext() } }
         }
     }
 
@@ -426,6 +433,8 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
     }
 
     fun release() {
+        released = true
+        generation++
         listener = null
         main.removeCallbacksAndMessages(null)
         bargeIn.stop()
@@ -522,31 +531,32 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
  * through the mic, and fires when something clearly louder lasts about a quarter of a second.
  */
 private class BargeInDetector(private val onVoice: () -> Unit) {
-    @Volatile private var running = false
+    @Volatile private var activeToken: java.util.concurrent.atomic.AtomicBoolean? = null
     @Volatile private var currentRecord: AudioRecord? = null
     private var thread: Thread? = null
     private val main = Handler(Looper.getMainLooper())
 
-    @SuppressLint("MissingPermission") // only used in a live conversation, which has the mic permission
+    @SuppressLint("MissingPermission") // guarded by RECORD_AUDIO permission check in LiveVoice
     fun start() {
-        if (running) return
-        running = true
+        if (activeToken?.get() == true) return
+        val token = java.util.concurrent.atomic.AtomicBoolean(true)
+        activeToken = token
         val previous = thread
         thread = Thread {
             // Wait for any stopping detector off the main thread so AudioRecord never overlaps.
             runCatching { previous?.join(250) }
-            if (!running) return@Thread
+            if (!token.get()) return@Thread
             val rate = 16_000
             val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val rec = try {
                 AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, max(min, rate / 5 * 2))
             } catch (e: Exception) {
-                running = false
+                token.set(false)
                 return@Thread
             }
             if (rec.state != AudioRecord.STATE_INITIALIZED) {
                 rec.release()
-                running = false
+                token.set(false)
                 return@Thread
             }
             currentRecord = rec
@@ -558,7 +568,7 @@ private class BargeInDetector(private val onVoice: () -> Unit) {
                 var frames = 0
                 var loud = 0
                 var echo = 0.0 // how loud the tutor's voice is through the mic
-                while (running) {
+                while (token.get()) {
                     val n = rec.read(frame, 0, frame.size)
                     if (n <= 0) continue
                     var sum = 0.0
@@ -575,12 +585,12 @@ private class BargeInDetector(private val onVoice: () -> Unit) {
                         echo = max(echo * 0.995, rms) // follow the tutor's level, slowly
                     }
                     if (loud >= TRIGGER_FRAMES) {
-                        running = false
+                        token.set(false)
                         main.post(onVoice)
                     }
                 }
             } catch (e: Exception) {
-                running = false
+                token.set(false)
             } finally {
                 if (currentRecord === rec) currentRecord = null
                 runCatching { rec.stop() }
@@ -597,7 +607,8 @@ private class BargeInDetector(private val onVoice: () -> Unit) {
 
     /** Stops and frees the microphone without blocking the main thread. */
     fun stop() {
-        running = false
+        activeToken?.set(false)
+        activeToken = null
         runCatching { currentRecord?.stop() }
     }
 

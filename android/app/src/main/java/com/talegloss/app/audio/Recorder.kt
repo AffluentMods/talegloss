@@ -18,23 +18,31 @@ class Recorder @Inject constructor(@ApplicationContext private val context: Cont
     val file: File get() = File(context.cacheDir, "practice.m4a")
 
     fun start() {
+        stop()
         stopPlayback()
         file.delete()
         // MediaRecorder(Context) is Android 12+; older versions only have the deprecated constructor.
         val fresh = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(context) else @Suppress("DEPRECATION") MediaRecorder()
-        recorder = fresh.apply {
-            setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
-            setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-            setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-            setAudioSamplingRate(44100)
-            setAudioEncodingBitRate(96_000)
-            setAudioChannels(1)
-            setMaxDuration(60_000)
-            setOutputFile(file.absolutePath)
-            prepare()
-            start()
+        try {
+            fresh.apply {
+                setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
+                setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                setAudioSamplingRate(44100)
+                setAudioEncodingBitRate(96_000)
+                setAudioChannels(1)
+                setMaxDuration(60_000)
+                setOutputFile(file.absolutePath)
+                prepare()
+                start()
+            }
+            recorder = fresh
+            startedAt = System.currentTimeMillis()
+        } catch (e: Exception) {
+            runCatching { fresh.release() }
+            file.delete()
+            throw e
         }
-        startedAt = System.currentTimeMillis()
     }
 
     /** Stops recording. Returns the clip length in milliseconds, or 0 if nothing usable was recorded. */
@@ -55,11 +63,22 @@ class Recorder @Inject constructor(@ApplicationContext private val context: Cont
     fun play() {
         if (!file.exists()) return
         stopPlayback()
-        player = MediaPlayer().apply {
-            setDataSource(file.absolutePath)
-            setOnCompletionListener { stopPlayback() }
-            prepare()
-            start()
+        val mp = MediaPlayer()
+        try {
+            mp.apply {
+                setDataSource(file.absolutePath)
+                setOnCompletionListener { stopPlayback() }
+                setOnErrorListener { _, _, _ ->
+                    stopPlayback()
+                    true
+                }
+                prepare()
+                start()
+            }
+            player = mp
+        } catch (e: Exception) {
+            runCatching { mp.release() }
+            throw e
         }
     }
 

@@ -112,6 +112,15 @@ class PracticeViewModel @Inject constructor(
         }
     }
 
+    fun cancelRecording() {
+        if (_state.value.stage == PracticeStage.Recording) {
+            recorder.discard()
+            _state.update { it.copy(stage = PracticeStage.Ready) }
+        } else {
+            recorder.stopPlayback()
+        }
+    }
+
     override fun onCleared() {
         recorder.discard()
     }
@@ -122,6 +131,14 @@ class PracticeViewModel @Inject constructor(
 fun PracticeScreen(onBack: () -> Unit, vm: PracticeViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) vm.cancelRecording()
+        }
+        lifecycle.lifecycle.addObserver(observer)
+        onDispose { lifecycle.lifecycle.removeObserver(observer) }
+    }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) vm.startRecording()
     }
