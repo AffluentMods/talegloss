@@ -104,7 +104,33 @@ fun AuthScreen(vm: AuthViewModel = hiltViewModel()) {
                         )
                     }
                 }
-                if (step != AuthStep.Server) {
+                if (step == AuthStep.Server) {
+                    val context = LocalContext.current
+                    Row(
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TextButton(
+                            onClick = {
+                                context.findActivity()?.let { activity ->
+                                    chooseClientCertificate(activity, s.clientCertAlias, s.serverUrl, vm::setClientCertAlias)
+                                }
+                            },
+                            enabled = !s.busy,
+                        ) {
+                            Text(
+                                s.clientCertAlias?.let { stringResource(R.string.cert_selected_label, it) }
+                                    ?: stringResource(R.string.cert_use_optional),
+                                color = candy.accentText,
+                            )
+                        }
+                        if (s.clientCertAlias != null) {
+                            TextButton(onClick = { vm.setClientCertAlias(null) }, enabled = !s.busy) {
+                                Text(stringResource(R.string.cert_clear), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                } else {
                     TextButton(onClick = vm::back, enabled = !s.busy, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                         Text(
                             stringResource(if (step == AuthStep.Languages) R.string.auth_back_to_account else R.string.auth_change_server),
@@ -165,41 +191,6 @@ private fun ServerStep(s: AuthState, vm: AuthViewModel) {
         keyboardActions = KeyboardActions(onGo = { vm.connect() }),
         modifier = Modifier.fillMaxWidth(),
     )
-    val context = LocalContext.current
-    val candy = LocalCandy.current
-    Tile(
-        onClick = {
-            context.findActivity()?.let { activity ->
-                chooseClientCertificate(activity, s.clientCertAlias, s.serverUrl, vm::setClientCertAlias)
-            }
-        },
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.cert_title), style = MaterialTheme.typography.titleSmall)
-                Text(
-                    s.clientCertAlias ?: stringResource(R.string.cert_optional_none),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (s.clientCertAlias != null) {
-                TextButton(onClick = { vm.setClientCertAlias(null) }) {
-                    Text(stringResource(R.string.cert_clear), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            } else {
-                Text(
-                    stringResource(R.string.cert_choose),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = candy.accentText,
-                )
-            }
-        }
-    }
 }
 
 @Composable
