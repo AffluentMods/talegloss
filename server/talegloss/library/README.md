@@ -35,6 +35,12 @@ shown to readers. Titles shown to readers are in the outline, per language.
 | A1 | `shopping-list` | La lista de mamá | Der Einkaufszettel | 4 | about 1,800 | [outline](outlines/a1-shopping-list.md) |
 | A1 | `secondhand-robot` | El robot de segunda mano | Der Roboter vom Flohmarkt | 4 | about 1,800 | [outline](outlines/a1-secondhand-robot.md) |
 | A1 | `postcard-for-ana` | Una postal para Ana | Eine Postkarte für Anna | 4 | about 1,800 | [outline](outlines/a1-postcard-for-ana.md) |
+| A2 | `missing-cake` | ¿Quién se comió el pastel? | Wer hat die Torte gegessen? | 6 | about 4,500 | [outline](outlines/a2-missing-cake.md) |
+| A2 | `wrong-number` | Número equivocado | Falsch verbunden | 6 | about 4,500 | [outline](outlines/a2-wrong-number.md) |
+| A2 | `last-bus` | El último camión | Der letzte Bus | 6 | about 4,500 | [outline](outlines/a2-last-bus.md) |
+| B1 | `extra-minute` | El minuto de más | Die geschenkte Minute | 8 | about 9,000 | [outline](outlines/b1-extra-minute.md) |
+| B1 | `mamas-kitchen` | La fonda de mamá | Mamas Bude | 8 | about 9,000 | [outline](outlines/b1-mamas-kitchen.md) |
+| B2 | `rope-team` | La cordada | Die Seilschaft | 10 | about 16,000 | [outline](outlines/b2-rope-team.md) |
 
 Titles are working titles. Each writer may change their edition's title for a better one in
 their language; record the change here and in the outline.
