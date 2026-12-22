@@ -1,20 +1,19 @@
-from datetime import UTC, datetime
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from talegloss.api.learn import new_word_room
+from talegloss.api.learn import DEFAULT_DAILY_GOAL, due_counts
 from talegloss.auth import current_user, get_session
+from talegloss.budget import DEFAULT_BUDGET_USD, month_start
 from talegloss.db.models import (
     AiUsage,
     Book,
     LanguageProfile,
     User,
     UserPreferences,
-    VocabularyItem,
 )
 from talegloss.languages import CEFR_LEVELS, LANGUAGES
 from talegloss.voices import NARRATORS
@@ -52,6 +51,10 @@ class Me(BaseModel):
     remember: bool = True
     # Turn corrections and new words into flashcards automatically.
     auto_cards: bool = True
+    # Points to reach each day.
+    daily_goal: int = DEFAULT_DAILY_GOAL
+    is_owner: bool = False
+    can_set_budget: bool = False
 
 
 class ProfileUpdate(BaseModel):
@@ -64,6 +67,7 @@ class PreferencesUpdate(BaseModel):
     monthly_budget_usd: Decimal | None = Field(default=None, ge=0, le=10000)
     remember: bool | None = None
     auto_cards: bool | None = None
+    daily_goal: int | None = Field(default=None, ge=10, le=500)
 
 
 class UsagePurpose(BaseModel):
@@ -83,13 +87,13 @@ class UsageSummary(BaseModel):
 async def _prefs(session: AsyncSession, user: User) -> UserPreferences:
     prefs = await session.get(UserPreferences, user.id)
     if prefs is None:
-        prefs = UserPreferences(user_id=user.id, settings={}, monthly_budget_usd=Decimal("100"))
+        prefs = UserPreferences(user_id=user.id, settings={}, monthly_budget_usd=DEFAULT_BUDGET_USD)
         session.add(prefs)
         await session.flush()
     return prefs
 
 
-async def _me(session: AsyncSession, user: User) -> Me:
+async def _me(session: AsyncSession, user: User, x_timezone: str | None) -> Me:
     prefs = await _prefs(session, user)
     rows = await session.scalars(
         select(LanguageProfile)
@@ -107,22 +111,7 @@ async def _me(session: AsyncSession, user: User) -> Me:
             )
         ).all()
     }
-    # Counted the way a review session is filled: words due, plus new ones there is room for.
-    now = datetime.now(UTC)
-    room = await new_word_room(session, user.id, now)
-    due = {}
-    for language, ready, fresh in await session.execute(
-        select(
-            VocabularyItem.language,
-            func.count().filter(
-                VocabularyItem.state.not_in(("new", "known")), VocabularyItem.due_at <= now
-            ),
-            func.count().filter(VocabularyItem.state == "new"),
-        )
-        .where(VocabularyItem.user_id == user.id)
-        .group_by(VocabularyItem.language)
-    ):
-        due[language] = ready + min(fresh, room)
+    due = await due_counts(session, user.id, x_timezone)
     # Same fallback as the learner context: the first active language when none is chosen.
     current = prefs.current_language or next(
         (p.language for p in profiles if p.active and p.language in LANGUAGES), None
@@ -135,6 +124,9 @@ async def _me(session: AsyncSession, user: User) -> Me:
         monthly_budget_usd=prefs.monthly_budget_usd,
         remember=(prefs.settings or {}).get("remember", True),
         auto_cards=(prefs.settings or {}).get("auto_cards", True),
+        daily_goal=(prefs.settings or {}).get("daily_goal", DEFAULT_DAILY_GOAL),
+        is_owner=user.is_owner,
+        can_set_budget=user.is_owner,
         languages=[
             Profile(
                 language=p.language,
@@ -166,9 +158,11 @@ async def languages() -> list[LanguageInfo]:
 
 @router.get("/me", response_model=Me)
 async def me(
-    user: User = Depends(current_user), session: AsyncSession = Depends(get_session)
+    x_timezone: str | None = Header(default=None),
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
 ) -> Me:
-    result = await _me(session, user)
+    result = await _me(session, user, x_timezone)
     await session.commit()
     return result
 
@@ -177,6 +171,7 @@ async def me(
 async def update_language(
     code: str,
     body: ProfileUpdate,
+    x_timezone: str | None = Header(default=None),
     user: User = Depends(current_user),
     session: AsyncSession = Depends(get_session),
 ) -> Me:
@@ -197,7 +192,7 @@ async def update_language(
     if body.active is not None:
         profile.active = body.active
     await session.flush()
-    result = await _me(session, user)
+    result = await _me(session, user, x_timezone)
     await session.commit()
     return result
 
@@ -205,6 +200,7 @@ async def update_language(
 @router.put("/me/preferences", response_model=Me)
 async def update_preferences(
     body: PreferencesUpdate,
+    x_timezone: str | None = Header(default=None),
     user: User = Depends(current_user),
     session: AsyncSession = Depends(get_session),
 ) -> Me:
@@ -215,17 +211,15 @@ async def update_preferences(
                 status.HTTP_404_NOT_FOUND, f"Unsupported language {body.current_language}"
             )
         prefs.current_language = body.current_language
-    if body.monthly_budget_usd is not None:
+    if body.monthly_budget_usd is not None and body.monthly_budget_usd != prefs.monthly_budget_usd:
+        if not user.is_owner:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Only the owner can change the budget.")
         prefs.monthly_budget_usd = body.monthly_budget_usd
-    if body.remember is not None or body.auto_cards is not None:
-        s = dict(prefs.settings or {})
-        if body.remember is not None:
-            s["remember"] = body.remember
-        if body.auto_cards is not None:
-            s["auto_cards"] = body.auto_cards
-        prefs.settings = s
+    changed = body.model_dump(include={"remember", "auto_cards", "daily_goal"}, exclude_none=True)
+    if changed:
+        prefs.settings = {**(prefs.settings or {}), **changed}
     await session.flush()
-    result = await _me(session, user)
+    result = await _me(session, user, x_timezone)
     await session.commit()
     return result
 
@@ -234,8 +228,7 @@ async def update_preferences(
 async def usage(
     user: User = Depends(current_user), session: AsyncSession = Depends(get_session)
 ) -> UsageSummary:
-    now = datetime.now(UTC)
-    start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    start = month_start()
     rows = (
         await session.execute(
             select(AiUsage.purpose, func.count(), func.coalesce(func.sum(AiUsage.cost_usd), 0))

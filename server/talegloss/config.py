@@ -1,9 +1,10 @@
 """Settings, read from environment variables (prefix TALEGLOSS_) or a .env file."""
 
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,9 +14,12 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        # A line left empty in .env means "not set", never an empty secret or key.
+        env_ignore_empty=True,
     )
 
-    environment: str = "development"
+    # "development" also serves the interactive API docs. Anything else keeps them off.
+    environment: str = "production"
 
     # Postgres, as an SQLAlchemy async URL.
     database_url: str = "postgresql+asyncpg://talegloss:talegloss@localhost:5432/talegloss"
@@ -35,6 +39,10 @@ class Settings(BaseSettings):
 
     # Claude. Left empty, AI features report "not configured" instead of failing at startup.
     anthropic_api_key: SecretStr | None = None
+
+    # Most the whole household may spend on AI in a month, on top of each person's own budget.
+    # Left empty, only the personal budgets apply.
+    server_budget_usd: Decimal | None = Field(default=None, ge=0)
 
     # Model per role. Nothing else in the code names a model.
     model_fast: str = "claude-haiku-5-5"

@@ -5,6 +5,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import Any
 
+import anyio
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import func, select
@@ -22,6 +23,7 @@ from talegloss.api import (
     auth,
     books,
     health,
+    household,
     learn,
     me,
     memory,
@@ -43,6 +45,7 @@ from talegloss.books.narrate import store_narration
 from talegloss.config import Settings, get_settings
 from talegloss.db.models import User
 from talegloss.db.session import make_engine, make_sessionmaker, ping
+from talegloss.limits import BodyLimits
 from talegloss.providers.storage import LocalStorage
 
 _CLAUDE_STATUS = {ClaudeNotConfigured: 503, ClaudeUnavailable: 503, ClaudeRefused: 422}
@@ -79,13 +82,23 @@ def create_app(
         app.state.claude = ClaudeService(
             settings, app.state.models, app.state.sessionmaker, client=claude_client
         )
+        app.state.password_slots = anyio.CapacityLimiter(2)
         await _announce_setup_code(app)
         try:
             yield
         finally:
             await engine.dispose()
 
-    app = FastAPI(title="TaleGloss", version=__version__, lifespan=lifespan)
+    docs = settings.environment == "development"
+    app = FastAPI(
+        title="TaleGloss",
+        version=__version__,
+        lifespan=lifespan,
+        docs_url="/docs" if docs else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if docs else None,
+    )
+    app.add_middleware(BodyLimits, state=app.state)
     app.state.settings = settings
     app.state.models = ModelRegistry(settings)
     app.state.tokens = TokenService(load_jwt_secret(settings))
@@ -103,6 +116,7 @@ def create_app(
 
     app.include_router(health.router)
     app.include_router(auth.router)
+    app.include_router(household.router)
     app.include_router(me.router)
     app.include_router(translate.router)
     app.include_router(tutor.router)
