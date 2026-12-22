@@ -1,17 +1,29 @@
 """Turns EPUB, TXT and PDF files into chapters of blocks (headings, paragraphs, images)."""
 
+import codecs
 import io
 import posixpath
 import re
+import time
 import zipfile
+import zlib
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
+from urllib.parse import unquote
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup, CData, NavigableString, Tag
 from lxml import etree
+
+from talegloss.books.segment import pieces
 
 MAX_CHAPTER_WORDS = 8000
 MAX_FILE_BYTES = 80 * 1024 * 1024
+MAX_PARAGRAPH = 6000  # characters; a longer one is split, or no chapter could be cut inside it
+MAX_TEXT_BYTES = 40 * 1024 * 1024  # of XHTML in one EPUB
+MAX_IMAGES = 2000
+MAX_PDF_PAGES = 3000
+PDF_SECONDS = 180
 
 
 class ParseError(ValueError):
@@ -32,7 +44,7 @@ class ParsedChapter:
     blocks: list[Block] = field(default_factory=list)
 
     def words(self) -> int:
-        return sum(len(b.text.split()) for b in self.blocks if b.kind != "image")
+        return sum(_size(b.text) for b in self.blocks if b.kind != "image")
 
 
 @dataclass
@@ -44,14 +56,34 @@ class ParsedBook:
     chapters: list[ParsedChapter] = field(default_factory=list)
     cover: bytes | None = None
     cover_ext: str = ""
+    skipped: list[str] = field(default_factory=list)  # parts that could not be read, by name
 
 
-def _clean(text: str) -> str:
-    return " ".join(text.replace("­", "").split())
+# Control characters that aren't spacing, and halves of a character pair. Postgres refuses NUL.
+_JUNK = re.compile("[\x00-\x08\x0e-\x1b\x7f-\x84\x86-\x9f\xad\ud800-\udfff]")
+
+
+def clean_text(text: str) -> str:
+    return " ".join(_JUNK.sub("", text).split())
+
+
+def _size(text: str) -> int:
+    """Words, or an equivalent for scripts written without spaces."""
+    return max(len(text.split()), len(text) // 8)
 
 
 def _split_long(chapters: list[ParsedChapter]) -> list[ParsedChapter]:
     """Keeps chapters to a size the reader loads comfortably."""
+    for ch in chapters:
+        ch.blocks = [
+            part
+            for b in ch.blocks
+            for part in (
+                [Block(b.kind, t) for t in pieces(b.text, MAX_PARAGRAPH // 2)]
+                if b.kind == "text" and len(b.text) > MAX_PARAGRAPH
+                else [b]
+            )
+        ]
     out: list[ParsedChapter] = []
     for ch in chapters:
         if ch.words() <= MAX_CHAPTER_WORDS:
@@ -60,7 +92,7 @@ def _split_long(chapters: list[ParsedChapter]) -> list[ParsedChapter]:
         part, count, n = ParsedChapter(ch.title), 0, 1
         for b in ch.blocks:
             part.blocks.append(b)
-            count += len(b.text.split())
+            count += _size(b.text)
             if count >= MAX_CHAPTER_WORDS * 0.75 and b.kind == "text":
                 out.append(part)
                 n += 1
@@ -108,15 +140,15 @@ _HEADING = re.compile(
 
 
 def _decode(data: bytes) -> str:
-    for enc in ("utf-8-sig", "utf-16"):
-        try:
-            text = data.decode(enc)
-            if enc == "utf-16" and "\x00" in text:
-                continue
-            return text
-        except UnicodeDecodeError:
-            continue
-    return data.decode("cp1252", errors="replace")
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return data.decode("utf-16", errors="replace")
+    head = data[:2000]
+    if head.count(0) > len(head) // 4:  # UTF-16 without its marker: every other byte is zero
+        return data.decode("utf-16-be" if head[:1] == b"\0" else "utf-16-le", errors="replace")
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
 
 
 def parse_txt(data: bytes, filename: str = "") -> ParsedBook:
@@ -125,9 +157,9 @@ def parse_txt(data: bytes, filename: str = "") -> ParsedBook:
         raise ParseError("The file is empty.")
     if "\n\n" in text.strip():
         raw = re.split(r"\n\s*\n", text)
-        paragraphs = [_clean(p) for p in raw]
+        paragraphs = [clean_text(p) for p in raw]
     else:
-        paragraphs = [_clean(line) for line in text.split("\n")]
+        paragraphs = [clean_text(line) for line in text.split("\n")]
     paragraphs = [p for p in paragraphs if p]
 
     chapters: list[ParsedChapter] = [ParsedChapter("")]
@@ -139,7 +171,7 @@ def parse_txt(data: bytes, filename: str = "") -> ParsedBook:
                 chapters[-1].title = p
             continue
         chapters[-1].blocks.append(Block("text", p))
-    title = PurePosixPath(filename).stem.replace("_", " ").strip() or "Untitled"
+    title = clean_text(PurePosixPath(filename).stem.replace("_", " ")) or "Untitled"
     return ParsedBook(title=title, chapters=_split_long(chapters))
 
 
@@ -151,6 +183,12 @@ _NS = {
     "dc": "http://purl.org/dc/elements/1.1/",
 }
 _BLOCKS = {"h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "blockquote", "pre", "dd", "dt"}
+_CONTAINERS = set(
+    "div section article aside main header footer center figure figcaption table caption thead "
+    "tbody tfoot tr td th ul ol dl hr nav form fieldset address".split()
+)
+# Readings printed over Japanese or Chinese characters would otherwise land inside the words.
+_NOT_TEXT = ["rt", "rp", "script", "style", "head", "template"]
 _IMAGE_TYPES = {
     "image/jpeg": "jpg",
     "image/png": "png",
@@ -167,7 +205,47 @@ def _xml(data: bytes) -> etree._Element:
 
 
 def _text_of(el: etree._Element | None) -> str:
-    return _clean("".join(el.itertext())) if el is not None else ""
+    return clean_text("".join(el.itertext())) if el is not None else ""
+
+
+def _blocks(node: Tag) -> Iterator[tuple[str, str]]:
+    """The headings, paragraphs and images of a page in reading order, as (tag name, text or
+    image address). Text directly inside a <div> counts as a paragraph."""
+    loose: list[str] = []
+
+    def flush() -> Iterator[tuple[str, str]]:
+        text = clean_text("".join(loose))
+        loose.clear()
+        if text:
+            yield "p", text
+
+    for child in node.children:
+        if isinstance(child, Tag):
+            name = (child.name or "").lower()
+            if name in ("img", "image"):
+                yield from flush()
+                if src := child.get("src") or child.get("xlink:href") or child.get("href"):
+                    yield "img", str(src)
+            elif name == "br":
+                loose.append(" ")
+            elif name in _BLOCKS or name in _CONTAINERS:
+                yield from flush()
+                if name in _BLOCKS and child.find([*_BLOCKS, *_CONTAINERS]) is None:
+                    if text := clean_text(child.get_text(" " if child.find("br") else "")):
+                        yield name, text
+                    for img in child.find_all(["img", "image"]):
+                        if src := img.get("src") or img.get("xlink:href") or img.get("href"):
+                            yield "img", str(src)
+                else:
+                    yield from _blocks(child)
+            elif child.find([*_BLOCKS, *_CONTAINERS, "img", "image"]) is not None:
+                yield from flush()
+                yield from _blocks(child)
+            else:
+                loose.append(child.get_text(" " if child.find("br") else ""))
+        elif type(child) is NavigableString or isinstance(child, CData):
+            loose.append(str(child))
+    yield from flush()
 
 
 def parse_epub(data: bytes) -> ParsedBook:
@@ -183,12 +261,23 @@ def parse_epub(data: bytes) -> ParsedBook:
         container = _xml(zf.read("META-INF/container.xml"))
         opf_path = container.find(".//c:rootfile", _NS).get("full-path")
         opf = _xml(zf.read(opf_path))
-    except (KeyError, AttributeError) as e:
+    except (KeyError, AttributeError, TypeError, etree.XMLSyntaxError) as e:
         raise ParseError("This EPUB is missing its table of contents (OPF).") from e
+    except (zipfile.BadZipFile, RuntimeError, NotImplementedError, zlib.error) as e:
+        raise ParseError("This EPUB is damaged or locked.") from e
     base = posixpath.dirname(opf_path)
 
     def resolve(href: str, rel_to: str = base) -> str:
-        return posixpath.normpath(posixpath.join(rel_to, href.split("#")[0]))
+        """The file an address points at. Addresses are URL-encoded; file names in the zip aren't,
+        except in some books that get it wrong."""
+        path = posixpath.normpath(posixpath.join(rel_to, href.split("#")[0]))
+        return path if path in names else unquote(path)
+
+    def read(path: str) -> bytes | None:
+        try:
+            return zf.read(path)
+        except (KeyError, zipfile.BadZipFile, RuntimeError, NotImplementedError, zlib.error):
+            return None  # missing, damaged or locked
 
     meta = opf.find("opf:metadata", _NS)
     title = _text_of(meta.find("dc:title", _NS)) if meta is not None else ""
@@ -215,41 +304,55 @@ def parse_epub(data: bytes) -> ParsedBook:
     if cover_id and cover_id in manifest and manifest[cover_id][0] in names:
         path, mtype, _ = manifest[cover_id]
         if mtype in _IMAGE_TYPES and mtype != "image/svg+xml":
-            cover, cover_ext = zf.read(path), _IMAGE_TYPES[mtype]
+            cover, cover_ext = read(path), _IMAGE_TYPES[mtype]
 
-    spine = [
-        manifest[r.get("idref")]
-        for r in opf.iterfind("opf:spine/opf:itemref", _NS)
-        if r.get("idref") in manifest
-    ]
+    skipped: list[str] = []
+    spine: list[tuple[str, str, str]] = []
+    for r in opf.iterfind("opf:spine/opf:itemref", _NS):
+        item = manifest.get(r.get("idref"))
+        if item is None:
+            skipped.append(clean_text(r.get("idref") or "?"))
+        elif item not in spine:  # a page listed twice is still one page
+            spine.append(item)
     chapters: list[ParsedChapter] = []
-    for path, mtype, _ in spine:
-        if path not in names or "html" not in mtype:
+    pictures: dict[str, bytes | None] = {}
+    image_count = text_bytes = 0
+    for path, mtype, props in spine:
+        if "html" not in mtype or "nav" in props.split():
             continue
-        soup = BeautifulSoup(zf.read(path), "lxml")
-        body = soup.body or soup
+        page = read(path) if path in names else None
+        if page is None:
+            skipped.append(clean_text(PurePosixPath(path).name))
+            continue
+        text_bytes += len(page)
+        if text_bytes > MAX_TEXT_BYTES:
+            raise ParseError("This EPUB has more text than TaleGloss can take in one book.")
+        soup = BeautifulSoup(page, "lxml")
+        for tag in soup.find_all(_NOT_TEXT):
+            tag.decompose()
         doc_dir = posixpath.dirname(path)
         current = ParsedChapter("")
-        for el in body.descendants:
-            if not isinstance(el, Tag):
+        try:
+            found = list(_blocks(soup.body or soup))
+        except RecursionError:
+            skipped.append(clean_text(PurePosixPath(path).name))
+            continue
+        for name, text in found:
+            if name == "img":
+                ipath = resolve(text, doc_dir)
+                ext = PurePosixPath(ipath).suffix.lower().lstrip(".")
+                if ipath not in names or ext not in ("jpg", "jpeg", "png", "gif", "webp"):
+                    continue
+                if ipath not in pictures:
+                    pictures[ipath] = read(ipath)
+                img = pictures[ipath]
+                image_count += 1
+                if img and img != cover and image_count <= MAX_IMAGES:
+                    current.blocks.append(
+                        Block("image", image=img, image_ext="jpg" if ext == "jpeg" else ext)
+                    )
                 continue
-            name = el.name.lower() if el.name else ""
-            if name in ("img", "image"):
-                src = el.get("src") or el.get("xlink:href") or el.get("href")
-                if src:
-                    ipath = resolve(src, doc_dir)
-                    ext = PurePosixPath(ipath).suffix.lower().lstrip(".")
-                    if ipath in names and ext in ("jpg", "jpeg", "png", "gif", "webp"):
-                        img = zf.read(ipath)
-                        if cover is None or img != cover:
-                            current.blocks.append(
-                                Block("image", image=img, image_ext="jpg" if ext == "jpeg" else ext)
-                            )
-                continue
-            if name not in _BLOCKS or el.find_parent(list(_BLOCKS)) is not None:
-                continue
-            text = _clean(el.get_text(" "))
-            if not text or _is_gutenberg_block(text):
+            if _is_gutenberg_block(text):
                 continue
             if (
                 name in ("h1", "h2")
@@ -280,25 +383,41 @@ def parse_epub(data: bytes) -> ParsedBook:
         chapters=chapters,
         cover=cover,
         cover_ext=cover_ext,
+        skipped=skipped[:200],
     )
 
 
 # ---------- PDF ----------
 
 
+PDF_LOCKED = "This PDF is password-protected. Save a copy without the password and add that."
+
+
 def parse_pdf(data: bytes, filename: str = "") -> ParsedBook:
     from pypdf import PdfReader
-    from pypdf.errors import PdfReadError
+    from pypdf.errors import DependencyError
 
+    started = time.monotonic()
+    pages: list[str] = []
     try:
         reader = PdfReader(io.BytesIO(data))
-        if reader.is_encrypted:
-            try:
-                reader.decrypt("")
-            except Exception as e:
-                raise ParseError("This PDF is password-protected.") from e
-        pages = [p.extract_text() or "" for p in reader.pages]
-    except PdfReadError as e:
+        # Many PDFs are encrypted with an empty password only to stop editing; those open.
+        if reader.is_encrypted and not reader.decrypt(""):
+            raise ParseError(PDF_LOCKED)
+        if len(reader.pages) > MAX_PDF_PAGES:
+            raise ParseError(f"PDFs up to {MAX_PDF_PAGES} pages are supported.")
+        for page in reader.pages:
+            if time.monotonic() - started > PDF_SECONDS:
+                raise ParseError(
+                    "This PDF takes too long to read. An EPUB or text version will work better."
+                )
+            pages.append(page.extract_text() or "")
+        meta = reader.metadata
+    except ParseError:
+        raise
+    except DependencyError as e:
+        raise ParseError(PDF_LOCKED) from e
+    except Exception as e:  # pypdf raises many kinds of error for a broken file
         raise ParseError("This PDF is damaged or not a PDF.") from e
 
     text = "\n".join(pages)
@@ -328,12 +447,11 @@ def parse_pdf(data: bytes, filename: str = "") -> ParsedBook:
         paragraphs.append(" ".join(buf))
 
     book = parse_txt("\n\n".join(paragraphs).encode("utf-8"), filename)
-    meta = reader.metadata
     if meta is not None:
         if meta.title:
-            book.title = _clean(str(meta.title)) or book.title
+            book.title = clean_text(str(meta.title)) or book.title
         if meta.author:
-            book.author = _clean(str(meta.author))
+            book.author = clean_text(str(meta.author))
     return book
 
 
