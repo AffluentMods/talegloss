@@ -189,11 +189,30 @@ def _ends_with_abbreviation(fragment: str, language: str) -> bool:
     return last in abbrs or two in abbrs or (len(last) == 1 and last.isalpha())
 
 
+PIECE = 2000  # characters; the segmenter's time grows with the square of the length
+_SENTENCE_END = re.compile(r"[.!?…][\"'”’»)\]]*\s|[。！？][」』”’）]*")
+
+
+def pieces(text: str, size: int = PIECE) -> list[str]:
+    """Cuts a long text at sentence ends (or spaces, or anywhere if it has neither)."""
+    out: list[str] = []
+    start = 0
+    while len(text) - start > size:
+        window = text[start : start + size]
+        ends = [m.end() for m in _SENTENCE_END.finditer(window)]
+        cut = ends[-1] if ends else window.rfind(" ") + 1 or size
+        out.append(window[:cut].strip())
+        start += cut
+    out.append(text[start:].strip())
+    return [p for p in out if p]
+
+
 def split_sentences(text: str, language: str) -> list[str]:
     text = " ".join(text.split())
     if not text:
         return []
-    parts = [p.strip() for p in _segmenter(language).segment(text) if p.strip()]
+    segment = _segmenter(language).segment
+    parts = [s.strip() for piece in pieces(text) for s in segment(piece) if s.strip()]
     merged: list[str] = []
     for part in parts:
         if merged and _ends_with_abbreviation(merged[-1], language):

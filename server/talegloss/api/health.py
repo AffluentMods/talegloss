@@ -1,27 +1,33 @@
-from fastapi import APIRouter, Request
+"""Is the server working? Answers without a login, so it says nothing else."""
+
+from typing import Literal
+
+from fastapi import APIRouter, Request, Response, status
 from pydantic import BaseModel
 
-from talegloss import __version__
+from talegloss.jobs import presence
 
 router = APIRouter()
 
 
 class Health(BaseModel):
-    status: str  # "ok" or "degraded"
-    version: str
+    status: Literal["ok", "degraded"]
     database: bool
-    claude_configured: bool
-    models: dict[str, str]
+    # Whether the background worker (imports, book writing) reported in lately.
+    worker: bool
 
 
 @router.get("/api/health", response_model=Health)
-async def health(request: Request) -> Health:
+async def health(request: Request, response: Response) -> Health:
+    """503 when the database is down, so Docker and monitoring notice. A missing worker leaves
+    reading and learning working, so that is `degraded` with a 200."""
     state = request.app.state
-    db_ok = await state.db_ping()
-    return Health(
-        status="ok" if db_ok else "degraded",
-        version=__version__,
-        database=db_ok,
-        claude_configured=state.settings.anthropic_api_key is not None,
-        models=state.models.as_dict(),
-    )
+    if not await state.db_ping():
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        return Health(status="degraded", database=False, worker=False)
+    try:
+        async with state.sessionmaker() as session:
+            worker = presence.online(await presence.last_seen(session, presence.SERVER_WORKER))
+    except Exception:
+        worker = False
+    return Health(status="ok" if worker else "degraded", database=True, worker=worker)

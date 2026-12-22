@@ -12,10 +12,19 @@ uv run uvicorn talegloss.main:app --reload
 ```
 
 Settings come from environment variables prefixed `TALEGLOSS_`, or a `server/.env` file.
-See `talegloss/config.py` for the full list. The health endpoint is `GET /api/health`.
+See `talegloss/config.py` for the full list.
 
-Without a database the API still starts, and `/api/health` reports `"status": "degraded"`.
+`GET /api/health` answers `{"status", "database", "worker"}`. Without a database the API still
+starts, and it answers 503. Without the background worker (`uv run python -m talegloss.worker`) the
+status is `degraded`: reading works, imports and book writing wait.
 Without `TALEGLOSS_ANTHROPIC_API_KEY`, AI features report that Claude is not configured.
+
+Tests run on SQLite. To run them on Postgres, as CI also does, give them an empty database of
+their own. Every test empties it:
+
+```
+TALEGLOSS_TEST_DATABASE_URL=postgresql+asyncpg://user:password@127.0.0.1:5432/talegloss_tests uv run pytest
+```
 
 Migrations (needs Postgres):
 

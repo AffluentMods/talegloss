@@ -13,13 +13,19 @@ http:
       entryPoints: [websecure]
       tls:
         options: mtls@file
-      middlewares: [talegloss-allow]
+      middlewares: [talegloss-allow, talegloss-size]
       service: talegloss-svc
   middlewares:
     talegloss-allow:
       ipAllowList:
         sourceRange:
           - "192.168.1.0/24" # your LAN; add your VPN range if you use one
+    # Refuses anything bigger than a book upload (80 MB) before it reaches the app. Answers are
+    # not buffered, so long audio still streams.
+    talegloss-size:
+      buffering:
+        maxRequestBodyBytes: 94371840 # 90 MB
+        memRequestBodyBytes: 2097152 # beyond 2 MB it is kept on disk
   services:
     talegloss-svc:
       loadBalancer:

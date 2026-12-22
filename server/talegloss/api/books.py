@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from talegloss.ai.models import ModelRole
@@ -14,11 +15,25 @@ from talegloss.ai.schemas import QuickTranslation
 from talegloss.api.deps import cache_key, claude, learner, require_budget
 from talegloss.auth import current_user, get_session
 from talegloss.books import catalog
+from talegloss.books.generate import resume_book, sequel_prior, sequel_problem
 from talegloss.books.key_words import key_words
 from talegloss.books.model import ChapterContent
-from talegloss.books.narrate import NARRATORS, NarrateRequest, book_cast, queue_book_narration
-from talegloss.books.parsers import MAX_FILE_BYTES
+from talegloss.books.narrate import NARRATORS, NarrateRequest, book_cast, start_narration
+from talegloss.books.parsers import MAX_FILE_BYTES, clean_text
 from talegloss.books.segment import word_count
+from talegloss.books.state import (
+    NARRATING,
+    STOPPED,
+    WRITING,
+    WRITING_STAGES,
+    cancel_book,
+    cancel_jobs,
+    live_jobs,
+    lock_book,
+    narration_out,
+    removed_editions,
+    set_removed_editions,
+)
 from talegloss.db.models import (
     AiResult,
     Book,
@@ -31,6 +46,8 @@ from talegloss.db.models import (
     User,
     UserPreferences,
 )
+from talegloss.jobs import presence, queue
+from talegloss.jobs.outcome import ended_badly, lock_job
 from talegloss.jobs.queue import enqueue
 from talegloss.languages import LANGUAGES, for_base
 
@@ -45,6 +62,8 @@ class ProgressOut(BaseModel):
     percent: float
     mode: str
     updated_at: datetime
+    # The end was reached once. Looking back into the book doesn't undo it.
+    finished: bool = False
 
 
 class BookOut(BaseModel):
@@ -95,6 +114,9 @@ class BookDetail(BookOut):
     level_detail: dict
     # Whether an audiobook can give each character their own voice.
     has_cast: bool = False
+    can_sequel: bool = False
+    # Chapters of an imported file that could not be read, by name.
+    skipped_chapters: list[str] = []
 
 
 class ChapterOut(BaseModel):
@@ -134,6 +156,16 @@ class JobOut(BaseModel):
     result: dict
     created_at: datetime
     finished_at: datetime | None
+    # 1 runs next; 0 when it is running or finished.
+    queue_position: int = 0
+
+
+class WorkerStatus(BaseModel):
+    """Whether the PC that draws and narrates is there, and how much is waiting for it."""
+
+    pc_online: bool
+    last_seen_at: datetime | None
+    waiting: int
 
 
 class ProgressIn(BaseModel):
@@ -141,6 +173,8 @@ class ProgressIn(BaseModel):
     sentence_id: str = Field(default="", max_length=32)
     percent: float = Field(default=0, ge=0, le=1)
     mode: str = Field(default="read", pattern="^(read|listen|read_listen)$")
+    # The reader started over or went back on purpose, so an earlier place replaces a later one.
+    reread: bool = False
 
 
 class BookmarkIn(BaseModel):
@@ -172,6 +206,7 @@ class CatalogPage(BaseModel):
 
 
 EXCERPT_MIN_CHARS = 16
+AT_THE_END = 0.99
 
 
 def _progress(p: ReadingProgress | None) -> ProgressOut | None:
@@ -183,7 +218,13 @@ def _progress(p: ReadingProgress | None) -> ProgressOut | None:
         percent=p.percent,
         mode=p.mode,
         updated_at=p.updated_at,
+        finished=p.finished_at is not None,
     )
+
+
+def _generation(b: Book) -> dict:
+    hidden = ("failed_payload", "failed_step", "last_error", "glossed_indexes")
+    return {k: v for k, v in (b.meta.get("generation") or {}).items() if k not in hidden}
 
 
 def _cover_path(b: Book) -> str | None:
@@ -215,8 +256,8 @@ def _book_out(b: Book, p: ReadingProgress | None = None) -> BookOut:
         license=b.license,
         created_at=b.created_at,
         progress=_progress(p),
-        generation=b.meta.get("generation", {}),
-        narration={k: v for k, v in b.meta.get("narration", {}).items() if k != "voices"},
+        generation=_generation(b),
+        narration=narration_out(b),
     )
 
 
@@ -225,6 +266,28 @@ async def _owned_book(session: AsyncSession, user: User, book_id: uuid.UUID) -> 
     if book is None or book.user_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Book not found")
     return book
+
+
+async def _locked_book(session: AsyncSession, user: User, book_id: uuid.UUID) -> Book:
+    book = await lock_book(session, book_id)
+    if book is None or book.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Book not found")
+    return book
+
+
+async def _show_what_stopped(session: AsyncSession, book: Book, out: BookOut) -> None:
+    """A book that says it is being made while nothing is making it has stopped. Saying so gives
+    the reader the button to carry on."""
+    writing = out.generation.get("stage") in WRITING_STAGES
+    narrating = out.narration["status"] in ("queued", "running")
+    if not writing and not narrating:
+        return
+    kinds = {j.kind for j in await live_jobs(session, book.id)}
+    if writing and not kinds & set(WRITING):
+        out.generation = {**out.generation, "stage": "stopped", "error": STOPPED}
+        writing = False
+    if narrating and not writing and not kinds & set(NARRATING):
+        out.narration = {**out.narration, "status": "failed", "error": STOPPED}
 
 
 # ---------- library ----------
@@ -252,7 +315,7 @@ async def import_book(
     book = Book(
         user_id=user.id,
         kind="import",
-        title=PurePosixPath(name).stem[:300],
+        title=clean_text(PurePosixPath(name).stem)[:300] or "Untitled",
         language=lang,
         status="processing",
     )
@@ -310,8 +373,12 @@ async def get_book(
         .order_by(Bookmark.created_at)
     )
     p = await session.get(ReadingProgress, (user.id, book.id))
+    out = _book_out(book, p)
+    await _show_what_stopped(session, book, out)
     return BookDetail(
-        **_book_out(book, p).model_dump(),
+        **out.model_dump(),
+        can_sequel=not sequel_problem(book),
+        skipped_chapters=book.meta.get("skipped_chapters", []),
         has_cast=bool(await book_cast(session, book)),
         chapters=[ChapterInfo(index=i, title=t, word_count=w) for i, t, w in chapters],
         bookmarks=[
@@ -336,7 +403,12 @@ async def delete_book(
     user: User = Depends(current_user),
     session: AsyncSession = Depends(get_session),
 ) -> None:
-    book = await _owned_book(session, user, book_id)
+    book = await _locked_book(session, user, book_id)
+    await cancel_jobs(session, book.id)
+    if edition := book.meta.get("library_edition"):
+        # Otherwise the next library update would put it back on the shelf.
+        gone = await removed_editions(session, user.id)
+        await set_removed_editions(session, user.id, gone | {edition})
     await session.delete(book)
     await session.commit()
     request.app.state.storage.delete_prefix(f"books/{book_id}")
@@ -437,20 +509,41 @@ async def save_progress(
     user: User = Depends(current_user),
     session: AsyncSession = Depends(get_session),
 ) -> ProgressOut:
-    await _owned_book(session, user, book_id)
-    p = await session.get(ReadingProgress, (user.id, book_id))
-    if p is None:
-        p = ReadingProgress(user_id=user.id, book_id=book_id)
-        session.add(p)
-    p.chapter_index, p.sentence_id, p.percent, p.mode = (
-        body.chapter_index,
-        body.sentence_id,
-        body.percent,
-        body.mode,
-    )
-    p.updated_at = datetime.now(UTC)
-    await session.commit()
+    """Keeps the furthest place. An earlier one is ignored unless the reader is rereading, so a
+    late report from another phone, or a look back, doesn't lose it."""
+    book = await _owned_book(session, user, book_id)
+    try:
+        p = await _save_place(session, user, book, body)
+    except IntegrityError:  # two first reports at once
+        await session.rollback()
+        p = await _save_place(session, user, await _owned_book(session, user, book_id), body)
     return _progress(p)
+
+
+async def _save_place(
+    session: AsyncSession, user: User, book: Book, body: ProgressIn
+) -> ReadingProgress:
+    p = await session.get(
+        ReadingProgress, (user.id, book.id), with_for_update=True, populate_existing=True
+    )
+    if p is None:
+        p = ReadingProgress(user_id=user.id, book_id=book.id, percent=0.0)
+        session.add(p)
+    now = datetime.now(UTC)
+    if body.reread or body.percent >= p.percent:
+        p.chapter_index, p.sentence_id, p.percent, p.mode = (
+            body.chapter_index,
+            body.sentence_id,
+            body.percent,
+            body.mode,
+        )
+        p.updated_at = now
+    # The end of what is written so far isn't the end of a book still being written.
+    whole = (book.meta.get("generation") or {}).get("stage", "done") == "done"
+    if p.finished_at is None and whole and body.percent >= AT_THE_END:
+        p.finished_at = now
+    await session.commit()
+    return p
 
 
 @router.post(
@@ -511,13 +604,18 @@ async def generate_book(
     user: User = Depends(current_user),
     session: AsyncSession = Depends(get_session),
 ) -> ImportResponse:
-    ctx = await learner(session, user, body.language)
-    await require_budget(session, user)
+    prior = None
+    language, level = body.language, body.level
     if body.sequel_of is not None:
-        prior = await _owned_book(session, user, body.sequel_of)
-        if prior.kind != "original":
-            raise HTTPException(422, "Only AI-written books can have sequels.")
-    level = body.level or ctx.level
+        before = await _owned_book(session, user, body.sequel_of)
+        if problem := sequel_problem(before):
+            raise HTTPException(422, problem)
+        prior = await sequel_prior(session, before)
+        # A sequel is in the language and at the level of its book unless asked otherwise.
+        language, level = language or before.language, level or before.level or None
+    ctx = await learner(session, user, language)
+    await require_budget(session, user)
+    level = level or ctx.level
     book = Book(
         user_id=user.id,
         kind="original",
@@ -533,7 +631,12 @@ async def generate_book(
     session.add(
         StoryBible(
             book_id=book.id,
-            request={**body.model_dump(mode="json"), "level": level, "language": ctx.language.code},
+            request={
+                **body.model_dump(mode="json"),
+                "level": level,
+                "language": ctx.language.code,
+                **({"prior": prior} if prior else {}),
+            },
         )
     )
     job = await enqueue(
@@ -549,23 +652,31 @@ async def resume_generation(
     user: User = Depends(current_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
-    """Restarts a generation that stopped (for example when the budget ran out)."""
+    """Carries on with a book that stopped (cancelled, out of budget, or a step that failed):
+    queues every chapter, translation and picture that is missing, and nothing that is there."""
     book = await _owned_book(session, user, book_id)
-    gen = book.meta.get("generation", {})
-    if book.kind != "original" or gen.get("stage") != "stopped":
+    out = _book_out(book)
+    await _show_what_stopped(session, book, out)
+    if book.kind != "original" or out.generation.get("stage") not in ("stopped", "cancelled"):
         raise HTTPException(409, "Nothing to resume.")
     await require_budget(session, user)
-    step = gen.get("failed_step", "book.chapter")
-    payload = gen.get("failed_payload") or {
-        "book_id": str(book.id),
-        "index": int(gen.get("chapters_written", 0)),
-    }
-    if step == "book.plan":
-        book.status = "processing"
-    job = await enqueue(session, step, payload, user_id=user.id, max_attempts=3)
-    book.meta = {**book.meta, "generation": {**gen, "stage": "writing", "error": ""}}
+    book = await _locked_book(session, user, book_id)
+    jobs = await resume_book(session, book)
     await session.commit()
-    return {"job_id": str(job.id)}
+    return {"job_id": str(jobs[0].id) if jobs else "", "jobs": len(jobs)}
+
+
+@router.post("/books/{book_id}/cancel", status_code=status.HTTP_202_ACCEPTED)
+async def cancel_book_work(
+    book_id: uuid.UUID,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    """Stops writing, translating, drawing and narrating. What is finished stays."""
+    book = await _locked_book(session, user, book_id)
+    stopped = await cancel_book(session, book)
+    await session.commit()
+    return {"stopped": stopped, "generation": _generation(book), "narration": narration_out(book)}
 
 
 # ---------- narration ----------
@@ -606,18 +717,24 @@ async def narrate_book(
     user: User = Depends(current_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
-    """Queues narration for every chapter. Audio is made once on the PC's GPU and kept."""
+    """Makes the audiobook, or the chapters it still lacks. Audio is made once on the PC's GPU and
+    kept. While one is being made, that one is returned."""
     book = await _owned_book(session, user, book_id)
     if book.status != "ready":
         raise HTTPException(409, "The book isn't ready yet.")
-    if body.mode == "dialogue":
+    if body.mode == "dialogue" and not await live_jobs(session, book.id, NARRATING):
         await require_budget(session, user)  # speaker labelling uses Claude
+    book = await _locked_book(session, user, book_id)
     try:
-        n = await queue_book_narration(session, book, body)
+        jobs = await start_narration(session, book, body)
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
     await session.commit()
-    return {"chapters": n}
+    return {
+        "chapters": len(jobs),
+        "job_id": str(jobs[0].id) if jobs else "",
+        "narration": narration_out(book),
+    }
 
 
 # ---------- reader translation ----------
@@ -684,11 +801,13 @@ async def get_job(
         kind=job.kind,
         status=job.status,
         progress=job.progress,
-        message=job.message,
-        error=job.error,
+        message="" if job.status == "failed" else job.message,
+        # `message` is written for people; the technical `error` stays in the database and the log.
+        error=job.message if job.status == "failed" else "",
         result=job.result,
         created_at=job.created_at,
         finished_at=job.finished_at,
+        queue_position=await queue.position(session, job),
     )
 
 
@@ -701,12 +820,22 @@ async def cancel_job(
     job = await session.get(Job, job_id)
     if job is None or job.user_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Job not found")
-    job.cancel_requested = True
-    if job.status == "queued":
-        job.status = "cancelled"
-        job.finished_at = datetime.now(UTC)
+    job = await lock_job(session, job_id)
+    await queue.request_cancel(session, job)
+    await ended_badly(session, job)
     await session.commit()
     return {"status": job.status}
+
+
+@router.get("/worker-status", response_model=WorkerStatus)
+async def worker_status(
+    _: User = Depends(current_user), session: AsyncSession = Depends(get_session)
+) -> WorkerStatus:
+    seen = await presence.last_seen(session, presence.GPU_WORKER)
+    waiting = await session.scalar(
+        select(func.count()).select_from(Job).where(Job.queue == "gpu", Job.status == "queued")
+    )
+    return WorkerStatus(pc_online=presence.online(seen), last_seen_at=seen, waiting=waiting or 0)
 
 
 # ---------- discover (public-domain catalog) ----------
@@ -759,7 +888,14 @@ async def discover(
 async def refresh_catalog(
     user: User = Depends(current_user), session: AsyncSession = Depends(get_session)
 ) -> dict:
-    job = await enqueue(session, "catalog.refresh", {}, user_id=user.id, max_attempts=3)
+    job = await session.scalar(
+        select(Job)
+        .where(Job.kind == "catalog.refresh", Job.status.in_(("queued", "running")))
+        .order_by(Job.created_at)
+        .limit(1)
+    )
+    if job is None:
+        job = await enqueue(session, "catalog.refresh", {}, user_id=user.id, max_attempts=3)
     await session.commit()
     return {"job_id": str(job.id)}
 

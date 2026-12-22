@@ -397,7 +397,15 @@ def test_unexpected_import_failure_shows_a_plain_message(client, owner, job_ctx,
     assert "MeCab" not in book["status_message"] and "Error" not in book["status_message"]
     assert "server log" in book["status_message"]
     job = client.get(f"/api/jobs/{r.json()['job_id']}", headers=h).json()
-    assert "MeCab" in job["error"]  # the details stay with the job
+    assert "server log" in job["error"] and "MeCab" not in job["error"]
+
+    async def stored():
+        from talegloss.db.models import Job
+
+        async with job_ctx.sessionmaker() as session:
+            return (await session.get(Job, uuid.UUID(r.json()["job_id"]))).error
+
+    assert "MeCab" in asyncio.run(stored())  # the details stay with the job
 
 
 def test_txt_chapters_are_found_in_every_language():
