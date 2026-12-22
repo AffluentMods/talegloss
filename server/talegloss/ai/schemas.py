@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 Register = Literal["formal", "neutral", "casual", "slang", "vulgar", "mixed"]
 Confidence = Literal["high", "medium", "low"]
@@ -198,6 +198,20 @@ class QuizQuestion(BaseModel):
         default_factory=list,
         description="Two to four distinct answer choices including the exact answer, or empty for free response",
     )
+
+    @model_validator(mode="after")
+    def valid_choices(self) -> "QuizQuestion":
+        if not self.choices:
+            return self
+        normalized = {choice.strip().casefold() for choice in self.choices}
+        if (
+            not 2 <= len(self.choices) <= 4
+            or "" in normalized
+            or len(normalized) != len(self.choices)
+            or self.answer not in self.choices
+        ):
+            raise ValueError("choices must be distinct, nonblank and include the exact answer")
+        return self
 
 
 class SheetSection(BaseModel):

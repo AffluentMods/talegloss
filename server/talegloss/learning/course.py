@@ -6,7 +6,7 @@ course costs a few dollars in total, not per learner. Exercises are graded on th
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from talegloss.languages import Language
 
@@ -79,6 +79,21 @@ class Exercise(BaseModel):
     )
     pairs: list[Pair] = Field(description="match_pairs only: 5 pairs; empty otherwise")
     explanation: str = Field(description="One sentence shown after answering: why this is right")
+
+    @model_validator(mode="after")
+    def valid_wrong_option_reasons(self) -> "Exercise":
+        if not self.wrong_option_reasons:
+            return self
+        expected = set(self.options) - {self.answer, *self.accepted}
+        actual = {item.option for item in self.wrong_option_reasons}
+        if (
+            self.type not in ("choose_translation", "fill_gap")
+            or actual != expected
+            or len(actual) != len(self.wrong_option_reasons)
+            or any(not item.reason.strip() for item in self.wrong_option_reasons)
+        ):
+            raise ValueError("supply one reason for each wrong option")
+        return self
 
 
 class LessonContent(BaseModel):
