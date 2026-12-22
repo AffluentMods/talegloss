@@ -16,6 +16,7 @@ from talegloss.ai.models import ModelRole
 from talegloss.books import generation_prompts as P
 from talegloss.books.difficulty import estimate
 from talegloss.books.generation_schemas import BookPlan, ChapterDraft, ContinuityReport, GlossBatch
+from talegloss.books.level_gate import _measure, taught_words
 from talegloss.books.model import (
     ChapterContent,
     ExpressionGloss,
@@ -28,6 +29,7 @@ from talegloss.books.segment import split_sentences, word_count
 from talegloss.db.models import AiUsage, Book, Chapter, Job, StoryBible, UserPreferences
 from talegloss.jobs.queue import enqueue
 from talegloss.languages import CEFR_LEVELS, get_language
+from talegloss.validate_books import validate_sentence_glosses, validate_text
 
 log = logging.getLogger(__name__)
 
@@ -91,6 +93,7 @@ async def plan_book(ctx, session: AsyncSession, book: Book, job: Job) -> dict:
     plan = await ctx.claude.structured(
         role=ModelRole.WRITER,
         purpose="book.plan",
+        before_retry=lambda: check_budget(session, book.user_id),
         system=P.writer_system(lang, req["level"]),
         messages=[
             {
@@ -191,6 +194,7 @@ async def write_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
         draft = await ctx.claude.structured(
             role=ModelRole.WRITER,
             purpose="book.chapter",
+            before_retry=lambda: check_budget(session, book.user_id),
             system=P.writer_system(lang, level),
             messages=[
                 {
@@ -221,6 +225,7 @@ async def write_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
         report = await ctx.claude.structured(
             role=ModelRole.STANDARD,
             purpose="book.review",
+            before_retry=lambda: check_budget(session, book.user_id),
             system=P.review_system(lang, level),
             messages=[{"role": "user", "content": P.review_prompt(plan, bible.facts, text)}],
             output_model=ContinuityReport,
@@ -229,6 +234,21 @@ async def write_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
             effort="low",
         )
         problems = [f"{i.problem} (fix: {i.fix})" for i in report.issues]
+        structural = []
+        if not sentences:
+            structural.append("Write a chapter with at least one complete sentence.")
+        try:
+            validate_text(draft.paragraphs)
+        except ValueError:
+            structural.append("Replace disallowed dashes or damaged Unicode and use NFC text.")
+        problems.extend(structural)
+        if book.language in {"es-MX", "de-DE"} and level in {"A1", "A2", "B1", "B2", "C1"}:
+            taught = taught_words(sentences, names, book.language)
+            problems.extend(
+                _measure(
+                    f"chapter {index + 1}", sentences, book.language, level, names, taught
+                ).flags
+            )
         if not report.level_appropriate or gap >= 2:
             problems += report.level_issues or []
             problems.append(
@@ -243,6 +263,10 @@ async def write_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
             "measure": detail,
             "problems": problems,
         }
+        if structural and attempt == 1:
+            raise GenerationStopped(
+                "The revised chapter failed text validation. Retry the chapter."
+            )
         if not problems or attempt == 1:
             break
         feedback = problems
@@ -345,10 +369,9 @@ async def gloss_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
     if chapter is None:
         return {"skipped": True}
     content = ChapterContent.model_validate(chapter.content)
-    by_id = {s.id: s for p in content.paragraphs for s in p.sentences}
 
     def untranslated() -> list:
-        return [s for p in content.paragraphs for s in p.sentences if not s.translation]
+        return [s for p in content.paragraphs for s in p.sentences if not s.translation.strip()]
 
     # The model sometimes skips a sentence in a batch. Ask again for just the skipped ones, in
     # smaller batches, a limited number of times; then finish the chapter anyway so the book
@@ -361,10 +384,12 @@ async def gloss_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
         for start in range(0, len(sentences), batch_size):
             await check_budget(session, book.user_id)
             batch = sentences[start : start + batch_size]
+            by_id = {s.id: s for s in batch}
             listing = "\n".join(f"{s.id}\t{s.text}" for s in batch)
             result = await ctx.claude.structured(
                 role=ModelRole.FAST,
                 purpose="book.gloss",
+                before_retry=lambda: check_budget(session, book.user_id),
                 system=P.gloss_system(lang),
                 messages=[{"role": "user", "content": f"Sentences (id<TAB>text):\n{listing}"}],
                 output_model=GlossBatch,
@@ -377,11 +402,22 @@ async def gloss_chapter(ctx, session: AsyncSession, book: Book, job: Job) -> dic
             )
             for g in result.sentences:
                 s = by_id.get(g.id)
-                if s is None:
+                if s is None or s.translation.strip():
                     continue
-                s.translation = g.translation
-                s.words = [WordGloss(**w.model_dump()) for w in g.words]
-                s.expressions = [ExpressionGloss(**e.model_dump()) for e in g.expressions]
+                candidate = s.model_copy(
+                    update={
+                        "translation": g.translation.strip(),
+                        "words": [WordGloss(**w.model_dump()) for w in g.words],
+                        "expressions": [ExpressionGloss(**e.model_dump()) for e in g.expressions],
+                    }
+                )
+                try:
+                    validate_sentence_glosses(candidate)
+                except ValueError:
+                    continue
+                s.translation = candidate.translation
+                s.words = candidate.words
+                s.expressions = candidate.expressions
             # Save each batch, so a retry only redoes what is missing.
             chapter.content = content.model_dump()
             await session.commit()

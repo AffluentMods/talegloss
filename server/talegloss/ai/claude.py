@@ -6,7 +6,7 @@ recorded in ai_usage with its token counts and cost, whether it succeeded or not
 
 import logging
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from decimal import Decimal
 from typing import Any, TypeVar
 
@@ -89,7 +89,7 @@ class ClaudeService:
             self._client = client
         elif settings.anthropic_api_key is not None:
             self._client = anthropic.AsyncAnthropic(
-                api_key=settings.anthropic_api_key.get_secret_value(), max_retries=2
+                api_key=settings.anthropic_api_key.get_secret_value(), max_retries=0
             )
         else:
             self._client = None
@@ -111,6 +111,7 @@ class ClaudeService:
         effort: str | None = None,
         stream: bool = False,
         quick: bool = False,
+        before_retry: Callable[[], Awaitable[None]] | None = None,
     ) -> T:
         """`stream` is for long answers: the SDK refuses a large `max_tokens` without it, because
         a single request that long could outlive the HTTP timeout. `quick` is for answers someone
@@ -134,6 +135,8 @@ class ClaudeService:
 
         last_problem = ""
         for attempt in range(1, MAX_ATTEMPTS + 1):
+            if attempt > 1 and before_retry is not None:
+                await before_retry()
             try:
                 if model in FALLBACK_MODELS:
                     api = self._client.beta.messages
@@ -148,11 +151,11 @@ class ClaudeService:
                     resp = await api.parse(**kwargs, **extra)
             except (ValidationError, ValueError) as e:
                 # The SDK could not parse the model's output into the schema.
-                last_problem = f"unparseable output: {e}"[:500]
+                last_problem = f"unparseable output ({type(e).__name__})"
                 await self._record(user_id, purpose, role, model, None, "invalid", last_problem)
                 continue
             except anthropic.APIError as e:
-                await self._record(user_id, purpose, role, model, None, "error", str(e)[:500])
+                await self._record(user_id, purpose, role, model, None, "error", type(e).__name__)
                 raise ClaudeUnavailable(
                     "Claude is unavailable right now. Try again shortly."
                 ) from e
@@ -214,7 +217,7 @@ class ClaudeService:
                 final = await stream.get_final_message()
             completed = True
         except anthropic.APIError as e:
-            await self._record(user_id, purpose, role, model, None, "error", str(e)[:500])
+            await self._record(user_id, purpose, role, model, None, "error", type(e).__name__)
             raise ClaudeUnavailable("Claude is unavailable right now. Try again shortly.") from e
         finally:
             if not completed and final is None:

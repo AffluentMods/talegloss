@@ -161,6 +161,24 @@ async def test_truncated_output_retries_once_then_succeeds(settings, maker):
     assert [r.outcome for r in await _usage_rows(maker)] == ["invalid", "ok"]
 
 
+async def test_budget_guard_can_stop_a_structured_retry(settings, maker):
+    client = FakeClient([resp(stop="max_tokens", parsed=None), resp()])
+
+    async def budget_exhausted():
+        raise RuntimeError("budget exhausted")
+
+    with pytest.raises(RuntimeError, match="budget exhausted"):
+        await service(settings, maker, client).structured(
+            role=ModelRole.FAST,
+            purpose="book.gloss",
+            system="s",
+            messages=[{"role": "user", "content": "x"}],
+            output_model=Answer,
+            before_retry=budget_exhausted,
+        )
+    assert [row.outcome for row in await _usage_rows(maker)] == ["invalid"]
+
+
 async def test_gives_up_after_two_invalid_answers(settings, maker):
     client = FakeClient([resp(parsed=None), resp(parsed=None)])
     with pytest.raises(ClaudeOutputInvalid):
