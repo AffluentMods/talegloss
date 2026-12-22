@@ -39,11 +39,22 @@ Run on the final code:
 - Emulator, against a throwaway server: sign-in, both libraries, book page, reader, word taps,
   English under the text, dark mode, and the reading place after `--update`.
 
+## Reading side of the app
+
+- Finished work (places, words read, time listened, ratings, lessons) goes through `data/Outbox.kt`:
+  kept in `files/outbox.json` until the server confirms it, sent by WorkManager when the app is closed.
+- `data/OfflineStore.kt` holds everything readable offline and belongs to one account.
+- The place only moves forward (`ui/reader/ReadingPlace.kt`) unless the reader chooses "read from here".
+- `audio/Playback.kt` is what screens use; `audio/Player.kt` keeps the playlist, sleep timer and place.
+- `offline/`, `reminder/` and `widget/` are the downloads, the daily reminder and the home-screen widget.
+- `src/test/.../TestApp.kt` runs the real repositories and view models against a pretend server.
+
 ## Not tested
 
 - Live model answers (tutor, story writing, explanations). `python -m talegloss.evals --live` runs
   38 cases for about 3.84 dollars.
 - A real audiobook made with character voices on the GPU.
+- Playback, the player sheet, downloads through WorkManager, the reminder and the widget on a device.
 - A real phone, and the real server. `--update` was tried on SQLite only, not on Postgres.
 
 ## Open

@@ -54,6 +54,8 @@ import com.talegloss.app.data.api.UsageDto
 import com.talegloss.app.data.api.chooseClientCertificate
 import com.talegloss.app.data.api.findActivity
 import com.talegloss.app.data.api.language
+import com.talegloss.app.offline.DownloadsSetting
+import com.talegloss.app.reminder.ReminderSetting
 import com.talegloss.app.ui.components.BackHeader
 import com.talegloss.app.ui.components.CEFR
 import com.talegloss.app.ui.components.ChunkyProgress
@@ -148,7 +150,8 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, onMemory: () -> U
                 AccountSection(isOwner = me?.isOwner == true, serverUrl = s.serverUrl)
 
                 SectionHeader(stringResource(R.string.profile_this_phone))
-                // SETTINGS SPOT: ReminderSetting() and DownloadsSetting() from com.talegloss.app.ui.settings go here.
+                ReminderSetting()
+                DownloadsSetting()
                 val context = LocalContext.current
                 ListRow(
                     stringResource(R.string.cert_title),
@@ -259,7 +262,7 @@ private fun LanguageRow(
                 if (!current) add(use to onMakeCurrent)
                 if (canRemove) add(stop to onRemove)
             }
-            if (options.isNotEmpty()) OverflowMenu(options)
+            if (options.isNotEmpty()) OverflowMenu(options, name = look.englishName)
         }
         if (divider) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }

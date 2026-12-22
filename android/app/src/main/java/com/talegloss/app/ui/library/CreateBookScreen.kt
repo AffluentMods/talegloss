@@ -29,6 +29,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.lifecycle.SavedStateHandle
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -100,6 +103,8 @@ data class CreateState(
     val chapters: Int = 10,
     val prompt: String = "",
     val illustrate: Boolean = true,
+    /** The title of the book this one continues, if it does. */
+    val sequelTitle: String? = null,
     val busy: Boolean = false,
     val createdId: String? = null,
     val error: String? = null,
@@ -107,10 +112,12 @@ data class CreateState(
 
 @HiltViewModel
 class CreateBookViewModel @Inject constructor(
+    savedState: SavedStateHandle,
     private val books: BooksRepository,
     private val account: AccountRepository,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(CreateState())
+    private val sequelOf: String? = savedState.get<String>("sequelOf")?.ifBlank { null }
+    private val _state = MutableStateFlow(CreateState(sequelTitle = savedState.get<String>("title")?.takeIf { sequelOf != null }))
     val state: StateFlow<CreateState> = _state
 
     init {
@@ -143,6 +150,7 @@ class CreateBookViewModel @Inject constructor(
                         chapters = CHAPTER_RANGE[s.format]?.let { s.chapters.coerceIn(it) },
                         prompt = s.prompt.trim(),
                         illustrate = s.illustrate,
+                        sequelOf = sequelOf,
                     ),
                 )
                 _state.update { it.copy(createdId = r.book.id) }
@@ -155,7 +163,6 @@ class CreateBookViewModel @Inject constructor(
     }
 }
 
-/** One length to pick: a chunky key that turns the language's tint when chosen, like ChoiceChip. */
 /** One length to pick. */
 @Composable
 private fun FormatCard(label: String, about: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -175,10 +182,22 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
     fun pick(f: Format) = vm.edit { copy(format = f.key, chapters = CHAPTER_RANGE[f.key]?.let { chapters.coerceIn(it) } ?: 1) }
 
     Column(Modifier.fillMaxSize().imePadding().dismissKeyboardOnTap()) {
-        BackHeader(stringResource(R.string.library_write_story), onBack)
+        BackHeader(stringResource(if (s.sequelTitle == null) R.string.library_write_story else R.string.create_sequel), onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
             Column(Modifier.padding(side)) {
-                Text(stringResource(R.string.create_about), style = MaterialTheme.typography.titleLarge)
+                s.sequelTitle?.let {
+                    Text(
+                        stringResource(R.string.create_sequel_of, it),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 10.dp),
+                    )
+                }
+                Text(
+                    stringResource(if (s.sequelTitle == null) R.string.create_about else R.string.create_sequel_about),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.semantics { heading() },
+                )
                 OutlinedTextField(
                     value = s.prompt,
                     onValueChange = { v -> vm.edit { copy(prompt = v) } },

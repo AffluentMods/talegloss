@@ -31,6 +31,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.talegloss.app.data.OfflineStore
+import com.talegloss.app.data.Outbox
+import com.talegloss.app.ui.components.OfflineNote
+import com.talegloss.app.widget.TodayWidgetUpdater
+import dagger.Lazy
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -107,6 +118,9 @@ data class HomeState(
     val booksFailed: Boolean = false,
     val refreshing: Boolean = false,
     val error: String? = null,
+    val offline: Boolean = false,
+    /** Finished work not sent yet. */
+    val waiting: Int = 0,
 ) {
     val level: String? get() = me?.languages?.firstOrNull { it.language == language }?.cefrLevel
 
@@ -114,46 +128,76 @@ data class HomeState(
     val featured: BookDto? get() = reading.firstOrNull() ?: bookForLevel(unread, level)
 }
 
+/** The rest of Today, kept so it opens the same without a connection. */
+@Serializable
+internal data class SavedToday(val course: CourseDto? = null, val dueWords: List<String> = emptyList(), val lastChat: ConversationDto? = null)
+
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val account: AccountRepository,
     private val books: BooksRepository,
     private val learning: LearningRepository,
+    private val store: OfflineStore,
+    private val outbox: Outbox,
+    private val widget: Lazy<TodayWidgetUpdater>,
 ) : ViewModel() {
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state
+    private var job: Job? = null
+    private var loading: String? = null
 
     init {
-        // Reload whenever the learner switches language.
+        // Reload whenever the learner switches language, unless that language is what is loading.
         viewModelScope.launch {
-            account.profile.filterNotNull().map { it.language }.distinctUntilChanged().collect { refresh() }
+            account.profile.filterNotNull().map { it.language }.distinctUntilChanged().collect { code ->
+                if (job?.isActive != true || loading != null && loading != code) refresh()
+            }
         }
+        viewModelScope.launch { books.offline.collect { off -> _state.update { it.copy(offline = off) } } }
+        viewModelScope.launch { outbox.pending.collect { n -> _state.update { it.copy(waiting = n) } } }
     }
 
-    fun refresh(pulled: Boolean = false) = viewModelScope.launch {
+    /** Called each time Today comes on screen. At launch the first load is already going. */
+    fun shown() {
+        if (job?.isActive != true) refresh()
+    }
+
+    fun refresh(pulled: Boolean = false): Job {
+        // The newest load wins: a slow answer for the last language never lands under the new one.
+        job?.cancel()
+        loading = null
+        return viewModelScope.launch { load(pulled) }.also { job = it }
+    }
+
+    private suspend fun load(pulled: Boolean) {
         if (pulled) _state.update { it.copy(refreshing = true) }
         try {
             val me = account.profile.value ?: account.me()
-            val lang: String? = me.language
+            val lang = me.language
+            loading = lang
             _state.update {
                 // Another language: nothing of the old one may stay on screen while the new one loads.
-                if (it.language != null && it.language != lang) HomeState(me = me, language = lang, refreshing = it.refreshing)
+                if (it.language != null && it.language != lang) HomeState(me = me, language = lang, refreshing = it.refreshing, offline = it.offline, waiting = it.waiting)
                 else it.copy(me = me, language = lang, error = null)
             }
+            val saved = withContext(Dispatchers.IO) { store.load("today-$lang", SavedToday.serializer()) }
             coroutineScope {
                 val all = async { runCatching { books.books() } }
-                val progress = async { runCatching { learning.progress(lang) }.getOrNull() }
-                val course = async { runCatching { learning.course(lang) }.getOrNull() }
-                val due = async { runCatching { learning.reviewQueue(lang) }.getOrNull() }
-                val chats = async { runCatching { learning.conversations() }.getOrNull() }
+                val progress = async { quiet { books.learningProgress(lang) } }
+                val course = async { quiet { learning.course(lang) } }
+                val due = async { quiet { learning.reviewQueue(lang) } }
+                val chats = async { quiet { learning.conversations() } }
                 val fetched = all.await()
                 val failure = fetched.exceptionOrNull()
                 if (failure != null && failure !is UserFacingException) throw failure
                 val list = fetched.getOrNull()
                 val points = progress.await()
-                val plan = course.await()
-                val waiting = due.await()?.cards?.take(3)?.map { it.term }
                 val recent = chats.await()
+                val today = SavedToday(
+                    course = course.await() ?: saved?.course,
+                    dueWords = due.await()?.cards?.take(3)?.map { it.term } ?: saved?.dueWords.orEmpty(),
+                    lastChat = if (recent != null) recent.filter { c -> c.language == lang }.maxByOrNull { c -> c.updatedAt } else saved?.lastChat,
+                )
                 _state.update {
                     val shelf = list?.let { l -> shelves(l, lang) }
                     it.copy(
@@ -164,22 +208,32 @@ class HomeViewModel @Inject constructor(
                         booksFailed = list == null,
                         error = failure?.message ?: it.error,
                         progress = points ?: it.progress,
-                        course = plan ?: it.course,
-                        dueWords = waiting ?: it.dueWords,
-                        lastChat = if (recent != null) recent.filter { c -> c.language == lang }.maxByOrNull { c -> c.updatedAt } else it.lastChat,
+                        course = today.course,
+                        dueWords = today.dueWords,
+                        lastChat = today.lastChat,
                         loaded = true,
                     )
                 }
+                withContext(Dispatchers.IO) { store.save("today-$lang", SavedToday.serializer(), today) }
             }
+            widget.get().refresh()
             // The book's own words arrive last; the panel shows its title until then.
             _state.value.featured?.let { b ->
-                runCatching { books.excerpt(b.id) }.onSuccess { x -> _state.update { it.copy(excerpt = x, excerptOf = b.id) } }
+                quiet { books.excerpt(b.id) }?.let { x -> _state.update { it.copy(excerpt = x, excerptOf = b.id) } }
             }
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message, loaded = true) }
         } finally {
-            _state.update { it.copy(refreshing = false) }
+            // Replaced by a newer load: the spinner is that one's to stop.
+            if (currentCoroutineContext().isActive) _state.update { it.copy(refreshing = false) }
         }
+    }
+
+    /** Parts Today can do without. */
+    private suspend fun <T> quiet(call: suspend () -> T): T? = try {
+        call()
+    } catch (_: UserFacingException) {
+        null
     }
 
     fun coverUrl(b: BookDto): String? = books.coverUrl(b.id, b.hasCover, b.coverPath)
@@ -191,7 +245,7 @@ internal fun shelves(all: List<BookDto>, language: String?): Shelves {
     val mine = all.filter { language == null || it.language == language }
     val ready = mine.filter { it.status == "ready" }
     return Shelves(
-        reading = ready.filter { b -> b.progress != null && b.progress.percent < 0.98f }.sortedByDescending { it.progress?.updatedAt.orEmpty() },
+        reading = ready.filter { b -> b.progress != null && !b.progress.atEnd }.sortedByDescending { it.progress?.updatedAt.orEmpty() },
         unread = ready.filter { b -> b.progress == null },
         writing = mine.filter { b -> b.status == "processing" || b.generation.active },
     )
@@ -233,7 +287,7 @@ fun HomeScreen(
     vm: HomeViewModel = hiltViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { vm.refresh() }
+    LaunchedEffect(Unit) { vm.shown() }
     val look = LocalLanguage.current
     val name = s.me?.displayName?.trim()?.substringBefore(' ').orEmpty()
     val book = s.featured
@@ -270,7 +324,15 @@ fun HomeScreen(
                     }
                 }
             }
-            item(key = "error") { ErrorNote(s.error, Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp), onRetry = { vm.refresh() }) }
+            item(key = "error") {
+                Column(Modifier.padding(horizontal = 20.dp)) {
+                    if (s.offline) OfflineNote(Modifier.padding(top = 12.dp))
+                    if (s.offline && s.waiting > 0) {
+                        Text(stringResource(R.string.offline_waiting), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                    }
+                    ErrorNote(s.error, Modifier.padding(top = 12.dp), onRetry = { vm.refresh() })
+                }
+            }
             items(s.writing, key = { "w-" + it.id }) { b ->
                 ListRow(
                     b.title,

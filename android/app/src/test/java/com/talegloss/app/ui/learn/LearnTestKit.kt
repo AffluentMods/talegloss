@@ -10,10 +10,14 @@ import com.talegloss.app.audio.Speed
 import com.talegloss.app.audio.TalkVoice
 import com.talegloss.app.audio.VoiceFocus
 import com.talegloss.app.data.AccountRepository
+import com.talegloss.app.data.OfflineStore
+import com.talegloss.app.data.Outbox
+import com.talegloss.app.data.OutboxSchedule
 import com.talegloss.app.data.api.ClientCertException
 import com.talegloss.app.data.api.ClientCertMaterial
 import com.talegloss.app.data.api.ClientCertProvider
 import com.talegloss.app.data.session.SessionStore
+import java.nio.file.Files
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
@@ -73,6 +77,10 @@ class TestServer : ExternalResource() {
     val asked = CopyOnWriteArrayList<Pair<String, String>>()
     lateinit var store: SessionStore
     lateinit var account: AccountRepository
+    private val offline = OfflineStore(Files.createTempDirectory("talegloss-test").toFile())
+
+    /** The outbox as the app has it; nothing is left for Android to send later. */
+    fun outbox() = Outbox(account, offline, object : OutboxSchedule { override fun sendLater() = Unit })
 
     override fun before() {
         server.dispatcher = object : Dispatcher() {
@@ -93,6 +101,7 @@ class TestServer : ExternalResource() {
             object : ClientCertProvider {
                 override fun load(alias: String): ClientCertMaterial = throw ClientCertException("none")
             },
+            offline,
         )
         on("GET /api/me", me("es-MX"))
     }

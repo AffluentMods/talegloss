@@ -290,7 +290,7 @@ fun TalkScreen(
                             Modifier.padding(horizontal = 20.dp).animateItem(),
                             sub = listOfNotNull(SCENARIOS.firstOrNull { it.key == c.scenario }?.let { stringResource(it.label) }, whenLabel(c.updatedAt)).joinToString(", "),
                             onClick = { onOpenChat(c.id) },
-                            end = { OverflowMenu(listOf(stringResource(R.string.talk_delete) to { vm.remove(c) })) },
+                            end = { OverflowMenu(listOf(stringResource(R.string.talk_delete) to { vm.remove(c) }), name = c.title) },
                         )
                     }
                 }

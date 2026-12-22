@@ -10,7 +10,12 @@ data class ProgressDto(
     val percent: Float = 0f,
     val mode: String = "read",
     @SerialName("updated_at") val updatedAt: String = "",
-)
+    /** Read to the end at least once. Looking back never undoes it. */
+    val finished: Boolean = false,
+) {
+    /** At the end now, as opposed to reading it again. */
+    val atEnd: Boolean get() = percent >= 0.98f
+}
 
 @Serializable
 data class ProgressInDto(
@@ -18,6 +23,8 @@ data class ProgressInDto(
     @SerialName("sentence_id") val sentenceId: String,
     val percent: Float,
     val mode: String = "read",
+    /** The reader chose to go back, so a lower [percent] counts. */
+    val reread: Boolean = false,
 )
 
 @Serializable
@@ -54,12 +61,16 @@ data class GenerationDto(
     val error: String = "",
 ) {
     val active: Boolean get() = stage in setOf("queued", "planning", "writing", "finishing")
+
+    /** Stopped by a problem or by the reader; Resume carries on from what is there. */
+    val halted: Boolean get() = stage == "stopped" || stage == "cancelled"
     fun describe(): String? = when (stage) {
         "queued" -> "Waiting to start…"
         "planning" -> "Planning the story…"
         "writing" -> "Writing chapter ${chaptersWritten + 1} of ${chaptersTotal.coerceAtLeast(chaptersWritten + 1)}…"
         "finishing" -> "Adding translations…"
         "stopped" -> error.ifBlank { "Stopped" }
+        "cancelled" -> "You stopped this book"
         else -> null
     }
 }
@@ -70,7 +81,13 @@ data class NarrationStatusDto(
     val mode: String? = null,
     val status: String = "",
     @SerialName("chapters_done") val chaptersDone: List<Int> = emptyList(),
-)
+    val error: String = "",
+    @SerialName("chapters_ready") val chaptersReady: Int = 0,
+    @SerialName("chapters_total") val chaptersTotal: Int = 0,
+) {
+    val active: Boolean get() = status in setOf("queued", "running", "narrating")
+    val ready: Int get() = maxOf(chaptersReady, chaptersDone.size)
+}
 
 @Serializable
 data class ChapterInfoDto(val index: Int, val title: String, @SerialName("word_count") val wordCount: Int)
@@ -119,6 +136,9 @@ data class BookDetailDto(
     @SerialName("level_detail") val levelDetail: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap(),
     /** Whether the audiobook can give each character a voice of their own. */
     @SerialName("has_cast") val hasCast: Boolean = false,
+    @SerialName("can_sequel") val canSequel: Boolean = false,
+    /** Chapters of an imported file that had nothing readable in them. */
+    @SerialName("skipped_chapters") val skippedChapters: List<String> = emptyList(),
 )
 
 @Serializable
@@ -236,6 +256,8 @@ data class JobDto(
     val progress: Float = 0f,
     val message: String = "",
     val error: String = "",
+    /** How many jobs go first; 0 once it runs. */
+    @SerialName("queue_position") val queuePosition: Int = 0,
 )
 
 @Serializable
@@ -263,3 +285,11 @@ data class CatalogPageDto(
 
 @Serializable
 data class JobRefDto(@SerialName("job_id") val jobId: String)
+
+/** Whether the PC that narrates and draws is on, and how much is waiting for it. */
+@Serializable
+data class WorkerStatusDto(
+    @SerialName("pc_online") val pcOnline: Boolean = false,
+    @SerialName("last_seen_at") val lastSeenAt: String? = null,
+    val waiting: Int = 0,
+)

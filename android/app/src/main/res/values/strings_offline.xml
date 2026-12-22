@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reading offline, the player outside the reader, the reminder, the widget, and reading place. -->
+<resources>
+    <!-- Offline and downloads -->
+    <string name="offline_note">You\'re offline. This is what is saved on your phone.</string>
+    <string name="offline_waiting">Your latest reading and answers are saved here and sent when you\'re back online.</string>
+    <string name="download_start">Download for offline</string>
+    <string name="download_start_sub">Text, meanings and pictures</string>
+    <string name="download_start_sub_audio">Text, meanings, pictures and narration</string>
+    <string name="download_waiting">Waiting for a connection</string>
+    <string name="download_running">Downloading, %1$d of %2$d chapters</string>
+    <string name="download_done">On your phone</string>
+    <string name="download_failed">The download didn\'t finish</string>
+    <string name="download_outdated">There is more to download</string>
+    <string name="download_update">Get the rest</string>
+    <string name="downloads_title">Books on this phone</string>
+    <string name="downloads_none">None downloaded</string>
+    <plurals name="downloads_books">
+        <item quantity="one">%1$d book</item>
+        <item quantity="other">%1$d books</item>
+    </plurals>
+    <string name="downloads_sub">%1$s, %2$s used</string>
+    <string name="downloads_how">Download a book from its page to read and listen without a connection. Chapters you open are kept too.</string>
+    <string name="downloads_remove">Remove</string>
+    <string name="downloads_remove_book">Remove %1$s from this phone</string>
+    <string name="downloads_remove_all">Free all %1$s</string>
+
+    <!-- Player -->
+    <string name="player_open">Open the player: %1$s</string>
+    <string name="player_close">Stop listening</string>
+    <string name="player_position">Position</string>
+    <string name="player_back">Back 10 seconds</string>
+    <string name="player_forward">Forward 10 seconds</string>
+    <string name="player_previous_chapter">Previous chapter</string>
+    <string name="player_next_chapter">Next chapter</string>
+    <string name="player_sleep">Sleep timer</string>
+    <string name="player_sleep_off">Off</string>
+    <string name="player_sleep_chapter">End of the chapter</string>
+    <plurals name="player_sleep_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <string name="player_speed">Speed</string>
+    <string name="player_chapters">Chapters</string>
+    <string name="player_not_narrated">Not narrated yet</string>
+    <string name="player_read_along">Read along</string>
+    <string name="player_more">Player, sleep timer and chapters</string>
+
+    <!-- Reminder -->
+    <string name="reminder_title">Daily reminder</string>
+    <string name="reminder_sub">One a day, and none when you\'ve reached your goal</string>
+    <string name="reminder_when">Remind me at</string>
+    <string name="reminder_set">Set</string>
+    <string name="reminder_cancel">Cancel</string>
+    <string name="reminder_blocked">Notifications are off for TaleGloss, so a reminder can\'t show.</string>
+    <string name="reminder_open_settings">Open notification settings</string>
+    <string name="reminder_time">Time for a little reading</string>
+    <string name="reminder_streak">Day %1$d is waiting</string>
+    <string name="reminder_reading">You\'re in the middle of “%1$s”.</string>
+    <string name="reminder_plain">A few pages are enough.</string>
+
+    <!-- Widget -->
+    <string name="widget_about">The book you\'re reading and the words waiting for review</string>
+    <string name="widget_no_book">No book started yet</string>
+    <string name="widget_signed_out">Sign in to see your book</string>
+    <string name="widget_open">Open TaleGloss</string>
+    <string name="widget_day">day %1$d</string>
+
+    <!-- Reading place -->
+    <string name="reader_looking_back">You\'re looking back. Your place in chapter %1$d is kept.</string>
+    <string name="reader_back_to_place">Back to my place</string>
+    <string name="reader_read_from_here">Read again from here</string>
+    <string name="book_read_again">Read it again</string>
+    <string name="book_bookmark_remove">Remove this bookmark</string>
+    <string name="reader_bookmark_remove">Remove bookmark</string>
+
+    <!-- Looking up words -->
+    <string name="reader_unsave_word">Remove from words</string>
+    <string name="reader_term_unsave">Remove %1$s from your words</string>
+    <string name="reader_panel_word">Meaning of %1$s</string>
+    <string name="reader_panel_sentence">Translation</string>
+    <string name="reader_panel_translated">Translation: %1$s</string>
+    <string name="reader_choose_word">Look up a word</string>
+    <string name="reader_choose_word_how">Choose a word to see its meaning here.</string>
+    <string name="reader_translate_sentence">Translate: %1$s</string>
+    <string name="reader_now_reading">Being read aloud: %1$s</string>
+    <string name="reader_has_saved">Saved words: %1$s</string>
+
+    <!-- Library and book page -->
+    <string name="library_load_failed">Your books couldn\'t be loaded</string>
+    <string name="library_load_failed_body">They are still on your server. Check your connection and try again.</string>
+    <string name="library_classics_failed">The free classics couldn\'t be loaded</string>
+    <string name="library_more_classics">Show more</string>
+    <string name="library_shown">%1$d of %2$d shown</string>
+    <string name="library_stop_writing">Stop writing</string>
+    <string name="library_stop_title">Stop this book?</string>
+    <string name="library_stop_body">What is finished stays, and you can resume later. Work already under way may still use a little of your budget.</string>
+    <string name="library_stop_narrating">Stop narrating</string>
+    <string name="library_stop_narrating_body">Finished chapters keep their sound, and you can narrate the rest later.</string>
+    <string name="library_stop_confirm">Stop</string>
+    <string name="library_keep_going">Keep going</string>
+    <string name="library_gen_cancelled">You stopped this book. Resume carries on from what is there.</string>
+    <string name="library_narration_failed">The narration stopped</string>
+    <string name="library_narration_cancelled">You stopped the narration</string>
+    <plurals name="library_narration_missing">
+        <item quantity="one">%1$d chapter has no sound yet.</item>
+        <item quantity="other">%1$d chapters have no sound yet.</item>
+    </plurals>
+    <string name="library_narrate_rest">Narrate the rest</string>
+    <string name="library_pc_off">Your PC is off. This carries on when it is on.</string>
+    <string name="library_pc_on">Your PC is on.</string>
+    <plurals name="library_pc_waiting">
+        <item quantity="one">Your PC is on, with %1$d job in line.</item>
+        <item quantity="other">Your PC is on, with %1$d jobs in line.</item>
+    </plurals>
+    <plurals name="book_skipped">
+        <item quantity="one">%1$d chapter of the file couldn\'t be read: %2$s</item>
+        <item quantity="other">%1$d chapters of the file couldn\'t be read: %2$s</item>
+    </plurals>
+    <string name="book_sequel">Write the next book</string>
+    <string name="book_sequel_sub">The story goes on with the same people</string>
+    <string name="create_sequel">Write a sequel</string>
+    <string name="create_sequel_of">Continues “%1$s”</string>
+    <string name="create_sequel_about">What happens next?</string>
+
+    <!-- Shared -->
+    <string name="common_more_for">More options for %1$s</string>
+</resources>

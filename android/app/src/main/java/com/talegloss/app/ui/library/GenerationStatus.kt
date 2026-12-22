@@ -16,5 +16,6 @@ fun generationStatus(g: GenerationDto): String? = when (g.stage) {
     "writing" -> stringResource(R.string.library_gen_writing, g.chaptersWritten + 1, g.chaptersTotal.coerceAtLeast(g.chaptersWritten + 1))
     "finishing" -> stringResource(R.string.library_gen_finishing)
     "stopped" -> g.error.ifBlank { stringResource(R.string.library_gen_stopped) }
+    "cancelled" -> stringResource(R.string.library_gen_cancelled)
     else -> null
 }

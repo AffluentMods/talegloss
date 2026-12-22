@@ -42,6 +42,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.ui.semantics.Role
+import com.talegloss.app.ui.components.OfflineNote
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -90,7 +92,7 @@ internal fun arrangeShelves(books: List<BookDto>, level: String?): List<Pair<She
         val p = b.progress
         when {
             b.status != "ready" || b.generation.active -> ShelfKind.Writing
-            p != null && p.percent >= 0.98f -> ShelfKind.Finished
+            p != null && p.atEnd -> ShelfKind.Finished
             p != null -> ShelfKind.Reading
             step(b) < 0 -> ShelfKind.Own
             step(b) == mine -> ShelfKind.YourLevel
@@ -137,7 +139,10 @@ fun LibraryScreen(
     val mine = s.books.filter { it.language == s.language }
 
     LaunchedEffect(Unit) { vm.refresh() }
-    LaunchedEffect(tab, s.language) { if (tab == 1 && s.catalogSize < 0) vm.search() }
+    LaunchedEffect(tab, s.language) {
+        vm.dismissError()
+        if (tab == 1 && s.catalogSize < 0) vm.search()
+    }
     LaunchedEffect(s.message) { s.message?.let { snackbar.showSnackbar(it); vm.dismissMessage() } }
 
     Box(Modifier.fillMaxSize()) {
@@ -156,7 +161,11 @@ fun LibraryScreen(
                 { tab = it },
                 Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 14.dp),
             )
-            ErrorNote(s.error, Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp), onRetry = { vm.refresh() })
+            if (s.offline) OfflineNote(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp))
+            ErrorNote(s.error, Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp))
+            // Each view retries its own list.
+            val failed = if (tab == 0) s.booksError.takeIf { mine.isNotEmpty() && !s.offline } else s.catalogError.takeIf { s.catalog.isNotEmpty() }
+            ErrorNote(failed, Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp), onRetry = { if (tab == 0) vm.refresh() else vm.retryCatalog() })
             when (tab) {
                 0 -> MyBooks(s, mine, vm, onOpenBook, onRead, onCreate)
                 else -> Discover(s, vm)
@@ -194,6 +203,18 @@ private fun MyBooks(
         if (s.loading) {
             Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 repeat(3) { Skeleton(Modifier.weight(1f).aspectRatio(2f / 3f)) }
+            }
+        } else if (s.booksError != null) {
+            // Not loaded is not the same as none.
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+                EmptyState(
+                    stringResource(R.string.library_load_failed),
+                    stringResource(R.string.library_load_failed_body),
+                    action = stringResource(R.string.common_try_again),
+                    onAction = { vm.refresh() },
+                    art = "mascot_sad",
+                )
+                ErrorNote(s.booksError)
             }
         } else {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
@@ -253,7 +274,7 @@ private fun ShelfKind.title(): Int = when (this) {
 private fun ReadingNow(book: BookDto, coverUrl: String?, onOpen: () -> Unit, onRead: () -> Unit) {
     val soft = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onOpen),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onOpen),
         horizontalArrangement = Arrangement.spacedBy(18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -279,7 +300,7 @@ private fun BookTile(book: BookDto, kind: ShelfKind, level: String?, coverUrl: S
     val failed = book.status == "failed"
     val steps = CEFR.indexOf(book.level.take(2)) - CEFR.indexOf(level).coerceAtLeast(0)
     val under = when {
-        busy || book.generation.stage == "stopped" -> generationStatus(book.generation) ?: stringResource(R.string.library_preparing)
+        busy || book.generation.halted -> generationStatus(book.generation) ?: stringResource(R.string.library_preparing)
         failed -> book.statusMessage.ifBlank { stringResource(R.string.library_import_failed) }
         kind == ShelfKind.Harder -> stringResource(if (steps <= 1) R.string.shelf_one_up else if (steps == 2) R.string.shelf_two_up else R.string.shelf_later)
         kind == ShelfKind.Reading -> stringResource(R.string.library_percent_read, ((book.progress?.percent ?: 0f) * 100).toInt())
@@ -287,7 +308,7 @@ private fun BookTile(book: BookDto, kind: ShelfKind, level: String?, coverUrl: S
         book.chapterCount > 0 -> pluralStringResource(R.plurals.home_chapters, book.chapterCount, book.chapterCount)
         else -> ""
     }
-    Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = book.title, onClick = onClick)) {
+    Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onClick)) {
         Box {
             BookCover(book.title, book.author, coverUrl)
             if (busy) {
@@ -332,6 +353,17 @@ private fun Discover(s: LibraryState, vm: LibraryViewModel) {
             )
         }
         if (s.searching) item(key = "busy") { LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 10.dp)) }
+        if (s.catalogSize < 0 && s.catalogError != null && !s.searching) {
+            item(key = "failed") {
+                EmptyState(
+                    stringResource(R.string.library_classics_failed),
+                    s.catalogError,
+                    action = stringResource(R.string.common_try_again),
+                    onAction = { vm.search() },
+                    art = "mascot_sad",
+                )
+            }
+        }
         if (s.catalogSize == 0) {
             item(key = "none") {
                 EmptyState(
@@ -352,6 +384,17 @@ private fun Discover(s: LibraryState, vm: LibraryViewModel) {
                 )
             }
             items(s.catalog, key = { it.id }) { item -> CatalogRow(item, adding = item.id in s.adding) { vm.add(item) } }
+            if (s.hasMore) {
+                item(key = "more") {
+                    // Reaching the end of the list fetches the next page; the button is there when that failed.
+                    LaunchedEffect(s.catalog.size) { if (s.catalogError == null) vm.loadMore() }
+                    Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(stringResource(R.string.library_shown, s.catalog.size, s.catalogTotal), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (s.loadingMore) CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.dp)
+                        else TextButton(onClick = vm::loadMore) { Text(stringResource(R.string.library_more_classics), color = LocalCandy.current.accentText) }
+                    }
+                }
+            }
             item(key = "update") {
                 TextButton(onClick = vm::refreshCatalog, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.library_catalog_update), color = LocalCandy.current.accentText) }
             }

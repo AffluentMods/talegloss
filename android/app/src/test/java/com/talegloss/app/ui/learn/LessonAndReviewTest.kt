@@ -1,7 +1,6 @@
 package com.talegloss.app.ui.learn
 
 import com.talegloss.app.data.LearningRepository
-import com.talegloss.app.data.Outbox
 import com.talegloss.app.ui.LessonRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,7 +19,7 @@ class LessonAndReviewTest {
     private fun lessonJson(vararg exercises: String) =
         """{"id":"l1","language":"es-MX","level":"A1","unit_index":0,"lesson_index":0,"content":{"title":"T","exercises":[${exercises.joinToString()}]}}"""
 
-    private fun open() = onMain { LessonViewModel(LessonRoute("es-MX", "A1", 0, 0), repo, Outbox(server.account), SilentSpeaker()) }
+    private fun open() = onMain { LessonViewModel(LessonRoute("es-MX", "A1", 0, 0), repo, server.outbox(), SilentSpeaker()) }
 
     private fun lesson(vararg exercises: String): LessonViewModel {
         server.on(lessonPath, lessonJson(*exercises))
@@ -81,7 +80,7 @@ class LessonAndReviewTest {
     private fun card(id: String) = """{"id":"$id","language":"es-MX","term":"$id","state":"review"}"""
     private fun queue(ahead: Boolean, vararg ids: String) = """{"cards":[${ids.joinToString { card(it) }}],"due_total":0,"new_available":0,"ahead":$ahead}"""
     private fun review(): ReviewViewModel {
-        val vm = onMain { ReviewViewModel(repo, Outbox(server.account), SilentSpeaker(), server.account) }
+        val vm = onMain { ReviewViewModel(repo, server.outbox(), SilentSpeaker(), server.account) }
         eventually { !vm.state.value.loading }
         return vm
     }

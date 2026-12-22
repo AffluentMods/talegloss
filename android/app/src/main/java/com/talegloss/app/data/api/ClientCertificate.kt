@@ -221,7 +221,7 @@ fun classifySslError(
     }
     val text = messages.toString().lowercase()
     if (sawServerTrustError || "trust anchor" in text || "certpathvalidator" in text) {
-        return "The server's certificate isn't trusted. Install your home CA certificate on this phone."
+        return "The server's certificate isn't trusted. Install your home CA certificate on this phone. The app accepts one you installed only for addresses ending in home.lan."
     }
     if (sawHostnameMismatch) {
         return "The server's certificate doesn't match this address. Check the server URL."

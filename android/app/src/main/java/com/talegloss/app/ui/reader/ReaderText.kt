@@ -1,6 +1,30 @@
 package com.talegloss.app.ui.reader
 
+import androidx.compose.foundation.focusable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.talegloss.app.R
+import com.talegloss.app.ui.theme.LocalCandy
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -28,6 +52,8 @@ fun icuWordRanges(text: String): List<IntRange> {
     }
     return out
 }
+
+data class ParagraphWord(val sentence: SentenceDto, val word: String, val range: IntRange)
 
 /** A paragraph laid out as one text, with the character range of each sentence. */
 class ParagraphLayout(
@@ -64,6 +90,19 @@ class ParagraphLayout(
             if (word == null) { i++; continue }
             val w = word.first.lowercase()
             if (w in saved || lemmas[w]?.let { it in saved } == true) out += word.second
+            i = maxOf(i, word.second.last) + 1
+        }
+        return out
+    }
+
+    /** Every word in order, for choosing one without touching the text itself. */
+    fun words(): List<ParagraphWord> {
+        val out = mutableListOf<ParagraphWord>()
+        var i = 0
+        while (i < text.length) {
+            val word = if (text[i].isLetterOrDigit()) wordAt(i) else null
+            if (word == null) { i++; continue }
+            sentenceAt(word.second.first)?.first?.let { out += ParagraphWord(it, word.first, word.second) }
             i = maxOf(i, word.second.last) + 1
         }
         return out
@@ -131,7 +170,11 @@ class ParagraphLayout(
     }
 }
 
-/** A paragraph to read: tap a word for its meaning, hold a sentence for its translation. */
+/**
+ * A paragraph to read: tap a word for its meaning, hold a sentence for its translation. Screen
+ * readers, switches and keyboards get the same through actions: choosing a word from a list
+ * ([onChoose]) and translating each sentence.
+ */
 @Composable
 fun TappableParagraph(
     layout: ParagraphLayout,
@@ -142,11 +185,33 @@ fun TappableParagraph(
     onWord: (SentenceDto, String, IntRange) -> Unit,
     onSentence: (SentenceDto) -> Unit,
     modifier: Modifier = Modifier,
+    state: String = "",
+    onChoose: () -> Unit = {},
 ) {
+    val chooseLabel = stringResource(R.string.reader_choose_word)
+    val translateLabel = stringResource(R.string.reader_translate_sentence)
+    var focused by remember { mutableStateOf(false) }
+    val focusColor = LocalCandy.current.accent
     GlossText(
         AnnotatedString(layout.text),
         marks,
-        modifier,
+        modifier
+            .onFocusChanged { focused = it.isFocused }
+            .onKeyEvent { e ->
+                val enter = e.key == Key.Enter || e.key == Key.NumPadEnter || e.key == Key.DirectionCenter
+                if (enter && e.type == KeyEventType.KeyUp) onChoose()
+                enter
+            }
+            .focusable()
+            .drawBehind {
+                if (focused) drawRoundRect(focusColor, Offset(-6.dp.toPx(), 0f), Size(size.width + 12.dp.toPx(), size.height), CornerRadius(8.dp.toPx()), Stroke(2.dp.toPx()))
+            }
+            .semantics {
+                onClick(chooseLabel) { onChoose(); true }
+                customActions = layout.ranges.map { (sentence, _) ->
+                    CustomAccessibilityAction(translateLabel.format(sentence.text.take(60))) { onSentence(sentence); true }
+                }
+            },
         style = style,
         washes = washes,
         dotted = dotted,
@@ -157,6 +222,7 @@ fun TappableParagraph(
             }
         },
         onLongPress = { offset -> layout.sentenceAt(offset)?.let { onSentence(it.first) } },
+        state = state,
     )
 }
 
