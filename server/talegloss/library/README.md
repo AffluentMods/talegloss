@@ -31,6 +31,10 @@ shown to readers. Titles shown to readers are in the outline, per language.
 | B1 | `last-episode` | El último episodio | Die letzte Folge | 8 | about 9,000 | [outline](outlines/b1-last-episode.md) |
 | B2 | `echo-couriers-1` | Los ecos de la ciudad (Mensajeros del eco, libro 1) | Das Echo der Stadt (Echokuriere, Band 1) | 10 | about 16,000 | [outline](outlines/b2-echo-couriers-1.md) |
 | C1 | `embers-of-calder-1` | La Prueba de la Brasa (Las brasas de Calder, libro 1) | Die Glutprobe (Die Glut von Calder, Band 1) | 14 | about 29,000 | [outline](outlines/c1-embers-of-calder-1.md) |
+| A1 | `noise-upstairs` | El ruido de arriba | Der Lärm von oben | 4 | about 1,800 | [outline](outlines/a1-noise-upstairs.md) |
+| A1 | `shopping-list` | La lista de mamá | Der Einkaufszettel | 4 | about 1,800 | [outline](outlines/a1-shopping-list.md) |
+| A1 | `secondhand-robot` | El robot de segunda mano | Der Roboter vom Flohmarkt | 4 | about 1,800 | [outline](outlines/a1-secondhand-robot.md) |
+| A1 | `postcard-for-ana` | Una postal para Ana | Eine Postkarte für Anna | 4 | about 1,800 | [outline](outlines/a1-postcard-for-ana.md) |
 
 Titles are working titles. Each writer may change their edition's title for a better one in
 their language; record the change here and in the outline.
