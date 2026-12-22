@@ -86,7 +86,7 @@ band plays in the pavilion.
 - He looks at the photo. He looks at the kitchen door. "Grandma... what is your name? Your
   whole name."
 - She comes out, sees the photo, sits down. A short, simple story in the present tense as she
-  remembers: "I am twenty. There is a dance. There is a boy with a guitar/trumpet. His name is
+  remembers: "I am twenty-two. There is a dance. There is a boy with a guitar/trumpet. His name is
   Leo/Ludwig. Then he goes away to the city. I wait. Then I meet your grandfather, and I am
   happy too."
 - **End:** he gives her the postcard. She reads it three times. "I have no red dress any

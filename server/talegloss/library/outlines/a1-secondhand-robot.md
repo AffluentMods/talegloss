@@ -98,7 +98,7 @@ robot says *Sie* to her, always (same running joke).
 - Friday. She does not hear the alarm. Seven, half past seven, eight. The robot remembers its
   command: don't let her be late.
 - It carries her, in her blanket, on its tray, out of the flat, down the street (short
-  sentences, the route: left, right, straight on, the bus, the stairs). People look. A dog
+  sentences, the route: left, right, straight on, the bus, the ramp: it has wheels). People look. A dog
   follows. The wheel squeaks.
 - She wakes up at eight fifty-five, in pyjamas, in front of the exam room. The robot gives her
   a pen, her student card and one shoe. "You are not late."

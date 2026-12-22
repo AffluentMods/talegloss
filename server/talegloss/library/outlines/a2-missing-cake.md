@@ -85,7 +85,7 @@ dialect in greetings (*Grüß Gott*, *Ade*), glossed. Breakfast is *Brötchen* w
 - The grandson notices chocolate on his sleeve, the expensive kind.
 - The detective corrects his grammar and his story at the same time. He admits where he was
   (the back door of the shop, buying her brand of chocolate). Embarrassing, but not theft.
-- **End:** "And I saw someone else that night. A young woman, running to the bus stop."
+- **End:** "And I saw someone else that night. A young woman, running from the bus stop."
 
 ### 3. La aprendiz / Die Auszubildende (about 750 words)
 

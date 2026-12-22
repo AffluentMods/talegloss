@@ -32,7 +32,7 @@ The narrative tense is fixed per level and language so every book at a level fee
 | Level | Narration | Allowed | Avoid |
 |---|---|---|---|
 | A1 | presente | presente, *ir a* + infinitivo only in dialogue, *hay*, *gustar*, *tener que* | any past tense, subjuntivo, condicional, object pronouns stacked (*se lo*) |
-| A2 | pretérito for events, a few fixed imperfecto forms for scene setting (*era, estaba, había, tenía*) | presente, pretérito, *ir a* + inf., presente progresivo, direct and indirect object pronouns | subjuntivo (except fixed *ojalá* in dialogue, glossed), condicional, pluscuamperfecto |
+| A2 | pretérito for events, imperfecto for the scene around them (*era, estaba, llovía, mientras caminaba*), in short clauses | presente, pretérito, *ir a* + inf., presente progresivo, direct and indirect object pronouns | subjuntivo (except fixed *ojalá* in dialogue, glossed), condicional, pluscuamperfecto |
 | B1 | pretérito and imperfecto, used for their real contrast | futuro, presente de subjuntivo (wishes, doubt, emotion, *para que*, *cuando* + future), perfecto, commands | imperfecto de subjuntivo except in *como si* and fixed phrases, long passives |
 | B2 | free | all indicative, subjuntivo presente e imperfecto, condicional, *si* clauses of all types, pluscuamperfecto | nothing grammatical; keep idiom density readable |
 | C1 | free, literary | everything, including futuro de probabilidad, varied register, literary inversion | nothing; avoid archaisms except as a deliberate effect |
@@ -104,7 +104,10 @@ The narrative tense is fixed per level and language so every book at a level fee
 - **Every idiom, slang word, multi-word expression and culturally specific term** gets an entry
   in `expressions` with its meaning in context, and register when it matters ("casual", "rude",
   "regional: Hamburg").
-- **Word glosses** (`words`) follow the tier set after the A1 pilot. Until then: optional.
+- **Word glosses** (`words`) go on the words a reader at that level may not know. Write each one
+  from its own sentence: *supo* is "found out" in one line and "tasted" in another. Never fill
+  them in from a word list or a script; a missing gloss is looked up when the reader taps, a
+  wrong one teaches a mistake.
 - Glossed text must appear in its sentence exactly as written (the validator checks).
 
 ## 5. The level gate

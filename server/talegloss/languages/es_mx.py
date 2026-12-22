@@ -31,7 +31,7 @@ MEXICAN_SPANISH = Language(
         ),
         "A2": LevelGuide(
             11,
-            ("presente", "pretérito", "ir a + infinitivo", "presente progresivo"),
+            ("presente", "pretérito", "imperfecto for the scene", "ir a + infinitivo"),
             30,
             4,
             "Everyday situations, more dialogue, common past and near future.",

@@ -68,8 +68,8 @@ strawberries with cream. The dad's cake is a *Marmorkuchen* that doesn't rise.
 - The market: noise, colours, smells. He wants to eat first. She says no.
 - She puts the list on a crate to count the money. A small brown dog. The list is gone. The dog
   is happy.
-- **End:** "What was on the list?" "Tomatoes." "Strawberries!" "Tomatoes!" They have three
-  hours.
+- **End:** "What was on the list?" "Tomatoes." "Strawberries!" "Tomatoes!" It is quarter past
+  nine: they have almost three hours.
 
 ### 2. Tomates o fresas / Tomaten oder Erdbeeren (about 450 words)
 
