@@ -79,6 +79,17 @@ class SessionStore internal constructor(
 
     fun setTokensBlocking(access: String, refresh: String) = runBlocking { setTokens(access, refresh) }
 
+    /** Stores a renewed pair. A renewal that arrives after signing out is dropped, so it can't sign in again. */
+    suspend fun rotateTokens(access: String, refresh: String) {
+        store.edit {
+            if (it[REFRESH_TOKEN] == null) return@edit
+            it[ACCESS_TOKEN] = access
+            it[REFRESH_TOKEN] = refresh
+        }
+    }
+
+    fun rotateTokensBlocking(access: String, refresh: String) = runBlocking { rotateTokens(access, refresh) }
+
     suspend fun clearTokens() {
         store.edit {
             it.remove(ACCESS_TOKEN)

@@ -222,6 +222,13 @@ interface TaleGlossApi {
 
     @GET("api/speech/assess/{id}")
     suspend fun assessment(@Path("id") id: String): AssessmentDto
+
+    // Stopping a book, and whether the PC is on
+    @POST("api/books/{id}/cancel")
+    suspend fun cancelBook(@Path("id") id: String)
+
+    @GET("api/worker-status")
+    suspend fun workerStatus(): WorkerStatusDto
 }
 
 /** Separate interface so the token authenticator can refresh without recursing through itself. */

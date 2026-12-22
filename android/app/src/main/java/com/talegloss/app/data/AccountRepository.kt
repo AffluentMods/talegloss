@@ -21,34 +21,81 @@ import com.talegloss.app.data.api.UsageDto
 import com.talegloss.app.data.api.classifySslError
 import com.talegloss.app.data.api.language
 import com.talegloss.app.data.api.normalizeServerUrl
+import com.talegloss.app.data.api.plainHttpMessage
 import com.talegloss.app.data.session.Session
 import com.talegloss.app.data.session.SessionStore
 import java.io.IOException
+import java.net.UnknownServiceException
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 import javax.net.ssl.SSLException
+import kotlinx.coroutines.CopyableThrowable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import retrofit2.HttpException
 
 /** A failure worth showing to the user, already phrased for them. */
-class UserFacingException(message: String, cause: Throwable? = null) : Exception(message, cause)
+@OptIn(ExperimentalCoroutinesApi::class)
+class UserFacingException(message: String, cause: Throwable? = null) : Exception(message, cause), CopyableThrowable<UserFacingException> {
+    /** Coroutines would otherwise hand on a copy whose cause is this one, and [status] would be lost. */
+    override fun createCopy(): UserFacingException? = null
+
+    /** What the server answered, when it answered with an error. */
+    val status: Int? get() = (cause as? HttpException)?.code()
+
+    /** The server understood and said no, so asking again gives the same answer. */
+    val refused: Boolean get() = status.let { it != null && it in 400..499 && it !in setOf(401, 408, 429) }
+
+    /** No usable answer came back, so what is saved on the phone is the best there is. */
+    val unanswered: Boolean get() = status.let { it == null || it >= 500 }
+}
 
 @Singleton
 class AccountRepository @Inject constructor(
     private val store: SessionStore,
     private val certProvider: ClientCertProvider,
+    private val offlineStore: OfflineStore,
 ) {
+    /** For work that must finish although the screen that started it is gone. */
+    private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val signOutTasks = java.util.concurrent.CopyOnWriteArrayList<suspend () -> Unit>()
+
+    /** Runs [task] whenever someone signs out, before anything is sent to the server. */
+    fun onSignOut(task: suspend () -> Unit) {
+        signOutTasks += task
+    }
+
+    private val newOwnerTasks = java.util.concurrent.CopyOnWriteArrayList<suspend () -> Unit>()
+
+    /** Runs [task] when a different person has signed in on this phone. */
+    fun onNewOwner(task: suspend () -> Unit) {
+        newOwnerTasks += task
+    }
+
+    private val _offline = MutableStateFlow(false)
+
+    /** Whether the last call couldn't reach the server. */
+    val offline: StateFlow<Boolean> = _offline.asStateFlow()
 
     private val tokens = object : TokenSource {
         override fun accessToken() = store.currentBlocking().accessToken
         override fun refreshToken() = store.currentBlocking().refreshToken
-        override fun save(access: String, refresh: String) = store.setTokensBlocking(access, refresh)
+        override fun save(access: String, refresh: String) = store.rotateTokensBlocking(access, refresh)
         override fun clear() = store.clearTokensBlocking()
     }
 
@@ -113,6 +160,7 @@ class AccountRepository @Inject constructor(
     /** Checks the address and reports whether the server still needs its owner account. */
     suspend fun connect(rawUrl: String): Boolean {
         if (rawUrl.isBlank()) throw UserFacingException("Enter your server's address.")
+        if (rawUrl.trim().startsWith("http://", ignoreCase = true)) throw UserFacingException(plainHttpMessage)
         val url = normalizeServerUrl(rawUrl)
         if (url.toHttpUrlOrNull() == null) {
             throw UserFacingException("That doesn't look like a web address. It should be like https://talegloss.example")
@@ -142,25 +190,60 @@ class AccountRepository @Inject constructor(
         save(t)
     }
 
+    /**
+     * Signs this phone out at once, whether or not the server can be reached. The server is told
+     * afterwards; until then only the refresh token it would end is still known to it.
+     */
     suspend fun logout() {
         val refresh = store.current().refreshToken
-        if (refresh != null) runCatching { api().logout(RefreshRequestDto(refresh)) }
+        val api = runCatching { api() }.getOrNull()
         store.clearTokens()
         _me.value = null
+        signOutTasks.forEach { runCatching { it() } }
+        withContext(Dispatchers.IO) { offlineStore.clear() }
+        if (refresh != null && api != null) {
+            background.launch { withTimeoutOrNull(20_000) { runCatching { api.logout(RefreshRequestDto(refresh)) } } }
+        }
     }
 
-    suspend fun me(): MeDto = call { api().me() }.also { _me.value = it }
+    /** The learner. Without a connection, as they were when last seen. */
+    suspend fun me(): MeDto = try {
+        call { api().me() }.also { me ->
+            val changed = withContext(Dispatchers.IO) { offlineStore.claim("${me.username} ${cachedBaseUrl()}") }
+            if (changed) newOwnerTasks.forEach { it() }
+            _me.value = me
+            keep(me)
+        }
+    } catch (e: UserFacingException) {
+        val saved = if (e.unanswered) withContext(Dispatchers.IO) { offlineStore.load(ME, MeDto.serializer()) } else null
+        if (saved == null) throw e
+        _me.value = _me.value ?: saved
+        saved
+    }
 
-    suspend fun languages(): List<LanguageInfoDto> =
-        _catalog.value.ifEmpty { call { api().languages() }.also { _catalog.value = it } }
+    private fun keep(me: MeDto) {
+        background.launch { if (_me.value === me) offlineStore.save(ME, MeDto.serializer(), me) }
+    }
+
+    suspend fun languages(): List<LanguageInfoDto> = _catalog.value.ifEmpty {
+        val what = ListSerializer(LanguageInfoDto.serializer())
+        try {
+            call { api().languages() }.also {
+                _catalog.value = it
+                withContext(Dispatchers.IO) { offlineStore.save(LANGUAGES, what, it) }
+            }
+        } catch (e: UserFacingException) {
+            (if (e.unanswered) withContext(Dispatchers.IO) { offlineStore.load(LANGUAGES, what) } else null) ?: throw e
+        }
+    }
 
     suspend fun usage(): UsageDto = call { api().usage() }
 
     suspend fun setLevel(code: String, level: String): MeDto =
-        call { api().updateLanguage(code, ProfileUpdateDto(cefrLevel = level)) }.also { _me.value = it }
+        call { api().updateLanguage(code, ProfileUpdateDto(cefrLevel = level)) }.also { _me.value = it; keep(it) }
 
     suspend fun setCurrentLanguage(code: String): MeDto =
-        call { api().updatePreferences(PreferencesUpdateDto(currentLanguage = code)) }.also { _me.value = it }
+        call { api().updatePreferences(PreferencesUpdateDto(currentLanguage = code)) }.also { _me.value = it; keep(it) }
 
     /** Starts learning a language (or brings one back) and switches to it. */
     suspend fun addLanguage(code: String, level: String): MeDto {
@@ -170,7 +253,7 @@ class AccountRepository @Inject constructor(
 
     /** Hides a language from the switcher. Its words, books and progress stay on the server. */
     suspend fun removeLanguage(code: String): MeDto {
-        var me = call { api().updateLanguage(code, ProfileUpdateDto(active = false)) }.also { _me.value = it }
+        var me = call { api().updateLanguage(code, ProfileUpdateDto(active = false)) }.also { _me.value = it; keep(it) }
         if (me.currentLanguage == code) {
             me.languages.firstOrNull { it.active && it.language != code }?.let { me = setCurrentLanguage(it.language) }
         }
@@ -179,29 +262,36 @@ class AccountRepository @Inject constructor(
 
     /** Undoes [removeLanguage]: shows the language again and, if it was current, switches back. */
     suspend fun restoreLanguage(code: String, makeCurrent: Boolean): MeDto {
-        val me = call { api().updateLanguage(code, ProfileUpdateDto(active = true)) }.also { _me.value = it }
+        val me = call { api().updateLanguage(code, ProfileUpdateDto(active = true)) }.also { _me.value = it; keep(it) }
         return if (makeCurrent) setCurrentLanguage(code) else me
     }
 
     suspend fun setMemorySettings(remember: Boolean? = null, autoCards: Boolean? = null): MeDto =
-        call { api().updatePreferences(PreferencesUpdateDto(remember = remember, autoCards = autoCards)) }.also { _me.value = it }
+        call { api().updatePreferences(PreferencesUpdateDto(remember = remember, autoCards = autoCards)) }.also { _me.value = it; keep(it) }
 
     suspend fun setBudget(usd: String): MeDto =
-        call { api().updatePreferences(PreferencesUpdateDto(monthlyBudgetUsd = usd)) }.also { _me.value = it }
+        call { api().updatePreferences(PreferencesUpdateDto(monthlyBudgetUsd = usd)) }.also { _me.value = it; keep(it) }
 
     /** Runs a call against the signed-in server with the same error handling as everything else. */
     suspend fun <T> request(block: suspend TaleGlossApi.() -> T): T = call { api().block() }
 
+    suspend fun signedIn(): Boolean = store.current().signedIn
+
     suspend fun currentLanguage(): String? =
         _me.value?.language ?: runCatching { me().language }.getOrNull()
 
-    private suspend fun save(t: TokensDto) = store.setTokens(t.accessToken, t.refreshToken)
+    private suspend fun save(t: TokensDto) {
+        // Whoever was here before may be someone else; [me] finds out.
+        _me.value = null
+        store.setTokens(t.accessToken, t.refreshToken)
+    }
 
     private fun deviceName() = "${Build.MANUFACTURER} ${Build.MODEL}".take(100)
 
     private suspend fun <T> call(block: suspend () -> T): T = try {
-        block()
+        block().also { _offline.value = false }
     } catch (e: HttpException) {
+        _offline.value = false
         if (e.code() == 401) {
             val s = store.current()
             if (s.refreshToken == null || s.accessToken == null) store.clearTokens()
@@ -222,7 +312,15 @@ class AccountRepository @Inject constructor(
             classifySslError(e, hasClientCert, loadError),
             e,
         )
+    } catch (e: SerializationException) {
+        throw UserFacingException(UNREADABLE, e)
+    } catch (e: KotlinNullPointerException) {
+        // Retrofit's way of saying the reply had no content.
+        throw UserFacingException(UNREADABLE, e)
+    } catch (e: UnknownServiceException) {
+        throw UserFacingException(plainHttpMessage, e)
     } catch (e: IOException) {
+        _offline.value = true
         throw UserFacingException("Can't reach the server. Check the address and that you're on your home network.", e)
     }
 
@@ -236,5 +334,11 @@ class AccountRepository @Inject constructor(
             e.code() == 401 -> "Signed out. Sign in again."
             else -> "Server error (${e.code()})."
         }
+    }
+
+    private companion object {
+        const val ME = "me"
+        const val LANGUAGES = "languages"
+        const val UNREADABLE = "The reply from that address couldn't be read. It may not be a TaleGloss server, or the network may be asking you to sign in."
     }
 }

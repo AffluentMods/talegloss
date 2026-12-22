@@ -19,6 +19,9 @@ fun normalizeServerUrl(input: String): String {
     return url.trimEnd('/') + "/"
 }
 
+/** Said when an address starts with http://: the app never sends a password or a token unencrypted. */
+const val plainHttpMessage = "That address starts with http://, which isn't encrypted. TaleGloss only connects over https. Use your server's https:// address."
+
 data class ApiHandle(
     val baseUrl: String,
     val api: TaleGlossApi,

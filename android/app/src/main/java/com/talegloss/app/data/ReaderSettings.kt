@@ -29,8 +29,8 @@ data class ReaderPrefs(
 )
 
 @Singleton
-class ReaderSettings @Inject constructor(@ApplicationContext context: Context) {
-    private val store = context.readerStore
+class ReaderSettings(private val store: DataStore<Preferences>) {
+    @Inject constructor(@ApplicationContext context: Context) : this(context.readerStore)
 
     val prefs: Flow<ReaderPrefs> = store.data.map(::read)
 
