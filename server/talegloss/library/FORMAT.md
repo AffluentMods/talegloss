@@ -54,6 +54,16 @@ python -m talegloss.seed_books --owner OWNER --edition talegloss/library/de-DE/A
 The directory above is an example. Omit `--edition` to load every edition under
 the library root. For the Compose service, run the module with `docker compose exec app python -m`
 once the files are in the image. The destination account must already exist.
-Seeding is insert-only for text; the cover and cast are refreshed when they change. A repeat run skips existing editions for that owner and preserves
-reading progress. Seed revised pilot content on a fresh test database or delete the
-existing pilot book through the app before seeding again.
+Seeding adds missing books. Books already on the shelf keep their text and reading progress;
+only the cover and cast are refreshed when they change.
+
+To give books already on the shelf the current text as well, add `--update`:
+
+```sh
+python -m talegloss.seed_books --owner OWNER --update
+```
+
+The reading position and bookmarks move to the same sentence in the new text, or to the one
+that replaced it. An audiobook stays when only paragraphs, quotation marks or glosses changed;
+when any words changed it is removed and can be made again in the app. The update stops,
+changing nothing, if one of the books is being narrated at that moment.

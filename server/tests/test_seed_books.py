@@ -1,8 +1,11 @@
 import asyncio
 import json
+import uuid
 
 import pytest
+from sqlalchemy import select
 
+from talegloss.providers.storage import LocalStorage
 from talegloss.seed_books import seed_books
 from talegloss.validate_books import LibraryError, load_edition, load_library
 from tests.conftest import bearer
@@ -93,8 +96,8 @@ def test_seed_exposes_stored_english_and_is_idempotent(settings, client, owner, 
             seed_books(settings.database_url, "owner", editions),
         )
 
-    assert sorted(asyncio.run(seed_twice())) == [(0, 1), (1, 0)]
-    assert asyncio.run(seed_books(settings.database_url, "owner", editions)) == (0, 1)
+    assert sorted(asyncio.run(seed_twice())) == [(0, 0, 1), (1, 0, 0)]
+    assert asyncio.run(seed_books(settings.database_url, "owner", editions)) == (0, 0, 1)
 
     headers = bearer(owner)
     response = client.get("/api/books", headers=headers)
@@ -136,6 +139,119 @@ def test_library_book_gets_a_voice_per_character(story, edition_dir):
     assert job["payload"]["segments"][0]["voice"] == "char-lupita"
 
 
+def _shelf_edition(directory, paragraphs):
+    """Writes a one chapter edition: a list of paragraphs, each a list of sentence texts."""
+    count = sum(len(p) for p in paragraphs)
+    write_json(
+        directory / "book.json",
+        {"title": "Der Schlüssel", "chapters": [{"title": "Die Tür", "sentence_count": count}]},
+    )
+    write_json(
+        directory / "01.json",
+        {
+            "paragraphs": [
+                {
+                    "id": f"c0p{i}",
+                    "sentences": [
+                        {"id": f"c0p{i}s{j}", "text": t, "translation": f"English for {t}"}
+                        for j, t in enumerate(p)
+                    ],
+                }
+                for i, p in enumerate(paragraphs)
+            ]
+        },
+    )
+    return load_edition(directory)
+
+
+async def _give_audio(url, book_id, storage):
+    from talegloss.db.models import Book, Chapter
+    from talegloss.db.session import make_engine, make_sessionmaker
+
+    engine = make_engine(url)
+    key = f"books/{book_id}/audio/c0.m4a"
+    storage.put(key, b"sound")
+    async with make_sessionmaker(engine).begin() as db:
+        book = await db.get(Book, uuid.UUID(book_id))
+        book.has_audio = True
+        book.meta = {**book.meta, "narration": {"status": "done", "chapters_done": [0]}}
+        chapter = await db.scalar(select(Chapter).where(Chapter.book_id == book.id))
+        segments = [
+            {"id": s["id"], "start": float(i), "end": i + 1.0}
+            for i, s in enumerate(s for p in chapter.content["paragraphs"] for s in p["sentences"])
+        ]
+        chapter.extra = {"audio": {"key": key, "duration": 9.0, "segments": segments}}
+    await engine.dispose()
+    return key
+
+
+def test_update_replaces_text_and_keeps_the_readers_place(
+    settings, client, owner, edition_dir, tmp_path
+):
+    storage, headers = LocalStorage(tmp_path / "files"), bearer(owner)
+
+    def seed(paragraphs, update=True):
+        edition = _shelf_edition(edition_dir, paragraphs)
+        return asyncio.run(
+            seed_books(settings.database_url, "owner", [edition], storage, update=update)
+        )
+
+    def state():
+        detail = client.get(f"/api/books/{book_id}", headers=headers).json()
+        chapter = client.get(f"/api/books/{book_id}/chapters/0", headers=headers).json()
+        return detail, chapter
+
+    assert seed([["„Hallo.“ „Komm!“", "Mia lacht.", "Leo geht."], ["Es regnet."]]) == (1, 0, 0)
+    [book] = client.get("/api/books", headers=headers).json()
+    book_id = book["id"]
+    place = {"chapter_index": 0, "sentence_id": "c0p0s2", "percent": 0.6}
+    assert client.put(f"/api/books/{book_id}/progress", json=place, headers=headers).is_success
+    mark = {"chapter_index": 0, "sentence_id": "c0p1s0", "excerpt": "Es regnet."}
+    assert client.post(f"/api/books/{book_id}/bookmarks", json=mark, headers=headers).is_success
+    key = asyncio.run(_give_audio(settings.database_url, book_id, storage))
+
+    # Only paragraphs and quotation marks moved: without --update nothing happens, with it the
+    # place, the bookmark and the audio all follow their sentences.
+    split = [["„Hallo. Komm!“"], ["Mia lacht."], ["Leo geht."], ["Es regnet."]]
+    assert seed(split, update=False) == (0, 0, 1)
+    assert state()[0]["progress"]["sentence_id"] == "c0p0s2"
+    assert seed(split) == (0, 1, 0)
+    detail, chapter = state()
+    assert detail["progress"]["sentence_id"] == "c0p2s0"
+    assert detail["progress"]["percent"] == pytest.approx(0.6)
+    assert detail["bookmarks"][0]["sentence_id"] == "c0p3s0"
+    assert detail["has_audio"] is True
+    assert [s["id"] for s in chapter["audio"]["segments"]] == [
+        "c0p0s0", "c0p1s0", "c0p2s0", "c0p3s0",
+    ]  # fmt: skip
+    assert storage.exists(key)
+    assert seed(split) == (0, 0, 1)
+
+    # New words: the place moves to what replaced the sentence and the old audio goes.
+    assert seed([["Ein neuer Anfang."], ["Mia lacht."], ["Leo rennt weg."], ["Es regnet."]]) == (
+        0, 1, 0,
+    )  # fmt: skip
+    detail, chapter = state()
+    assert chapter["content"]["paragraphs"][2]["sentences"][0]["text"] == "Leo rennt weg."
+    assert detail["progress"]["sentence_id"] == "c0p2s0"
+    assert detail["bookmarks"][0]["sentence_id"] == "c0p3s0"
+    assert detail["has_audio"] is False
+    assert detail["narration"] == {}
+    assert not chapter["audio"]
+    assert not storage.exists(key)
+
+
+def test_update_waits_for_a_running_narration(story, edition_dir):
+    url = story.ctx.settings.database_url
+    owner = story.client.get("/api/me", headers=story.h).json()["username"]
+    asyncio.run(seed_books(url, owner, [_shelf_edition(edition_dir, [["Es regnet."]])]))
+    [book] = story.client.get("/api/books", headers=story.h).json()
+    story.client.post(f"/api/books/{book['id']}/narrate", json={}, headers=story.h)
+    edition = _shelf_edition(edition_dir, [["Es schneit."]])
+    with pytest.raises(LibraryError, match="audiobook is being made"):
+        asyncio.run(seed_books(url, owner, [edition], update=True))
+
+
 def test_unknown_owner_leaves_shelf_empty(settings, client, owner, edition_dir):
     with pytest.raises(LibraryError, match="was not found"):
         asyncio.run(seed_books(settings.database_url, "missing", [load_edition(edition_dir)]))
@@ -155,7 +271,7 @@ def test_missing_gloss_can_use_explanation_endpoint(
     write_json(path, original)
     try:
         editions = [load_edition(edition_dir)]
-        assert asyncio.run(seed_books(settings.database_url, "owner", editions)) == (1, 0)
+        assert asyncio.run(seed_books(settings.database_url, "owner", editions)) == (1, 0, 0)
         headers = bearer(ai_owner)
         [book] = ai_client.get("/api/books", headers=headers).json()
         chapter = ai_client.get(f"/api/books/{book['id']}/chapters/0", headers=headers).json()
