@@ -183,7 +183,7 @@ docker compose up -d --build
 ```
 
 What was done in the app after the update is lost. Return to the current version later with
-`git checkout main`.
+`git checkout milestone-0`.
 
 ### Base images
 
