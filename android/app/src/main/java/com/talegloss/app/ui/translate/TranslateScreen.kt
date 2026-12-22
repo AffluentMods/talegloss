@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
@@ -50,11 +52,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -78,6 +87,7 @@ import com.talegloss.app.ui.components.WordDetails
 import com.talegloss.app.ui.components.WordSheet
 import com.talegloss.app.ui.components.dismissKeyboardOnTap
 import com.talegloss.app.ui.components.findSpan
+import com.talegloss.app.ui.learn.UndoBar
 import com.talegloss.app.ui.theme.Languages
 import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
@@ -104,12 +114,13 @@ fun TranslateScreen(
     LaunchedEffect(s.message) {
         s.message?.let { snackbar.showSnackbar(it); vm.dismissMessage() }
     }
-    // From an answer, Back returns to the question.
-    BackHandler(enabled = r != null) { vm.clear() }
+    // From an answer, Back returns to the question; when another app asked it, to that app.
+    val toQuestion = r != null && !s.fromShare
+    BackHandler(enabled = toQuestion) { vm.backToQuestion() }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().imePadding().dismissKeyboardOnTap()) {
-            BackHeader(stringResource(R.string.lookup_title), { if (r != null) vm.clear() else onBack() }) {
+            BackHeader(stringResource(R.string.lookup_title), { if (toQuestion) vm.backToQuestion() else onBack() }) {
                 if (r != null) {
                     IconButton(onClick = {
                         scope.launch {
@@ -130,6 +141,12 @@ fun TranslateScreen(
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+        UndoBar(
+            s.removed.ifEmpty { null },
+            stringResource(if (s.removed.size == 1) R.string.lookup_removed_one else R.string.lookup_removed_all),
+            vm::undo,
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding(),
+        )
     }
 
     openWord?.let { w ->
@@ -153,6 +170,7 @@ private fun Ask(s: TranslateState, vm: TranslateViewModel) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (s.input.isEmpty()) runCatching { focus.requestFocus() } }
     val name = look.englishName.substringBefore(" (")
+    val search = { if (s.input.isNotBlank() && !s.busy) { keyboard?.hide(); vm.translate() } }
     OutlinedTextField(
         value = s.input,
         onValueChange = vm::setInput,
@@ -162,7 +180,15 @@ private fun Ask(s: TranslateState, vm: TranslateViewModel) {
         } else null,
         shape = RoundedCornerShape(20.dp),
         textStyle = TaleType.study.copy(localeList = look.locale),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 132.dp).focusRequester(focus),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { search() }),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 132.dp).focusRequester(focus)
+            // A real keyboard's Enter searches too; with Shift it starts a new line.
+            .onPreviewKeyEvent { key ->
+                val enter = (key.key == Key.Enter || key.key == Key.NumPadEnter) && !key.isShiftPressed
+                if (enter && key.type == KeyEventType.KeyDown) search()
+                enter
+            },
     )
     Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         FilledTonalButton(onClick = {
@@ -173,11 +199,11 @@ private fun Ask(s: TranslateState, vm: TranslateViewModel) {
             Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(20.dp))
             Text(stringResource(R.string.translate_paste), modifier = Modifier.padding(start = 8.dp))
         }
-        Button(onClick = { keyboard?.hide(); vm.translate() }, enabled = s.input.isNotBlank() && !s.busy) {
+        Button(onClick = search, enabled = s.input.isNotBlank() && !s.busy) {
             if (s.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.translate_action))
         }
     }
-    ErrorNote(s.error, Modifier.padding(top = 12.dp))
+    ErrorNote(s.error, Modifier.padding(top = 12.dp), onRetry = search.takeIf { s.input.isNotBlank() })
     if (s.history.isNotEmpty()) {
         SectionHeader(stringResource(R.string.translate_recent), action = stringResource(R.string.lookup_clear_recent), onAction = vm::clearHistory)
         s.history.forEach { item ->

@@ -19,13 +19,14 @@ class NotebookRepository @Inject constructor(private val account: AccountReposit
     /** Emits after an entry is created, changed or deleted, so open lists can refresh. */
     val changes: SharedFlow<Unit> = _changes
 
-    suspend fun entries(kind: String? = null, tag: String? = null, query: String = ""): List<EntrySummaryDto> =
-        account.request { notebook(account.currentLanguage(), kind, tag, query) }
+    suspend fun entries(language: String, kind: String? = null, tag: String? = null, query: String = ""): List<EntrySummaryDto> =
+        account.request { notebook(language, kind, tag, query) }
 
-    suspend fun tags(): List<TagCountDto> = account.request { notebookTags(account.currentLanguage()) }
+    suspend fun tags(language: String): List<TagCountDto> = account.request { notebookTags(language) }
 
-    suspend fun create(kind: String, title: String, body: String, ink: JsonObject): EntryDto =
-        account.request { createEntry(EntryInDto(kind = kind, language = account.currentLanguage(), title = title, body = body, ink = ink)) }
+    /** Without a [language] the entry is in the one being learned now. */
+    suspend fun create(kind: String, title: String, body: String, ink: JsonObject, language: String? = null): EntryDto =
+        account.request { createEntry(EntryInDto(kind = kind, language = language ?: account.currentLanguage(), title = title, body = body, ink = ink)) }
             .also { _changes.tryEmit(Unit) }
 
     suspend fun entry(id: String): EntryDto = account.request { entry(id) }
@@ -39,9 +40,9 @@ class NotebookRepository @Inject constructor(private val account: AccountReposit
 
     suspend fun studySheet(id: String): EntryDto = account.request { studySheet(id) }.also { _changes.tryEmit(Unit) }
 
-    suspend fun memories(): List<MemoryDto> = account.request { memories(account.currentLanguage()) }
+    suspend fun memories(language: String): List<MemoryDto> = account.request { memories(language) }
 
     suspend fun forget(id: String) = account.request { forget(id) }
 
-    suspend fun forgetAll() = account.request { forgetAll(account.currentLanguage()) }
+    suspend fun forgetAll(language: String) = account.request { forgetAll(language) }
 }

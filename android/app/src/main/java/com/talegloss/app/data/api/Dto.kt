@@ -66,6 +66,10 @@ data class MeDto(
     val languages: List<ProfileDto>,
     val remember: Boolean = true,
     @SerialName("auto_cards") val autoCards: Boolean = true,
+    @SerialName("is_owner") val isOwner: Boolean = false,
+    /** Points to earn a day; null when the server is too old to let it be changed. */
+    @SerialName("daily_goal") val dailyGoal: Int? = null,
+    @SerialName("can_set_budget") val canSetBudget: Boolean = false,
 )
 
 /** The language the app works in: the chosen one, else the first being learned, else Mexican Spanish. */
@@ -84,6 +88,7 @@ data class PreferencesUpdateDto(
     @SerialName("monthly_budget_usd") val monthlyBudgetUsd: String? = null,
     val remember: Boolean? = null,
     @SerialName("auto_cards") val autoCards: Boolean? = null,
+    @SerialName("daily_goal") val dailyGoal: Int? = null,
 )
 
 @Serializable
@@ -108,3 +113,54 @@ data class HealthDto(
 
 @Serializable
 data class ErrorDto(val detail: kotlinx.serialization.json.JsonElement? = null)
+
+// Devices, password, invites and the household
+@Serializable
+data class DeviceSessionDto(
+    val id: String,
+    @SerialName("device_name") val deviceName: String = "",
+    @SerialName("created_at") val createdAt: String = "",
+    @SerialName("last_used_at") val lastUsedAt: String? = null,
+    val current: Boolean = false,
+)
+
+@Serializable
+data class PasswordChangeDto(
+    @SerialName("current_password") val currentPassword: String,
+    @SerialName("new_password") val newPassword: String,
+)
+
+@Serializable
+data class JoinRequestDto(
+    @SerialName("invite_code") val inviteCode: String,
+    val username: String,
+    val password: String,
+    @SerialName("display_name") val displayName: String,
+    @SerialName("device_name") val deviceName: String,
+    val languages: List<String>,
+    val levels: Map<String, String> = emptyMap(),
+)
+
+@Serializable
+data class MemberDto(
+    val id: String,
+    val username: String,
+    @SerialName("display_name") val displayName: String = "",
+    @SerialName("is_owner") val isOwner: Boolean = false,
+    @SerialName("monthly_budget_usd") val monthlyBudgetUsd: String = "0",
+    @SerialName("month_cost_usd") val monthCostUsd: String = "0",
+)
+
+@Serializable
+data class HouseholdDto(
+    val members: List<MemberDto> = emptyList(),
+    /** The most the whole server may spend in a month, if the owner set one there. */
+    @SerialName("server_budget_usd") val serverBudgetUsd: String? = null,
+    @SerialName("server_month_cost_usd") val serverMonthCostUsd: String = "0",
+)
+
+@Serializable
+data class InviteDto(val code: String, @SerialName("expires_at") val expiresAt: String = "")
+
+@Serializable
+data class MemberBudgetDto(@SerialName("monthly_budget_usd") val monthlyBudgetUsd: String)

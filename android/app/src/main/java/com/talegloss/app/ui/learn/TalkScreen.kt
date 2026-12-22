@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.ShoppingBasket
 import androidx.compose.material.icons.outlined.Work
@@ -59,6 +60,7 @@ import com.talegloss.app.data.LearningRepository
 import com.talegloss.app.data.UserFacingException
 import com.talegloss.app.data.api.ConversationDto
 import com.talegloss.app.data.api.language
+import com.talegloss.app.data.httpCode
 import com.talegloss.app.ui.components.Art
 import com.talegloss.app.ui.components.Button
 import com.talegloss.app.ui.components.ErrorNote
@@ -80,10 +82,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import javax.inject.Inject
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -101,6 +100,7 @@ val SCENARIOS = listOf(
     Scenario("work", R.string.learn_scenario_work, Icons.Outlined.Work),
     Scenario("friends", R.string.learn_scenario_friends, Icons.Outlined.Coffee),
     Scenario("dating", R.string.learn_scenario_dating, Icons.Outlined.Favorite),
+    Scenario("mistakes", R.string.learn_scenario_mistakes, Icons.Outlined.Replay),
     Scenario("free", R.string.learn_scenario_free, Icons.Outlined.Forum),
 )
 
@@ -112,6 +112,9 @@ val CORRECTION_MODES = listOf(
 )
 
 data class TalkTabState(
+    /** The scene and how much to correct, as last chosen. */
+    val scenario: String = TalkPrefs().scenario,
+    val correctionMode: String = TalkPrefs().correctionMode,
     val conversations: List<ConversationDto> = emptyList(),
     val refreshing: Boolean = false,
     val starting: Boolean = false,
@@ -124,34 +127,50 @@ data class TalkTabState(
 class TalkViewModel @Inject constructor(
     private val repo: LearningRepository,
     private val account: AccountRepository,
+    private val settings: TalkSettings,
 ) : ViewModel() {
     private val _state = MutableStateFlow(TalkTabState())
     val state: StateFlow<TalkTabState> = _state
-    private var removing: Job? = null
+    private val undoWindow = UndoWindow(viewModelScope)
+    private var loading: Job? = null
 
     init {
+        viewModelScope.launch { settings.prefs.collect { p -> _state.update { it.copy(scenario = p.scenario, correctionMode = p.correctionMode) } } }
         viewModelScope.launch {
             account.profile.filterNotNull().map { it.language }.distinctUntilChanged().collect {
+                undoWindow.settle()
                 _state.update { s -> s.copy(conversations = emptyList()) }
-                load()
+                refresh()
             }
         }
     }
 
-    fun refresh(pulled: Boolean = false) = viewModelScope.launch {
-        if (pulled) _state.update { it.copy(refreshing = true) }
-        load()
-        _state.update { it.copy(refreshing = false) }
+    fun setScenario(key: String) {
+        _state.update { it.copy(scenario = key) }
+        viewModelScope.launch { settings.update { it.copy(scenario = key) } }
+    }
+
+    fun setCorrectionMode(mode: String) {
+        _state.update { it.copy(correctionMode = mode) }
+        viewModelScope.launch { settings.update { it.copy(correctionMode = mode) } }
+    }
+
+    fun refresh(pulled: Boolean = false) {
+        // An answer for a language left behind never lands: its request goes with it.
+        loading?.cancel()
+        _state.update { it.copy(refreshing = pulled) }
+        loading = viewModelScope.launch { load() }
     }
 
     private suspend fun load() {
         val lang = account.profile.value?.language
         try {
-            val all = repo.conversations().filter { (lang == null || it.language == lang) && it.id != _state.value.removed?.id }
+            val all = repo.conversations().filter { (lang == null || it.language == lang) && !undoWindow.hides(it.id) }
             _state.update { it.copy(conversations = all, error = null) }
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message) }
         }
+        _state.update { it.copy(refreshing = false) }
     }
 
     fun type(scenario: String, mode: String, onReady: (String) -> Unit) = viewModelScope.launch {
@@ -160,7 +179,7 @@ class TalkViewModel @Inject constructor(
         try {
             onReady(repo.newConversation(scenario, mode, account.profile.value?.language).id)
         } catch (e: UserFacingException) {
-            _state.update { it.copy(error = e.message) }
+            _state.update { it.copy(error = if (scenario == "mistakes" && e.httpCode == 422) "Your server needs an update before it can practise your mistakes." else e.message) }
         } finally {
             _state.update { it.copy(starting = false) }
         }
@@ -168,34 +187,28 @@ class TalkViewModel @Inject constructor(
 
     /** Hides the conversation now and deletes it once the chance to undo has passed. */
     fun remove(c: ConversationDto) {
-        commit()
+        val index = _state.value.conversations.indexOfFirst { it.id == c.id }
+        if (index < 0) return
+        undoWindow.remove(
+            c.id,
+            restore = {
+                _state.update { s ->
+                    if (c.language != account.profile.value?.language || s.conversations.any { it.id == c.id }) s
+                    else s.copy(conversations = s.conversations.toMutableList().apply { add(index.coerceAtMost(size), c) })
+                }
+            },
+            onSettled = { _state.update { if (it.removed?.id == c.id) it.copy(removed = null) else it } },
+            onFailed = { why -> _state.update { it.copy(error = "The conversation wasn't deleted. $why") } },
+        ) { repo.deleteConversation(c.id) }
         _state.update { it.copy(removed = c, conversations = it.conversations.filterNot { o -> o.id == c.id }) }
-        removing = viewModelScope.launch {
-            delay(6000)
-            commit()
-        }
     }
 
     fun undo() {
-        removing?.cancel()
+        undoWindow.undo()
         _state.update { it.copy(removed = null) }
-        refresh()
     }
 
-    private fun commit() {
-        val c = _state.value.removed ?: return
-        removing?.cancel()
-        _state.update { it.copy(removed = null) }
-        finish(c.id)
-    }
-
-    // Outlives the screen, so leaving it during the undo time still deletes.
-    @OptIn(DelicateCoroutinesApi::class)
-    private fun finish(id: String) {
-        GlobalScope.launch { runCatching { repo.deleteConversation(id) } }
-    }
-
-    override fun onCleared() = commit()
+    override fun onCleared() = undoWindow.settle()
 }
 
 /** The Talk tab: pick a scene, how much to be corrected, then talk or type. */
@@ -207,8 +220,8 @@ fun TalkScreen(
     vm: TalkViewModel = hiltViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
-    var scenario by rememberSaveable { mutableStateOf("restaurant") }
-    var mode by rememberSaveable { mutableStateOf("important") }
+    val scenario = s.scenario
+    val mode = s.correctionMode
     var all by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { vm.refresh() }
@@ -231,7 +244,7 @@ fun TalkScreen(
                         SCENARIOS.chunked(2).forEach { pair ->
                             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 pair.forEach { sc ->
-                                    SceneCard(sc, selected = scenario == sc.key, onClick = { scenario = sc.key }, modifier = Modifier.weight(1f).fillMaxHeight())
+                                    SceneCard(sc, selected = scenario == sc.key, onClick = { vm.setScenario(sc.key) }, modifier = Modifier.weight(1f).fillMaxHeight())
                                 }
                             }
                         }
@@ -246,7 +259,7 @@ fun TalkScreen(
                             PickOne(
                                 picked,
                                 CORRECTION_MODES.map { (k, l) -> k to stringResource(l) },
-                                onPick = { mode = it },
+                                onPick = vm::setCorrectionMode,
                                 description = "$label: $picked",
                             )
                         }

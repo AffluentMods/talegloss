@@ -57,6 +57,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.talegloss.app.R
 import com.talegloss.app.data.AccountRepository
+import com.talegloss.app.data.NotebookDraft
+import com.talegloss.app.data.NotebookDrafts
 import com.talegloss.app.data.NotebookRepository
 import com.talegloss.app.data.UserFacingException
 import com.talegloss.app.data.api.CorrectionDto
@@ -97,53 +99,89 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class NotebookState(
-    val entries: List<EntrySummaryDto> = emptyList(),
+    /** The language everything below belongs to. */
+    val language: String? = null,
+    /** Null until loaded, so a list that failed to load is never taken for an empty notebook. */
+    val entries: List<EntrySummaryDto>? = null,
     val tags: List<TagCountDto> = emptyList(),
+    /** Writing in this language that is only on this phone. */
+    val drafts: List<NotebookDraft> = emptyList(),
+    /** The drafts being sent to the server right now, by key. */
+    val saving: Set<String> = emptySet(),
     val kind: String? = null,
     val tag: String? = null,
     val query: String = "",
     val loading: Boolean = true,
     val error: String? = null,
-)
+) {
+    /** New entries the server doesn't have yet that fit what is being looked for. */
+    val unsent: List<NotebookDraft> get() = drafts.filter {
+        it.entryId == null && tag == null && (kind == null || it.kind == kind) &&
+            (query.isBlank() || it.title.contains(query.trim(), true) || it.body.contains(query.trim(), true))
+    }
+
+    /** Entries with changes that are only on this phone. */
+    val changed: Set<String> get() = drafts.mapNotNull { it.entryId }.toSet()
+}
 
 @HiltViewModel
 class NotebookViewModel @Inject constructor(
     private val repo: NotebookRepository,
+    private val drafts: NotebookDrafts,
     private val account: AccountRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(NotebookState())
     val state: StateFlow<NotebookState> = _state
     private var search: Job? = null
+    private var loading: Job? = null
 
     init {
         viewModelScope.launch {
-            account.profile.filterNotNull().map { it.language }.distinctUntilChanged().collect {
-                _state.update { s -> s.copy(tag = null) }
+            account.profile.filterNotNull().map { it.language }.distinctUntilChanged().collect { code ->
+                // Nothing of the old language stays, not even an answer still on its way.
+                _state.update { NotebookState(language = code, kind = it.kind, query = it.query, saving = it.saving) }
                 refresh()
+                showDrafts()
             }
         }
-    }
-
-    init {
         // An entry saved after its screen closed (a slow connection) still shows up here.
         viewModelScope.launch { repo.changes.collect { refresh() } }
+        viewModelScope.launch { drafts.changes.collect { showDrafts() } }
+        viewModelScope.launch { drafts.saving.collect { keys -> _state.update { it.copy(saving = keys) } } }
     }
 
-    fun refresh() = viewModelScope.launch {
-        val s = _state.value
-        try {
-            val entries = repo.entries(s.kind, s.tag, s.query)
-            val tags = runCatching { repo.tags() }.getOrDefault(s.tags)
-            _state.update { it.copy(entries = entries, tags = tags, error = null) }
-        } catch (e: UserFacingException) {
-            _state.update { it.copy(error = e.message) }
-        } finally {
+    private suspend fun showDrafts() {
+        val language = _state.value.language
+        // One without a language was started before it was known, so it goes with this one.
+        val all = drafts.all(account.profile.value?.username).filter { language == null || it.language == null || it.language == language }
+        _state.update { if (it.language == language) it.copy(drafts = all) else it }
+    }
+
+    fun refresh() {
+        loading?.cancel()
+        loading = viewModelScope.launch {
+            val s = _state.value
+            try {
+                val language = s.language
+                if (language == null) {
+                    // Knowing the learner sets the language, which comes back here.
+                    if (account.profile.value == null) account.me()
+                    return@launch
+                }
+                _state.update { it.copy(loading = true) }
+                val entries = repo.entries(language, s.kind, s.tag, s.query)
+                _state.update { it.copy(entries = entries, error = null) }
+                val tags = repo.tags(language)
+                _state.update { it.copy(tags = tags) }
+            } catch (e: UserFacingException) {
+                _state.update { it.copy(error = e.message) }
+            }
             _state.update { it.copy(loading = false) }
         }
     }
 
     fun setKind(kind: String?) {
-        _state.update { it.copy(kind = kind) }
+        _state.update { it.copy(kind = kind, entries = null) }
         refresh()
     }
 
@@ -204,11 +242,15 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
                 }
             }
             item(key = "error") { ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), onRetry = { vm.refresh() }) }
+            val entries = s.entries
+            items(s.unsent, key = { "draft-" + it.key }) { d ->
+                DraftCard(d, saving = d.key in s.saving, onClick = { onOpen(EntryViewModel.DRAFT_ROUTE + d.key) }, modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp))
+            }
             when {
-                s.loading && s.entries.isEmpty() -> item(key = "loading") {
+                entries == null -> if (s.loading) item(key = "loading") {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) { repeat(3) { SkeletonLines(3) } }
                 }
-                s.entries.isEmpty() -> item(key = "empty") {
+                entries.isEmpty() -> if (s.unsent.isEmpty() && s.error == null) item(key = "empty") {
                     Box(Modifier.padding(horizontal = 20.dp)) {
                         val filtered = s.query.isNotBlank() || s.tag != null || s.kind != null
                         EmptyState(
@@ -218,7 +260,7 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
                         )
                     }
                 }
-                else -> items(s.entries, key = { it.id }) { e -> EntryCard(e, onClick = { onOpen(e.id) }, modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp)) }
+                else -> items(entries, key = { it.id }) { e -> EntryCard(e, unsaved = e.id in s.changed, onClick = { onOpen(e.id) }, modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp)) }
             }
         }
         Button(onClick = { choosing = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).heightIn(min = 54.dp)) {
@@ -294,8 +336,32 @@ private fun NewOption(art: String, title: String, sub: String, main: Boolean, on
     }
 }
 
+/** Writing that is only on this phone so far. While it is being sent it can't be opened a second time. */
 @Composable
-private fun EntryCard(e: EntrySummaryDto, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun DraftCard(d: NotebookDraft, saving: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Tile(onClick = onClick.takeUnless { saving }, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(
+                stringResource(R.string.notebook_kind_date, stringResource(kindLabel(d.kind)), stringResource(if (saving) R.string.notebook_saving_now else R.string.notebook_not_saved)),
+                style = MaterialTheme.typography.labelMedium,
+                color = LocalCandy.current.accentText,
+            )
+            Text(d.title.ifBlank { stringResource(R.string.notebook_untitled) }, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (d.body.isNotBlank()) {
+                Text(
+                    d.body,
+                    style = TaleType.study.copy(fontSize = 17.sp, lineHeight = 26.sp, localeList = LocalLanguage.current.locale),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EntryCard(e: EntrySummaryDto, unsaved: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val look = LocalLanguage.current
     val candy = LocalCandy.current
     val soft = MaterialTheme.colorScheme.onSurfaceVariant
@@ -327,6 +393,7 @@ private fun EntryCard(e: EntrySummaryDto, onClick: () -> Unit, modifier: Modifie
                 }
             }
             val facts = listOfNotNull(
+                stringResource(R.string.notebook_changes_not_saved).takeIf { unsaved },
                 pluralStringResource(R.plurals.notebook_corrections, e.correctionCount, e.correctionCount).takeIf { e.correctionCount > 0 },
                 stringResource(R.string.notebook_no_mistakes_short).takeIf { e.checked && e.correctionCount == 0 },
                 pluralStringResource(R.plurals.notebook_new_cards, e.cardCount, e.cardCount).takeIf { e.cardCount > 0 },

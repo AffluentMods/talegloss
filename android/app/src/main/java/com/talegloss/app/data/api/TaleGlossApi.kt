@@ -222,6 +222,44 @@ interface TaleGlossApi {
 
     @GET("api/speech/assess/{id}")
     suspend fun assessment(@Path("id") id: String): AssessmentDto
+
+    // Devices, password, invites and the household
+    @GET("api/auth/sessions")
+    suspend fun deviceSessions(): List<DeviceSessionDto>
+
+    @DELETE("api/auth/sessions/{id}")
+    suspend fun endDeviceSession(@Path("id") id: String)
+
+    @POST("api/auth/sessions/revoke-others")
+    suspend fun endOtherSessions()
+
+    @POST("api/auth/password")
+    suspend fun changePassword(@Body body: PasswordChangeDto): TokensDto
+
+    @POST("api/auth/join")
+    suspend fun join(@Body body: JoinRequestDto): TokensDto
+
+    @GET("api/household")
+    suspend fun household(): HouseholdDto
+
+    @POST("api/household/invites")
+    suspend fun invite(): InviteDto
+
+    @PUT("api/household/members/{id}")
+    suspend fun updateMember(@Path("id") id: String, @Body body: MemberBudgetDto)
+
+    // Practising ahead, undoing a review, a new version of a lesson, translating a message
+    @GET("api/review?ahead=true")
+    suspend fun reviewAhead(@Query("language") language: String? = null, @Query("limit") limit: Int = 30): ReviewQueueDto
+
+    @POST("api/review/undo")
+    suspend fun undoReview(@Body body: UndoReviewDto): ReviewCardDto
+
+    @POST("api/lessons/{id}/regenerate")
+    suspend fun regenerateLesson(@Path("id") id: String): LessonDto
+
+    @POST("api/tutor/conversations/{id}/messages/{message}/translate")
+    suspend fun translateMessage(@Path("id") id: String, @Path("message") message: String): MessageTranslationDto
 }
 
 /** Separate interface so the token authenticator can refresh without recursing through itself. */

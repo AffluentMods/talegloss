@@ -22,10 +22,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -66,7 +70,23 @@ internal fun TappableLine(
     marks: List<GlossMark> = emptyList(),
 ) {
     val layout = remember(text.text) { ParagraphLayout(ParagraphDto(id = "line", sentences = listOf(SentenceDto(id = "line", text = text.text)))) }
-    GlossText(text, marks, modifier, style = style, onTap = { at -> layout.wordAt(at)?.let { onWord(it.first) } })
+    // A screen reader can't point at one word, so every word is offered as an action instead.
+    val lookUp = stringResource(R.string.talk_look_up_word)
+    val current by rememberUpdatedState(onWord)
+    val actions = remember(layout, lookUp) { wordsOf(layout).map { w -> CustomAccessibilityAction(lookUp.format(w)) { current(w); true } } }
+    GlossText(text, marks, modifier.semantics { customActions = actions }, style = style, onTap = { at -> layout.wordAt(at)?.let { onWord(it.first) } })
+}
+
+/** Every different word of the line, in order. */
+internal fun wordsOf(layout: ParagraphLayout): List<String> {
+    val out = LinkedHashSet<String>()
+    var i = 0
+    while (i < layout.text.length) {
+        val word = if (layout.text[i].isLetterOrDigit()) layout.wordAt(i) else null
+        if (word != null) out += word.first
+        i = maxOf(i, word?.second?.last ?: i) + 1
+    }
+    return out.toList()
 }
 
 /**

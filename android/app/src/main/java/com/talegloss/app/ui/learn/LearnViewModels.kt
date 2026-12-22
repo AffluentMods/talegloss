@@ -5,100 +5,109 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.talegloss.app.audio.Speaker
+import com.talegloss.app.data.AccountRepository
 import com.talegloss.app.data.LearningRepository
 import com.talegloss.app.data.UserFacingException
-import com.talegloss.app.data.api.ConversationDto
+import com.talegloss.app.data.api.CourseDto
+import com.talegloss.app.data.api.LearningProgressDto
 import com.talegloss.app.data.api.MessageDto
-import com.talegloss.app.data.api.VocabInDto
-import com.talegloss.app.data.api.VocabItemDto
 import com.talegloss.app.data.api.VocabOutDto
 import com.talegloss.app.data.api.language
+import com.talegloss.app.data.notOnThisServer
 import com.talegloss.app.ui.TutorChatRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 
 data class LearnState(
-    val progress: com.talegloss.app.data.api.LearningProgressDto? = null,
-    val course: com.talegloss.app.data.api.CourseDto? = null,
+    /** The language everything below belongs to. */
+    val language: String? = null,
+    val progress: LearningProgressDto? = null,
+    val course: CourseDto? = null,
     val courseLoading: Boolean = false,
-    val conversations: List<ConversationDto> = emptyList(),
-    val words: List<VocabOutDto> = emptyList(),
+    /** Null until loaded, so a list that failed to load is never taken for an empty one. */
+    val words: List<VocabOutDto>? = null,
     val loading: Boolean = true,
     /** A pull to refresh is running. */
     val refreshing: Boolean = false,
     val error: String? = null,
-    /** A removal that can still be undone. */
-    val undo: Undo? = null,
+    /** A word just removed, which can still be brought back. */
+    val removed: VocabOutDto? = null,
 )
-
-enum class UndoKind { Conversation, Word }
-
-/** A removal waiting out its Undo: [name] is the word or the conversation's title (may be blank). */
-data class Undo(val key: String, val kind: UndoKind, val name: String)
 
 @HiltViewModel
 class LearnViewModel @Inject constructor(
     private val repo: LearningRepository,
     private val speaker: Speaker,
-    private val account: com.talegloss.app.data.AccountRepository,
+    private val account: AccountRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(LearnState())
     val state: StateFlow<LearnState> = _state
-    private var language: String? = null
 
-    // Removals wait a few seconds before reaching the server, so Undo can bring them back intact
-    // (a re-saved word would lose its review history).
-    private val pending = mutableMapOf<String, Pair<kotlinx.coroutines.Job, () -> Unit>>()
+    // A re-saved word would lose its review history, so a removal waits out its Undo first.
+    private val undoWindow = UndoWindow(viewModelScope)
+    private var lists: Job? = null
+    private var course: Job? = null
 
     init {
         // Everything on this tab belongs to the current language; reload when it changes.
         viewModelScope.launch {
-            account.profile.collect { me ->
-                val code = me?.language
-                if (code != null && code != language) {
-                    language = code
-                    _state.update { it.copy(course = null) }
-                    refresh()
-                    loadCourse()
-                }
+            account.profile.filterNotNull().map { it.language }.distinctUntilChanged().collect { code ->
+                undoWindow.settle()
+                // Answers still coming for the old language are dropped with their requests.
+                lists?.cancel()
+                course?.cancel()
+                _state.value = LearnState(language = code)
+                refresh()
+                loadCourse()
             }
         }
     }
 
-    fun refresh() = viewModelScope.launch { loadLists() }
+    fun refresh(): Job {
+        lists?.cancel()
+        return viewModelScope.launch { loadLists() }.also { lists = it }
+    }
 
     private suspend fun loadLists() {
+        val lang = _state.value.language ?: return
         _state.update { it.copy(loading = true, error = null) }
         try {
-            val lang = language
             // Removals still waiting out their Undo stay hidden.
-            val convs = repo.conversations().filter { (lang == null || it.language == lang) && "c:${it.id}" !in pending }
-            val words = repo.vocabulary(lang).filterNot { "w:${it.id}" in pending }
-            val progress = runCatching { repo.progress(lang) }.getOrNull()
-            _state.update { it.copy(conversations = convs, words = words, progress = progress) }
+            val words = repo.vocabulary(lang).filterNot { undoWindow.hides(it.id) }
+            _state.update { it.copy(words = words) }
+            val progress = repo.progress(lang)
+            _state.update { it.copy(progress = progress) }
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message) }
-        } finally {
-            _state.update { it.copy(loading = false) }
         }
+        _state.update { it.copy(loading = false) }
     }
 
     /** The course outline is generated the first time, which takes a few seconds. */
-    fun loadCourse() = viewModelScope.launch { fetchCourse() }
+    fun loadCourse(): Job {
+        course?.cancel()
+        return viewModelScope.launch { fetchCourse() }.also { course = it }
+    }
 
     private suspend fun fetchCourse() {
+        val lang = _state.value.language ?: return
         _state.update { it.copy(courseLoading = true) }
         try {
-            _state.update { it.copy(course = repo.course(language)) }
+            val c = repo.course(lang)
+            _state.update { it.copy(course = c) }
         } catch (e: UserFacingException) {
             _state.update { it.copy(error = e.message) }
-        } finally {
-            _state.update { it.copy(courseLoading = false) }
         }
+        _state.update { it.copy(courseLoading = false) }
     }
 
     private var shownBefore = false
@@ -112,7 +121,7 @@ class LearnViewModel @Inject constructor(
             shownBefore = true
             return
         }
-        if (language == null) return
+        if (_state.value.language == null) return
         refresh()
         loadCourse()
     }
@@ -122,90 +131,37 @@ class LearnViewModel @Inject constructor(
         if (_state.value.refreshing) return
         _state.update { it.copy(refreshing = true) }
         viewModelScope.launch {
-            try {
-                kotlinx.coroutines.coroutineScope {
-                    launch { loadLists() }
-                    launch { fetchCourse() }
-                }
-            } finally {
-                _state.update { it.copy(refreshing = false) }
-            }
+            joinAll(refresh(), loadCourse())
+            _state.update { it.copy(refreshing = false) }
         }
     }
 
-    suspend fun start(scenario: String, correctionMode: String): String? = try {
-        repo.newConversation(scenario, correctionMode, language).id
-    } catch (e: UserFacingException) {
-        _state.update { it.copy(error = e.message) }
-        null
-    }
-
-    private fun removeLater(undo: Undo, restore: () -> Unit, commit: suspend () -> Unit) {
-        val key = undo.key
-        pending.remove(key)?.first?.cancel()
-        val job = viewModelScope.launch {
-            kotlinx.coroutines.delay(6000)
-            pending.remove(key)
-            runCatching { commit() }
-            _state.update { if (it.undo?.key == key) it.copy(undo = null) else it }
-        }
-        pending[key] = job to restore
-        _state.update { it.copy(undo = undo) }
-    }
-
-    fun undo(key: String) {
-        pending.remove(key)?.let { (job, restore) -> job.cancel(); restore() }
-        _state.update { it.copy(undo = null) }
-    }
-
-    fun deleteConversation(id: String) {
-        val before = _state.value.conversations
-        val index = before.indexOfFirst { it.id == id }
-        val c = before.getOrNull(index) ?: return
-        _state.update { s -> s.copy(conversations = s.conversations.filterNot { it.id == id }) }
-        removeLater(
-            Undo("c:$id", UndoKind.Conversation, c.title),
-            // Put it back where it was, keeping anything that was reloaded meanwhile.
-            restore = {
-                _state.update { s ->
-                    if (s.conversations.any { it.id == id }) s
-                    else s.copy(conversations = s.conversations.toMutableList().apply { add(index.coerceAtMost(size), c) })
-                }
-            },
-            commit = { repo.deleteConversation(id) },
-        )
+    fun undo() {
+        undoWindow.undo()
+        _state.update { it.copy(removed = null) }
     }
 
     fun deleteWord(id: String) {
-        val before = _state.value.words
+        val before = _state.value.words ?: return
         val index = before.indexOfFirst { it.id == id }
         val w = before.getOrNull(index) ?: return
-        _state.update { s -> s.copy(words = s.words.filterNot { it.id == id }) }
-        removeLater(
-            Undo("w:$id", UndoKind.Word, w.term),
+        undoWindow.remove(
+            id,
+            // Put it back where it was, keeping anything that was reloaded meanwhile.
             restore = {
                 _state.update { s ->
-                    if (s.words.any { it.id == id }) s
+                    if (s.language != w.language || s.words == null || s.words.any { it.id == id }) s
                     else s.copy(words = s.words.toMutableList().apply { add(index.coerceAtMost(size), w) })
                 }
             },
-            commit = { repo.deleteVocabulary(id) },
-        )
+            onSettled = { _state.update { if (it.removed?.id == id) it.copy(removed = null) else it } },
+            onFailed = { why -> _state.update { it.copy(error = "“${w.term}” is still in your words. $why") } },
+        ) { repo.deleteVocabulary(id) }
+        _state.update { s -> s.copy(words = s.words?.filterNot { it.id == id }, removed = w) }
     }
 
-    @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
-    override fun onCleared() {
-        // Leaving the screen commits anything not undone; the screen's own scope is gone by now.
-        val keys = pending.keys.toList()
-        pending.clear()
-        if (keys.isEmpty()) return
-        kotlinx.coroutines.GlobalScope.launch {
-            keys.forEach { key ->
-                val id = key.substringAfter(':')
-                runCatching { if (key.startsWith("w:")) repo.deleteVocabulary(id) else repo.deleteConversation(id) }
-            }
-        }
-    }
+    /** Leaving the screen removes what wasn't undone. */
+    override fun onCleared() = undoWindow.settle()
 
     fun speak(text: String, language: String, slow: Boolean = false) = speaker.speak(text, language, slow)
 }
@@ -213,47 +169,77 @@ class LearnViewModel @Inject constructor(
 data class ChatState(
     val title: String = "",
     val language: String = "es-MX",
-    val correctionMode: String = "important",
     val messages: List<MessageDto> = emptyList(),
     val draft: String = "",
+    /** Opening the conversation: there is nothing to say hello to yet. */
+    val loading: Boolean = true,
+    /** Set once the conversation exists on the server. */
+    val conversationId: String? = null,
+    val opened: Boolean = false,
     val sending: Boolean = false,
-    val saved: Set<String> = emptySet(),
     val error: String? = null,
+    val translations: Map<String, Translation> = emptyMap(),
+    /** The server is too old to translate messages. */
+    val canTranslate: Boolean = true,
+    val lookup: WordLookup? = null,
+    val saved: Set<String> = emptySet(),
 )
 
+/** The English of one message: being fetched, shown, or put away again. */
+data class Translation(val text: String? = null, val shown: Boolean = true, val failed: Boolean = false)
+
 @HiltViewModel
-class TutorChatViewModel @Inject constructor(
-    savedState: SavedStateHandle,
+class TutorChatViewModel internal constructor(
+    private val kept: SavedStateHandle,
+    private val route: TutorChatRoute,
     private val repo: LearningRepository,
     private val speaker: Speaker,
 ) : ViewModel() {
-    /** "new" starts a relaxed free conversation in the current language (used from Today). */
-    private var id = savedState.toRoute<TutorChatRoute>().id
-    /** The conversation's id once it exists (a "new" one is created when the screen opens). */
-    val conversationId: String? get() = id.takeIf { it != "new" }
-    private val _state = MutableStateFlow(ChatState())
+    @Inject constructor(kept: SavedStateHandle, repo: LearningRepository, speaker: Speaker) : this(kept, kept.toRoute<TutorChatRoute>(), repo, speaker)
+
+    private val _state = MutableStateFlow(
+        // "new" starts a relaxed free conversation (used from Today). Once it exists its id is
+        // kept, so Android bringing the app back doesn't start another one.
+        ChatState(conversationId = kept[CONVERSATION] ?: route.id.takeIf { it != "new" }, draft = kept[DRAFT] ?: ""),
+    )
     val state: StateFlow<ChatState> = _state
+    private val lookups = WordLookups(viewModelScope, repo, "tutor", { _state.value.language }, { _state.value.conversationId })
 
     init {
+        viewModelScope.launch { lookups.state.collect { l -> _state.update { it.copy(lookup = l.open, saved = l.saved) } } }
+        open()
+    }
+
+    /** Opens the conversation; again after a failure. */
+    fun open() {
+        _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             try {
-                if (id == "new") id = repo.newConversation("free", "important").id
+                val id = _state.value.conversationId ?: repo.newConversation("free", "important").id
+                kept[CONVERSATION] = id
+                _state.update { it.copy(conversationId = id) }
                 val c = repo.conversation(id)
-                _state.update {
-                    it.copy(title = c.title, language = c.language, correctionMode = c.correctionMode, messages = c.messages)
-                }
+                _state.update { it.copy(title = c.title, language = c.language, messages = c.messages, opened = true) }
             } catch (e: UserFacingException) {
                 _state.update { it.copy(error = e.message) }
+            } finally {
+                _state.update { it.copy(loading = false) }
             }
         }
     }
 
-    fun setDraft(text: String) = _state.update { it.copy(draft = text, error = null) }
+    fun setDraft(text: String) {
+        kept[DRAFT] = text
+        _state.update { it.copy(draft = text, error = if (it.opened) null else it.error) }
+    }
 
     fun send() {
-        val text = _state.value.draft.trim()
-        if (text.isEmpty() || _state.value.sending || id == "new") return
+        val s = _state.value
+        val id = s.conversationId ?: return
+        val text = s.draft.trim()
+        if (text.isEmpty() || s.sending || !s.opened) return
         val pending = MessageDto(id = "pending", role = "user", content = text, createdAt = "")
+        kept[DRAFT] = ""
         _state.update { it.copy(messages = it.messages + pending, draft = "", sending = true, error = null) }
         viewModelScope.launch {
             try {
@@ -262,36 +248,55 @@ class TutorChatViewModel @Inject constructor(
                     s.copy(messages = s.messages.map { if (it.id == "pending") it.copy(id = "u-${reply.id}") else it } + reply)
                 }
                 if (_state.value.title.isEmpty()) {
-                    runCatching { repo.conversation(id) }.onSuccess { c -> _state.update { it.copy(title = c.title) } }
+                    try {
+                        val c = repo.conversation(id)
+                        _state.update { it.copy(title = c.title) }
+                    } catch (e: UserFacingException) {
+                        // Only the title is missing; it comes with the next reply.
+                    }
                 }
             } catch (e: UserFacingException) {
-                _state.update { s -> s.copy(messages = s.messages.filterNot { it.id == "pending" }, draft = text, error = e.message) }
+                // Back in the field, in front of anything typed since.
+                _state.update { s ->
+                    s.copy(messages = s.messages.filterNot { it.id == "pending" }, draft = listOf(text, s.draft).filter { it.isNotBlank() }.joinToString(" "), error = e.message)
+                }
+                kept[DRAFT] = _state.value.draft
             } finally {
                 _state.update { it.copy(sending = false) }
             }
         }
     }
 
+    /** Shows the English of a message, or puts it away. It is fetched the first time only. */
+    fun translate(message: MessageDto) {
+        val id = _state.value.conversationId ?: return
+        val have = _state.value.translations[message.id]
+        if (have != null && !have.failed) {
+            if (have.text != null) put(message.id, have.copy(shown = !have.shown))
+            return
+        }
+        put(message.id, Translation())
+        viewModelScope.launch {
+            try {
+                put(message.id, Translation(repo.translateMessage(id, message.id)))
+            } catch (e: UserFacingException) {
+                if (e.notOnThisServer) _state.update { it.copy(canTranslate = false, translations = it.translations - message.id) }
+                else put(message.id, Translation(failed = true))
+            }
+        }
+    }
+
+    private fun put(message: String, t: Translation) = _state.update { it.copy(translations = it.translations + (message to t)) }
+
     fun speak(text: String, slow: Boolean = false) = speaker.speak(text, _state.value.language, slow)
 
-    fun save(word: VocabItemDto, context: String) = viewModelScope.launch {
-        try {
-            repo.saveVocabulary(
-                VocabInDto(
-                    language = _state.value.language,
-                    term = word.text,
-                    lemma = word.lemma,
-                    partOfSpeech = word.partOfSpeech,
-                    meaning = word.meaning,
-                    notes = word.notes,
-                    contextSentence = context,
-                    sourceType = "tutor",
-                    sourceRef = id,
-                ),
-            )
-            _state.update { it.copy(saved = it.saved + word.text) }
-        } catch (e: UserFacingException) {
-            _state.update { it.copy(error = e.message) }
-        }
+    fun lookUp(word: String, line: String) = lookups.lookUp(word, line)
+    fun retryLookup() = lookups.retry()
+    fun closeLookup() = lookups.close()
+    fun saveLookup() = lookups.save()
+
+    private companion object {
+        const val CONVERSATION = "conversation"
+        const val DRAFT = "draft"
     }
 }

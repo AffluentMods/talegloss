@@ -56,8 +56,8 @@ data class InkPage(val strokes: List<Stroke> = emptyList(), val width: Float = 0
  * recognizer reads one line of writing at a time.
  */
 @Singleton
-class Handwriting @Inject constructor() {
-    private val models = RemoteModelManager.getInstance()
+open class Handwriting @Inject constructor() {
+    private val models by lazy { RemoteModelManager.getInstance() }
 
     private fun modelFor(languageTag: String): DigitalInkRecognitionModel? {
         val base = languageTag.substringBefore('-').lowercase()
@@ -73,13 +73,13 @@ class Handwriting @Inject constructor() {
         return DigitalInkRecognitionModel.builder(id).build()
     }
 
-    fun supports(languageTag: String) = modelFor(languageTag) != null
+    open fun supports(languageTag: String) = modelFor(languageTag) != null
 
-    suspend fun isReady(languageTag: String): Boolean =
+    open suspend fun isReady(languageTag: String): Boolean =
         modelFor(languageTag)?.let { models.isModelDownloaded(it).await() } ?: false
 
     /** Downloads the language's model if needed. */
-    suspend fun prepare(languageTag: String) {
+    open suspend fun prepare(languageTag: String) {
         val model = modelFor(languageTag) ?: throw IllegalStateException("Handwriting isn't available for this language.")
         if (!models.isModelDownloaded(model).await()) {
             models.download(model, DownloadConditions.Builder().build()).await()
@@ -87,7 +87,7 @@ class Handwriting @Inject constructor() {
     }
 
     /** Recognises the page, line by line, and returns it as text with one line per written line. */
-    suspend fun recognize(page: InkPage, languageTag: String): String {
+    open suspend fun recognize(page: InkPage, languageTag: String): String {
         val model = modelFor(languageTag) ?: throw IllegalStateException("Handwriting isn't available for this language.")
         prepare(languageTag)
         val recognizer = DigitalInkRecognition.getClient(DigitalInkRecognizerOptions.builder(model).build())

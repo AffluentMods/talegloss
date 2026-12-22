@@ -1,15 +1,18 @@
 package com.talegloss.app.ui.learn
 
 import android.content.Context
-import android.os.SystemClock
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.talegloss.app.R
+import com.talegloss.app.audio.ListenProblem
 import com.talegloss.app.audio.LiveVoice
 import com.talegloss.app.audio.Speech
 import com.talegloss.app.audio.Speed
+import com.talegloss.app.audio.TalkVoice
+import com.talegloss.app.audio.TalkVoices
+import com.talegloss.app.audio.VoiceFocus
 import com.talegloss.app.data.AccountRepository
 import com.talegloss.app.data.LearningRepository
 import com.talegloss.app.data.UserFacingException
@@ -18,6 +21,7 @@ import com.talegloss.app.data.VoiceTurns
 import com.talegloss.app.data.api.CorrectionDto
 import com.talegloss.app.data.api.VocabItemDto
 import com.talegloss.app.ui.LiveTalkRoute
+import com.talegloss.app.ui.theme.Languages
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -26,8 +30,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
 
 /**
@@ -89,15 +93,6 @@ fun piecesFromMarkup(marked: String): List<Piece> {
     return out
 }
 
-/** A word tapped in the conversation, and what the tutor says about it. */
-data class WordLookup(
-    val word: String,
-    val line: String,
-    val loading: Boolean = true,
-    val explanation: com.talegloss.app.data.api.WordExplanationDto? = null,
-    val error: String? = null,
-)
-
 data class TalkTurn(
     val you: String,
     val tutor: String = "",
@@ -108,6 +103,18 @@ data class TalkTurn(
     val cardsAdded: List<String> = emptyList(),
     val interrupted: Boolean = false,
 )
+
+/** Something the learner can put right on the phone itself. */
+enum class TalkFix {
+    /** The microphone was refused; asking again is possible. */
+    AllowMic,
+
+    /** The microphone was refused for good; only the phone's settings can allow it. */
+    MicInSettings,
+
+    /** There is no voice for the language. */
+    GetVoice,
+}
 
 data class TalkState(
     val phase: TalkPhase = TalkPhase.Starting,
@@ -133,6 +140,9 @@ data class TalkState(
     val askInEnglish: Boolean = false,
     val notice: String? = null,
     val error: String? = null,
+    /** The last thing said didn't get through; trying again sends it again. */
+    val unsent: Boolean = false,
+    val fix: TalkFix? = null,
     /** The word sheet, when a word in the conversation was tapped. */
     val lookup: WordLookup? = null,
     /** Words saved to flashcards from this conversation (lowercased). */
@@ -140,41 +150,69 @@ data class TalkState(
 )
 
 @HiltViewModel
-class LiveTalkViewModel @Inject constructor(
-    savedState: SavedStateHandle,
-    @ApplicationContext private val context: Context,
+class LiveTalkViewModel internal constructor(
+    private val kept: SavedStateHandle,
+    private val route: LiveTalkRoute,
+    private val words: (Int, Array<out Any>) -> String,
     private val repo: LearningRepository,
     private val account: AccountRepository,
     private val voiceTurns: VoiceTurns,
+    private val voices: TalkVoices,
+    private val focus: VoiceFocus,
+    private val settings: TalkSettings,
 ) : ViewModel(), LiveVoice.Listener, LiveTalkActions {
-    private val route = savedState.toRoute<LiveTalkRoute>()
-    private val _state = MutableStateFlow(TalkState(scenario = route.scenario))
+    @Inject constructor(
+        kept: SavedStateHandle,
+        @ApplicationContext context: Context,
+        repo: LearningRepository,
+        account: AccountRepository,
+        voiceTurns: VoiceTurns,
+        voices: TalkVoices,
+        focus: VoiceFocus,
+        settings: TalkSettings,
+    ) : this(kept, kept.toRoute<LiveTalkRoute>(), { id, args -> context.getString(id, *args) }, repo, account, voiceTurns, voices, focus, settings)
+
+    private val _state = MutableStateFlow(
+        // A conversation already started isn't started again when Android brings the app back.
+        TalkState(scenario = route.scenario, correctionMode = route.correctionMode, conversationId = kept[CONVERSATION]),
+    )
     val state: StateFlow<TalkState> = _state.asStateFlow()
 
-    var voice: LiveVoice? = null
+    var voice: TalkVoice? = null
         private set
 
     private var turnJob: Job? = null
+    private var startJob: Job? = null
     private var lastReply: CompletableDeferred<Unit>? = null
     private var replyEnded = true
     private var silentRounds = 0
-    private var heardAt = 0L
-    private val micOffNotice = context.getString(com.talegloss.app.R.string.learn_talk_notice_mic_off)
-    private val holdOnNotice = context.getString(com.talegloss.app.R.string.learn_talk_notice_hold_on)
+    private var hasVoice = true
+    private val micOffNotice = text(R.string.learn_talk_notice_mic_off)
+    private val holdOnNotice = text(R.string.learn_talk_notice_hold_on)
     /** The last "saved to flashcards" notice, which survives the mic opening again. */
     private var savedNotice: String? = null
+    private val lookups = WordLookups(viewModelScope, repo, "voice", { _state.value.language }, { _state.value.conversationId })
+
+    private fun text(id: Int, vararg args: Any): String = words(id, args)
 
     init {
+        viewModelScope.launch { lookups.state.collect { l -> _state.update { it.copy(lookup = l.open, saved = l.saved) } } }
         retryInit()
     }
 
     override fun retryInit() {
-        if (voice != null && _state.value.conversationId != null) return
+        if (voice != null || startJob?.isActive == true) return
         _state.update { it.copy(phase = TalkPhase.Starting, error = null) }
-        viewModelScope.launch {
+        startJob = viewModelScope.launch {
             try {
+                val p = settings.prefs.first()
+                _state.update {
+                    it.copy(speed = p.speed, handsFree = p.handsFree, extraTime = p.extraTime, captions = p.captions, interruptByTalking = p.interruptByTalking)
+                }
                 val id = _state.value.conversationId
                     ?: if (route.id == "new") repo.newConversation(route.scenario, route.correctionMode).id else route.id
+                kept[CONVERSATION] = id
+                _state.update { it.copy(conversationId = id) }
                 val c = repo.conversation(id)
                 val level = account.profile.value?.languages?.firstOrNull { it.language == c.language }?.cefrLevel ?: "A1"
                 // A resumed talk shows the conversation so far, like any chat.
@@ -184,7 +222,7 @@ class LiveTalkViewModel @Inject constructor(
                         TalkTurn(u.content, a.content, pieces, a.corrections, a.newVocabulary, a.cardsAdded)
                     }
                 _state.update { it.copy(conversationId = id, language = c.language, level = level, scenario = c.scenario, correctionMode = c.correctionMode, turns = earlier) }
-                voice = LiveVoice(context, c.language).also {
+                voice = voices.open(c.language).also {
                     it.listener = this@LiveTalkViewModel
                     applySettings(it)
                 }
@@ -195,7 +233,7 @@ class LiveTalkViewModel @Inject constructor(
         }
     }
 
-    private fun applySettings(v: LiveVoice) {
+    private fun applySettings(v: TalkVoice) {
         val s = _state.value
         v.speed = s.speed
         v.bargeInEnabled = s.interruptByTalking && !s.muted
@@ -231,16 +269,26 @@ class LiveTalkViewModel @Inject constructor(
             replyEnded = true
             updateLast { it.copy(interrupted = true) }
         }
+        lastReply?.complete(Unit) // the next turn doesn't wait for a reply nobody wants
         if (_state.value.muted) _state.update { it.copy(phase = TalkPhase.Ready) } else listen()
     }
 
     private fun listen() {
         val v = voice ?: return
         if (!v.canListen) {
-            _state.update { it.copy(error = context.getString(com.talegloss.app.R.string.learn_talk_error_no_recognizer), phase = TalkPhase.Ready) }
+            _state.update { it.copy(error = text(R.string.learn_talk_error_no_recognizer), phase = TalkPhase.Ready) }
             return
         }
-        _state.update { it.copy(phase = TalkPhase.Listening, error = null, notice = it.notice?.takeIf { n -> n == savedNotice }) }
+        _state.update {
+            it.copy(
+                phase = TalkPhase.Listening,
+                error = null,
+                unsent = false,
+                fix = it.fix?.takeIf { f -> f == TalkFix.GetVoice },
+                notice = it.notice?.takeIf { n -> n == savedNotice || n == holdOnNotice },
+            )
+        }
+        focus.take(::soundLost)
         v.listen()
     }
 
@@ -252,7 +300,46 @@ class LiveTalkViewModel @Inject constructor(
         _state.update { it.copy(phase = TalkPhase.Listening, notice = holdOnNotice) }
     }
 
+    /**
+     * A call or an alarm started, so the tutor stops talking. While the mic is open it is the
+     * speech recognizer itself that took the sound, and that is as it should be.
+     */
+    private fun soundLost() {
+        if (_state.value.phase == TalkPhase.Speaking || _state.value.phase == TalkPhase.Thinking) pause()
+    }
+
+    override fun onListenError(problem: ListenProblem) {
+        val s = _state.value
+        if (s.phase != TalkPhase.Listening && s.phase != TalkPhase.Hearing) return
+        if (problem == ListenProblem.Permission) {
+            micDenied(forGood = false)
+            return
+        }
+        val name = if (s.askInEnglish) "English" else Languages.look(s.language).englishName
+        val message = when (problem) {
+            ListenProblem.Network -> text(R.string.talk_hear_network)
+            ListenProblem.NotDownloaded -> text(R.string.talk_hear_download, name)
+            ListenProblem.Unsupported -> text(R.string.talk_hear_unsupported, name)
+            ListenProblem.Busy -> text(R.string.talk_hear_busy)
+            else -> text(R.string.talk_hear_failed)
+        }
+        _state.update { it.copy(phase = TalkPhase.Ready, error = message, notice = null) }
+    }
+
+    override fun onNoVoice() {
+        hasVoice = false
+        _state.update { it.copy(fix = it.fix ?: TalkFix.GetVoice) }
+    }
+
+    /** The learner said no to the microphone. [forGood]: Android won't ask again. */
+    fun micDenied(forGood: Boolean) = _state.update {
+        it.copy(phase = if (it.phase == TalkPhase.Starting) it.phase else TalkPhase.Ready, fix = if (forGood) TalkFix.MicInSettings else TalkFix.AllowMic)
+    }
+
+    override fun dismissFix() = _state.update { it.copy(fix = null) }
+
     override fun onBargeIn() {
+        if (_state.value.muted) return
         if (_state.value.phase == TalkPhase.Speaking || _state.value.phase == TalkPhase.Thinking) interrupt()
     }
 
@@ -266,7 +353,7 @@ class LiveTalkViewModel @Inject constructor(
                 voice?.listen()
                 _state.update { it.copy(phase = TalkPhase.Listening) }
             } else {
-                _state.update { it.copy(phase = TalkPhase.Ready, notice = context.getString(com.talegloss.app.R.string.learn_talk_notice_ready)) }
+                _state.update { it.copy(phase = TalkPhase.Ready, notice = text(R.string.learn_talk_notice_ready)) }
             }
             return
         }
@@ -275,7 +362,6 @@ class LiveTalkViewModel @Inject constructor(
             _state.update { it.copy(askInEnglish = false) }
             voice?.let(::applySettings)
         }
-        heardAt = SystemClock.elapsedRealtime()
         send(text, confidence)
     }
 
@@ -285,17 +371,18 @@ class LiveTalkViewModel @Inject constructor(
         val previous = lastReply
         val stored = CompletableDeferred<Unit>().also { lastReply = it }
         replyEnded = false
-        var timed = false
+        var dropped = false
         var gotSpeech = false
-        _state.update { it.copy(phase = TalkPhase.Thinking, turns = it.turns + TalkTurn(text), notice = null) }
+        _state.update { it.copy(phase = TalkPhase.Thinking, turns = it.turns + TalkTurn(text), notice = null, error = null, unsent = false) }
         val index = _state.value.turns.lastIndex
         // Feedback for this turn can arrive after the next turn has started: update this one.
-        val updateLast: ((TalkTurn) -> TalkTurn) -> Unit = { f -> updateAt(index, f) }
+        val updateLast: ((TalkTurn) -> TalkTurn) -> Unit = { f -> if (!dropped) updateAt(index, f) }
         turnJob = viewModelScope.launch {
-            // The server needs the previous turn stored first. It's stored before its feedback
-            // check, so this waits for the previous reply, not for the check.
-            previous?.await()
             try {
+                // The server needs the previous turn stored first. It's stored before its feedback
+                // check, so this waits for the previous reply, not for the check.
+                previous?.await()
+                focus.take(::soundLost)
                 voiceTurns.turn(id, text, confidence, _state.value.speed.wire).collect { e ->
                     when (e) {
                         is VoiceEvent.Say -> {
@@ -310,12 +397,11 @@ class LiveTalkViewModel @Inject constructor(
                             if (kind != PieceKind.Target) return@collect
                             v.say(Speech(e.text, true, e.pace))
                             if (_state.value.phase == TalkPhase.Thinking) _state.update { it.copy(phase = TalkPhase.Speaking) }
-                            if (!timed && heardAt > 0) {
-                                timed = true
-                                Log.i("TaleGlossVoice", "first speech queued ${SystemClock.elapsedRealtime() - heardAt} ms after the learner finished")
-                            }
                         }
-                        is VoiceEvent.Control -> control(e)
+                        is VoiceEvent.Control -> {
+                            control(e, index)
+                            if (e.kind == "wait") dropped = true
+                        }
                         is VoiceEvent.Delta -> updateLast { it.copy(tutor = it.tutor + e.text) }
                         is VoiceEvent.Reply -> {
                             updateLast { it.copy(tutor = e.text) }
@@ -334,32 +420,62 @@ class LiveTalkViewModel @Inject constructor(
                         is VoiceEvent.Done -> Unit
                     }
                 }
-            } catch (e: UserFacingException) {
-                if (lastReply === stored) {
-                    replyEnded = true
-                    v.stopSpeaking()
-                    _state.update { it.copy(phase = TalkPhase.Ready, error = e.message) }
+                if (lastReply === stored && !replyEnded) {
+                    if (dropped) {
+                        // "Hold on" gets no reply: go back to listening.
+                        replyEnded = true
+                        onSpokenAll()
+                    } else {
+                        // The connection closed without an answer, or part way through one.
+                        failed(v, text(R.string.talk_no_answer), !gotSpeech)
+                    }
                 }
+            } catch (e: UserFacingException) {
+                // Once the reply is complete only its marking can be missing, which isn't worth stopping for.
+                if (lastReply === stored && !replyEnded) failed(v, e.message, !gotSpeech)
             } finally {
                 stored.complete(Unit)
             }
         }
     }
 
+    private fun failed(v: TalkVoice, message: String?, unsent: Boolean) {
+        replyEnded = true
+        v.stopSpeaking()
+        _state.update { it.copy(phase = TalkPhase.Ready, error = message, unsent = unsent) }
+    }
+
+    /** After an error: opens the conversation, sends the last line again, or [listen]s again. */
+    override fun retry(listen: () -> Unit) {
+        val s = _state.value
+        val last = s.turns.lastOrNull()?.you
+        dismissError()
+        when {
+            voice == null -> retryInit()
+            s.unsent && last != null -> {
+                _state.update { it.copy(turns = it.turns.dropLast(1)) }
+                send(last)
+            }
+            else -> listen()
+        }
+    }
+
     private fun updateAt(index: Int, f: (TalkTurn) -> TalkTurn) =
         _state.update { s -> if (index !in s.turns.indices) s else s.copy(turns = s.turns.toMutableList().also { it[index] = f(it[index]) }) }
 
-    private fun control(e: VoiceEvent.Control) {
+    private fun control(e: VoiceEvent.Control, turn: Int) {
         when (e.kind) {
-            "speed" -> Speed.of(e.value)?.let { setSpeed(it) }
+            // Slower for now, because the learner asked aloud. The setting itself stays as chosen.
+            "speed" -> Speed.of(e.value)?.let(::useSpeed)
+            "corrections" -> if (CORRECTION_MODES.any { it.first == e.value }) _state.update { it.copy(correctionMode = e.value) }
             "save" -> {
-                val notice = context.getString(com.talegloss.app.R.string.learn_talk_notice_saved, e.value)
+                val notice = text(R.string.learn_talk_notice_saved, e.value)
                 savedNotice = notice
                 _state.update { it.copy(notice = notice) }
             }
             "wait" -> _state.update { s ->
                 // "Hold on" isn't a turn: drop it and keep listening.
-                s.copy(turns = if (s.turns.lastOrNull()?.tutor.isNullOrEmpty()) s.turns.dropLast(1) else s.turns, notice = holdOnNotice)
+                s.copy(turns = s.turns.filterIndexed { i, _ -> i != turn }, notice = holdOnNotice)
             }
         }
     }
@@ -370,7 +486,8 @@ class LiveTalkViewModel @Inject constructor(
         val s = _state.value
         if (s.phase != TalkPhase.Speaking && s.phase != TalkPhase.Thinking) return
         // While typing lines or muted, the mic stays closed.
-        if (s.handsFree && !s.typing && !s.muted) listen() else _state.update { it.copy(phase = TalkPhase.Ready) }
+        // Without a voice the reply still has to be read, so the learner says when.
+        if (s.handsFree && !s.typing && !s.muted && hasVoice) listen() else _state.update { it.copy(phase = TalkPhase.Ready) }
     }
 
     private fun updateLast(f: (TalkTurn) -> TalkTurn) =
@@ -387,26 +504,42 @@ class LiveTalkViewModel @Inject constructor(
         voice?.cancelListening()
         voice?.stopSpeaking()
         silentRounds = 0
-        heardAt = SystemClock.elapsedRealtime()
         send(text.trim())
     }
 
-    override fun setHandsFree(on: Boolean) = _state.update { it.copy(handsFree = on) }
+    private fun remember(change: (TalkPrefs) -> TalkPrefs) {
+        viewModelScope.launch { settings.update(change) }
+    }
 
-    override fun setCaptions(on: Boolean) = _state.update { it.copy(captions = on) }
+    override fun setHandsFree(on: Boolean) {
+        _state.update { it.copy(handsFree = on) }
+        remember { it.copy(handsFree = on) }
+    }
+
+    override fun setCaptions(on: Boolean) {
+        _state.update { it.copy(captions = on) }
+        remember { it.copy(captions = on) }
+    }
 
     override fun setSpeed(speed: Speed) {
+        useSpeed(speed)
+        remember { it.copy(speed = speed) }
+    }
+
+    private fun useSpeed(speed: Speed) {
         _state.update { it.copy(speed = speed) }
         voice?.let(::applySettings)
     }
 
     override fun setInterruptByTalking(on: Boolean) {
         _state.update { it.copy(interruptByTalking = on) }
+        remember { it.copy(interruptByTalking = on) }
         voice?.let(::applySettings)
     }
 
     override fun setExtraTime(on: Boolean) {
         _state.update { it.copy(extraTime = on) }
+        remember { it.copy(extraTime = on) }
         voice?.let(::applySettings)
     }
 
@@ -444,35 +577,24 @@ class LiveTalkViewModel @Inject constructor(
         replyEnded = true
         voice?.cancelListening()
         voice?.stopSpeaking()
+        focus.release()
         val p = _state.value.phase
         if (p == TalkPhase.Listening || p == TalkPhase.Hearing || p == TalkPhase.Speaking || p == TalkPhase.Thinking) {
             _state.update { it.copy(phase = TalkPhase.Ready) }
         }
     }
 
-    override fun dismissError() = _state.update { it.copy(error = null) }
-
-    private var lookupJob: Job? = null
+    override fun dismissError() = _state.update { it.copy(error = null, unsent = false) }
 
     /** A tapped word: stop talking and listening, and ask the tutor what it means here. */
     override fun lookUp(word: String, line: String) {
         pause()
-        _state.update { it.copy(lookup = WordLookup(word, line)) }
-        lookupJob?.cancel()
-        lookupJob = viewModelScope.launch {
-            try {
-                val r = repo.explain(word, line, language = _state.value.language)
-                _state.update { s -> s.lookup?.takeIf { it.word == word }?.let { s.copy(lookup = it.copy(loading = false, explanation = r.result)) } ?: s }
-            } catch (e: UserFacingException) {
-                _state.update { s -> s.lookup?.takeIf { it.word == word }?.let { s.copy(lookup = it.copy(loading = false, error = e.message)) } ?: s }
-            }
-        }
+        lookups.lookUp(word, line)
     }
 
-    override fun closeLookup() {
-        lookupJob?.cancel()
-        _state.update { it.copy(lookup = null) }
-    }
+    override fun retryLookup() = lookups.retry()
+
+    override fun closeLookup() = lookups.close()
 
     /** Says a word or line again in the target voice (the mic stays closed meanwhile). */
     override fun replay(text: String, slow: Boolean) {
@@ -481,36 +603,15 @@ class LiveTalkViewModel @Inject constructor(
         v.say(Speech(text, true, if (slow) "slower" else null))
     }
 
-    override fun saveLookup() {
-        val l = _state.value.lookup ?: return
-        val e = l.explanation
-        val key = l.word.lowercase()
-        _state.update { it.copy(saved = it.saved + key) }
-        viewModelScope.launch {
-            try {
-                repo.saveVocabulary(
-                    com.talegloss.app.data.api.VocabInDto(
-                        language = _state.value.language,
-                        term = l.word,
-                        lemma = e?.lemma ?: "",
-                        partOfSpeech = e?.partOfSpeech ?: "",
-                        meaning = e?.meaningInContext ?: "",
-                        notes = e?.grammar ?: "",
-                        contextSentence = l.line,
-                        contextTranslation = e?.sentenceTranslation ?: "",
-                        sourceType = "voice",
-                        sourceRef = _state.value.conversationId ?: "",
-                    ),
-                )
-            } catch (ex: UserFacingException) {
-                // Said in the open sheet, where the tap happened.
-                _state.update { s -> s.copy(saved = s.saved - key, lookup = s.lookup?.copy(error = ex.message), error = if (s.lookup == null) ex.message else s.error) }
-            }
-        }
-    }
+    override fun saveLookup() = lookups.save()
 
     override fun onCleared() {
         voice?.release()
         voice = null
+        focus.release()
+    }
+
+    private companion object {
+        const val CONVERSATION = "conversation"
     }
 }

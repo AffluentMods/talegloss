@@ -174,3 +174,7 @@ data class VocabOutDto(
     @SerialName("due_at") val dueAt: String,
     val reps: Int,
 )
+
+// Translating one message of a conversation
+@Serializable
+data class MessageTranslationDto(val translation: String)

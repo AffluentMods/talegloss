@@ -3,6 +3,7 @@ package com.talegloss.app.ui.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.talegloss.app.data.AccountRepository
+import com.talegloss.app.data.HouseholdRepository
 import com.talegloss.app.data.UserFacingException
 import com.talegloss.app.data.api.LanguageInfoDto
 import com.talegloss.app.data.api.MeDto
@@ -29,7 +30,7 @@ data class ProfileState(
 )
 
 @HiltViewModel
-class ProfileViewModel @Inject constructor(private val repo: AccountRepository) : ViewModel() {
+class ProfileViewModel @Inject constructor(private val repo: AccountRepository, private val household: HouseholdRepository) : ViewModel() {
     private val _state = MutableStateFlow(ProfileState())
     val state: StateFlow<ProfileState> = _state
 
@@ -67,6 +68,14 @@ class ProfileViewModel @Inject constructor(private val repo: AccountRepository) 
     fun setCurrent(code: String) = launch {
         val me = repo.setCurrentLanguage(code)
         _state.update { it.copy(me = me) }
+    }
+
+    fun setDailyGoal(points: Int) = launch { household.setDailyGoal(points) }
+
+    fun setBudget(usd: String) = launch {
+        repo.setBudget(usd)
+        val usage = repo.usage()
+        _state.update { it.copy(usage = usage) }
     }
 
     fun remove(code: String) = launch {

@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -46,10 +47,12 @@ import androidx.navigation.toRoute
 import com.talegloss.app.R
 import com.talegloss.app.audio.Recorder
 import com.talegloss.app.audio.Speaker
+import com.talegloss.app.audio.VoiceFocus
 import com.talegloss.app.data.LearningRepository
 import com.talegloss.app.data.UserFacingException
 import com.talegloss.app.data.api.AssessmentResultDto
 import com.talegloss.app.data.api.WordScoreDto
+import com.talegloss.app.data.httpCode
 import com.talegloss.app.ui.PracticeRoute
 import com.talegloss.app.ui.components.Art
 import com.talegloss.app.ui.components.BackHeader
@@ -62,6 +65,7 @@ import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.TaleType
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.IOException
 import javax.inject.Inject
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -79,55 +83,96 @@ data class PracticeState(
     val status: String = "",
     val result: AssessmentResultDto? = null,
     val error: String? = null,
+    /** The recording is still here and can be sent again. */
+    val canResend: Boolean = false,
+    val micDenied: Boolean = false,
+    /** Android won't ask for the microphone again; only its settings can allow it. */
+    val micInSettings: Boolean = false,
 )
 
 @HiltViewModel
-class PracticeViewModel @Inject constructor(
-    savedState: SavedStateHandle,
+class PracticeViewModel internal constructor(
+    private val route: PracticeRoute,
     private val repo: LearningRepository,
     private val recorder: Recorder,
     private val speaker: Speaker,
+    private val focus: VoiceFocus,
 ) : ViewModel() {
-    private val route = savedState.toRoute<PracticeRoute>()
+    @Inject constructor(savedState: SavedStateHandle, repo: LearningRepository, recorder: Recorder, speaker: Speaker, focus: VoiceFocus) :
+        this(savedState.toRoute<PracticeRoute>(), repo, recorder, speaker, focus)
+
     // Bound once so the text shown, spoken, and sent to /api/speech/assess (max 500 chars) are identical.
     private val targetText = route.text.trim().take(LearningRepository.MAX_SPEECH_ASSESS_CHARS)
     private val _state = MutableStateFlow(PracticeState(targetText, route.language))
     val state: StateFlow<PracticeState> = _state
 
+    init {
+        // A story playing in the background would end up in the recording.
+        focus.take(::cancelRecording)
+    }
+
     fun listen(slow: Boolean = false) = speaker.speak(targetText, route.language, slow)
-    fun playMine() = recorder.play()
+
+    fun playMine() {
+        try {
+            recorder.play()
+        } catch (e: Exception) {
+            _state.update { it.copy(error = "Couldn't play the recording.") }
+        }
+    }
+
+    fun micDenied(forGood: Boolean) = _state.update { it.copy(micDenied = true, micInSettings = forGood) }
 
     fun startRecording() {
+        speaker.stop()
+        focus.take(::cancelRecording)
         try {
-            recorder.start()
-            _state.update { it.copy(stage = PracticeStage.Recording, error = null, result = null) }
+            recorder.start(onFull = ::stopAndAssess)
+            _state.update { it.copy(stage = PracticeStage.Recording, error = null, result = null, canResend = false, micDenied = false) }
         } catch (e: Exception) {
-            _state.update { it.copy(error = "Couldn't start the microphone.") }
+            _state.update { it.copy(error = "Couldn't start the microphone. Another app may be using it.") }
         }
     }
 
     fun stopAndAssess() {
+        if (_state.value.stage != PracticeStage.Recording) return
         val ms = recorder.stop()
         if (ms < 500) {
             _state.update { it.copy(stage = PracticeStage.Ready, error = "That was too short. Hold on a little longer.") }
             return
         }
-        _state.update { it.copy(stage = PracticeStage.Assessing, status = "Uploading…") }
+        assess()
+    }
+
+    /** Sends the recording, the first time or again after a failure. */
+    fun assess() {
+        if (_state.value.stage == PracticeStage.Assessing) return
+        _state.update { it.copy(stage = PracticeStage.Assessing, status = "Uploading…", error = null, canResend = false) }
         viewModelScope.launch {
             try {
                 var a = repo.assess(recorder.file, targetText, route.language)
                 var waited = 0
+                var lost = 0
                 while (a.status == "queued" || a.status == "running") {
                     _state.update { it.copy(status = a.message) }
                     delay(1500)
                     waited += 1500
-                    if (waited > 120_000) throw UserFacingException("Your PC's speech assessor didn't answer. Is the GPU worker running?")
-                    a = repo.assessment(a.jobId)
+                    if (waited > 120_000) throw UserFacingException("Your PC didn't answer. Check that it is on, then try again.")
+                    a = try {
+                        repo.assessment(a.jobId).also { lost = 0 }
+                    } catch (e: UserFacingException) {
+                        // A moment without a connection doesn't lose the recording.
+                        if (e.httpCode != null || ++lost > 3) throw e
+                        a
+                    }
                 }
-                if (a.status != "succeeded" || a.result == null) throw UserFacingException(a.message.ifBlank { "The assessment failed." })
-                _state.update { it.copy(stage = PracticeStage.Done, result = a.result) }
+                val result = a.result
+                if (a.status != "succeeded" || result == null) throw UserFacingException(a.message.ifBlank { "The assessment failed." })
+                _state.update { it.copy(stage = PracticeStage.Done, result = result) }
             } catch (e: UserFacingException) {
-                _state.update { it.copy(stage = PracticeStage.Ready, error = e.message) }
+                _state.update { it.copy(stage = PracticeStage.Ready, error = e.message, canResend = true) }
+            } catch (e: IOException) {
+                _state.update { it.copy(stage = PracticeStage.Ready, error = "The recording is gone. Record it again.") }
             }
         }
     }
@@ -143,6 +188,7 @@ class PracticeViewModel @Inject constructor(
 
     override fun onCleared() {
         recorder.discard()
+        focus.release()
     }
 }
 
@@ -161,6 +207,7 @@ fun PracticeScreen(onBack: () -> Unit, vm: PracticeViewModel = hiltViewModel()) 
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) vm.startRecording()
+        else vm.micDenied(forGood = context.activity()?.let { !ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.RECORD_AUDIO) } == true)
     }
     fun record() {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) vm.startRecording()
@@ -229,8 +276,18 @@ fun PracticeScreen(onBack: () -> Unit, vm: PracticeViewModel = hiltViewModel()) 
                     Text(stringResource(R.string.learn_practice_play_mine), modifier = Modifier.padding(start = 8.dp))
                 }
             }
-            ErrorNote(s.error)
+            ErrorNote(s.error, onRetry = if (s.canResend) vm::assess else null)
+            if (s.micDenied) {
+                HelpNote(
+                    stringResource(R.string.practice_mic_denied),
+                    listOf(
+                        if (s.micInSettings) stringResource(R.string.talk_open_settings) to { context.openAppSettings() }
+                        else stringResource(R.string.talk_mic_allow) to ::record,
+                    ),
+                )
+            }
             result?.let { r ->
+                if (r.coaching == null) Text(stringResource(R.string.practice_no_coaching), style = MaterialTheme.typography.bodyMedium, color = soft)
                 r.coaching?.tips?.forEach { tip ->
                     Tile(onClick = null, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

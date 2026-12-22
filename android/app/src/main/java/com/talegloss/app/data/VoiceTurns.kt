@@ -1,5 +1,6 @@
 package com.talegloss.app.data
 
+import com.talegloss.app.data.api.ApiHandle
 import com.talegloss.app.data.api.ApiJson
 import com.talegloss.app.data.api.CorrectionDto
 import com.talegloss.app.data.api.ErrorDto
@@ -10,18 +11,23 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import javax.net.ssl.SSLException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -97,7 +103,24 @@ class VoiceTurns @Inject constructor(private val account: AccountRepository) {
             .post(ApiJson.encodeToString(Said.serializer(), Said(said, confidence, speed)).toRequestBody("application/json".toMediaType()))
             .build()
         val call = handle.http.newCall(request)
-        currentCoroutineContext()[Job]?.invokeOnCompletion { if (it != null) call.cancel() }
+        // Runs beside the blocking read below. It is told of a cancellation the moment it happens;
+        // the read itself only ends once the connection is closed under it.
+        val closer = CoroutineScope(currentCoroutineContext()).launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                awaitCancellation()
+            } finally {
+                call.cancel()
+            }
+        }
+        try {
+            read(handle, call)
+        } finally {
+            closer.cancel()
+        }
+    }.flowOn(Dispatchers.IO)
+
+    /** Reads the answer to [call], one event at a time, until the server closes it. */
+    private suspend fun FlowCollector<VoiceEvent>.read(handle: ApiHandle, call: Call) {
         val response = try {
             call.execute()
         } catch (e: SSLException) {
@@ -142,7 +165,7 @@ class VoiceTurns @Inject constructor(private val account: AccountRepository) {
                 parseVoiceEvent(event, data.toString())?.let { emit(it) }
             }
         }
-    }.flowOn(Dispatchers.IO)
+    }
 
     internal fun errorText(code: Int, body: String): String {
         val detail = runCatching { ApiJson.decodeFromString(ErrorDto.serializer(), body).detail }.getOrNull()

@@ -23,27 +23,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -85,7 +81,7 @@ fun AuthScreen(vm: AuthViewModel = hiltViewModel()) {
         when (step) {
             AuthStep.Server -> Banner(tall = true, top = { Promise() }) { ServerStep(s, vm) }
             AuthStep.Login -> Banner(tall = false, top = { WelcomeBack() }) { LoginStep(s, vm) }
-            AuthStep.Setup -> SetupStep(s, vm)
+            AuthStep.Setup, AuthStep.Join -> AccountStep(s, vm)
             AuthStep.Languages -> LanguagesStep(s, vm)
         }
     }
@@ -139,6 +135,7 @@ private fun Field(
     keyboard: KeyboardOptions,
     hint: String? = null,
     placeholder: String? = null,
+    content: ContentType? = null,
     onDone: (() -> Unit)? = null,
 ) {
     Labelled(label, hint) {
@@ -150,37 +147,7 @@ private fun Field(
             shape = FieldShape,
             keyboardOptions = keyboard,
             keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }, onGo = { onDone() }) else KeyboardActions.Default,
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
-        )
-    }
-}
-
-private val FieldShape = RoundedCornerShape(18.dp)
-
-@Composable
-private fun Labelled(label: String, hint: String?, field: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.clearAndSetSemantics {})
-        field()
-        if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun Password(s: AuthState, vm: AuthViewModel, hint: String?, last: Boolean) {
-    val label = stringResource(R.string.auth_password)
-    val password = rememberTextFieldState(s.password)
-    LaunchedEffect(password) {
-        // Only real typing counts as an edit: reporting the restored text would clear a server error.
-        snapshotFlow { password.text.toString() }.collect { v -> if (v != vm.state.value.password) vm.edit { copy(password = v) } }
-    }
-    Labelled(label, hint) {
-        OutlinedSecureTextField(
-            state = password,
-            shape = FieldShape,
-            keyboardOptions = KeyboardOptions(imeAction = if (last) ImeAction.Done else ImeAction.Next),
-            onKeyboardAction = { next -> if (last) vm.submit() else next() },
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label; if (content != null) contentType = content },
         )
     }
 }
@@ -200,7 +167,7 @@ private fun ColumnScope.QuietButton(text: String, enabled: Boolean, onClick: () 
 @Composable
 private fun ColumnScope.ServerStep(s: AuthState, vm: AuthViewModel) {
     Column {
-        Text(stringResource(R.string.auth_server_title), style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.auth_server_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
         Text(stringResource(R.string.auth_server_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     Field(
@@ -227,39 +194,51 @@ private fun ColumnScope.LoginStep(s: AuthState, vm: AuthViewModel) {
         s.username,
         { v -> vm.edit { copy(username = v) } },
         KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Next),
+        content = ContentType.Username,
     )
-    Password(s, vm, hint = null, last = true)
+    PasswordField(stringResource(R.string.auth_password), s.password, { v -> vm.edit { copy(password = v) } }, new = false, onDone = vm::submit)
     ErrorNote(s.error)
     MainButton(stringResource(R.string.auth_sign_in), s.busy, onClick = vm::submit)
+    QuietButton(stringResource(R.string.auth_join), !s.busy, vm::join)
     QuietButton(stringResource(R.string.auth_change_server), !s.busy, vm::back)
 }
 
+/** Who the new account is for, and the code that allows it: the server's own, or an invite. */
 @Composable
-private fun SetupStep(s: AuthState, vm: AuthViewModel) {
+private fun AccountStep(s: AuthState, vm: AuthViewModel) {
+    val code = KeyboardOptions(capitalization = if (s.joining) KeyboardCapitalization.Characters else KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done)
     Column(Modifier.fillMaxSize().dismissKeyboardOnTap().statusBarsPadding().imePadding().navigationBarsPadding()) {
-        BackHeader(stringResource(R.string.auth_setup_title), vm::back)
+        BackHeader(stringResource(if (s.joining) R.string.auth_join_title else R.string.auth_setup_title), vm::back)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(R.string.auth_setup_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            ErrorNote(s.error)
-            Field(stringResource(R.string.auth_display_name), s.displayName, { v -> vm.edit { copy(displayName = v) } }, KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next))
+            Text(stringResource(if (s.joining) R.string.auth_join_body else R.string.auth_setup_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Field(
+                stringResource(R.string.auth_display_name),
+                s.displayName,
+                { v -> vm.edit { copy(displayName = v) } },
+                KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+                content = ContentType.PersonFullName,
+            )
             Field(
                 stringResource(R.string.auth_username),
                 s.username,
                 { v -> vm.edit { copy(username = v) } },
                 KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Next),
+                content = ContentType.NewUsername,
             )
-            Password(s, vm, hint = stringResource(R.string.auth_password_hint), last = false)
-            Field(
-                stringResource(R.string.auth_setup_code),
-                s.setupCode,
-                { v -> vm.edit { copy(setupCode = v) } },
-                KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
-                hint = stringResource(R.string.auth_setup_code_where),
-                onDone = vm::submit,
-            )
+            PasswordField(stringResource(R.string.auth_password), s.password, { v -> vm.edit { copy(password = v) } }, new = true, hint = stringResource(R.string.auth_password_hint))
+            PasswordField(stringResource(R.string.auth_password_again), s.passwordAgain, { v -> vm.edit { copy(passwordAgain = v) } }, new = true)
+            if (s.joining) {
+                Field(stringResource(R.string.auth_invite_code), s.inviteCode, { v -> vm.edit { copy(inviteCode = v) } }, code, hint = stringResource(R.string.auth_invite_code_where), onDone = vm::submit)
+            } else {
+                Field(stringResource(R.string.auth_setup_code), s.setupCode, { v -> vm.edit { copy(setupCode = v) } }, code, hint = stringResource(R.string.auth_setup_code_where), onDone = vm::submit)
+            }
             Spacer(Modifier.height(8.dp))
         }
-        Dock { MainButton(stringResource(R.string.auth_choose_languages), s.busy, onClick = vm::submit) }
+        Dock {
+            // Beside the button that was just tapped, where it is seen.
+            ErrorNote(s.error, Modifier.padding(bottom = 10.dp))
+            MainButton(stringResource(R.string.auth_choose_languages), s.busy, onClick = vm::submit)
+        }
     }
 }
 

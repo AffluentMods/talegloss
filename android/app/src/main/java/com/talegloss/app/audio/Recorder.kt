@@ -17,7 +17,8 @@ class Recorder @Inject constructor(@ApplicationContext private val context: Cont
     private var startedAt = 0L
     val file: File get() = File(context.cacheDir, "practice.m4a")
 
-    fun start() {
+    /** Starts a new clip. [onFull] runs if it reaches the longest a clip can be, a minute. */
+    fun start(onFull: () -> Unit = {}) {
         stop()
         stopPlayback()
         file.delete()
@@ -32,6 +33,7 @@ class Recorder @Inject constructor(@ApplicationContext private val context: Cont
                 setAudioEncodingBitRate(96_000)
                 setAudioChannels(1)
                 setMaxDuration(60_000)
+                setOnInfoListener { _, what, _ -> if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) onFull() }
                 setOutputFile(file.absolutePath)
                 prepare()
                 start()

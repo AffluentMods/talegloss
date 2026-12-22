@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Talk, lessons, reviews, notebook, translate, profile and signing in: what to say when something goes wrong, and how to go on. -->
+<resources>
+    <string name="common_ok">OK</string>
+
+    <!-- The phone's voices, microphone and speech recognition -->
+    <string name="voice_missing_toast">This phone has no %1$s voice. You can add one in its text-to-speech settings.</string>
+    <string name="voice_missing">This phone has no %1$s voice, so your tutor can\'t be heard in %1$s. Add the voice, or read along.</string>
+    <string name="voice_missing_exercise">This phone has no %1$s voice, so this one can\'t be played.</string>
+    <string name="voice_get">Get the voice</string>
+    <string name="voice_read_instead">Read along</string>
+    <string name="talk_no_answer">No answer came back.</string>
+    <string name="talk_hear_network">Your phone needs the internet to understand speech, and it can\'t reach it right now.</string>
+    <string name="talk_hear_download">Your phone can\'t understand %1$s yet. Download it in the Google app\'s voice settings, or type instead.</string>
+    <string name="talk_hear_unsupported">This phone\'s speech recognition doesn\'t know %1$s. You can type instead.</string>
+    <string name="talk_hear_busy">Another app is using speech recognition. Close it, then try again.</string>
+    <string name="talk_hear_failed">Your phone couldn\'t listen. Try again.</string>
+    <string name="talk_type_instead">Type instead</string>
+    <string name="talk_mic_denied">TaleGloss needs the microphone to hear you.</string>
+    <string name="talk_mic_allow">Allow the microphone</string>
+    <string name="talk_open_settings">Open settings</string>
+    <string name="talk_look_up_word">Look up %1$s</string>
+    <string name="practice_mic_denied">TaleGloss needs the microphone to hear how you say it.</string>
+    <string name="practice_no_coaching">Your score is ready, but the tutor\'s tips couldn\'t be loaded this time.</string>
+    <string name="learn_scenario_mistakes">Practise your mistakes</string>
+
+    <!-- Typed conversation -->
+    <string name="learn_chat_no_dictation">This phone has no app for speaking instead of typing.</string>
+    <string name="learn_chat_translate">Show English</string>
+    <string name="learn_chat_translating">Translating…</string>
+    <string name="learn_chat_translate_hide">Hide English</string>
+    <string name="learn_chat_translate_failed">Couldn\'t translate. Try again</string>
+
+    <!-- Lessons -->
+    <string name="lesson_regenerate">Write a new version</string>
+    <string name="lesson_regenerate_title">Write this lesson again?</string>
+    <string name="lesson_regenerate_body">Your tutor writes new explanations and exercises, which takes a moment. This version is replaced.</string>
+    <string name="lesson_regenerate_yes">Write it again</string>
+    <string name="lesson_regenerate_no">Keep this one</string>
+    <plurals name="lesson_skipped">
+        <item quantity="one">%d exercise was skipped and doesn\'t count.</item>
+        <item quantity="other">%d exercises were skipped and don\'t count.</item>
+    </plurals>
+    <string name="lesson_not_saved">Not saved to your server yet. It\'s kept on this phone and sent when you\'re back online.</string>
+    <string name="lesson_unchecked">Your answer couldn\'t be checked</string>
+    <string name="lesson_unchecked_answer">Compare it with this one, or try checking again:</string>
+    <string name="lesson_was_right">I had it right</string>
+    <string name="lesson_was_wrong">I had it wrong</string>
+    <string name="lesson_cant_listen">Can\'t listen now</string>
+
+    <!-- Reviews -->
+    <string name="review_ahead">Practise ahead</string>
+    <string name="review_ahead_note">Nothing is due. These cards are coming up next.</string>
+    <string name="review_undo">Undo the last answer</string>
+    <string name="review_not_sent">Some answers are still on this phone. They\'re sent when you\'re back online.</string>
+
+    <!-- Notebook -->
+    <string name="notebook_page_cleared">Page cleared</string>
+    <string name="notebook_kept_on_phone">Not on your server yet. What you wrote is kept on this phone.</string>
+    <string name="notebook_recovered">This is what you wrote last time, before it could be saved.</string>
+    <string name="notebook_not_saved">not saved yet</string>
+    <string name="notebook_saving_now">saving…</string>
+    <string name="notebook_changes_not_saved">Changes not saved yet</string>
+
+    <!-- Look up and memory -->
+    <string name="lookup_removed_one">Removed from history</string>
+    <string name="lookup_removed_all">History cleared</string>
+    <string name="profile_memory_forgot">Forgot “%1$s”</string>
+
+    <!-- Signing in and creating an account -->
+    <string name="auth_show_password">Show the password</string>
+    <string name="auth_hide_password">Hide the password</string>
+    <string name="auth_password_again">Password again</string>
+    <string name="auth_join">Join with an invite code</string>
+    <string name="auth_join_title">Join this server</string>
+    <string name="auth_join_body">You get your own books, words and progress. Only you can see them.</string>
+    <string name="auth_invite_code">Invite code</string>
+    <string name="auth_invite_code_where">From the person who runs the server. Dashes are optional.</string>
+
+    <!-- Profile: goal, budget, account and household -->
+    <string name="profile_daily_goal">Daily goal</string>
+    <string name="profile_daily_goal_title">Points a day</string>
+    <string name="profile_daily_goal_points">%1$d points</string>
+    <string name="profile_daily_goal_sub">From lessons, reviews and reading</string>
+    <string name="profile_budget_change">Change</string>
+    <string name="profile_budget_for">Budget for %1$s</string>
+    <string name="profile_budget_amount">Dollars a month</string>
+    <string name="profile_budget_wrong">Enter a whole number from 0 to 10000.</string>
+    <string name="profile_budget_save">Save</string>
+    <string name="profile_budget_cancel">Cancel</string>
+    <string name="profile_account">Account</string>
+    <string name="profile_password">Change password</string>
+    <string name="profile_password_body">Your other devices are signed out. This phone stays signed in.</string>
+    <string name="profile_password_current">Current password</string>
+    <string name="profile_password_new">New password</string>
+    <string name="profile_password_done">Password changed. Your other devices have been signed out.</string>
+    <string name="profile_devices">Your devices</string>
+    <string name="profile_devices_sub">Where you\'re signed in</string>
+    <string name="profile_device_unnamed">Unnamed device</string>
+    <string name="profile_device_this">This phone</string>
+    <string name="profile_device_used">Last used %1$s</string>
+    <string name="profile_devices_end_others">Sign out all other devices</string>
+    <string name="profile_device_end_title">Sign out of %1$s?</string>
+    <string name="profile_devices_end_title">Sign out all other devices?</string>
+    <string name="profile_device_end_body">Signing in again needs your password.</string>
+    <string name="profile_household">Household</string>
+    <string name="profile_household_sub">Who uses this server, and inviting someone</string>
+    <string name="profile_household_body">Everyone has their own books, words and progress. Spending is for this month.</string>
+    <string name="profile_member_spent">$%1$s of $%2$s</string>
+    <string name="profile_server_spent">Everyone together: $%1$s</string>
+    <string name="profile_server_spent_of">Everyone together: $%1$s of $%2$s</string>
+    <string name="profile_invite">Invite someone</string>
+    <string name="profile_invite_body">Works once, until %1$s. It isn\'t shown again after you close this.</string>
+    <string name="profile_invite_share">Share the invite</string>
+    <string name="profile_invite_message">Join me on TaleGloss. Server: %1$s Invite code: %2$s</string>
+</resources>

@@ -63,6 +63,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -71,6 +72,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -91,10 +93,13 @@ import androidx.navigation.toRoute
 import com.talegloss.app.R
 import com.talegloss.app.audio.Speaker
 import com.talegloss.app.data.LearningRepository
+import com.talegloss.app.data.Outbox
 import com.talegloss.app.data.UserFacingException
+import com.talegloss.app.data.api.CompleteInDto
 import com.talegloss.app.data.api.ExerciseDto
 import com.talegloss.app.data.api.LessonDto
 import com.talegloss.app.data.api.LessonSummaryDto
+import com.talegloss.app.data.notOnThisServer
 import com.talegloss.app.ui.LessonRoute
 import com.talegloss.app.ui.components.Art
 import com.talegloss.app.ui.components.Button
@@ -106,6 +111,7 @@ import com.talegloss.app.ui.components.FilledTonalButton
 import com.talegloss.app.ui.components.GlossChip
 import com.talegloss.app.ui.components.GlossMark
 import com.talegloss.app.ui.components.GlossText
+import com.talegloss.app.ui.components.OverflowMenu
 import com.talegloss.app.ui.components.PopIn
 import com.talegloss.app.ui.components.SectionHeader
 import com.talegloss.app.ui.components.SpeakButton
@@ -116,11 +122,13 @@ import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.TaleType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * How an answer went. The screen words it: [answer] is the expected answer to show, [note] the
@@ -133,6 +141,8 @@ data class Feedback(
     val answer: String? = null,
     val accentsOnly: Boolean = false,
     val mistakes: Int? = null,
+    /** The learner judged this one, because the server couldn't be asked. */
+    val selfMarked: Boolean = false,
 )
 
 data class LessonState(
@@ -150,7 +160,23 @@ data class LessonState(
     /** Where the course goes next, once this lesson counts as done. */
     val nextLesson: LessonSummaryDto? = null,
     val error: String? = null,
+    /** An answer the server couldn't be asked about: neither right nor wrong yet. */
+    val unchecked: String? = null,
+    /** Listening exercises left out because the learner can't listen now; they don't count. */
+    val skipped: Int = 0,
+    val quiet: Boolean = false,
+    /** The phone has no voice for the language, so nothing can be listened to. */
+    val noVoice: Boolean = false,
+    /** Finished on the phone, still on its way to the server. */
+    val notSaved: Boolean = false,
+    val saving: Boolean = false,
+    val regenerating: Boolean = false,
+    /** The server is too old to write a lesson again. */
+    val canRegenerate: Boolean = true,
 ) {
+    /** The exercises that count towards the result. */
+    val counted: Int get() = total - skipped
+
     val exercise: ExerciseDto? get() = lesson?.content?.exercises?.getOrNull(index)
     val total: Int get() = lesson?.content?.exercises?.size ?: 0
 
@@ -165,19 +191,39 @@ interface LessonActions {
     fun submit(answer: String)
     fun gradeMatch(mistakes: Int)
     fun next()
+    fun load() = Unit
+
+    /** Asks the server about the unchecked answer again. */
+    fun recheck() = Unit
+
+    /** The learner says whether the unchecked answer was right. */
+    fun markMyself(right: Boolean) = Unit
+
+    /** Leaves out this and every later listening exercise of the lesson. */
+    fun cantListen() = Unit
+    fun regenerate() = Unit
 }
 
 @HiltViewModel
-class LessonViewModel @Inject constructor(
-    savedState: SavedStateHandle,
+class LessonViewModel internal constructor(
+    private val route: LessonRoute,
     private val repo: LearningRepository,
+    private val outbox: Outbox,
     private val speaker: Speaker,
 ) : ViewModel(), LessonActions {
-    private val route = savedState.toRoute<LessonRoute>()
+    @Inject constructor(savedState: SavedStateHandle, repo: LearningRepository, outbox: Outbox, speaker: Speaker) :
+        this(savedState.toRoute<LessonRoute>(), repo, outbox, speaker)
+
     private val _state = MutableStateFlow(LessonState())
     val state: StateFlow<LessonState> = _state
 
     init {
+        load()
+        viewModelScope.launch { speaker.missing.collect { tags -> _state.update { it.copy(noVoice = language in tags) } } }
+    }
+
+    override fun load() {
+        _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             try {
                 val l = repo.lesson(route.language, route.level, route.unit, route.index)
@@ -190,6 +236,23 @@ class LessonViewModel @Inject constructor(
         }
     }
 
+    override fun regenerate() {
+        val lesson = _state.value.lesson ?: return
+        if (_state.value.regenerating) return
+        _state.update { it.copy(regenerating = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val fresh = repo.regenerateLesson(lesson.id)
+                _state.update { LessonState(lesson = fresh, loading = false, quiet = it.quiet, noVoice = it.noVoice) }
+            } catch (e: UserFacingException) {
+                _state.update {
+                    if (e.notOnThisServer) it.copy(regenerating = false, canRegenerate = false, error = "Your server needs an update before it can write a lesson again.")
+                    else it.copy(regenerating = false, error = e.message)
+                }
+            }
+        }
+    }
+
     private val language get() = _state.value.lesson?.language ?: route.language
 
     override fun start() = _state.update { it.copy(started = true) }
@@ -198,20 +261,14 @@ class LessonViewModel @Inject constructor(
     /** Grades locally; typed answers that don't match are double-checked by the server. */
     override fun submit(answer: String) {
         val ex = _state.value.exercise ?: return
-        if (_state.value.feedback != null || _state.value.checking) return
+        if (_state.value.feedback != null || _state.value.checking || _state.value.unchecked != null) return
         _state.update { it.copy(chosen = answer) }
         val expected = listOf(ex.answer) + ex.accepted
         when (Answers.check(answer, expected)) {
             Match.Exact -> grade(Feedback(true, note = ex.explanation))
             Match.AccentsOnly -> grade(Feedback(true, answer = ex.answer, accentsOnly = true))
             Match.Wrong -> if (ex.type in setOf("type_translation", "listen_type") && answer.isNotBlank()) {
-                _state.update { it.copy(checking = true) }
-                viewModelScope.launch {
-                    val ok = runCatching { repo.checkAnswer(_state.value.lesson!!.id, _state.value.index, answer) }.getOrNull()
-                    _state.update { it.copy(checking = false) }
-                    if (ok?.correct == true) grade(Feedback(true, note = ok.feedback.ifBlank { ex.explanation }))
-                    else grade(Feedback(false, answer = ex.answer, note = ok?.feedback ?: ex.explanation))
-                }
+                ask(ex, answer)
             } else {
                 // The reason this very option is wrong, when the lesson has one, before the general rule.
                 val why = ex.wrongOptionReasons.firstOrNull { it.option.trim() == answer.trim() }?.reason.orEmpty()
@@ -220,27 +277,82 @@ class LessonViewModel @Inject constructor(
         }
     }
 
+    /** Another way to say it may be right too, which only the server can tell. */
+    private fun ask(ex: ExerciseDto, answer: String) {
+        val s = _state.value
+        val lesson = s.lesson ?: return
+        _state.update { it.copy(checking = true, unchecked = null, error = null) }
+        viewModelScope.launch {
+            try {
+                val r = repo.checkAnswer(lesson.id, s.index, answer)
+                _state.update { it.copy(checking = false) }
+                if (r.correct) grade(Feedback(true, note = r.feedback.ifBlank { ex.explanation }))
+                else grade(Feedback(false, answer = ex.answer, note = r.feedback.ifBlank { ex.explanation }))
+            } catch (e: UserFacingException) {
+                _state.update { it.copy(checking = false, unchecked = answer) }
+            }
+        }
+    }
+
+    override fun recheck() {
+        val s = _state.value
+        val ex = s.exercise ?: return
+        ask(ex, s.unchecked ?: return)
+    }
+
+    override fun markMyself(right: Boolean) {
+        val ex = _state.value.exercise ?: return
+        if (_state.value.unchecked == null) return
+        _state.update { it.copy(unchecked = null) }
+        grade(Feedback(right, answer = ex.answer.takeUnless { right }, note = ex.explanation, selfMarked = true))
+    }
+
+    override fun cantListen() {
+        if (_state.value.feedback != null) return
+        _state.update { it.copy(quiet = true, skipped = it.skipped + 1, unchecked = null) }
+        next()
+    }
+
     /** match_pairs reports its own result. */
     override fun gradeMatch(mistakes: Int) = grade(Feedback(mistakes == 0, mistakes = mistakes))
 
     private fun grade(f: Feedback) {
         val ex = _state.value.exercise ?: return
         _state.update { it.copy(feedback = f, correct = it.correct + if (f.correct) 1 else 0) }
-        if (ex.type != "listen_type") speak(ex.target.replace("___", ex.answer))
+        if (ex.type != "listen_type" && !_state.value.quiet) speak(ex.target.replace("___", ex.answer))
     }
 
     override fun next() {
         val s = _state.value
-        if (s.index + 1 < s.total) {
-            _state.update { it.copy(index = it.index + 1, feedback = null, chosen = null) }
+        val exercises = s.lesson?.content?.exercises.orEmpty()
+        var to = s.index + 1
+        var skipped = s.skipped
+        while (s.quiet && exercises.getOrNull(to)?.type == "listen_type") {
+            to++
+            skipped++
+        }
+        if (to < s.total) {
+            _state.update { it.copy(index = to, skipped = skipped, feedback = null, chosen = null, unchecked = null) }
             return
         }
-        _state.update { it.copy(finished = true, xp = -1) }
+        _state.update { it.copy(finished = true, skipped = skipped, feedback = null, saving = true) }
+        finish()
+    }
+
+    private fun finish() {
+        val s = _state.value
+        val lesson = s.lesson ?: return
         viewModelScope.launch {
-            val r = runCatching { repo.completeLesson(s.lesson!!.id, s.correct, s.total) }.getOrNull()
-            val next = runCatching { repo.course(s.lesson!!.language).nextLesson }.getOrNull()
-                ?.takeUnless { it.unitIndex == s.lesson!!.unitIndex && it.lessonIndex == s.lesson!!.lessonIndex }
-            _state.update { it.copy(xp = r?.xp ?: 0, nextLesson = next) }
+            // Nothing to count when every exercise was a listening one that had to be left out.
+            // Handed over whole even if the screen closes in the same moment.
+            val r = if (s.counted > 0) withContext(NonCancellable) { outbox.lesson(lesson.id, CompleteInDto(s.correct, s.counted)) } else null
+            _state.update { it.copy(saving = false, xp = r?.xp ?: 0, notSaved = r == null && s.counted > 0) }
+            val next = try {
+                repo.course(lesson.language).nextLesson
+            } catch (e: UserFacingException) {
+                null // offline: Back to Learn is still there
+            }
+            _state.update { it.copy(nextLesson = next?.takeUnless { n -> n.unitIndex == lesson.unitIndex && n.lessonIndex == lesson.lessonIndex }) }
         }
     }
 }
@@ -255,6 +367,7 @@ fun LessonScreen(onClose: () -> Unit, onNext: (String, String, Int, Int) -> Unit
 @Composable
 fun LessonContent(s: LessonState, vm: LessonActions, onClose: () -> Unit, onNext: (LessonSummaryDto) -> Unit = {}) {
     var confirmQuit by rememberSaveable { mutableStateOf(false) }
+    var confirmNew by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = s.inProgress) { confirmQuit = true }
     val lesson = s.lesson
 
@@ -262,11 +375,13 @@ fun LessonContent(s: LessonState, vm: LessonActions, onClose: () -> Unit, onNext
         if (!s.finished) {
             CloseHeader({ if (s.inProgress) confirmQuit = true else onClose() }, stringResource(R.string.learn_lesson_close)) {
                 if (s.started && s.total > 0) Steps(s.index + if (s.feedback != null) 1 else 0, s.total, Modifier.weight(1f).padding(end = 12.dp))
+                else Spacer(Modifier.weight(1f))
+                if (lesson != null && s.canRegenerate && !s.regenerating) OverflowMenu(listOf(stringResource(R.string.lesson_regenerate) to { confirmNew = true }))
             }
         }
-        if (s.loading) Preparing()
-        ErrorNote(s.error, Modifier.padding(20.dp))
-        if (lesson != null) {
+        if (s.loading || s.regenerating) Preparing()
+        ErrorNote(s.error, Modifier.padding(20.dp), onRetry = if (lesson == null) vm::load else null)
+        if (lesson != null && !s.regenerating) {
             when {
                 s.finished -> Finished(lesson, s, vm, onClose, onNext)
                 !s.started -> Intro(lesson, vm)
@@ -275,6 +390,15 @@ fun LessonContent(s: LessonState, vm: LessonActions, onClose: () -> Unit, onNext
         }
     }
 
+    if (confirmNew) {
+        AlertDialog(
+            onDismissRequest = { confirmNew = false },
+            title = { Text(stringResource(R.string.lesson_regenerate_title)) },
+            text = { Text(stringResource(R.string.lesson_regenerate_body)) },
+            confirmButton = { Button(onClick = { confirmNew = false; vm.regenerate() }) { Text(stringResource(R.string.lesson_regenerate_yes)) } },
+            dismissButton = { TextButton(onClick = { confirmNew = false }) { Text(stringResource(R.string.lesson_regenerate_no), color = LocalCandy.current.accentText) } },
+        )
+    }
     if (confirmQuit) {
         AlertDialog(
             onDismissRequest = { confirmQuit = false },
@@ -357,7 +481,7 @@ private fun ColumnScope.Intro(lesson: LessonDto, vm: LessonActions) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Finished(lesson: LessonDto, s: LessonState, vm: LessonActions, onClose: () -> Unit, onNext: (LessonSummaryDto) -> Unit) {
-    val passed = s.correct * 10 >= s.total * 6
+    val passed = s.counted > 0 && s.correct * 10 >= s.counted * 6
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Column(
@@ -372,13 +496,23 @@ private fun Finished(lesson: LessonDto, s: LessonState, vm: LessonActions, onClo
                     modifier = Modifier.semantics { heading() },
                 )
                 Text(lesson.content.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
-                val right = stringResource(R.string.learn_done_right, s.correct, s.total)
+                val right = stringResource(R.string.learn_done_right, s.correct, s.counted)
                 Text(
                     if (s.xp > 0) pluralStringResource(R.plurals.learn_done_points, s.xp, right, s.xp) else right,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp),
                 )
+                if (s.skipped > 0) {
+                    Text(
+                        pluralStringResource(R.plurals.lesson_skipped, s.skipped, s.skipped),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+                if (s.notSaved) HelpNote(stringResource(R.string.lesson_not_saved), emptyList(), Modifier.padding(top = 14.dp))
                 if (!passed) {
                     Text(
                         stringResource(R.string.learn_finished_pass_hint),
@@ -460,10 +594,14 @@ private fun ColumnScope.ExerciseView(ex: ExerciseDto, s: LessonState, vm: Lesson
             "build_sentence" -> BuildSentence(ex, picked, answered)
             "type_translation" -> {
                 Text(ex.english, style = MaterialTheme.typography.headlineMedium)
-                TypedAnswer(typed, { typed = it }, answered || s.checking) { vm.submit(typed) }
+                TypedAnswer(typed, { typed = it }, answered || s.checking || s.unchecked != null) { vm.submit(typed) }
             }
             "listen_type" -> {
                 LaunchedEffect(ex) { vm.speak(ex.target) }
+                if (s.noVoice) {
+                    val context = LocalContext.current
+                    HelpNote(stringResource(R.string.voice_missing_exercise, LocalLanguage.current.englishName), listOf(stringResource(R.string.voice_get) to { context.openVoiceSettings() }))
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     RoundKey(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.learn_play), onClick = { vm.speak(ex.target) })
                     FilledTonalButton(onClick = { vm.speak(ex.target, slow = true) }) {
@@ -471,7 +609,7 @@ private fun ColumnScope.ExerciseView(ex: ExerciseDto, s: LessonState, vm: Lesson
                         Text(stringResource(R.string.learn_slower), modifier = Modifier.padding(start = 8.dp))
                     }
                 }
-                TypedAnswer(typed, { typed = it }, answered || s.checking) { vm.submit(typed) }
+                TypedAnswer(typed, { typed = it }, answered || s.checking || s.unchecked != null) { vm.submit(typed) }
             }
             "match_pairs" -> MatchPairs(ex, answered, onLeft = { pairsLeft = it }, onDone = vm::gradeMatch, onSpeak = { vm.speak(it) })
             else -> Text(stringResource(R.string.learn_unknown_exercise, ex.type))
@@ -490,6 +628,7 @@ private fun ColumnScope.ExerciseView(ex: ExerciseDto, s: LessonState, vm: Lesson
                 Verdict(f, Modifier.padding(bottom = 14.dp))
                 Button(onClick = vm::next, modifier = wide) { Text(stringResource(R.string.learn_continue)) }
             }
+            s.unchecked != null -> Unchecked(ex, vm, wide)
             ex.type == "build_sentence" ->
                 Button(onClick = { vm.submit(picked.joinToString(" ") { ex.options[it] }) }, enabled = picked.isNotEmpty(), modifier = wide) { Text(stringResource(R.string.learn_check)) }
             ex.type == "type_translation" || ex.type == "listen_type" ->
@@ -504,7 +643,27 @@ private fun ColumnScope.ExerciseView(ex: ExerciseDto, s: LessonState, vm: Lesson
             )
             ex.type !in CHOICES -> Button(onClick = vm::next, modifier = wide) { Text(stringResource(R.string.learn_continue)) }
         }
+        if (ex.type == "listen_type" && f == null && s.unchecked == null && !s.checking) {
+            TextButton(onClick = vm::cantListen, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp).heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.lesson_cant_listen), color = LocalCandy.current.accentText)
+            }
+        }
     }
+}
+
+/** The server couldn't be asked. The learner can try again or compare it with the answer themselves. */
+@Composable
+private fun ColumnScope.Unchecked(ex: ExerciseDto, vm: LessonActions, wide: Modifier) {
+    Column(Modifier.padding(bottom = 14.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+        Text(stringResource(R.string.lesson_unchecked), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.lesson_unchecked_answer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(ex.answer, style = TaleType.study.copy(localeList = LocalLanguage.current.locale), modifier = Modifier.padding(top = 4.dp))
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FilledTonalButton(onClick = { vm.markMyself(true) }, modifier = Modifier.weight(1f).heightIn(min = 50.dp)) { Text(stringResource(R.string.lesson_was_right), textAlign = TextAlign.Center) }
+        FilledTonalButton(onClick = { vm.markMyself(false) }, modifier = Modifier.weight(1f).heightIn(min = 50.dp)) { Text(stringResource(R.string.lesson_was_wrong), textAlign = TextAlign.Center) }
+    }
+    Button(onClick = vm::recheck, modifier = Modifier.padding(top = 10.dp).then(wide)) { Text(stringResource(R.string.common_try_again)) }
 }
 
 private val CHOICES = setOf("choose_translation", "fill_gap")
@@ -608,7 +767,7 @@ private fun Choice(text: String, look: ChoiceLook, study: Boolean, onClick: () -
             ChoiceLook.Wrong -> BorderStroke(2.dp, candy.wrong)
             else -> null
         },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics { role = Role.Button },
     ) {
         Row(Modifier.heightIn(min = 56.dp).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             val style = if (study) TaleType.study.copy(localeList = LocalLanguage.current.locale) else MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, lineHeight = 22.sp)
@@ -760,7 +919,10 @@ private fun PairTile(text: String, look: PairLook, enabled: Boolean, study: Bool
         color = face,
         contentColor = ink,
         border = line?.let { BorderStroke(2.dp, it) },
-        modifier = modifier.offset(x = shake.value.dp).semantics { selected = look == PairLook.Picked },
+        modifier = modifier.offset(x = shake.value.dp).semantics {
+            role = Role.Button
+            selected = look == PairLook.Picked
+        },
     ) {
         Box(Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
             Text(text, style = if (study) TaleType.study.copy(localeList = LocalLanguage.current.locale) else MaterialTheme.typography.titleSmall)
