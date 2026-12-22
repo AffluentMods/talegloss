@@ -7,38 +7,120 @@
           "id": "c3p0s0",
           "text": "Am nächsten Tag besuchte ich Oma schon kurz nach dem Mittagessen.",
           "translation": "The next day I visited Grandma just after lunch.",
-          "words": [],
+          "words": [
+            {
+              "text": "besuchte",
+              "lemma": "besuchen",
+              "pos": "verb",
+              "meaning": "visited"
+            },
+            {
+              "text": "Oma",
+              "lemma": "Oma",
+              "pos": "noun (f)",
+              "meaning": "Grandma"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p0s1",
-          "text": "Ich spielte eine Runde Karten mit ihr und verlor so deutlich, dass sie mir nichts schenkte.",
-          "translation": "I played a round of cards with her and lost so badly that she didn't even let me win a trick.",
-          "words": [],
+          "text": "Ich spielte eine Runde Karten mit ihr und verlor, weil sie unterwegs zweimal die Regeln änderte.",
+          "translation": "I played a round of cards with her and lost, because she changed the rules twice along the way.",
+          "words": [
+            {
+              "text": "Runde",
+              "lemma": "Runde",
+              "pos": "noun (f)",
+              "meaning": "round (of a game)"
+            },
+            {
+              "text": "verlor",
+              "lemma": "verlieren",
+              "pos": "verb",
+              "meaning": "lost"
+            },
+            {
+              "text": "unterwegs",
+              "lemma": "unterwegs",
+              "pos": "adv",
+              "meaning": "along the way"
+            },
+            {
+              "text": "Regeln",
+              "lemma": "Regel",
+              "pos": "noun (f)",
+              "meaning": "rules"
+            },
+            {
+              "text": "änderte",
+              "lemma": "ändern",
+              "pos": "verb",
+              "meaning": "changed"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p0s2",
-          "text": "Als ich ging, drehte sie mir ihre letzte Karte mit einem breiten Lächeln um.",
-          "translation": "As I left, she turned over her last card with a broad smile.",
-          "words": [],
-          "expressions": []
+          "text": "Zum Schluss legte sie ihre letzte Karte mit einem breiten Lächeln auf den Tisch.",
+          "translation": "At the end she put her last card on the table with a broad smile.",
+          "words": [
+            {
+              "text": "Schluss",
+              "lemma": "Schluss",
+              "pos": "noun (m)",
+              "meaning": "end (zum Schluss: at the end)"
+            },
+            {
+              "text": "legte",
+              "lemma": "legen",
+              "pos": "verb",
+              "meaning": "put, laid"
+            },
+            {
+              "text": "breiten",
+              "lemma": "breit",
+              "pos": "adj",
+              "meaning": "broad"
+            },
+            {
+              "text": "Lächeln",
+              "lemma": "Lächeln",
+              "pos": "noun (n)",
+              "meaning": "smile"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "Zum Schluss",
+              "meaning": "at the end"
+            }
+          ]
         },
         {
           "id": "c3p0s3",
-          "text": "An der Tür wollte ich ihr noch sagen, wann ich wiederkam.",
-          "translation": "At the door I meant to tell her when I'd be back.",
+          "text": "An der Tür wollte ich ihr noch sagen, dass ich heute um drei nicht da sein würde.",
+          "translation": "At the door I still wanted to tell her that I wouldn't be there at three today.",
           "words": [],
           "expressions": []
         },
         {
           "id": "c3p0s4",
-          "text": "Aber Frau Demir brachte gerade Kaffee herein, und Oma rückte ihr einen Stuhl zurecht.",
-          "translation": "But Ms Demir was bringing coffee in, and Grandma pulled a chair into place for her.",
+          "text": "Aber sie rückte gerade Frau Demir einen Stuhl zurecht, und ich ging, ohne es zu sagen.",
+          "translation": "But she was just pulling up a chair for Ms Demir, and I left without saying it.",
           "words": [
             {
               "text": "rückte",
-              "meaning": "pulled (into place)"
+              "lemma": "zurechtrücken",
+              "pos": "verb",
+              "meaning": "pulled into place (with zurecht)"
+            },
+            {
+              "text": "zurecht",
+              "lemma": "zurechtrücken",
+              "pos": "part",
+              "meaning": "into place (part of zurechtrücken)"
             }
           ],
           "expressions": []
@@ -50,35 +132,93 @@
       "sentences": [
         {
           "id": "c3p1s0",
-          "text": "Ich war vor drei am Brunnen und sah mich nach dem Menschen mit dem Zettel um.",
-          "translation": "I arrived at the fountain before three and looked for the person who'd left the note.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c3p1s1",
-          "text": "Ich wusste nicht, wonach ich eigentlich suchte.",
-          "translation": "I didn't really know what I was looking for.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c3p1s2",
-          "text": "Jemand, der zur selben Zeit auf die Uhr sah wie ich, reichte als Hinweis kaum aus.",
-          "translation": "Someone checking the time when I did hardly counted as a clue.",
+          "text": "Kurz vor drei stand ich am Brunnen und suchte den Menschen, der den Zettel geschrieben hatte.",
+          "translation": "Just before three I stood at the fountain, looking for the person who had written the note.",
           "words": [
             {
-              "text": "Hinweis",
-              "meaning": "clue"
+              "text": "Brunnen",
+              "lemma": "Brunnen",
+              "pos": "noun (m)",
+              "meaning": "fountain"
+            },
+            {
+              "text": "suchte",
+              "lemma": "suchen",
+              "pos": "verb",
+              "meaning": "was looking for"
+            },
+            {
+              "text": "Zettel",
+              "lemma": "Zettel",
+              "pos": "noun (m)",
+              "meaning": "note"
             }
           ],
           "expressions": []
         },
         {
+          "id": "c3p1s1",
+          "text": "Ich wusste nur nicht, woran ich ihn erkennen sollte.",
+          "translation": "I just didn't know how I was supposed to recognise him.",
+          "words": [
+            {
+              "text": "woran",
+              "lemma": "woran",
+              "pos": "adv",
+              "meaning": "by what, how"
+            },
+            {
+              "text": "erkennen",
+              "lemma": "erkennen",
+              "pos": "verb",
+              "meaning": "recognise"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p1s2",
+          "text": "Dass jemand um diese Zeit auf die Uhr sah, war als Hinweis etwas dünn.",
+          "translation": "Someone checking the time at this hour was a bit thin as clues go.",
+          "words": [
+            {
+              "text": "Hinweis",
+              "lemma": "Hinweis",
+              "pos": "noun (m)",
+              "meaning": "clue"
+            },
+            {
+              "text": "dünn",
+              "lemma": "dünn",
+              "pos": "adj",
+              "meaning": "thin, weak"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "als Hinweis etwas dünn",
+              "meaning": "a bit thin as a clue"
+            }
+          ]
+        },
+        {
           "id": "c3p1s3",
           "text": "Eine Frau im Kostüm aß ein belegtes Brot.",
           "translation": "A woman in a suit was eating a sandwich.",
-          "words": [],
+          "words": [
+            {
+              "text": "Kostüm",
+              "lemma": "Kostüm",
+              "pos": "noun (n)",
+              "meaning": "suit (jacket and skirt)"
+            },
+            {
+              "text": "belegtes",
+              "lemma": "belegt",
+              "pos": "adj",
+              "meaning": "filled, topped (belegtes Brot: open sandwich)"
+            }
+          ],
           "expressions": [
             {
               "text": "belegtes Brot",
@@ -88,12 +228,43 @@
         },
         {
           "id": "c3p1s4",
-          "text": "Ein Mann am Brunnenrand las die Zeitung und drehte sie dabei fast auf den Kopf.",
-          "translation": "A man on the edge of the fountain was reading a newspaper, turning it almost upside down.",
-          "words": [],
+          "text": "Ein Mann am Brunnenrand las Zeitung und hielt sie dabei verkehrt herum.",
+          "translation": "A man on the edge of the fountain was reading a newspaper and holding it upside down.",
+          "words": [
+            {
+              "text": "Brunnenrand",
+              "lemma": "Brunnenrand",
+              "pos": "noun (m)",
+              "meaning": "edge of the fountain"
+            },
+            {
+              "text": "las",
+              "lemma": "lesen",
+              "pos": "verb",
+              "meaning": "was reading"
+            },
+            {
+              "text": "Zeitung",
+              "lemma": "Zeitung",
+              "pos": "noun (f)",
+              "meaning": "newspaper"
+            },
+            {
+              "text": "hielt",
+              "lemma": "halten",
+              "pos": "verb",
+              "meaning": "held, was holding"
+            },
+            {
+              "text": "verkehrt",
+              "lemma": "verkehrt",
+              "pos": "adv",
+              "meaning": "wrong (verkehrt herum: upside down)"
+            }
+          ],
           "expressions": [
             {
-              "text": "auf den Kopf",
+              "text": "verkehrt herum",
               "meaning": "upside down"
             }
           ]
@@ -105,7 +276,21 @@
           "words": [
             {
               "text": "hockte",
+              "lemma": "hocken",
+              "pos": "verb",
               "meaning": "was squatting"
+            },
+            {
+              "text": "Junge",
+              "lemma": "Junge",
+              "pos": "noun (m)",
+              "meaning": "boy"
+            },
+            {
+              "text": "Roller",
+              "lemma": "Roller",
+              "pos": "noun (m)",
+              "meaning": "scooter"
             }
           ],
           "expressions": []
@@ -117,28 +302,68 @@
       "sentences": [
         {
           "id": "c3p2s0",
-          "text": "Als das Wasser stehen blieb, kam der Mann mit der Zeitung auf mich zu.",
-          "translation": "When the water stopped, the man with the newspaper came towards me.",
-          "words": [],
+          "text": "Als das Wasser stehen blieb, faltete der Mann seine Zeitung zusammen.",
+          "translation": "When the water stopped, the man folded up his newspaper.",
+          "words": [
+            {
+              "text": "blieb",
+              "lemma": "stehen bleiben",
+              "pos": "verb",
+              "meaning": "stopped (blieb ... stehen)"
+            },
+            {
+              "text": "faltete",
+              "lemma": "zusammenfalten",
+              "pos": "verb",
+              "meaning": "folded up (with zusammen)"
+            },
+            {
+              "text": "Zeitung",
+              "lemma": "Zeitung",
+              "pos": "noun (f)",
+              "meaning": "newspaper"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p2s1",
-          "text": "Er hatte die Zeitung ordentlich unter den Arm geklemmt.",
-          "translation": "He'd tucked the newspaper neatly under his arm.",
+          "text": "Er kam zwischen den reglosen Menschen hindurch auf mich zu, vorsichtig wie in einem Museum.",
+          "translation": "He came towards me between the motionless people, as carefully as if he were in a museum.",
           "words": [
             {
-              "text": "geklemmt",
-              "meaning": "tucked (securely)"
+              "text": "reglosen",
+              "lemma": "reglos",
+              "pos": "adj",
+              "meaning": "motionless"
+            },
+            {
+              "text": "hindurch",
+              "lemma": "hindurch",
+              "pos": "adv",
+              "meaning": "through"
+            },
+            {
+              "text": "vorsichtig",
+              "lemma": "vorsichtig",
+              "pos": "adv",
+              "meaning": "carefully"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p2s2",
-          "text": "„Sie haben meinen Zettel gelesen“, sagte er.",
-          "translation": "“You read my note,” he said.",
-          "words": [],
+          "text": "„Sie haben meinen Zettel gefunden“, sagte er.",
+          "translation": "“You found my note,” he said.",
+          "words": [
+            {
+              "text": "Zettel",
+              "lemma": "Zettel",
+              "pos": "noun (m)",
+              "meaning": "note"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -148,9 +373,22 @@
       "sentences": [
         {
           "id": "c3p3s0",
-          "text": "„Woher kannten Sie mein Fahrrad?“",
-          "translation": "“How did you know which bike was mine?”",
-          "words": [],
+          "text": "„Woher wussten Sie, dass ich mich auch bewege?“",
+          "translation": "“How did you know that I move too?”",
+          "words": [
+            {
+              "text": "Woher",
+              "lemma": "woher",
+              "pos": "adv",
+              "meaning": "how, from where"
+            },
+            {
+              "text": "bewege",
+              "lemma": "sich bewegen",
+              "pos": "verb",
+              "meaning": "move"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -160,23 +398,67 @@
       "sentences": [
         {
           "id": "c3p4s0",
-          "text": "„Beim ersten Mal sind Sie damit über den Platz gefahren.“",
-          "translation": "“You rode it across the square the first time.”",
-          "words": [],
-          "expressions": []
+          "text": "„Beim ersten Mal sind Sie mit Ihrem Fahrrad quer über den Platz gelaufen.“",
+          "translation": "“The first time, you walked right across the square with your bike.”",
+          "words": [
+            {
+              "text": "quer",
+              "lemma": "quer",
+              "pos": "adv",
+              "meaning": "straight across"
+            },
+            {
+              "text": "gelaufen",
+              "lemma": "laufen",
+              "pos": "verb",
+              "meaning": "walked"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "quer über den Platz",
+              "meaning": "right across the square"
+            }
+          ]
         },
         {
           "id": "c3p4s1",
-          "text": "Er zeigte auf die Stelle, an der ich beinahe in eine Frau hineingefahren war.",
-          "translation": "He pointed to the spot where I'd nearly ridden into a woman.",
-          "words": [],
+          "text": "Er zeigte auf die Bäckerei hinter mir.",
+          "translation": "He pointed at the bakery behind me.",
+          "words": [
+            {
+              "text": "zeigte",
+              "lemma": "zeigen",
+              "pos": "verb",
+              "meaning": "pointed (auf etwas zeigen)"
+            },
+            {
+              "text": "Bäckerei",
+              "lemma": "Bäckerei",
+              "pos": "noun (f)",
+              "meaning": "bakery"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p4s2",
-          "text": "„Ich habe vor dem Bäcker gestanden, mit einer Uhr unter dem Arm.“",
-          "translation": "“I was standing outside the bakery with a clock under my arm.”",
-          "words": [],
+          "text": "„Ich stand da drinnen in der Schlange, mit einer Uhr unter dem Arm.“",
+          "translation": "“I was in there, standing in the queue with a clock under my arm.”",
+          "words": [
+            {
+              "text": "drinnen",
+              "lemma": "drinnen",
+              "pos": "adv",
+              "meaning": "inside"
+            },
+            {
+              "text": "Schlange",
+              "lemma": "Schlange",
+              "pos": "noun (f)",
+              "meaning": "queue"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -186,8 +468,8 @@
       "sentences": [
         {
           "id": "c3p5s0",
-          "text": "„Und beim nächsten Mal haben Sie mir zugesehen?“",
-          "translation": "“And the next time you watched me?”",
+          "text": "„Und warum haben Sie nichts gesagt?“",
+          "translation": "“And why didn't you say anything?”",
           "words": [],
           "expressions": []
         }
@@ -198,18 +480,62 @@
       "sentences": [
         {
           "id": "c3p6s0",
-          "text": "„Erst beim dritten.“",
-          "translation": "“Only from the third time.”",
-          "words": [],
-          "expressions": []
+          "text": "„Ich dachte, ich werde verrückt. Da spricht man nicht gleich eine Fremde an.“",
+          "translation": "“I thought I was going mad. You don't go straight up to a stranger in that state.”",
+          "words": [
+            {
+              "text": "dachte",
+              "lemma": "denken",
+              "pos": "verb",
+              "meaning": "thought"
+            },
+            {
+              "text": "verrückt",
+              "lemma": "verrückt",
+              "pos": "adj",
+              "meaning": "mad, crazy"
+            },
+            {
+              "text": "spricht",
+              "lemma": "ansprechen",
+              "pos": "verb",
+              "meaning": "speaks to (with an)"
+            },
+            {
+              "text": "Fremde",
+              "lemma": "Fremde",
+              "pos": "noun (f)",
+              "meaning": "stranger (female)"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "ich werde verrückt",
+              "meaning": "I'm going mad"
+            }
+          ]
         },
         {
           "id": "c3p6s1",
-          "text": "Er stellte sich als Henrik Albers vor und sagte, er unterrichtete Physik.",
-          "translation": "He introduced himself as Henrik Albers and said he taught physics.",
+          "text": "Er stellte sich als Henrik Albers vor und sagte, dass er Physik unterrichtete.",
+          "translation": "He introduced himself as Henrik Albers and said that he taught physics.",
           "words": [
             {
+              "text": "stellte",
+              "lemma": "sich vorstellen",
+              "pos": "verb",
+              "meaning": "introduced (himself; with vor)"
+            },
+            {
+              "text": "Physik",
+              "lemma": "Physik",
+              "pos": "noun (f)",
+              "meaning": "physics"
+            },
+            {
               "text": "unterrichtete",
+              "lemma": "unterrichten",
+              "pos": "verb",
               "meaning": "taught"
             }
           ],
@@ -217,12 +543,44 @@
         },
         {
           "id": "c3p6s2",
-          "text": "Dann legte er die Zeitung neben sich und holte ein Stück Kreide aus der Tasche.",
-          "translation": "Then he set the newspaper beside him and took a piece of chalk out of his pocket.",
+          "text": "Dann legte er die Zeitung weg und holte ein Stück Kreide aus der Tasche.",
+          "translation": "Then he put the newspaper aside and took a piece of chalk out of his pocket.",
           "words": [
             {
+              "text": "legte",
+              "lemma": "weglegen",
+              "pos": "verb",
+              "meaning": "put aside (with weg)"
+            },
+            {
+              "text": "Zeitung",
+              "lemma": "Zeitung",
+              "pos": "noun (f)",
+              "meaning": "newspaper"
+            },
+            {
+              "text": "holte",
+              "lemma": "holen",
+              "pos": "verb",
+              "meaning": "got (out)"
+            },
+            {
+              "text": "Stück",
+              "lemma": "Stück",
+              "pos": "noun (n)",
+              "meaning": "piece"
+            },
+            {
               "text": "Kreide",
+              "lemma": "Kreide",
+              "pos": "noun (f)",
               "meaning": "chalk"
+            },
+            {
+              "text": "Tasche",
+              "lemma": "Tasche",
+              "pos": "noun (f)",
+              "meaning": "pocket"
             }
           ],
           "expressions": []
@@ -231,11 +589,22 @@
           "id": "c3p6s3",
           "text": "„Keine Sorge, die geht beim nächsten Regen ab“, sagte er.",
           "translation": "“Don't worry, it'll come off the next time it rains,” he said.",
-          "words": [],
+          "words": [
+            {
+              "text": "Sorge",
+              "lemma": "Sorge",
+              "pos": "noun (f)",
+              "meaning": "worry (keine Sorge: don't worry)"
+            }
+          ],
           "expressions": [
             {
               "text": "geht beim nächsten Regen ab",
               "meaning": "will come off in the next rain"
+            },
+            {
+              "text": "Keine Sorge",
+              "meaning": "don't worry"
             }
           ]
         },
@@ -245,24 +614,82 @@
           "translation": "On the flat slab by the fountain he wrote a column of numbers, each below the last.",
           "words": [
             {
+              "text": "flache",
+              "lemma": "flach",
+              "pos": "adj",
+              "meaning": "flat"
+            },
+            {
               "text": "Steinplatte",
+              "lemma": "Steinplatte",
+              "pos": "noun (f)",
               "meaning": "stone slab"
+            },
+            {
+              "text": "Brunnen",
+              "lemma": "Brunnen",
+              "pos": "noun (m)",
+              "meaning": "fountain"
+            },
+            {
+              "text": "Reihe",
+              "lemma": "Reihe",
+              "pos": "noun (f)",
+              "meaning": "row, series"
+            },
+            {
+              "text": "Zahlen",
+              "lemma": "Zahl",
+              "pos": "noun (f)",
+              "meaning": "numbers"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p6s5",
-          "text": "In der ersten Zeile standen drei Einsen, dann kamen Zahlen mit Kommas.",
-          "translation": "The first row had three ones, then came numbers with decimal points.",
-          "words": [],
+          "text": "Ganz oben standen lauter Einsen, danach kamen Zahlen mit Komma.",
+          "translation": "Right at the top there was nothing but ones; after that came numbers with decimals.",
+          "words": [
+            {
+              "text": "lauter",
+              "lemma": "lauter",
+              "pos": "det",
+              "meaning": "nothing but"
+            },
+            {
+              "text": "Einsen",
+              "lemma": "Eins",
+              "pos": "noun (f)",
+              "meaning": "ones (the number)"
+            },
+            {
+              "text": "Zahlen",
+              "lemma": "Zahl",
+              "pos": "noun (f)",
+              "meaning": "numbers"
+            },
+            {
+              "text": "Komma",
+              "lemma": "Komma",
+              "pos": "noun (n)",
+              "meaning": "decimal point (German uses a comma)"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p6s6",
-          "text": "Neben die letzte Zahl schrieb er das Datum von gestern.",
-          "translation": "Beside the last number he wrote yesterday's date.",
-          "words": [],
+          "text": "Neben die letzte, eine 9,6, schrieb er das Datum von gestern.",
+          "translation": "Next to the last one, a 9.6, he wrote yesterday's date.",
+          "words": [
+            {
+              "text": "Datum",
+              "lemma": "Datum",
+              "pos": "noun (n)",
+              "meaning": "date"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -270,9 +697,22 @@
     {
       "sentences": [
         {
-          "text": "„Woher wussten Sie, wo ich im Heim saß?“, fragte ich.",
-          "translation": "“How did you know where I sat at the care home?” I asked.",
-          "words": [],
+          "text": "„Und woher kannten Sie das Pflegeheim?“, fragte ich.",
+          "translation": "“And how did you know about the care home?” I asked.",
+          "words": [
+            {
+              "text": "woher",
+              "lemma": "woher",
+              "pos": "adv",
+              "meaning": "how, from where"
+            },
+            {
+              "text": "Pflegeheim",
+              "lemma": "Pflegeheim",
+              "pos": "noun (n)",
+              "meaning": "care home"
+            }
+          ],
           "expressions": [],
           "id": "c3p7s0"
         }
@@ -282,16 +722,54 @@
     {
       "sentences": [
         {
-          "text": "„Mein Vater wohnt dort, ein Stockwerk höher“, sagte Henrik.",
-          "translation": "“My father lives there, one floor up,” Henrik said.",
-          "words": [],
+          "text": "„Mein Vater wohnt dort, ein Stockwerk über Ihrer Oma“, sagte Henrik.",
+          "translation": "“My father lives there, one floor above your grandma,” said Henrik.",
+          "words": [
+            {
+              "text": "Stockwerk",
+              "lemma": "Stockwerk",
+              "pos": "noun (n)",
+              "meaning": "floor, storey"
+            },
+            {
+              "text": "Oma",
+              "lemma": "Oma",
+              "pos": "noun (f)",
+              "meaning": "Grandma"
+            }
+          ],
           "expressions": [],
           "id": "c3p8s0"
         },
         {
-          "text": "„Ich habe Sie am Fenster gesehen und den Zettel zwischen die Karten gesteckt, als Sie sich zu Ihrer Oma gedreht haben.“",
-          "translation": "“I saw you by the window and slipped the note between the cards when you turned towards your grandma.”",
-          "words": [],
+          "text": "„Gestern habe ich Sie beide im Flur gesehen. Ich wollte nicht stören, also habe ich den Zettel zwischen die Karten gesteckt.“",
+          "translation": "“I saw the two of you in the corridor yesterday. I didn't want to intrude, so I slipped the note between the cards.”",
+          "words": [
+            {
+              "text": "Flur",
+              "lemma": "Flur",
+              "pos": "noun (m)",
+              "meaning": "corridor"
+            },
+            {
+              "text": "stören",
+              "lemma": "stören",
+              "pos": "verb",
+              "meaning": "disturb, intrude"
+            },
+            {
+              "text": "Zettel",
+              "lemma": "Zettel",
+              "pos": "noun (m)",
+              "meaning": "note"
+            },
+            {
+              "text": "gesteckt",
+              "lemma": "stecken",
+              "pos": "verb",
+              "meaning": "stuck, slipped"
+            }
+          ],
           "expressions": [],
           "id": "c3p8s1"
         }
@@ -308,7 +786,15 @@
           "words": [
             {
               "text": "verglich",
+              "lemma": "vergleichen",
+              "pos": "verb",
               "meaning": "compared"
+            },
+            {
+              "text": "Zahlen",
+              "lemma": "Zahl",
+              "pos": "noun (f)",
+              "meaning": "numbers"
             }
           ],
           "expressions": []
@@ -317,7 +803,14 @@
           "id": "c3p9s1",
           "text": "Unsere Zeiten waren bis auf ein paar Sekunden gleich.",
           "translation": "Our times matched within a few seconds.",
-          "words": [],
+          "words": [
+            {
+              "text": "Sekunden",
+              "lemma": "Sekunde",
+              "pos": "noun (f)",
+              "meaning": "seconds"
+            }
+          ],
           "expressions": [
             {
               "text": "bis auf",
@@ -327,26 +820,108 @@
         },
         {
           "id": "c3p9s2",
-          "text": "Er hatte auch aufgeschrieben, wie viel später am Nachmittag das Licht wieder an dieselbe Stelle fiel.",
-          "translation": "He'd also noted how much later in the afternoon the light fell on the same spot again.",
-          "words": [],
+          "text": "Er hatte auch geprüft, was der Rest der Welt von der Pause merkte.",
+          "translation": "He'd also checked how much the rest of the world noticed of the pause.",
+          "words": [
+            {
+              "text": "geprüft",
+              "lemma": "prüfen",
+              "pos": "verb",
+              "meaning": "checked"
+            },
+            {
+              "text": "Rest",
+              "lemma": "Rest",
+              "pos": "noun (m)",
+              "meaning": "rest"
+            },
+            {
+              "text": "Pause",
+              "lemma": "Pause",
+              "pos": "noun (f)",
+              "meaning": "pause"
+            },
+            {
+              "text": "merkte",
+              "lemma": "merken",
+              "pos": "verb",
+              "meaning": "noticed, realised"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p9s3",
-          "text": "Von außen war seiner Meinung nach keine Zeit vergangen.",
-          "translation": "From the outside, in his opinion, no time had passed.",
-          "words": [],
+          "text": "Nichts, meinte er, höchstens ein kurzes Blinzeln.",
+          "translation": "Nothing, in his view, or a quick blink at most.",
+          "words": [
+            {
+              "text": "meinte",
+              "lemma": "meinen",
+              "pos": "verb",
+              "meaning": "thought, reckoned"
+            },
+            {
+              "text": "höchstens",
+              "lemma": "höchstens",
+              "pos": "adv",
+              "meaning": "at most"
+            },
+            {
+              "text": "Blinzeln",
+              "lemma": "Blinzeln",
+              "pos": "noun (n)",
+              "meaning": "blink"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p9s4",
-          "text": "Seine Küchenuhr zu Hause zeigte hinterher jedenfalls dieselbe Zeit wie vor der Pause.",
-          "translation": "At any rate, his kitchen clock at home showed the same time afterwards as before the pause.",
+          "text": "Seine Küchenuhr zeigte hinterher dieselbe Zeit wie vorher, nur das Handy in seiner Tasche war jedes Mal ein Stück weiter.",
+          "translation": "Afterwards his kitchen clock showed the same time as before; only the phone in his pocket was a little further on each time.",
           "words": [
             {
-              "text": "jedenfalls",
-              "meaning": "at any rate"
+              "text": "Küchenuhr",
+              "lemma": "Küchenuhr",
+              "pos": "noun (f)",
+              "meaning": "kitchen clock"
+            },
+            {
+              "text": "zeigte",
+              "lemma": "zeigen",
+              "pos": "verb",
+              "meaning": "showed"
+            },
+            {
+              "text": "hinterher",
+              "lemma": "hinterher",
+              "pos": "adv",
+              "meaning": "afterwards"
+            },
+            {
+              "text": "dieselbe",
+              "lemma": "derselbe",
+              "pos": "det",
+              "meaning": "the same"
+            },
+            {
+              "text": "vorher",
+              "lemma": "vorher",
+              "pos": "adv",
+              "meaning": "before"
+            },
+            {
+              "text": "Tasche",
+              "lemma": "Tasche",
+              "pos": "noun (f)",
+              "meaning": "pocket"
+            },
+            {
+              "text": "Stück",
+              "lemma": "Stück",
+              "pos": "noun (n)",
+              "meaning": "bit (ein Stück: a little way)"
             }
           ],
           "expressions": []
@@ -358,8 +933,8 @@
       "sentences": [
         {
           "id": "c3p10s0",
-          "text": "„Welche Uhr haben Sie am ersten Tag dabeigehabt?“, fragte ich.",
-          "translation": "“Which clock were you carrying on the first day?” I asked.",
+          "text": "„Und welche Uhr hatten Sie am ersten Tag unter dem Arm?“, fragte ich.",
+          "translation": "“And which clock did you have under your arm on the first day?” I asked.",
           "words": [],
           "expressions": []
         }
@@ -372,54 +947,177 @@
           "id": "c3p11s0",
           "text": "Er zog sein Handy heraus und öffnete ein Foto.",
           "translation": "He pulled out his phone and opened a photo.",
-          "words": [],
+          "words": [
+            {
+              "text": "zog",
+              "lemma": "herausziehen",
+              "pos": "verb",
+              "meaning": "pulled out (with heraus)"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p11s1",
-          "text": "Auf dem Bild stand eine kleine braune Uhr mit einem runden Griff auf einem Tisch.",
-          "translation": "The picture showed a small brown clock with a curved handle on a table.",
+          "text": "Darauf sah man eine kleine braune Uhr mit einem runden Griff auf einem Küchentisch.",
+          "translation": "It showed a small brown clock with a rounded handle on a kitchen table.",
           "words": [
             {
+              "text": "runden",
+              "lemma": "rund",
+              "pos": "adj",
+              "meaning": "rounded, curved"
+            },
+            {
               "text": "Griff",
+              "lemma": "Griff",
+              "pos": "noun (m)",
               "meaning": "handle"
+            },
+            {
+              "text": "Küchentisch",
+              "lemma": "Küchentisch",
+              "pos": "noun (m)",
+              "meaning": "kitchen table"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p11s2",
-          "text": "Mein Großvater hatte solche Uhren repariert, bevor ich geboren wurde.",
-          "translation": "My grandfather had repaired clocks like that before I was born.",
-          "words": [],
+          "text": "Solche Uhren hatte mein Großvater gebaut, bevor ich geboren wurde.",
+          "translation": "My grandfather used to build clocks like that before I was born.",
+          "words": [
+            {
+              "text": "Solche",
+              "lemma": "solch",
+              "pos": "det",
+              "meaning": "such, like that"
+            },
+            {
+              "text": "gebaut",
+              "lemma": "bauen",
+              "pos": "verb",
+              "meaning": "built"
+            },
+            {
+              "text": "bevor",
+              "lemma": "bevor",
+              "pos": "conj",
+              "meaning": "before"
+            },
+            {
+              "text": "geboren",
+              "lemma": "gebären",
+              "pos": "verb",
+              "meaning": "born"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p11s3",
-          "text": "An dieser erkannte ich das dünne helle Holz, das er in eine kaputte Ecke eingesetzt hatte.",
-          "translation": "I recognised this one by the thin strip of pale wood he'd fitted into a damaged corner.",
+          "text": "Diese erkannte ich an dem Stück Holz, das er in eine kaputte Ecke eingesetzt hatte, heller als der Rest.",
+          "translation": "I recognised this one by the piece of wood he'd fitted into a broken corner, lighter than the rest.",
           "words": [
             {
+              "text": "erkannte",
+              "lemma": "erkennen",
+              "pos": "verb",
+              "meaning": "recognised"
+            },
+            {
+              "text": "Stück",
+              "lemma": "Stück",
+              "pos": "noun (n)",
+              "meaning": "piece"
+            },
+            {
+              "text": "Holz",
+              "lemma": "Holz",
+              "pos": "noun (n)",
+              "meaning": "wood"
+            },
+            {
+              "text": "kaputte",
+              "lemma": "kaputt",
+              "pos": "adj",
+              "meaning": "broken"
+            },
+            {
+              "text": "Ecke",
+              "lemma": "Ecke",
+              "pos": "noun (f)",
+              "meaning": "corner"
+            },
+            {
               "text": "eingesetzt",
-              "meaning": "fitted"
+              "lemma": "einsetzen",
+              "pos": "verb",
+              "meaning": "fitted in"
+            },
+            {
+              "text": "heller",
+              "lemma": "hell",
+              "pos": "adj",
+              "meaning": "lighter"
+            },
+            {
+              "text": "Rest",
+              "lemma": "Rest",
+              "pos": "noun (m)",
+              "meaning": "rest"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p11s4",
-          "text": "Ich hatte das Stück als Kind unter seinen Arbeitstisch rollen sehen.",
-          "translation": "As a child I'd seen the piece roll under his workbench.",
-          "words": [],
+          "text": "Genau dieses Stück war ihm damals unter den Arbeitstisch gefallen.",
+          "translation": "That very piece had once dropped under his workbench.",
+          "words": [
+            {
+              "text": "Stück",
+              "lemma": "Stück",
+              "pos": "noun (n)",
+              "meaning": "piece"
+            },
+            {
+              "text": "damals",
+              "lemma": "damals",
+              "pos": "adv",
+              "meaning": "back then"
+            },
+            {
+              "text": "Arbeitstisch",
+              "lemma": "Arbeitstisch",
+              "pos": "noun (m)",
+              "meaning": "workbench"
+            },
+            {
+              "text": "gefallen",
+              "lemma": "fallen",
+              "pos": "verb",
+              "meaning": "fallen"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p11s5",
-          "text": "Er hatte mich damals mit einer Taschenlampe hinterhergeschickt.",
-          "translation": "He'd sent me after it with a torch.",
+          "text": "Er hatte mich mit einer Taschenlampe hinterhergeschickt.",
+          "translation": "He'd sent me in after it with a torch.",
           "words": [
             {
+              "text": "Taschenlampe",
+              "lemma": "Taschenlampe",
+              "pos": "noun (f)",
+              "meaning": "torch"
+            },
+            {
               "text": "hinterhergeschickt",
+              "lemma": "hinterherschicken",
+              "pos": "verb",
               "meaning": "sent after it"
             }
           ],
@@ -432,12 +1130,14 @@
       "sentences": [
         {
           "id": "c3p12s0",
-          "text": "„Die habe ich bei einem Nachlassverkauf gekauft“, sagte Henrik.",
-          "translation": "“I bought it at an estate sale,” Henrik said.",
+          "text": "„Die hatte ich gerade bei einem Nachlassverkauf gekauft“, sagte Henrik.",
+          "translation": "“I'd just bought it at an estate sale,” said Henrik.",
           "words": [
             {
               "text": "Nachlassverkauf",
-              "meaning": "estate sale"
+              "lemma": "Nachlassverkauf",
+              "pos": "noun (m)",
+              "meaning": "estate sale (of a dead person's things)"
             }
           ],
           "expressions": []
@@ -456,11 +1156,19 @@
         },
         {
           "id": "c3p12s2",
-          "text": "Er hatte sie vor dem Bäcker aufgezogen, als sein Handy sieben nach drei angezeigt hatte.",
-          "translation": "He'd wound it outside the bakery when his phone showed seven past three.",
+          "text": "Er hatte sie gleich in der Schlange aufgezogen, weil er nicht bis zu Hause warten konnte, und genau da war es sieben nach drei gewesen.",
+          "translation": "He'd wound it right there in the queue because he couldn't wait until he got home, and at that very moment it had been seven minutes past three.",
           "words": [
             {
+              "text": "Schlange",
+              "lemma": "Schlange",
+              "pos": "noun (f)",
+              "meaning": "queue"
+            },
+            {
               "text": "aufgezogen",
+              "lemma": "aufziehen",
+              "pos": "verb",
               "meaning": "wound (a clock)"
             }
           ],
@@ -468,30 +1176,100 @@
         },
         {
           "id": "c3p12s3",
-          "text": "Ich dachte an die Armbanduhr in meiner Jacke an jenem ersten Nachmittag.",
-          "translation": "I thought of the wristwatch in my jacket that first afternoon.",
-          "words": [],
+          "text": "Der Verkauf war die Idee meiner Mutter gewesen, und ich war extra nicht hingegangen.",
+          "translation": "The sale had been my mother's idea, and I'd made a point of not going.",
+          "words": [
+            {
+              "text": "Verkauf",
+              "lemma": "Verkauf",
+              "pos": "noun (m)",
+              "meaning": "sale"
+            },
+            {
+              "text": "extra",
+              "lemma": "extra",
+              "pos": "adv",
+              "meaning": "on purpose"
+            },
+            {
+              "text": "hingegangen",
+              "lemma": "hingehen",
+              "pos": "verb",
+              "meaning": "gone (there)"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p12s4",
-          "text": "Ich hatte beim Fahren durch den Stoff nach ihr gegriffen, weil ich Angst hatte, sie zu verlieren.",
-          "translation": "I'd reached for it through the fabric as I rode, afraid I might lose it.",
-          "words": [],
+          "text": "Ich dachte an Opas Armbanduhr, nach der ich beim Bremsen gegriffen hatte, weil ich Angst hatte, sie zu verlieren.",
+          "translation": "I thought of Grandpa's wristwatch, which I'd reached for as I braked because I was afraid of losing it.",
+          "words": [
+            {
+              "text": "dachte",
+              "lemma": "denken",
+              "pos": "verb",
+              "meaning": "thought"
+            },
+            {
+              "text": "Armbanduhr",
+              "lemma": "Armbanduhr",
+              "pos": "noun (f)",
+              "meaning": "wristwatch"
+            },
+            {
+              "text": "Bremsen",
+              "lemma": "Bremsen",
+              "pos": "noun (n)",
+              "meaning": "braking"
+            },
+            {
+              "text": "gegriffen",
+              "lemma": "greifen",
+              "pos": "verb",
+              "meaning": "reached (for something)"
+            },
+            {
+              "text": "Angst",
+              "lemma": "Angst",
+              "pos": "noun (f)",
+              "meaning": "fear (Angst haben: to be afraid)"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p12s5",
-          "text": "Sie war auch von Opa, genau wie die große Uhr in der Werkstatt.",
-          "translation": "It had belonged to Grandpa too, just like the big clock in the workshop.",
-          "words": [],
+          "text": "Auch die hatte er selbst gebaut, genau wie die große Uhr in der Werkstatt.",
+          "translation": "He'd built that himself too, just like the big clock in the workshop.",
+          "words": [
+            {
+              "text": "gebaut",
+              "lemma": "bauen",
+              "pos": "verb",
+              "meaning": "built"
+            },
+            {
+              "text": "Werkstatt",
+              "lemma": "Werkstatt",
+              "pos": "noun (f)",
+              "meaning": "workshop"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p12s6",
-          "text": "Von der erzählte ich Henrik erst ganz zum Schluss.",
-          "translation": "I left that one until last when I told Henrik.",
-          "words": [],
+          "text": "Von der erzählte ich Henrik noch nichts.",
+          "translation": "I didn't tell Henrik about that one yet.",
+          "words": [
+            {
+              "text": "erzählte",
+              "lemma": "erzählen",
+              "pos": "verb",
+              "meaning": "told"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -501,9 +1279,28 @@
       "sentences": [
         {
           "id": "c3p13s0",
-          "text": "Ich legte meine eigene Uhr auf den Brunnenrand.",
-          "translation": "I set my own watch on the edge of the fountain.",
-          "words": [],
+          "text": "Ich legte die Armbanduhr auf den Brunnenrand.",
+          "translation": "I put the wristwatch on the edge of the fountain.",
+          "words": [
+            {
+              "text": "legte",
+              "lemma": "legen",
+              "pos": "verb",
+              "meaning": "put, laid"
+            },
+            {
+              "text": "Armbanduhr",
+              "lemma": "Armbanduhr",
+              "pos": "noun (f)",
+              "meaning": "wristwatch"
+            },
+            {
+              "text": "Brunnenrand",
+              "lemma": "Brunnenrand",
+              "pos": "noun (m)",
+              "meaning": "edge of the fountain"
+            }
+          ],
           "expressions": []
         },
         {
@@ -513,38 +1310,105 @@
           "words": [
             {
               "text": "beugte",
-              "meaning": "leaned"
+              "lemma": "sich beugen",
+              "pos": "verb",
+              "meaning": "leaned, bent"
+            },
+            {
+              "text": "anzufassen",
+              "lemma": "anfassen",
+              "pos": "verb",
+              "meaning": "to touch"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p13s2",
-          "text": "Auf der Rückseite war eine kleine Kerbe, die ich oft mit dem Daumen suchte.",
-          "translation": "There was a small nick on the back that I often felt for with my thumb.",
+          "text": "Auf der Rückseite war eine kleine Kerbe, die ich in der Tasche oft mit dem Daumen suchte.",
+          "translation": "On the back was a small nick that I often felt for with my thumb when it was in my pocket.",
           "words": [
             {
+              "text": "Rückseite",
+              "lemma": "Rückseite",
+              "pos": "noun (f)",
+              "meaning": "back"
+            },
+            {
               "text": "Kerbe",
-              "meaning": "nick (a small cut in the metal)"
+              "lemma": "Kerbe",
+              "pos": "noun (f)",
+              "meaning": "nick, notch"
+            },
+            {
+              "text": "Tasche",
+              "lemma": "Tasche",
+              "pos": "noun (f)",
+              "meaning": "pocket"
+            },
+            {
+              "text": "Daumen",
+              "lemma": "Daumen",
+              "pos": "noun (m)",
+              "meaning": "thumb"
+            },
+            {
+              "text": "suchte",
+              "lemma": "suchen",
+              "pos": "verb",
+              "meaning": "felt for"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p13s3",
-          "text": "Mein Großvater hatte die Uhr beim Schließen eines Fensters einmal gegen den Griff geschlagen.",
-          "translation": "My grandfather had once hit the watch against the handle while shutting a window.",
-          "words": [],
+          "text": "Opa war damit einmal gegen einen Fenstergriff gestoßen.",
+          "translation": "Grandpa had once knocked it against a window handle.",
+          "words": [
+            {
+              "text": "Fenstergriff",
+              "lemma": "Fenstergriff",
+              "pos": "noun (m)",
+              "meaning": "window handle"
+            },
+            {
+              "text": "gestoßen",
+              "lemma": "stoßen",
+              "pos": "verb",
+              "meaning": "knocked (against)"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p13s4",
-          "text": "Er hatte den Kratzer nie entfernt, weil er ihn nur beim Aufziehen sah.",
-          "translation": "He'd never removed the scratch because he only saw it when he wound the watch.",
+          "text": "Er hatte mir die Uhr zum Examen geschenkt, mitsamt der Kerbe, damit ich nie zu spät zum Dienst kam.",
+          "translation": "He'd given me the watch when I passed my nursing exams, nick and all, so that I'd never be late for work.",
           "words": [
             {
-              "text": "Kratzer",
-              "meaning": "scratch"
+              "text": "Examen",
+              "lemma": "Examen",
+              "pos": "noun (n)",
+              "meaning": "final exam (here: her nursing exams)"
+            },
+            {
+              "text": "geschenkt",
+              "lemma": "schenken",
+              "pos": "verb",
+              "meaning": "given (as a present)"
+            },
+            {
+              "text": "Kerbe",
+              "lemma": "Kerbe",
+              "pos": "noun (f)",
+              "meaning": "nick, notch"
+            },
+            {
+              "text": "Dienst",
+              "lemma": "Dienst",
+              "pos": "noun (m)",
+              "meaning": "work, shift"
             }
           ],
           "expressions": []
@@ -556,59 +1420,138 @@
       "sentences": [
         {
           "id": "c3p14s0",
-          "text": "Henrik fragte, ob jeder mit einer von Konrads Uhren in die Pause kommen konnte.",
-          "translation": "Henrik asked whether anyone with one of Konrad's clocks could enter the pause.",
-          "words": [],
+          "text": "Henrik fragte, ob jeder, der eine Uhr von meinem Großvater festhielt, in die Pause kommen konnte.",
+          "translation": "Henrik asked whether anyone who held on to one of my grandfather's clocks could get into the pause.",
+          "words": [
+            {
+              "text": "festhielt",
+              "lemma": "festhalten",
+              "pos": "verb",
+              "meaning": "held on to"
+            },
+            {
+              "text": "Pause",
+              "lemma": "Pause",
+              "pos": "noun (f)",
+              "meaning": "pause"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p14s1",
-          "text": "Ich erzählte ihm von Oma und von den anderen Menschen, an denen ich vorbeigegangen war.",
-          "translation": "I told him about Grandma and the other people I'd passed.",
-          "words": [],
+          "text": "Ich erzählte ihm von Oma und von den anderen Menschen, die ich in der Pause berührt hatte.",
+          "translation": "I told him about Grandma and about the other people I'd touched during the pause.",
+          "words": [
+            {
+              "text": "erzählte",
+              "lemma": "erzählen",
+              "pos": "verb",
+              "meaning": "told"
+            },
+            {
+              "text": "Oma",
+              "lemma": "Oma",
+              "pos": "noun (f)",
+              "meaning": "Grandma"
+            },
+            {
+              "text": "Pause",
+              "lemma": "Pause",
+              "pos": "noun (f)",
+              "meaning": "pause"
+            },
+            {
+              "text": "berührt",
+              "lemma": "berühren",
+              "pos": "verb",
+              "meaning": "touched"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p14s2",
-          "text": "Keiner von ihnen war durch eine zufällige Berührung wieder in Bewegung gekommen.",
-          "translation": "None of them had started moving again after an accidental touch.",
+          "text": "Von denen hatte sich keiner bewegt, auch nicht der Mann mit der Krawatte.",
+          "translation": "None of them had moved, not even the man with the tie.",
           "words": [
             {
-              "text": "zufällige",
-              "meaning": "accidental"
+              "text": "bewegt",
+              "lemma": "sich bewegen",
+              "pos": "verb",
+              "meaning": "moved"
+            },
+            {
+              "text": "Krawatte",
+              "lemma": "Krawatte",
+              "pos": "noun (f)",
+              "meaning": "tie"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p14s3",
-          "text": "Bei Oma hatte ich die Hand schon vor der Pause gehalten.",
-          "translation": "With Grandma I'd been holding her hand before the pause began.",
-          "words": [],
+          "text": "Omas Hand dagegen hatte ich immer schon vorher gehalten.",
+          "translation": "Grandma's hand, on the other hand, I'd always been holding beforehand.",
+          "words": [
+            {
+              "text": "dagegen",
+              "lemma": "dagegen",
+              "pos": "adv",
+              "meaning": "on the other hand"
+            },
+            {
+              "text": "vorher",
+              "lemma": "vorher",
+              "pos": "adv",
+              "meaning": "beforehand, first"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p14s4",
-          "text": "„Also muss man schon am Anfang dabei sein“, sagte er.",
-          "translation": "“So you have to be part of it right from the start,” he said.",
+          "text": "„Also muss man von Anfang an dabei sein“, sagte er.",
+          "translation": "“So you have to be part of it from the start,” he said.",
           "words": [],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "von Anfang an",
+              "meaning": "from the start"
+            }
+          ]
         },
         {
           "id": "c3p14s5",
-          "text": "Er sah auf den Mann mit der Einkaufstasche, der ein paar Schritte vor uns stehen geblieben war.",
-          "translation": "He looked at the man with the shopping bag who'd frozen a few steps ahead of us.",
-          "words": [],
+          "text": "„Und bei uns hat es gereicht, dass wir beim allerersten Mal eine seiner Uhren in der Hand hatten.“",
+          "translation": "“And with us, it was enough that we had one of his clocks in our hands the very first time.”",
+          "words": [
+            {
+              "text": "gereicht",
+              "lemma": "reichen",
+              "pos": "verb",
+              "meaning": "been enough"
+            },
+            {
+              "text": "allerersten",
+              "lemma": "allererster",
+              "pos": "adj",
+              "meaning": "very first"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p14s6",
-          "text": "Wir rührten den Mann nicht an.",
-          "translation": "We left the man alone.",
+          "text": "Es war nur eine Theorie, aber wir hatten keine bessere.",
+          "translation": "It was only a theory, but we didn't have a better one.",
           "words": [
             {
-              "text": "rührten",
-              "meaning": "touched (with an)"
+              "text": "Theorie",
+              "lemma": "Theorie",
+              "pos": "noun (f)",
+              "meaning": "theory"
             }
           ],
           "expressions": []
@@ -620,45 +1563,122 @@
       "sentences": [
         {
           "id": "c3p15s0",
-          "text": "Am Brunnen war alles so still, dass ich Henriks Uhr auf dem Handy ticken hören wollte, obwohl es gar kein Ticken gab.",
-          "translation": "It was so quiet at the fountain that I wanted to hear Henrik's phone clock tick, even though it made no ticking sound.",
-          "words": [],
+          "text": "Am Brunnen war es so still, dass ich Opas Uhr ticken hörte.",
+          "translation": "It was so quiet at the fountain that I could hear Grandpa's watch ticking.",
+          "words": [
+            {
+              "text": "Brunnen",
+              "lemma": "Brunnen",
+              "pos": "noun (m)",
+              "meaning": "fountain"
+            },
+            {
+              "text": "still",
+              "lemma": "still",
+              "pos": "adj",
+              "meaning": "quiet, silent"
+            },
+            {
+              "text": "ticken",
+              "lemma": "ticken",
+              "pos": "verb",
+              "meaning": "tick"
+            },
+            {
+              "text": "hörte",
+              "lemma": "hören",
+              "pos": "verb",
+              "meaning": "heard"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p15s1",
-          "text": "Ich fragte, warum er sich ausgerechnet bei mir gemeldet hatte.",
-          "translation": "I asked why he'd reached out to me of all people.",
+          "text": "Ich fragte, warum er sich nach so langer Zeit doch bei mir gemeldet hatte.",
+          "translation": "I asked why he'd got in touch with me after all, after so long.",
           "words": [
             {
-              "text": "ausgerechnet",
-              "meaning": "of all people"
+              "text": "gemeldet",
+              "lemma": "sich melden",
+              "pos": "verb",
+              "meaning": "got in touch"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p15s2",
-          "text": "Er sagte, dass es ihm am ersten Tag gar nichts ausgemacht hatte, allein auf dem Platz zu stehen.",
-          "translation": "He said that on the first day he hadn't minded standing alone in the square at all.",
-          "words": [],
-          "expressions": []
+          "text": "Er sagte, am Anfang hatte es ihm gar nichts ausgemacht, allein auf dem Platz zu stehen.",
+          "translation": "He said that at first he hadn't minded at all, standing alone in the square.",
+          "words": [
+            {
+              "text": "ausgemacht",
+              "lemma": "ausmachen",
+              "pos": "verb",
+              "meaning": "bothered (jemandem etwas ausmachen: to bother someone)"
+            },
+            {
+              "text": "allein",
+              "lemma": "allein",
+              "pos": "adv",
+              "meaning": "alone, on one's own"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "hatte es ihm gar nichts ausgemacht",
+              "meaning": "he hadn't minded at all"
+            }
+          ]
         },
         {
           "id": "c3p15s3",
-          "text": "Als er aber nach einer Woche niemandem davon erzählt hatte, war ihm die Stille langsam zu viel geworden.",
-          "translation": "But when a week had gone by and he still hadn't told anyone, the silence had begun to get to him.",
-          "words": [],
-          "expressions": []
+          "text": "Aber er konnte niemandem davon erzählen, und irgendwann war ihm die Stille zu viel geworden.",
+          "translation": "But there was no one he could tell about it, and at some point the silence had become too much for him.",
+          "words": [
+            {
+              "text": "niemandem",
+              "lemma": "niemand",
+              "pos": "pron",
+              "meaning": "nobody (dative)"
+            },
+            {
+              "text": "irgendwann",
+              "lemma": "irgendwann",
+              "pos": "adv",
+              "meaning": "at some point"
+            },
+            {
+              "text": "Stille",
+              "lemma": "Stille",
+              "pos": "noun (f)",
+              "meaning": "silence"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "zu viel geworden",
+              "meaning": "become too much"
+            }
+          ]
         },
         {
           "id": "c3p15s4",
-          "text": "Ich steckte meine Uhr wieder ein und merkte erst jetzt, dass er in der ganzen Zeit ebenfalls niemanden eingeweiht hatte.",
-          "translation": "I pocketed my watch again and only then realised that in all that time he hadn't let anyone in on it either.",
+          "text": "Er sah dabei nicht mich an, sondern die Tauben auf dem Dach.",
+          "translation": "As he said it, he wasn't looking at me but at the pigeons on the roof.",
           "words": [
             {
-              "text": "eingeweiht",
-              "meaning": "let in on a secret"
+              "text": "Tauben",
+              "lemma": "Taube",
+              "pos": "noun (f)",
+              "meaning": "pigeons"
+            },
+            {
+              "text": "Dach",
+              "lemma": "Dach",
+              "pos": "noun (n)",
+              "meaning": "roof"
             }
           ],
           "expressions": []
@@ -666,7 +1686,7 @@
         {
           "id": "c3p15s5",
           "text": "„Mir auch“, sagte ich.",
-          "translation": "“It got to me too,” I said.",
+          "translation": "“For me too,” I said.",
           "words": [],
           "expressions": []
         }
@@ -677,16 +1697,54 @@
       "sentences": [
         {
           "id": "c3p16s0",
-          "text": "„Ich habe sie nach der Beerdigung aufgezogen“, sagte ich.",
-          "translation": "“I wound it after the funeral,” I said.",
-          "words": [],
+          "text": "Dann erzählte ich ihm doch von der großen Uhr. „Ich habe sie am Tag der Beerdigung aufgezogen“, sagte ich.",
+          "translation": "Then I told him about the big clock after all. “I wound it on the day of the funeral,” I said.",
+          "words": [
+            {
+              "text": "erzählte",
+              "lemma": "erzählen",
+              "pos": "verb",
+              "meaning": "told"
+            },
+            {
+              "text": "Beerdigung",
+              "lemma": "Beerdigung",
+              "pos": "noun (f)",
+              "meaning": "funeral"
+            },
+            {
+              "text": "aufgezogen",
+              "lemma": "aufziehen",
+              "pos": "verb",
+              "meaning": "wound (a clock)"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p16s1",
-          "text": "„Er hat sie nie fertig gebaut.“",
-          "translation": "“He never finished making it.”",
-          "words": [],
+          "text": "„Mein Großvater hat sie nie fertig gebaut, aber sie läuft.“",
+          "translation": "“My grandfather never finished building it, but it runs.”",
+          "words": [
+            {
+              "text": "fertig",
+              "lemma": "fertig",
+              "pos": "adj",
+              "meaning": "finished"
+            },
+            {
+              "text": "gebaut",
+              "lemma": "bauen",
+              "pos": "verb",
+              "meaning": "built"
+            },
+            {
+              "text": "läuft",
+              "lemma": "laufen",
+              "pos": "verb",
+              "meaning": "runs, works"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -698,34 +1756,114 @@
           "id": "c3p17s0",
           "text": "Henrik setzte sich auf den Brunnenrand und sah eine Weile auf seine Zahlen.",
           "translation": "Henrik sat on the edge of the fountain and looked at his numbers for a while.",
-          "words": [],
+          "words": [
+            {
+              "text": "setzte",
+              "lemma": "sich setzen",
+              "pos": "verb",
+              "meaning": "sat down (sich setzen)"
+            },
+            {
+              "text": "Brunnenrand",
+              "lemma": "Brunnenrand",
+              "pos": "noun (m)",
+              "meaning": "edge of the fountain"
+            },
+            {
+              "text": "Weile",
+              "lemma": "Weile",
+              "pos": "noun (f)",
+              "meaning": "while"
+            },
+            {
+              "text": "Zahlen",
+              "lemma": "Zahl",
+              "pos": "noun (f)",
+              "meaning": "numbers"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p17s1",
-          "text": "„Wenn es in diesem Tempo weitergeht, wird die Pause in drei Wochen einen ganzen Tag dauern“, sagte er.",
-          "translation": "“If this keeps up, in three weeks the pause will last a whole day,” he said.",
-          "words": [],
-          "expressions": []
+          "text": "„Im Moment verdoppelt sich die Pause ungefähr alle drei Tage“, sagte er. „In gut drei Wochen wird sie einen ganzen Tag dauern.“",
+          "translation": "“At the moment the pause is doubling roughly every three days,” he said. “In a little over three weeks it will last a whole day.”",
+          "words": [
+            {
+              "text": "verdoppelt",
+              "lemma": "sich verdoppeln",
+              "pos": "verb",
+              "meaning": "is doubling"
+            },
+            {
+              "text": "Pause",
+              "lemma": "Pause",
+              "pos": "noun (f)",
+              "meaning": "pause"
+            },
+            {
+              "text": "ungefähr",
+              "lemma": "ungefähr",
+              "pos": "adv",
+              "meaning": "roughly, about"
+            },
+            {
+              "text": "dauern",
+              "lemma": "dauern",
+              "pos": "verb",
+              "meaning": "last"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "In gut drei Wochen",
+              "meaning": "in a little over three weeks"
+            }
+          ]
         },
         {
           "id": "c3p17s2",
           "text": "„Und danach wird es erst recht schwierig.“",
-          "translation": "“And after that things will get even harder.”",
-          "words": [],
-          "expressions": []
+          "translation": "“And after that it gets really difficult.”",
+          "words": [
+            {
+              "text": "schwierig",
+              "lemma": "schwierig",
+              "pos": "adj",
+              "meaning": "difficult"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "erst recht",
+              "meaning": "all the more, really"
+            }
+          ]
         },
         {
           "id": "c3p17s3",
           "text": "Er rieb die Kreide von seinen Fingern.",
           "translation": "He rubbed the chalk off his fingers.",
-          "words": [],
+          "words": [
+            {
+              "text": "rieb",
+              "lemma": "reiben",
+              "pos": "verb",
+              "meaning": "rubbed"
+            },
+            {
+              "text": "Kreide",
+              "lemma": "Kreide",
+              "pos": "noun (f)",
+              "meaning": "chalk"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p17s4",
-          "text": "„Das kommt darauf an, wen man fragt.“",
-          "translation": "“It depends who you ask.”",
+          "text": "„Das kommt darauf an, wen man fragt“, sagte ich.",
+          "translation": "“That depends who you ask,” I said.",
           "words": [],
           "expressions": [
             {
@@ -741,20 +1879,52 @@
       "sentences": [
         {
           "id": "c3p18s0",
-          "text": "Er bat mich, zum Vergleich morgen die ersten fünf Minuten zu messen, ohne dabei auf seine Tabelle zu schauen.",
-          "translation": "He asked me to time the first five minutes tomorrow for comparison without checking his table.",
-          "words": [],
-          "expressions": [
+          "text": "Er bat mich, die Pause am nächsten Tag selbst zu messen, ohne vorher auf seine Tabelle zu schauen.",
+          "translation": "He asked me to time the pause myself the next day, without looking at his table first.",
+          "words": [
             {
-              "text": "zum Vergleich",
-              "meaning": "for comparison"
+              "text": "bat",
+              "lemma": "bitten",
+              "pos": "verb",
+              "meaning": "asked"
+            },
+            {
+              "text": "Pause",
+              "lemma": "Pause",
+              "pos": "noun (f)",
+              "meaning": "pause"
+            },
+            {
+              "text": "messen",
+              "lemma": "messen",
+              "pos": "verb",
+              "meaning": "measure, time"
+            },
+            {
+              "text": "vorher",
+              "lemma": "vorher",
+              "pos": "adv",
+              "meaning": "beforehand, first"
+            },
+            {
+              "text": "Tabelle",
+              "lemma": "Tabelle",
+              "pos": "noun (f)",
+              "meaning": "table (of figures)"
+            },
+            {
+              "text": "schauen",
+              "lemma": "schauen",
+              "pos": "verb",
+              "meaning": "look"
             }
-          ]
+          ],
+          "expressions": []
         },
         {
           "id": "c3p18s1",
-          "text": "„Und wenn es keine fünf Minuten sind?“, fragte ich.",
-          "translation": "“And if it doesn't last five minutes?” I asked.",
+          "text": "„Und wenn sie wieder kürzer wird?“, fragte ich.",
+          "translation": "“And if it gets shorter again?” I asked.",
           "words": [],
           "expressions": []
         }
@@ -765,40 +1935,141 @@
       "sentences": [
         {
           "id": "c3p19s0",
-          "text": "„Dann schreiben Sie auf, wie lange es gedauert hat.“",
-          "translation": "“Then write down how long it lasted.”",
-          "words": [],
-          "expressions": []
+          "text": "„Dann habe ich mich verrechnet und lade Sie auf ein Eis ein.“",
+          "translation": "“Then I've got my sums wrong and I'll treat you to an ice cream.”",
+          "words": [
+            {
+              "text": "verrechnet",
+              "lemma": "sich verrechnen",
+              "pos": "verb",
+              "meaning": "miscalculated"
+            },
+            {
+              "text": "lade",
+              "lemma": "einladen",
+              "pos": "verb",
+              "meaning": "invite (auf ein Eis einladen: to treat to an ice cream)"
+            },
+            {
+              "text": "Eis",
+              "lemma": "Eis",
+              "pos": "noun (n)",
+              "meaning": "ice cream"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "lade Sie auf ein Eis ein",
+              "meaning": "I'll treat you to an ice cream"
+            }
+          ]
         },
         {
           "id": "c3p19s1",
-          "text": "Er zog unter der letzten Zahl eine Linie.",
+          "text": "Er zog einen Strich unter die letzte Zahl.",
           "translation": "He drew a line under the last number.",
-          "words": [],
+          "words": [
+            {
+              "text": "zog",
+              "lemma": "ziehen",
+              "pos": "verb",
+              "meaning": "drew (a line)"
+            },
+            {
+              "text": "Strich",
+              "lemma": "Strich",
+              "pos": "noun (m)",
+              "meaning": "line"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p19s2",
-          "text": "„Ich hatte gestern schon gedacht, dass es wieder kürzer wird“, sagte er.",
-          "translation": "“Yesterday I'd already thought it was going to get shorter again,” he said.",
-          "words": [],
+          "text": "„Ich verrechne mich leider selten“, sagte er.",
+          "translation": "“Unfortunately, I rarely get my sums wrong,” he said.",
+          "words": [
+            {
+              "text": "verrechne",
+              "lemma": "sich verrechnen",
+              "pos": "verb",
+              "meaning": "miscalculate"
+            },
+            {
+              "text": "leider",
+              "lemma": "leider",
+              "pos": "adv",
+              "meaning": "unfortunately"
+            },
+            {
+              "text": "selten",
+              "lemma": "selten",
+              "pos": "adv",
+              "meaning": "rarely"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p19s3",
-          "text": "„Da habe ich mich wohl zu früh gefreut.“",
-          "translation": "“I suppose I was pleased about that a little too soon.”",
-          "words": [],
+          "text": "Es klang nicht stolz, eher so, als hätte er das Eis lieber gehabt.",
+          "translation": "He didn't sound proud, more as if he'd rather have had the ice cream.",
+          "words": [
+            {
+              "text": "klang",
+              "lemma": "klingen",
+              "pos": "verb",
+              "meaning": "sounded"
+            },
+            {
+              "text": "stolz",
+              "lemma": "stolz",
+              "pos": "adj",
+              "meaning": "proud"
+            },
+            {
+              "text": "eher",
+              "lemma": "eher",
+              "pos": "adv",
+              "meaning": "more, rather"
+            },
+            {
+              "text": "Eis",
+              "lemma": "Eis",
+              "pos": "noun (n)",
+              "meaning": "ice cream"
+            },
+            {
+              "text": "lieber",
+              "lemma": "lieber",
+              "pos": "adv",
+              "meaning": "rather, preferably"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p19s4",
-          "text": "Er legte die Kreide neben mich, damit ich meine Messung dazuschreiben konnte.",
-          "translation": "He set the chalk next to me so I could add my measurement.",
+          "text": "Er gab mir die Kreide, damit ich meine Messung dazuschreiben konnte.",
+          "translation": "He gave me the chalk so that I could add my own measurement.",
           "words": [
             {
+              "text": "Kreide",
+              "lemma": "Kreide",
+              "pos": "noun (f)",
+              "meaning": "chalk"
+            },
+            {
               "text": "Messung",
+              "lemma": "Messung",
+              "pos": "noun (f)",
               "meaning": "measurement"
+            },
+            {
+              "text": "dazuschreiben",
+              "lemma": "dazuschreiben",
+              "pos": "verb",
+              "meaning": "add (in writing)"
             }
           ],
           "expressions": []
@@ -810,15 +2081,29 @@
       "sentences": [
         {
           "id": "c3p20s0",
-          "text": "Das Wasser setzte wieder ein, während er noch sprach.",
-          "translation": "The water started flowing again while he was still speaking.",
-          "words": [],
-          "expressions": [
+          "text": "Mitten in seinem nächsten Satz lief das Wasser wieder.",
+          "translation": "In the middle of his next sentence the water started running again.",
+          "words": [
             {
-              "text": "setzte wieder ein",
-              "meaning": "started again"
+              "text": "Mitten",
+              "lemma": "mitten",
+              "pos": "adv",
+              "meaning": "right in the middle"
+            },
+            {
+              "text": "Satz",
+              "lemma": "Satz",
+              "pos": "noun (m)",
+              "meaning": "sentence"
+            },
+            {
+              "text": "lief",
+              "lemma": "laufen",
+              "pos": "verb",
+              "meaning": "was flowing, ran"
             }
-          ]
+          ],
+          "expressions": []
         },
         {
           "id": "c3p20s1",
@@ -827,37 +2112,103 @@
           "words": [
             {
               "text": "Bissen",
-              "meaning": "bite"
+              "lemma": "Bissen",
+              "pos": "noun (m)",
+              "meaning": "bite, mouthful"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p20s2",
-          "text": "Henriks Zahlen waren weiterhin auf der Steinplatte zu sehen.",
-          "translation": "Henrik's numbers were still visible on the slab.",
-          "words": [],
+          "text": "Henriks Zahlen standen immer noch auf der Steinplatte.",
+          "translation": "Henrik's numbers were still there on the stone slab.",
+          "words": [
+            {
+              "text": "Zahlen",
+              "lemma": "Zahl",
+              "pos": "noun (f)",
+              "meaning": "numbers"
+            },
+            {
+              "text": "Steinplatte",
+              "lemma": "Steinplatte",
+              "pos": "noun (f)",
+              "meaning": "stone slab"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p20s3",
           "text": "Der Junge mit dem Roller las sie laut vor und fragte, was sie bedeuteten.",
           "translation": "The boy with the scooter read them out loud and asked what they meant.",
-          "words": [],
+          "words": [
+            {
+              "text": "Junge",
+              "lemma": "Junge",
+              "pos": "noun (m)",
+              "meaning": "boy"
+            },
+            {
+              "text": "Roller",
+              "lemma": "Roller",
+              "pos": "noun (m)",
+              "meaning": "scooter"
+            },
+            {
+              "text": "las",
+              "lemma": "vorlesen",
+              "pos": "verb",
+              "meaning": "read out (with vor)"
+            },
+            {
+              "text": "laut",
+              "lemma": "laut",
+              "pos": "adv",
+              "meaning": "aloud"
+            },
+            {
+              "text": "bedeuteten",
+              "lemma": "bedeuten",
+              "pos": "verb",
+              "meaning": "meant"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p20s4",
           "text": "„Hausaufgaben“, sagte Henrik.",
           "translation": "“Homework,” Henrik said.",
-          "words": [],
+          "words": [
+            {
+              "text": "Hausaufgaben",
+              "lemma": "Hausaufgabe",
+              "pos": "noun (f)",
+              "meaning": "homework"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p20s5",
-          "text": "Der Junge fuhr sofort weiter.",
-          "translation": "The boy rode off at once.",
-          "words": [],
+          "text": "Der Junge war sofort weg.",
+          "translation": "The boy was gone in a flash.",
+          "words": [
+            {
+              "text": "Junge",
+              "lemma": "Junge",
+              "pos": "noun (m)",
+              "meaning": "boy"
+            },
+            {
+              "text": "sofort",
+              "lemma": "sofort",
+              "pos": "adv",
+              "meaning": "immediately, at once"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -867,19 +2218,45 @@
       "sentences": [
         {
           "id": "c3p21s0",
-          "text": "Henrik bat mich noch um meine Nummer.",
-          "translation": "Henrik asked for my number before we parted.",
-          "words": [],
-          "expressions": []
+          "text": "Zum Abschied fragte Henrik, wo die große Uhr jetzt hing.",
+          "translation": "As we said goodbye, Henrik asked where the big clock was hanging now.",
+          "words": [
+            {
+              "text": "Abschied",
+              "lemma": "Abschied",
+              "pos": "noun (m)",
+              "meaning": "goodbye, parting"
+            },
+            {
+              "text": "hing",
+              "lemma": "hängen",
+              "pos": "verb",
+              "meaning": "hung, was hanging"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "Zum Abschied",
+              "meaning": "as we said goodbye"
+            }
+          ]
         },
         {
           "id": "c3p21s1",
-          "text": "Ich gab sie ihm und bat ihn, beim Schreiben die Uhrzeit dazuzusetzen.",
-          "translation": "I gave it to him and asked him to include the time whenever he wrote.",
+          "text": "Ich sagte, dass sie in der Werkstatt war und ich am nächsten Tag hinfahren würde, und gab ihm meine Nummer.",
+          "translation": "I said that it was in the workshop and that I'd go there the next day, and I gave him my number.",
           "words": [
             {
-              "text": "dazuzusetzen",
-              "meaning": "to add"
+              "text": "Werkstatt",
+              "lemma": "Werkstatt",
+              "pos": "noun (f)",
+              "meaning": "workshop"
+            },
+            {
+              "text": "hinfahren",
+              "lemma": "hinfahren",
+              "pos": "verb",
+              "meaning": "go there"
             }
           ],
           "expressions": []
@@ -893,17 +2270,32 @@
           "id": "c3p22s0",
           "text": "Zu Hause wartete eine Nachricht meiner Mutter auf mich.",
           "translation": "There was a message from my mother waiting for me at home.",
-          "words": [],
+          "words": [
+            {
+              "text": "Nachricht",
+              "lemma": "Nachricht",
+              "pos": "noun (f)",
+              "meaning": "message"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p22s1",
-          "text": "Am Freitag sollte jemand die Werkstatt besichtigen, der sie kaufen wollte.",
-          "translation": "On Friday someone interested in buying the workshop was coming to see it.",
+          "text": "Am Freitag um vier wollte sich jemand die Werkstatt ansehen, um sie zu kaufen.",
+          "translation": "On Friday at four someone wanted to look at the workshop with a view to buying it.",
           "words": [
             {
-              "text": "besichtigen",
-              "meaning": "look around (a property)"
+              "text": "Werkstatt",
+              "lemma": "Werkstatt",
+              "pos": "noun (f)",
+              "meaning": "workshop"
+            },
+            {
+              "text": "ansehen",
+              "lemma": "sich ansehen",
+              "pos": "verb",
+              "meaning": "look at, view"
             }
           ],
           "expressions": []
@@ -914,16 +2306,36 @@
           "translation": "She asked me to collect anything I wanted to keep before then.",
           "words": [
             {
+              "text": "bat",
+              "lemma": "bitten",
+              "pos": "verb",
+              "meaning": "asked"
+            },
+            {
+              "text": "vorher",
+              "lemma": "vorher",
+              "pos": "adv",
+              "meaning": "beforehand, first"
+            },
+            {
               "text": "mitzunehmen",
+              "lemma": "mitnehmen",
+              "pos": "verb",
               "meaning": "to take with me"
+            },
+            {
+              "text": "behalten",
+              "lemma": "behalten",
+              "pos": "verb",
+              "meaning": "keep"
             }
           ],
           "expressions": []
         },
         {
           "id": "c3p22s3",
-          "text": "Ich schrieb Henrik, dass wir vielleicht weniger Zeit hatten, als er dachte.",
-          "translation": "I wrote to Henrik that we might have less time than he thought.",
+          "text": "Ich schrieb Henrik: Wir haben keine drei Wochen. Wir haben bis Freitag.",
+          "translation": "I wrote to Henrik: We don't have three weeks. We have until Friday.",
           "words": [],
           "expressions": []
         }
