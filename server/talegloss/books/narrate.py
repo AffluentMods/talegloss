@@ -61,19 +61,35 @@ def character_instruct(plan: BookPlan, name: str, language: str) -> str:
     )
 
 
-async def label_speakers(
-    ctx, book: Book, plan: BookPlan, content: ChapterContent
-) -> dict[str, str]:
-    """Asks Claude which character says each sentence. Narration otherwise."""
+async def book_cast(session: AsyncSession, book: Book) -> dict[str, str]:
+    """Each speaking character's name and voice: from the library manifest, or the story bible."""
+    if cast := book.meta.get("cast"):
+        return {
+            c[
+                "name"
+            ]: f"{c['voice']} {accent(book.language)}. Natural, expressive, not exaggerated."
+            for c in cast
+        }
+    if book.kind != "original":
+        return {}
+    bible = await session.get(StoryBible, book.id)
+    if bible is None or not bible.plan:
+        return {}
+    plan = BookPlan.model_validate(bible.plan)
+    return {c.name: character_instruct(plan, c.name, book.language) for c in plan.characters}
+
+
+async def label_speakers(ctx, book: Book, names: list[str], content: ChapterContent) -> dict:
+    """Finds which character says each sentence. Narration otherwise."""
     lang = get_language(book.language)
-    names = [c.name for c in plan.characters]
     listing = "\n".join(f"{s.id}\t{s.text}" for p in content.paragraphs for s in p.sentences)
     result = await ctx.claude.structured(
         role=ModelRole.FAST,
         purpose="narration.speakers",
         system=(
             f"You prepare {lang.name} fiction for a multi-voice audiobook. For every sentence, say who "
-            "speaks it aloud: 'narrator' for narration (including dialogue tags like 'dijo Lupita'), "
+            "speaks it aloud: 'narrator' for narration (including dialogue tags like 'dijo Lupita', "
+            "and a narrator who tells the story as 'I'), "
             f"or exactly one of these character names for spoken dialogue: {', '.join(names)}. "
             "Return every sentence id in order."
         ),
@@ -98,15 +114,10 @@ async def plan_chapter_narration(ctx, session: AsyncSession, book: Book, index: 
 
     voices = {f"narrator-{narrator}": {"instruct": NARRATORS[book.language][narrator]["instruct"]}}
     speakers: dict[str, str] = {}
-    if mode == "dialogue" and book.kind == "original":
-        bible = await session.get(StoryBible, book.id)
-        if bible is not None and bible.plan:
-            plan = BookPlan.model_validate(bible.plan)
-            speakers = await label_speakers(ctx, book, plan, content)
-            for name in set(speakers.values()) - {"narrator"}:
-                voices[f"char-{slug(name)}"] = {
-                    "instruct": character_instruct(plan, name, book.language)
-                }
+    if mode == "dialogue" and (cast := await book_cast(session, book)):
+        speakers = await label_speakers(ctx, book, list(cast), content)
+        for name in sorted(set(speakers.values()) - {"narrator"}):
+            voices[f"char-{slug(name)}"] = {"instruct": cast[name]}
 
     stored = book.meta.get("voices", {})  # voice key -> reference clip storage key
     segments = []

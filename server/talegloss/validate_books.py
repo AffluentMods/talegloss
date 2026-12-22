@@ -27,6 +27,15 @@ class ChapterSpec(BaseModel):
     sentence_count: int = Field(gt=0)
 
 
+class CastMember(BaseModel):
+    """A speaking character: the name used in the text, and how the voice should sound."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    name: Title
+    voice: str = Field(min_length=20, max_length=400)
+
+
 class Manifest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -34,6 +43,7 @@ class Manifest(BaseModel):
     author: str = Field(default="", max_length=300)
     description: str = ""
     chapters: list[ChapterSpec] = Field(min_length=1)
+    cast: list[CastMember] = []
 
 
 @dataclass(frozen=True)

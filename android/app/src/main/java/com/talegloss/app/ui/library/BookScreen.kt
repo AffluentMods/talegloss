@@ -246,7 +246,7 @@ private fun About(b: BookDetailDto, error: String?, narrators: List<NarratorDto>
 @Composable
 private fun Narration(b: BookDetailDto, narrators: List<NarratorDto>, onNarrate: (String, String) -> Unit) {
     var narrator by remember(narrators) { mutableStateOf(narrators.firstOrNull()?.id) }
-    var voices by remember { mutableStateOf(b.kind == "original") }
+    var voices by remember { mutableStateOf(b.hasCast) }
     var open by rememberSaveable { mutableStateOf(false) }
     val n = b.narration
     val narrating = n.status == "queued" || n.status == "narrating"
@@ -280,7 +280,7 @@ private fun Narration(b: BookDetailDto, narrators: List<NarratorDto>, onNarrate:
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         narrators.forEach { v -> ChoiceChip(selected = narrator == v.id, onClick = { narrator = v.id }, label = { Text(v.label) }) }
                     }
-                    if (b.kind == "original") SettingSwitch(stringResource(R.string.library_voice_per_character), voices, { voices = it })
+                    if (b.hasCast) SettingSwitch(stringResource(R.string.library_voice_per_character), voices, { voices = it })
                     Button(onClick = { narrator?.let { onNarrate(it, if (voices) "dialogue" else "narrator") } }, enabled = narrator != null, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.library_narrate))
                     }

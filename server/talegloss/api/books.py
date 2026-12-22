@@ -16,7 +16,7 @@ from talegloss.auth import current_user, get_session
 from talegloss.books import catalog
 from talegloss.books.key_words import key_words
 from talegloss.books.model import ChapterContent
-from talegloss.books.narrate import NARRATORS, NarrateRequest, queue_book_narration
+from talegloss.books.narrate import NARRATORS, NarrateRequest, book_cast, queue_book_narration
 from talegloss.books.parsers import MAX_FILE_BYTES
 from talegloss.books.segment import word_count
 from talegloss.db.models import (
@@ -93,6 +93,8 @@ class BookDetail(BookOut):
     chapters: list[ChapterInfo]
     bookmarks: list[BookmarkOut]
     level_detail: dict
+    # Whether an audiobook can give each character their own voice.
+    has_cast: bool = False
 
 
 class ChapterOut(BaseModel):
@@ -310,6 +312,7 @@ async def get_book(
     p = await session.get(ReadingProgress, (user.id, book.id))
     return BookDetail(
         **_book_out(book, p).model_dump(),
+        has_cast=bool(await book_cast(session, book)),
         chapters=[ChapterInfo(index=i, title=t, word_count=w) for i, t, w in chapters],
         bookmarks=[
             BookmarkOut(

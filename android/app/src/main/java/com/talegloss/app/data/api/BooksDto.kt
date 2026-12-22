@@ -117,6 +117,8 @@ data class BookDetailDto(
     val chapters: List<ChapterInfoDto> = emptyList(),
     val bookmarks: List<BookmarkDto> = emptyList(),
     @SerialName("level_detail") val levelDetail: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap(),
+    /** Whether the audiobook can give each character a voice of their own. */
+    @SerialName("has_cast") val hasCast: Boolean = false,
 )
 
 @Serializable

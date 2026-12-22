@@ -141,7 +141,7 @@ class StoryFake:
                 lines = [ln for ln in kw["messages"][0]["content"].split("\n") if "\t" in ln]
                 out = fmt(
                     labels=[
-                        {"id": ln.split("\t")[0], "speaker": "Lupita" if "—" in ln else "narrator"}
+                        {"id": ln.split("\t")[0], "speaker": "Lupita" if "“" in ln else "narrator"}
                         for ln in lines
                     ]
                 )

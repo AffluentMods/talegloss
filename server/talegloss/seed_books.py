@@ -1,7 +1,7 @@
 """Import validated library editions into an existing owner's shelf.
 
 Running it again adds only new editions. Books already on the shelf keep their text and reading
-progress; the one thing refreshed is the bundled cover, when it is missing or has changed.
+progress; only the bundled cover and the cast for the audiobook are refreshed when they change.
 """
 
 import argparse
@@ -37,6 +37,10 @@ async def _put_cover(db: AsyncSession, storage: Storage, book_id: UUID, edition:
     book.cover_key = key
 
 
+def _cast(edition: Edition) -> list[dict]:
+    return [member.model_dump() for member in edition.manifest.cast]
+
+
 async def seed_books(
     database_url: str, username: str, editions: list[Edition], storage: Storage | None = None
 ) -> tuple[int, int]:
@@ -70,12 +74,15 @@ async def seed_books(
                         chapter_count=len(edition.chapters),
                         word_count=sum(word_counts),
                         has_translations=True,
-                        meta={"library_edition": key},
+                        meta={"library_edition": key, "cast": _cast(edition)},
                     )
                     .on_conflict_do_nothing(index_elements=[Book.id])
                     .returning(Book.id)
                 )
                 if await db.scalar(statement) is None:
+                    book = await db.get(Book, book_id)
+                    if book is not None and book.meta.get("cast", []) != _cast(edition):
+                        book.meta = {**book.meta, "cast": _cast(edition)}
                     if storage is not None:
                         await _put_cover(db, storage, book_id, edition)
                     continue

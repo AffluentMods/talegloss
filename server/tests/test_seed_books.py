@@ -6,6 +6,8 @@ import pytest
 from talegloss.seed_books import seed_books
 from talegloss.validate_books import LibraryError, load_edition, load_library
 from tests.conftest import bearer
+from tests.test_generate import run_all, story  # noqa: F401  (fixture)
+from tests.test_illustrate import worker_headers
 
 
 def write_json(path, data):
@@ -106,6 +108,32 @@ def test_seed_exposes_stored_english_and_is_idempotent(settings, client, owner, 
     sentence = response.json()["content"]["paragraphs"][0]["sentences"][0]
     assert sentence["translation"] == "The door is closed."
     assert sentence["words"][0]["text"] == "Tür"
+
+
+def test_library_book_gets_a_voice_per_character(story, edition_dir):
+    """The cast comes from the manifest, reaches books already on the shelf, and is optional."""
+    c, h, w = story.client, story.h, worker_headers(story.client)
+    url = story.ctx.settings.database_url
+    chapter = json.loads((edition_dir / "01.json").read_text(encoding="utf-8"))
+    chapter["paragraphs"][0]["sentences"][0]["text"] = "“Die Tür ist zu.”"
+    write_json(edition_dir / "01.json", chapter)
+    owner = c.get("/api/me", headers=h).json()["username"]
+    asyncio.run(seed_books(url, owner, [load_edition(edition_dir)]))
+    [book] = c.get("/api/books", headers=h).json()
+    assert c.get(f"/api/books/{book['id']}", headers=h).json()["has_cast"] is False
+
+    manifest = json.loads((edition_dir / "book.json").read_text(encoding="utf-8"))
+    manifest["cast"] = [{"name": "Lupita", "voice": "A girl of 8, quick and cheerful."}]
+    write_json(edition_dir / "book.json", manifest)
+    asyncio.run(seed_books(url, owner, [load_edition(edition_dir)]))
+    assert c.get(f"/api/books/{book['id']}", headers=h).json()["has_cast"] is True
+
+    c.post(f"/api/books/{book['id']}/narrate", json={"mode": "dialogue"}, headers=h)
+    run_all(story.ctx)
+    job = c.post("/api/worker/claim", json={"kinds": ["tts.chapter"]}, headers=w).json()
+    voices = job["payload"]["voices"]
+    assert voices["char-lupita"]["instruct"].startswith("A girl of 8, quick and cheerful.")
+    assert job["payload"]["segments"][0]["voice"] == "char-lupita"
 
 
 def test_unknown_owner_leaves_shelf_empty(settings, client, owner, edition_dir):
