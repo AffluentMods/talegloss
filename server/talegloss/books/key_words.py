@@ -42,7 +42,8 @@ def key_words(content: ChapterContent, language: str, level: str) -> list[dict]:
     for p in content.paragraphs:
         for s in p.sentences:
             for w in s.words:
-                if not w.meaning or len(w.text) < 3:
+                # A meaning in brackets explains a word's part in a phrase; it is no card on its own.
+                if not w.meaning or w.meaning.startswith("(") or len(w.text) < 3:
                     continue
                 # Outside German a capital inside a sentence is a name.
                 first = s.text.lstrip("¡¿“„‘‚\"' ").startswith(w.text)

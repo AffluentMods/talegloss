@@ -398,10 +398,15 @@
         },
         {
           "id": "c5p5s3",
-          "text": "„Und dann hat bei uns keiner mehr gesungen“, sagte Lena. „Das ist mir am deutlichsten geblieben. Wie still das Bad war.“",
-          "translation": "\"And after that nobody sang in our house any more,\" said Lena. \"That's what has stayed with me most clearly. How quiet the bathroom was.\"",
+          "text": "„Und dann hat bei uns keiner mehr gesungen“, sagte Lena. „Das ist mir am stärksten in Erinnerung geblieben. Wie still das Bad war.“",
+          "translation": "\"And after that nobody sang in our house any more,\" said Lena. \"That's what has stayed with me most. How quiet the bathroom was.\"",
           "words": [],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "in Erinnerung geblieben",
+              "meaning": "stuck in my memory"
+            }
+          ]
         }
       ]
     },
@@ -470,14 +475,20 @@
       "sentences": [
         {
           "id": "c5p7s0",
-          "text": "„Von da an habe ich gesucht“, sagte Lena. „Ich habe den Artikel gelesen, bis ich ihn auswendig konnte. Ich habe klettern gelernt, richtig, erst in der Halle, dann am Fels und im Eis, nur um zu verstehen, was daran nicht stimmt. Seile reißen über Kanten, aber sie knallen nicht.“",
-          "translation": "\"From then on I kept looking,\" said Lena. \"I read the article until I knew it by heart. I learnt to climb, properly, first indoors, then on rock and on ice, just to understand what was wrong with it. Ropes do break over edges, but they don't bang.\"",
+          "text": "„Von da an habe ich gesucht“, sagte Lena. „Ich habe den Artikel gelesen, bis ich ihn auswendig konnte. Ich habe klettern gelernt, richtig, erst in der Halle, dann am Fels und im Eis, nur um zu verstehen, was daran nicht stimmt. Seile reißen über Kanten, aber sie klingen dabei nicht wie ein Schuss.“",
+          "translation": "\"From then on I kept looking,\" said Lena. \"I read the article until I knew it by heart. I learnt to climb, properly, first indoors, then on rock and on ice, just to understand what was wrong with it. Ropes do break over edges, but they don't sound like a gunshot when they do.\"",
           "words": [
             {
               "text": "auswendig",
               "lemma": "auswendig",
               "pos": "adv",
               "meaning": "by heart"
+            },
+            {
+              "text": "klingen",
+              "lemma": "klingen",
+              "pos": "verb",
+              "meaning": "sound"
             }
           ],
           "expressions": [
@@ -740,8 +751,8 @@
         },
         {
           "id": "c5p10s3",
-          "text": "„Ich dachte, ein Tag, vielleicht zwei. Vom Sturm wusste ich nichts, als ich es tat.“",
-          "translation": "\"I thought one day, maybe two. I didn't know about the storm when I did it.\"",
+          "text": "„Ich dachte, ein Tag, vielleicht zwei. Dass der Sturm so lange bleibt, wusste ich nicht, als ich es tat.“",
+          "translation": "\"I thought one day, maybe two. I didn't know the storm would last this long when I did it.\"",
           "words": [],
           "expressions": []
         }
@@ -1108,8 +1119,8 @@
       "sentences": [
         {
           "id": "c5p17s0",
-          "text": "Als sie die Schuppentür aufstieß, stand Sepp davor, weiß wie ein Schneemann, eine Decke über dem Arm.",
-          "translation": "When she pushed open the shed door, Sepp was standing outside it, white as a snowman, with a blanket over his arm.",
+          "text": "Als sie die Schuppentür aufstieß, stand Sepp davor, von oben bis unten weiß, eine Decke über dem Arm.",
+          "translation": "When she pushed open the shed door, Sepp was standing outside it, white from head to toe, with a blanket over his arm.",
           "words": [
             {
               "text": "aufstieß",
@@ -1118,7 +1129,12 @@
               "meaning": "pushed open"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "von oben bis unten",
+              "meaning": "from head to toe"
+            }
+          ]
         },
         {
           "id": "c5p17s1",
@@ -1246,8 +1262,8 @@
         },
         {
           "id": "c5p19s1",
-          "text": "Seit zwei Tagen hatte sie nach einem gesucht, der die Wahrheit ans Licht holen wollte, und die ganze Zeit hatte ihr einer die Suppe serviert.",
-          "translation": "For two days she had been looking for someone who wanted to bring the truth to light, and all along one of them had been serving her soup.",
+          "text": "Seit zwei Tagen hatte sie nach einem gesucht, der die Wahrheit ans Licht holen wollte, und die ganze Zeit hatte ihr so einer die Suppe serviert.",
+          "translation": "For two days she had been looking for someone who wanted to bring the truth to light, and all along someone just like that had been serving her soup.",
           "words": [
             {
               "text": "serviert",

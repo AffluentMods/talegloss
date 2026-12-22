@@ -660,20 +660,26 @@
         },
         {
           "id": "c6p10s1",
-          "text": "„Und ein Stück davon gehört mir“, sagte Sepp und blieb stehen. „Dem Huber hab ich’s gesagt, am selben Abend. Der hat gemeint: Dem Reinhardt sein Vater sitzt im Vorstand, und dem Vorstand gehört die Hütte. Drück ein Auge zu, Sepp.“",
-          "translation": "\"And a piece of it belongs to me,\" said Sepp, still on his feet. \"I told Huber that same evening. What he said was: Reinhardt's father is on the board, and the board owns the hut. Turn a blind eye, Sepp.\"",
+          "text": "„Und ein Stück davon gehört mir“, sagte Sepp und blieb stehen. „Dem Huber hab ich’s gesagt, am selben Abend. Der hat gemeint: Dem Reinhardt sein Vater sitzt im Vorstand von der Sektion, und der Sektion gehört die Hütte. Drück ein Auge zu, Sepp.“",
+          "translation": "\"And part of that mistake is mine,\" said Sepp, still on his feet. \"I told Huber that same evening. What he said was: Reinhardt's father is on the board of the section, and the section owns the hut. Turn a blind eye, Sepp.\"",
           "words": [
-            {
-              "text": "Vorstand",
-              "lemma": "Vorstand",
-              "pos": "noun (m)",
-              "meaning": "board (of the Alpine Club section)"
-            },
             {
               "text": "gemeint",
               "lemma": "meinen",
               "pos": "verb",
               "meaning": "said, remarked"
+            },
+            {
+              "text": "Vorstand",
+              "lemma": "Vorstand",
+              "pos": "noun (m)",
+              "meaning": "board, executive committee"
+            },
+            {
+              "text": "Sektion",
+              "lemma": "Sektion",
+              "pos": "noun (f)",
+              "meaning": "section, local branch of the Alpine Club"
             }
           ],
           "expressions": [
@@ -831,7 +837,7 @@
         },
         {
           "id": "c6p12s2",
-          "text": "„Interessant“, sagte Lena. „Kommt das nach Gewicht, oder haben große Brüder einen Festpreis?“",
+          "text": "„Interessant“, sagte Lena. „Geht das nach Gewicht, oder haben große Brüder einen Festpreis?“",
           "translation": "\"Interesting,\" said Lena. \"Is that by weight, or is there a fixed price for big brothers?\"",
           "words": [
             {
@@ -841,7 +847,12 @@
               "meaning": "fixed price"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Geht das nach",
+              "meaning": "does that go by, is that calculated by"
+            }
+          ]
         }
       ]
     },
@@ -946,8 +957,8 @@
         },
         {
           "id": "c6p14s2",
-          "text": "„Dann zeig mich an“, sagte sie ruhig. „Ich habe dir im Sommer geschrieben, dass ich zu seiner Familie gehe, mit dir oder ohne dich. Deshalb sitzen wir doch hier, oder? Du wolltest mich noch einmal in Ruhe beruhigen.“",
-          "translation": "\"Then report me,\" she said calmly. \"I wrote to you in the summer that I was going to go to his family, with you or without you. That's why we're here, isn't it? You wanted to calm me down once more, nice and quietly.\"",
+          "text": "„Dann zeig mich an“, sagte sie ruhig. „Ich habe dir im Sommer geschrieben, dass ich zu seiner Familie gehe, mit dir oder ohne dich. Deshalb sitzen wir doch hier, oder? Du wolltest mich nur noch einmal beruhigen.“",
+          "translation": "\"Then report me,\" she said calmly. \"I wrote to you in the summer that I was going to go to his family, with you or without you. That's why we're here, isn't it? You just wanted to calm me down one more time.\"",
           "words": [
             {
               "text": "zeig",
@@ -1260,7 +1271,7 @@
         {
           "id": "c6p19s1",
           "text": "„Bei uns lässt man keinen allein ins Feuer“, sagte er zu Kathi. „Auch keinen Idioten.“",
-          "translation": "\"Where I come from you don't let anyone go into a fire alone,\" he said to Kathi. \"Not even an idiot.\"",
+          "translation": "\"In our brigade you don't let anyone go into a fire alone,\" he said to Kathi. \"Not even an idiot.\"",
           "words": [],
           "expressions": []
         },

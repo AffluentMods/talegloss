@@ -367,7 +367,7 @@
         },
         {
           "id": "c9p6s2",
-          "text": "Auf dem Regal über dem Ofen, neben der Uhr, lag das rote Messer; sie rückte es gerade, wie man ein Bild gerade rückt, und ließ es dort.",
+          "text": "Auf dem Regal über dem Ofen, neben der Uhr, lag das rote Messer; sie rückte es gerade, wie man ein Bild geraderückt, und ließ es dort.",
           "translation": "On the shelf above the stove, next to the clock, lay the red knife; she straightened it, the way you straighten a picture, and left it there.",
           "words": [],
           "expressions": [
@@ -675,15 +675,17 @@
         },
         {
           "id": "c9p9s4",
-          "text": "„Das letzte“, sagte Lena. „Der Film ist voll.“",
+          "text": "„Das letzte“, sagte Lena. „Die Kassette ist leer.“",
           "translation": "\"The last one,\" said Lena. \"I'm out of film.\"",
-          "words": [],
-          "expressions": [
+          "words": [
             {
-              "text": "Der Film ist voll",
-              "meaning": "the film is used up"
+              "text": "Kassette",
+              "lemma": "Kassette",
+              "pos": "noun (f)",
+              "meaning": "film pack, cartridge (of an instant camera)"
             }
-          ]
+          ],
+          "expressions": []
         },
         {
           "id": "c9p9s5",
@@ -762,8 +764,8 @@
         },
         {
           "id": "c9p10s4",
-          "text": "Unterhalb der Scharte brauchten sie das Seil nicht mehr, und sie stiegen ab, aus dem Winter in den Herbst, durch nassen Schnee, durch Matsch, durch Latschen, von denen es in den Kragen tropfte.",
-          "translation": "Below the Scharte they no longer needed the rope, and they climbed down, out of winter and into autumn, through wet snow, through slush, through dwarf pines that dripped down their collars.",
+          "text": "Unterhalb der Scharte brauchten sie das Seil nicht mehr, und sie stiegen ab, aus dem Winter zurück in den Herbst, durch nassen Schnee, durch Matsch, durch Latschen, von denen es in den Kragen tropfte.",
+          "translation": "Below the Scharte they no longer needed the rope, and they climbed down, out of winter and back into autumn, through wet snow, through slush, through dwarf pines that dripped down their collars.",
           "words": [
             {
               "text": "Unterhalb",
@@ -860,14 +862,20 @@
       "sentences": [
         {
           "id": "c9p11s0",
-          "text": "Um halb vier rochen sie den Wald, um fünf standen sie auf dem Parkplatz von Sonnleiten, wo die Autos unter dem Schnee aussahen wie schlafende Tiere.",
-          "translation": "At half past three they smelled the forest, and at five they were standing in the car park at Sonnleiten, where the cars under the snow looked like sleeping animals.",
+          "text": "Um halb vier rochen sie den Wald, um fünf standen sie auf dem Parkplatz von Sonnleiten, wo auf den Autos nur noch eine dünne, nasse Schneeschicht lag.",
+          "translation": "At half past three they smelled the forest, and at five they were standing in the car park at Sonnleiten, where only a thin, wet layer of snow was left on the cars.",
           "words": [
             {
               "text": "rochen",
               "lemma": "riechen",
               "pos": "verb",
               "meaning": "smelled"
+            },
+            {
+              "text": "Schneeschicht",
+              "lemma": "Schneeschicht",
+              "pos": "noun (f)",
+              "meaning": "layer of snow"
             }
           ],
           "expressions": []
