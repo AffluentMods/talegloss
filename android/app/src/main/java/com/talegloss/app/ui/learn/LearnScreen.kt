@@ -130,14 +130,20 @@ fun LearnScreen(
     var open by remember(course?.level, current) { mutableStateOf(setOfNotNull(current)) }
 
     val snackbar = remember { SnackbarHostState() }
-    val gone = s.undo
-    val message = gone?.let { stringResource(R.string.learn_undo_removed_word, it.name) }
+    val gone = s.removed
+    val message = gone?.let { stringResource(R.string.learn_undo_removed_word, it.term) }
     val undoLabel = stringResource(R.string.learn_undo)
     LaunchedEffect(gone) {
-        if (gone != null && message != null && snackbar.showSnackbar(message, undoLabel, duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) vm.undo(gone.key)
+        if (gone != null && message != null && snackbar.showSnackbar(message, undoLabel, duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) vm.undo()
     }
     // Coming back from a lesson or a review: the counts and lists may have changed.
     LaunchedEffect(Unit) { vm.onShown() }
+
+    // Sorted once per list, not on every letter typed in the search. Due words come first.
+    val now = remember(s.words) { Instant.now() }
+    val sorted = remember(s.words) { s.words.orEmpty().sortedBy { if (isDue(it.dueAt, now)) 0 else 1 } }
+    val counts = remember(s.words) { sorted.groupingBy { wordState(it.state) }.eachCount() }
+    val shown = remember(sorted, query, filter) { matching(sorted, query, filter) }
 
     Box(Modifier.fillMaxSize()) {
         PullToRefreshBox(isRefreshing = s.refreshing, onRefresh = vm::pullRefresh, modifier = Modifier.fillMaxSize()) {
@@ -146,7 +152,7 @@ fun LearnScreen(
                     ScreenHeader(
                         stringResource(R.string.tab_learn),
                         trailing = {
-                            if (tab == 1 && s.words.isNotEmpty()) {
+                            if (tab == 1 && !s.words.isNullOrEmpty()) {
                                 IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
                                     Icon(
                                         if (searching) Icons.Filled.Close else Icons.Filled.Search,
@@ -184,7 +190,7 @@ fun LearnScreen(
                         }
                     }
                 } else {
-                    words(s, searching, query, { query = it }, filter, { filter = it }, onReview, { openWord = it }) { vm.speak(it.term, it.language) }
+                    words(s, shown, counts, now, searching, query, { query = it }, filter, { filter = it }, onReview, { openWord = it }) { vm.speak(it.term, it.language) }
                 }
             }
         }
@@ -355,8 +361,19 @@ private fun LessonRow(l: LessonSummaryDto, isNext: Boolean, onLesson: (LessonSum
     }
 }
 
+/** The words that fit the search and the chosen state, in the order they came. */
+internal fun matching(words: List<VocabOutDto>, query: String, filter: WordState?): List<VocabOutDto> {
+    val q = query.trim()
+    return words
+        .filter { filter == null || wordState(it.state) == filter }
+        .filter { q.isEmpty() || it.term.contains(q, true) || it.meaning.contains(q, true) }
+}
+
 private fun LazyListScope.words(
     s: LearnState,
+    shown: List<VocabOutDto>,
+    counts: Map<WordState, Int>,
+    now: Instant,
     searching: Boolean,
     query: String,
     onQuery: (String) -> Unit,
@@ -366,9 +383,11 @@ private fun LazyListScope.words(
     onOpen: (VocabOutDto) -> Unit,
     onSpeak: (VocabOutDto) -> Unit,
 ) {
-    if (s.words.isEmpty()) {
-        item(key = "no-words") {
-            if (!s.loading) EmptyState(stringResource(R.string.learn_words_none), stringResource(R.string.learn_words_empty), Modifier.padding(horizontal = 20.dp), art = "mascot_read")
+    val words = s.words
+    if (words.isNullOrEmpty()) {
+        // When loading failed, the note above says so; that isn't the same as having no words.
+        if (words != null || s.loading) item(key = "no-words") {
+            if (words != null) EmptyState(stringResource(R.string.learn_words_none), stringResource(R.string.learn_words_empty), Modifier.padding(horizontal = 20.dp), art = "mascot_read")
             else SkeletonLines(6, Modifier.padding(horizontal = 20.dp, vertical = 12.dp), 22)
         }
         return
@@ -389,19 +408,14 @@ private fun LazyListScope.words(
     }
     item(key = "filters") {
         LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { ChoiceChip(filter == null, { onFilter(null) }, { Text(stringResource(R.string.learn_filter_all, s.words.size)) }) }
+            item { ChoiceChip(filter == null, { onFilter(null) }, { Text(stringResource(R.string.learn_filter_all, words.size)) }) }
             WordState.entries.forEach { st ->
-                val n = s.words.count { wordState(it.state) == st }
+                val n = counts[st] ?: 0
                 if (n > 0) item { ChoiceChip(filter == st, { onFilter(st) }, { Text(stringResource(st.filterLabel(), n)) }) }
             }
         }
     }
     val q = query.trim()
-    val now = Instant.now()
-    val shown = s.words
-        .filter { filter == null || wordState(it.state) == filter }
-        .filter { q.isEmpty() || it.term.contains(q, true) || it.meaning.contains(q, true) }
-        .sortedBy { if (isDue(it.dueAt, now)) 0 else 1 }
     if (shown.isEmpty()) {
         item(key = "no-match") {
             Text(

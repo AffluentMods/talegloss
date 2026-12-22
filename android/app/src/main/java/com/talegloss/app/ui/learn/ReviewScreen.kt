@@ -19,8 +19,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,6 +36,10 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -46,10 +52,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.talegloss.app.R
 import com.talegloss.app.audio.Speaker
+import com.talegloss.app.data.AccountRepository
 import com.talegloss.app.data.LearningRepository
+import com.talegloss.app.data.Outbox
 import com.talegloss.app.data.UserFacingException
+import com.talegloss.app.data.api.RatingInDto
 import com.talegloss.app.data.api.ReviewCardDto
+import com.talegloss.app.data.api.ReviewQueueDto
 import com.talegloss.app.data.api.language
+import com.talegloss.app.data.notOnThisServer
 import com.talegloss.app.ui.components.Art
 import com.talegloss.app.ui.components.Button
 import com.talegloss.app.ui.components.ChunkyProgress
@@ -67,14 +78,22 @@ import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.Serif
 import com.talegloss.app.ui.theme.TaleType
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** The last answer given, for as long as it can be taken back. */
+data class Rated(val card: ReviewCardDto, val clientId: String, val rating: Int)
 
 data class ReviewState(
     val cards: List<ReviewCardDto> = emptyList(),
@@ -83,6 +102,12 @@ data class ReviewState(
     val loading: Boolean = true,
     val reviewed: Int = 0,
     val error: String? = null,
+    /** These cards aren't due yet. */
+    val ahead: Boolean = false,
+    /** Whether there may be more to practise ahead; false once the server had none. */
+    val moreAhead: Boolean = true,
+    val last: Rated? = null,
+    val undoing: Boolean = false,
 ) {
     val current: ReviewCardDto? get() = cards.getOrNull(index)
     val done: Boolean get() = !loading && error == null && current == null
@@ -91,24 +116,43 @@ data class ReviewState(
 @HiltViewModel
 class ReviewViewModel @Inject constructor(
     private val repo: LearningRepository,
+    private val outbox: Outbox,
     private val speaker: Speaker,
-    private val account: com.talegloss.app.data.AccountRepository,
+    private val account: AccountRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ReviewState())
     val state: StateFlow<ReviewState> = _state
 
+    /** Answers still on the phone. */
+    val pending: StateFlow<Int> = outbox.pending
+    private var sending: Job? = null
+
     init { load() }
 
-    fun load() = viewModelScope.launch {
+    /** Loads what is due, or what comes next when nothing is. Only for a queue that isn't there yet. */
+    fun load() {
+        if (_state.value.current != null) return
+        fetch { language ->
+            val due = repo.reviewQueue(language)
+            if (due.cards.isNotEmpty()) due else repo.reviewAhead(language)
+        }
+    }
+
+    fun practiseAhead() = fetch { language -> repo.reviewAhead(language) }
+
+    private fun fetch(queue: suspend (language: String) -> ReviewQueueDto) {
         _state.update { it.copy(loading = true, error = null) }
-        try {
-            // Only the language being learned now, as on the Learn tab that opened this.
-            val q = repo.reviewQueue(account.profile.filterNotNull().first().language)
-            _state.update { it.copy(cards = q.cards, index = 0, revealed = false) }
-        } catch (e: UserFacingException) {
-            _state.update { it.copy(error = e.message) }
-        } finally {
-            _state.update { it.copy(loading = false) }
+        viewModelScope.launch {
+            try {
+                // Only the language being learned now, as on the Learn tab that opened this.
+                val language = (account.profile.value ?: account.me()).language
+                val q = queue(language)
+                _state.update { it.copy(cards = q.cards, index = 0, revealed = false, ahead = q.ahead, moreAhead = q.cards.isNotEmpty(), last = null) }
+            } catch (e: UserFacingException) {
+                _state.update { it.copy(error = e.message) }
+            } finally {
+                _state.update { it.copy(loading = false) }
+            }
         }
     }
 
@@ -119,6 +163,8 @@ class ReviewViewModel @Inject constructor(
 
     fun rate(rating: Int) {
         val card = _state.value.current ?: return
+        if (_state.value.undoing) return
+        val rated = Rated(card, UUID.randomUUID().toString(), rating)
         // Again: show the card once more at the end of this session.
         _state.update { s ->
             s.copy(
@@ -126,13 +172,52 @@ class ReviewViewModel @Inject constructor(
                 index = s.index + 1,
                 revealed = false,
                 reviewed = s.reviewed + 1,
+                last = rated,
+                error = null,
             )
         }
+        sending = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            // The outbox keeps it until the server has it, even when this screen closes.
+            withContext(NonCancellable) { outbox.rating(card.id, RatingInDto(rating, rated.clientId)) }
+        }
+    }
+
+    /** Goes back to the last card and takes its answer back. */
+    fun undo() {
+        val last = _state.value.last ?: return
+        if (_state.value.undoing) return
+        _state.update { it.copy(undoing = true, error = null) }
         viewModelScope.launch {
-            runCatching { repo.rate(card.id, rating) }.onFailure { e ->
-                _state.update { it.copy(error = (e as? UserFacingException)?.message ?: "Couldn't save that review.") }
+            try {
+                sending?.join()
+                val card = takeBack(last.clientId)
+                _state.update { s ->
+                    val at = s.index - 1
+                    val cards = if (last.rating == 1) s.cards.dropLast(1) else s.cards
+                    s.copy(cards = cards.mapIndexed { i, c -> if (i == at) card else c }, index = at, revealed = true, reviewed = s.reviewed - 1, last = null)
+                }
+            } catch (e: UserFacingException) {
+                _state.update {
+                    if (e.notOnThisServer) it.copy(last = null, error = "That answer can't be taken back.")
+                    else it.copy(error = "Couldn't take that answer back. ${e.message}")
+                }
+            } finally {
+                _state.update { it.copy(undoing = false) }
             }
         }
+    }
+
+    /** The answer may still be on its way when Undo is tapped, so "not found" is asked again. */
+    private suspend fun takeBack(clientId: String): ReviewCardDto {
+        repeat(3) {
+            try {
+                return repo.undoReview(clientId)
+            } catch (e: UserFacingException) {
+                if (!e.notOnThisServer || outbox.pending.value == 0) throw e
+                delay(700)
+            }
+        }
+        return repo.undoReview(clientId)
     }
 
     fun speak(text: String, language: String) = speaker.speak(text, language)
@@ -142,13 +227,15 @@ class ReviewViewModel @Inject constructor(
 fun ReviewScreen(onBack: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     if (s.done) {
-        Done(s.reviewed, onBack)
+        val waiting by vm.pending.collectAsStateWithLifecycle()
+        Done(s, waiting, onBack, vm)
         return
     }
     Column(Modifier.fillMaxSize()) {
         CloseHeader(onBack, stringResource(R.string.common_close)) {
             if (s.cards.isNotEmpty()) {
                 ChunkyProgress((s.index + 1f) / s.cards.size, Modifier.weight(1f))
+                if (s.last != null) UndoLast(s, vm)
                 Text(
                     stringResource(R.string.learn_unit_progress, minOf(s.index + 1, s.cards.size), s.cards.size),
                     style = MaterialTheme.typography.labelMedium,
@@ -158,8 +245,17 @@ fun ReviewScreen(onBack: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
             }
         }
         if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 20.dp))
-        ErrorNote(s.error, Modifier.padding(20.dp), onRetry = vm::load)
+        // Only a queue that never came is loaded again; the one in hand carries on where it is.
+        ErrorNote(s.error, Modifier.padding(20.dp), onRetry = if (s.current == null) vm::load else null)
         val card = s.current ?: return@Column
+        if (s.ahead) {
+            Text(
+                stringResource(R.string.review_ahead_note),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+            )
+        }
         // Centred when it fits; long notes or large text scroll instead of being cut off.
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             Column(
@@ -181,6 +277,13 @@ fun ReviewScreen(onBack: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
                 Button(onClick = vm::reveal, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) { Text(stringResource(R.string.learn_review_show_meaning)) }
             }
         }
+    }
+}
+
+@Composable
+private fun UndoLast(s: ReviewState, vm: ReviewViewModel) {
+    IconButton(onClick = vm::undo, enabled = !s.undoing, modifier = Modifier.padding(start = 8.dp)) {
+        Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(R.string.review_undo), tint = LocalCandy.current.accentText)
     }
 }
 
@@ -260,7 +363,7 @@ private fun RatingRow(minutes: List<Double>, onRate: (Int) -> Unit) {
                 shape = RoundedCornerShape(18.dp),
                 color = colors.first,
                 contentColor = colors.second,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                modifier = Modifier.weight(1f).fillMaxHeight().semantics { role = Role.Button },
             ) {
                 Column(
                     Modifier.heightIn(min = 72.dp).padding(horizontal = 4.dp, vertical = 10.dp),
@@ -302,7 +405,8 @@ internal fun comesBackIn(minutes: Double): Pair<BackUnit, Int> {
 }
 
 @Composable
-private fun Done(reviewed: Int, onBack: () -> Unit) {
+private fun Done(s: ReviewState, waiting: Int, onBack: () -> Unit, vm: ReviewViewModel) {
+    val reviewed = s.reviewed
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             BoxWithConstraints(Modifier.weight(1f)) {
@@ -316,6 +420,7 @@ private fun Done(reviewed: Int, onBack: () -> Unit) {
                         stringResource(if (reviewed > 0) R.string.learn_review_all_done else R.string.learn_review_nothing),
                         style = MaterialTheme.typography.headlineLarge,
                         textAlign = TextAlign.Center,
+                        modifier = Modifier.semantics { heading() },
                     )
                     Text(
                         if (reviewed > 0) pluralStringResource(R.plurals.learn_review_done_body, reviewed, reviewed)
@@ -325,10 +430,15 @@ private fun Done(reviewed: Int, onBack: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 12.dp),
                     )
+                    if (waiting > 0) HelpNote(stringResource(R.string.review_not_sent), emptyList(), Modifier.padding(top = 16.dp))
                 }
             }
             Dock(Modifier.navigationBarsPadding()) {
                 Button(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) { Text(stringResource(R.string.learn_done)) }
+                Row(Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp)) {
+                    if (s.last != null) TextButton(onClick = vm::undo, enabled = !s.undoing) { Text(stringResource(R.string.review_undo), color = LocalCandy.current.accentText) }
+                    if (reviewed > 0 && s.moreAhead) TextButton(onClick = vm::practiseAhead) { Text(stringResource(R.string.review_ahead), color = LocalCandy.current.accentText) }
+                }
             }
         }
         if (reviewed > 0) Confetti()

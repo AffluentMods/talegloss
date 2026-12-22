@@ -82,6 +82,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -89,8 +90,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talegloss.app.R
-import com.talegloss.app.audio.LiveVoice
 import com.talegloss.app.audio.Speed
+import com.talegloss.app.audio.TalkVoice
 import com.talegloss.app.ui.components.Art
 import com.talegloss.app.ui.components.Chunky
 import com.talegloss.app.ui.components.ErrorNote
@@ -99,8 +100,6 @@ import com.talegloss.app.ui.components.GlossMark
 import com.talegloss.app.ui.components.ListRow
 import com.talegloss.app.ui.components.Segments
 import com.talegloss.app.ui.components.SettingSwitch
-import com.talegloss.app.ui.components.WordDetails
-import com.talegloss.app.ui.components.WordSheet
 import com.talegloss.app.ui.theme.LanguageLook
 import com.talegloss.app.ui.theme.Languages
 import com.talegloss.app.ui.theme.LocalCandy
@@ -119,7 +118,7 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
     val s by vm.state.collectAsStateWithLifecycle()
     val look = Languages.look(s.language)
     val candy = LocalCandy.current
-    val voice: LiveVoice? = vm.voice
+    val voice: TalkVoice? = vm.voice
     val empty = remember { MutableStateFlow(0f) }
     val emptyText = remember { MutableStateFlow("") }
     val level by (voice?.level ?: empty).collectAsStateWithLifecycle()
@@ -127,7 +126,8 @@ fun LiveTalkScreen(onEnd: () -> Unit, onType: (String) -> Unit, vm: LiveTalkView
     val context = LocalContext.current
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) vm.tap()
+        // After two refusals Android stops asking, and only the phone's settings help.
+        if (granted) vm.tap() else vm.micDenied(forGood = context.activity()?.let { !ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.RECORD_AUDIO) } == true)
     }
     // The orb is a chunky key and gives its own tap haptic.
     fun tap() {
@@ -163,6 +163,11 @@ interface LiveTalkActions {
     fun pause()
     fun retryInit() = Unit
     fun dismissError()
+
+    /** Tries again what failed; [listen] opens the mic when that is all there is to do. */
+    fun retry(listen: () -> Unit) = listen()
+    fun dismissFix() = Unit
+    fun retryLookup() = Unit
     fun sendTyped(text: String)
     fun setSpeed(speed: Speed)
     fun setAskInEnglish(on: Boolean)
@@ -215,11 +220,9 @@ fun LiveTalkContent(
             ErrorNote(
                 s.error,
                 Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-                onRetry = {
-                    vm.dismissError()
-                    if (s.conversationId == null) vm.retryInit() else onTap()
-                },
+                onRetry = { vm.retry(onTap) },
             )
+            s.fix?.let { PhoneFix(it, s, vm, onTap) }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (s.turns.isEmpty() && !showPartial) Welcome(look) else Conversation(s, partial.takeIf { showPartial }, waiting, vm)
             }
@@ -239,8 +242,22 @@ fun LiveTalkContent(
             if (s.typing) Composer(s, vm) else Controls(s, level, vm, onTap) { options = true }
         }
         if (options) TalkOptions(s, vm, onDismiss = { options = false }, onType = s.conversationId?.let { id -> { vm.pause(); onType(id) } })
-        s.lookup?.let { l -> LookupSheet(l, saved = l.word.lowercase() in s.saved, vm) }
+        s.lookup?.let { l -> LookupSheet(l, l.word.lowercase() in s.saved, vm::closeLookup, { slow -> vm.replay(l.word, slow) }, vm::saveLookup, vm::retryLookup) }
     }
+}
+
+/** What the phone is missing for a spoken conversation, and how to get it. */
+@Composable
+private fun PhoneFix(fix: TalkFix, s: TalkState, vm: LiveTalkActions, onTap: () -> Unit) {
+    val context = LocalContext.current
+    val typing = stringResource(R.string.talk_type_instead) to { vm.dismissFix(); vm.setTyping(true) }
+    val (message, actions) = when (fix) {
+        TalkFix.AllowMic -> stringResource(R.string.talk_mic_denied) to listOf(stringResource(R.string.talk_mic_allow) to onTap, typing)
+        TalkFix.MicInSettings -> stringResource(R.string.talk_mic_denied) to listOf(stringResource(R.string.talk_open_settings) to { vm.dismissFix(); context.openAppSettings() }, typing)
+        TalkFix.GetVoice -> stringResource(R.string.voice_missing, LocalLanguage.current.englishName) to
+            listOf(stringResource(R.string.voice_get) to { context.openVoiceSettings() }, stringResource(R.string.voice_read_instead) to vm::dismissFix)
+    }
+    HelpNote(message, if (s.typing) actions - typing else actions, Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
 }
 
 /** The tutor (its pose shows what it is doing), the scene, and the way out. */
@@ -436,33 +453,6 @@ private fun TalkOptions(s: TalkState, vm: LiveTalkActions, onDismiss: () -> Unit
             SettingSwitch(stringResource(R.string.learn_talk_mic_off), s.muted, vm::setMuted)
             if (onType != null) ListRow(stringResource(R.string.talk_by_text), sub = stringResource(R.string.talk_by_text_sub), onClick = onType, divider = false)
         }
-    }
-}
-
-/** The word sheet: what a tapped word means in its line, explained by the tutor. */
-@Composable
-private fun LookupSheet(l: WordLookup, saved: Boolean, vm: LiveTalkActions) {
-    val e = l.explanation
-    WordSheet(
-        word = WordDetails(
-            term = l.word,
-            lemma = e?.lemma ?: l.word,
-            partOfSpeech = e?.partOfSpeech ?: "",
-            meaning = e?.meaningInContext ?: if (l.loading) stringResource(R.string.learn_talk_word_loading) else "",
-            notes = e?.grammar ?: "",
-            extra = if (e == null) emptyList() else listOf(
-                stringResource(R.string.learn_talk_word_line) to e.sentenceTranslation,
-                stringResource(R.string.learn_talk_word_sound) to e.formality,
-                stringResource(R.string.learn_talk_word_say) to e.pronunciation,
-            ),
-        ),
-        saved = saved,
-        onDismiss = vm::closeLookup,
-        onSpeak = { slow -> vm.replay(l.word, slow) },
-        onSave = vm::saveLookup,
-    ) {
-        if (l.loading) CircularProgressIndicator(Modifier.padding(vertical = 8.dp).size(28.dp), strokeWidth = 3.dp)
-        ErrorNote(l.error)
     }
 }
 
