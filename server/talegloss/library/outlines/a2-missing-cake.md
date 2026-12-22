@@ -151,9 +151,32 @@ dialect in greetings (*Grüß Gott*, *Ade*), glossed. Breakfast is *Brötchen* w
 - The crumbs are salty (chapter 3); this is the clue that solves it.
 - The notebook is green and Emi/Ben numbers every entry.
 
+## Canon added in the German draft (es-MX can match or localize)
+
+- First names: the favourite is Renate Winkler, the rival Martin Bächle. Both were the
+  detective's pupils, so she calls them by first name and they call her "Frau Hartwig".
+- The detective corrects a lie the way she corrects grammar: "You don't say 'I was in bed'. You
+  say: 'I lied.'" It comes back in chapter 3, said by the apprentice.
+- The rival bought three bars of the favourite's special Swiss chocolate at the back door of
+  Frau Maier's shop at about eleven; a sleepless neighbour, Frau Gruber, saw him in the street.
+- The apprentice took the last bus at 22:55 to the city (Freiburg), worked a trial shift in the
+  kitchen of the Hotel Adler from two to six in the morning, and was home at half past seven.
+  Her mother thinks she slept at a friend's.
+- The caretaker fell asleep at nine in front of a television crime film and woke at half past
+  six. Ben catches him because he doesn't know who the murderer was.
+- The mayor's dark crumbs: chocolate cake from the rival's bakery, eaten in his car; first two
+  pieces, then a third on Sunday. His wife and his doctor have him on a diet.
+- The ruined cake is in the brown organic-waste bin behind the cake shop, whole except for one
+  spoonful. The favourite took salt for sugar: the two tins stand side by side.
+- Ben's list of six facts in chapter 5: locked door, two keys with their owners, window opened
+  from inside, no footprints, the silver spoon, salty crumbs.
+- Ending: the rival wins; next year they bake together ("your cream and my chocolate", "but
+  you fetch the sugar"). The apprentice stays, gets a rise, and will spend a month at the hotel
+  next summer: the head chef there was once the favourite's apprentice.
+
 ## Names for the level gate
 
 ```names
 es-MX: Tere, Teresa, Mendoza, Emiliano, Emi, Carmela, Fausto, Itzel, Arnulfo, Poncho, Canela, Zacatlán de las Flores, Michoacán
-de-DE: Hartwig, Gisela, Ben, Winkler, Bächle, Jule, Roth, Schäuble, Bruno, Tannbach
+de-DE: Hartwig, Gisela, Ben, Winkler, Renate, Martin, Gruber, Maier, Freiburg, Adler, Bächle, Jule, Roth, Schäuble, Bruno, Tannbach
 ```

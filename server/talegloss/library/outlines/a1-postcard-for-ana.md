@@ -124,6 +124,16 @@ aunt, children); verbs (look for, find, ask, read, write, wait, dance, sing, kno
 - The grandfather is remembered kindly; this is a second happiness, not a correction of her
   life.
 
+## Canon added in the German draft (es-MX can match or localize)
+
+- The postman's bicycle is yellow with a loud bell. His boss is a woman, unnamed.
+- The vet's practice is next to the church; her waiting room has two dogs, a rabbit and a
+  parrot.
+- Besides the ninety-two-year-old aunt, a cat and a doll in town are also called Anna.
+- The grandmother has grey curls. The dance was in summer; he left "to be a musician".
+- The last postcard shows an ice cream, is signed by the ice-cream Anna, and has a stamp.
+- The grandmother's age and the year on the photo are never stated.
+
 ## Names for the level gate
 
 ```names

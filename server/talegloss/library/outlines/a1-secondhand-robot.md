@@ -122,6 +122,23 @@ twenty; polite phrases (please, thank you, understood, have a nice day).
 - In chapter 2 everything ends up in labelled boxes; in chapter 3 the labels are still on the
   boxes, now tidy on a shelf.
 
+## Canon added in the German draft (es-MX can match or localize)
+
+- The robot's name comes from a screw that falls out of its arm on the first day.
+- The gags, as worded in German (find Spanish wordings that are just as literal):
+  - "Bring me the coffee, quick! It's in the machine." It brings the machine.
+  - "Put the milk in the fridge." It pours the milk itself into the fridge and leaves the
+    empty carton on the table.
+  - "Throw this away" with the homework in the same hand as a pizza box.
+  - "And tidy everything up! Everything!" as she leaves: thirty labelled boxes, and she sits on
+    the box labelled "chair".
+- She asks it to use the informal "you"; it answers "Understood. Informal." and carries on
+  formally.
+- A Sunday of studying sits between the market and Monday's wake-up.
+- At the exam it has only one shoe because it "only has two arms"; it fetches the other during
+  the exam. It buys two bus tickets and takes the ramp. The exam room is room twelve.
+- Last lines: "Is that your home?" "No. It is our home."
+
 ## Names for the level gate
 
 ```names

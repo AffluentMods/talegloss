@@ -129,6 +129,17 @@ taste, cook, cut).
 - The dog is small and brown and is at every stall.
 - Mum finishes work at two. Dad's cake is flat.
 
+## Canon added in the German draft (es-MX can match or localize)
+
+- Chapter 4 is called "Das Geburtstagsessen" (the birthday meal), because the meal is at two.
+- Prices in euros: a Breze 1, tomatoes 4, strawberries 5, onions 2, cheese and cream 27, tulips
+  10; a chicken would cost 12 and one euro is left. (es-MX: choose peso prices that add up the
+  same way: almost everything spent, not enough for the chicken.)
+- The sister's purse is red; she leaves it on the tomatoes while paying.
+- Three cheeses: a mountain cheese, a soft one and a very old one. The flowers are tulips.
+- A packet of Spätzle is already in the cupboard at home. Dad never reads Mum's lists.
+- The cheese seller follows his dog to the flat and brings cheese.
+
 ## Names for the level gate
 
 ```names
