@@ -29,7 +29,7 @@ from talegloss.db.models import (
 )
 from talegloss.languages import CEFR_LEVELS
 from talegloss.learning import course as C
-from talegloss.learning.srs import Card, review
+from talegloss.learning.srs import Card, preview, review
 
 router = APIRouter(prefix="/api", tags=["learn"])
 
@@ -75,12 +75,20 @@ class ReviewCard(BaseModel):
     context_sentence: str
     context_translation: str
     state: str
+    # The book the word was saved from, when it still exists.
+    source_title: str = ""
+    # Minutes until the card comes back for each rating: again, hard, good, easy.
+    next_minutes: list[int] = []
 
 
 class ReviewQueue(BaseModel):
     cards: list[ReviewCard]
     due_total: int
     new_available: int
+
+
+def _card(v: VocabularyItem) -> Card:
+    return Card(v.state, float(v.stability or 0), float(v.difficulty or 0), v.reps, v.lapses)
 
 
 class RatingIn(BaseModel):
@@ -134,6 +142,24 @@ async def review_queue(
         )
     )
 
+    book_ids = set()
+    for v in due + fresh:
+        if v.source_type == "book" and v.source_ref:
+            try:
+                book_ids.add(uuid.UUID(v.source_ref.split(":")[0]))
+            except ValueError:
+                continue
+    titles = (
+        {
+            str(i): t
+            for i, t in await session.execute(
+                select(Book.id, Book.title).where(Book.user_id == user.id, Book.id.in_(book_ids))
+            )
+        }
+        if book_ids
+        else {}
+    )
+
     cards = [
         ReviewCard(
             id=v.id,
@@ -145,6 +171,10 @@ async def review_queue(
             context_sentence=v.context_sentence,
             context_translation=v.context_translation,
             state=v.state,
+            source_title=(
+                titles.get(v.source_ref.split(":")[0], "") if v.source_type == "book" else ""
+            ),
+            next_minutes=preview(_card(v), now),
         )
         for v in due + fresh
     ]
@@ -164,13 +194,7 @@ async def rate(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
     now = datetime.now(UTC)
     result = review(
-        Card(
-            item.state,
-            float(item.stability or 0),
-            float(item.difficulty or 0),
-            item.reps,
-            item.lapses,
-        ),
+        _card(item),
         body.rating,
         now,
     )

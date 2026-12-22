@@ -7,7 +7,14 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from talegloss.auth import current_user, get_session
-from talegloss.db.models import AiUsage, LanguageProfile, User, UserPreferences
+from talegloss.db.models import (
+    AiUsage,
+    Book,
+    LanguageProfile,
+    User,
+    UserPreferences,
+    VocabularyItem,
+)
 from talegloss.languages import CEFR_LEVELS, LANGUAGES
 from talegloss.voices import NARRATORS
 
@@ -28,6 +35,9 @@ class Profile(BaseModel):
     language: str
     cefr_level: str
     active: bool
+    # What is waiting in this language, for the language switcher.
+    books: int = 0
+    due: int = 0
 
 
 class Me(BaseModel):
@@ -86,6 +96,30 @@ async def _me(session: AsyncSession, user: User) -> Me:
         .order_by(LanguageProfile.language)
     )
     profiles = list(rows)
+    books = {
+        language: n
+        for language, n in (
+            await session.execute(
+                select(Book.language, func.count())
+                .where(Book.user_id == user.id, Book.status == "ready")
+                .group_by(Book.language)
+            )
+        ).all()
+    }
+    due = {
+        language: n
+        for language, n in (
+            await session.execute(
+                select(VocabularyItem.language, func.count())
+                .where(
+                    VocabularyItem.user_id == user.id,
+                    VocabularyItem.state.not_in(("new", "known")),
+                    VocabularyItem.due_at <= datetime.now(UTC),
+                )
+                .group_by(VocabularyItem.language)
+            )
+        ).all()
+    }
     # Same fallback as the learner context: the first active language when none is chosen.
     current = prefs.current_language or next(
         (p.language for p in profiles if p.active and p.language in LANGUAGES), None
@@ -99,7 +133,14 @@ async def _me(session: AsyncSession, user: User) -> Me:
         remember=(prefs.settings or {}).get("remember", True),
         auto_cards=(prefs.settings or {}).get("auto_cards", True),
         languages=[
-            Profile(language=p.language, cefr_level=p.cefr_level, active=p.active) for p in profiles
+            Profile(
+                language=p.language,
+                cefr_level=p.cefr_level,
+                active=p.active,
+                books=books.get(p.language, 0),
+                due=due.get(p.language, 0),
+            )
+            for p in profiles
         ],
     )
 

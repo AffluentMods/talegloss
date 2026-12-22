@@ -18,7 +18,7 @@ from talegloss.auth import (
     verify_password,
 )
 from talegloss.db.models import LanguageProfile, User, UserPreferences
-from talegloss.languages import LANGUAGES
+from talegloss.languages import CEFR_LEVELS, LANGUAGES
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 log = logging.getLogger(__name__)
@@ -40,6 +40,8 @@ class SetupRequest(BaseModel):
     device_name: str = Field(default="", max_length=100)
     # Languages to learn, first one current. More can be added later from the app.
     languages: list[str] = Field(default=["es-MX", "de-DE"], min_length=1, max_length=20)
+    # Starting level per language code; a language left out starts at A1.
+    levels: dict[str, str] = Field(default_factory=dict, max_length=20)
     # The one-time code from the server log or storage_root/.setup_code.
     setup_code: str = Field(default="", max_length=64)
 
@@ -103,6 +105,8 @@ async def setup(
     unknown = [c for c in body.languages if c not in LANGUAGES]
     if unknown:
         raise HTTPException(422, f"Unsupported language {unknown[0]}")
+    if any(level not in CEFR_LEVELS for level in body.levels.values()):
+        raise HTTPException(422, "Level must be one of A1, A2, B1, B2 or C1")
     chosen = list(dict.fromkeys(body.languages))
     async with _setup_lock:
         bind = session.get_bind()
@@ -120,7 +124,11 @@ async def setup(
         session.add(user)
         await session.flush()
         for code in chosen:
-            session.add(LanguageProfile(user_id=user.id, language=code))
+            session.add(
+                LanguageProfile(
+                    user_id=user.id, language=code, cefr_level=body.levels.get(code, "A1")
+                )
+            )
         session.add(UserPreferences(user_id=user.id, current_language=chosen[0]))
         pair = await request.app.state.tokens.issue(session, user.id, body.device_name)
         await session.commit()

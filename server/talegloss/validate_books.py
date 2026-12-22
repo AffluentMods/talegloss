@@ -43,6 +43,8 @@ class Edition:
     slug: str
     manifest: Manifest
     chapters: list[ChapterContent]
+    # cover.webp beside book.json, when the edition has one.
+    cover: Path | None = None
 
 
 class LibraryError(ValueError):
@@ -138,7 +140,12 @@ def load_edition(directory: Path) -> Edition:
         raise
     except (ValidationError, ValueError) as exc:
         raise LibraryError(f"{path}: {exc}") from exc
-    return Edition(language, level, slug, manifest, chapters)
+    cover = directory / "cover.webp"
+    if cover.is_file():
+        head = cover.read_bytes()[:12]
+        if head[:4] != b"RIFF" or head[8:12] != b"WEBP":
+            raise LibraryError(f"{cover}: expected a WebP image")
+    return Edition(language, level, slug, manifest, chapters, cover if cover.is_file() else None)
 
 
 def load_library(root: Path) -> list[Edition]:

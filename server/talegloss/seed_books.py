@@ -1,21 +1,45 @@
-"""Import validated library editions into an existing owner's shelf."""
+"""Import validated library editions into an existing owner's shelf.
+
+Running it again adds only new editions. Books already on the shelf keep their text and reading
+progress; the one thing refreshed is the bundled cover, when it is missing or has changed.
+"""
 
 import argparse
 import asyncio
+import hashlib
 import sys
 from pathlib import Path
-from uuid import NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from talegloss.db.models import Book, Chapter, User
 from talegloss.db.session import make_engine, make_sessionmaker
+from talegloss.providers.storage import LocalStorage, Storage
 from talegloss.validate_books import LIBRARY, Edition, LibraryError, load_edition, load_library
 
 
-async def seed_books(database_url: str, username: str, editions: list[Edition]) -> tuple[int, int]:
+async def _put_cover(db: AsyncSession, storage: Storage, book_id: UUID, edition: Edition) -> None:
+    if edition.cover is None:
+        return
+    data = edition.cover.read_bytes()
+    # The content is in the name, so a redrawn cover gets a new URL and no cache shows the old one.
+    key = f"books/{book_id}/images/library-{hashlib.sha256(data).hexdigest()[:12]}.webp"
+    book = await db.get(Book, book_id)
+    if book is None or book.cover_key == key:
+        return
+    if book.cover_key and "/library-" not in book.cover_key:
+        return  # the owner's own cover wins
+    storage.put(key, data)
+    book.cover_key = key
+
+
+async def seed_books(
+    database_url: str, username: str, editions: list[Edition], storage: Storage | None = None
+) -> tuple[int, int]:
     engine = make_engine(database_url)
     created = 0
     try:
@@ -52,6 +76,8 @@ async def seed_books(database_url: str, username: str, editions: list[Edition]) 
                     .returning(Book.id)
                 )
                 if await db.scalar(statement) is None:
+                    if storage is not None:
+                        await _put_cover(db, storage, book_id, edition)
                     continue
                 created += 1
                 db.add_all(
@@ -66,6 +92,8 @@ async def seed_books(database_url: str, username: str, editions: list[Edition]) 
                         zip(edition.manifest.chapters, word_counts, edition.chapters, strict=True)
                     )
                 )
+                if storage is not None:
+                    await _put_cover(db, storage, book_id, edition)
     finally:
         await engine.dispose()
     return created, len(editions) - created
@@ -83,8 +111,11 @@ def main() -> int:
     args = parser.parse_args()
     try:
         editions = [load_edition(args.edition)] if args.edition else load_library(args.library)
+        settings = get_settings()
         created, skipped = asyncio.run(
-            seed_books(get_settings().database_url, args.owner, editions)
+            seed_books(
+                settings.database_url, args.owner, editions, LocalStorage(settings.storage_root)
+            )
         )
     except LibraryError as exc:
         print(exc, file=sys.stderr)

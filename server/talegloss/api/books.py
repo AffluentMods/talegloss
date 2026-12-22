@@ -14,9 +14,11 @@ from talegloss.ai.schemas import QuickTranslation
 from talegloss.api.deps import cache_key, claude, learner, require_budget
 from talegloss.auth import current_user, get_session
 from talegloss.books import catalog
+from talegloss.books.key_words import key_words
 from talegloss.books.model import ChapterContent
 from talegloss.books.narrate import NARRATORS, NarrateRequest, queue_book_narration
 from talegloss.books.parsers import MAX_FILE_BYTES
+from talegloss.books.segment import word_count
 from talegloss.db.models import (
     AiResult,
     Book,
@@ -103,6 +105,18 @@ class ChapterOut(BaseModel):
     audio: dict = {}
 
 
+class ExcerptOut(BaseModel):
+    """The line to pick a book up from: where reading stopped, or the opening line."""
+
+    chapter_index: int
+    chapter_title: str
+    text: str
+    translation: str
+    # Words from that line to the end of the chapter, to say how long is left.
+    words_left: int
+    started: bool
+
+
 class ImportResponse(BaseModel):
     book: BookOut
     job_id: uuid.UUID
@@ -153,6 +167,9 @@ class CatalogPage(BaseModel):
     items: list[CatalogItem]
     total: int
     catalog_size: int
+
+
+EXCERPT_MIN_CHARS = 16
 
 
 def _progress(p: ReadingProgress | None) -> ProgressOut | None:
@@ -335,14 +352,56 @@ async def get_chapter(
     )
     if ch is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Chapter not found")
+    content = ChapterContent.model_validate(ch.content)
     return ChapterOut(
         book_id=book.id,
         index=ch.index,
         title=ch.title,
-        content=ChapterContent.model_validate(ch.content),
+        content=content,
         has_next=index + 1 < book.chapter_count,
-        study=ch.study or {},
+        study=ch.study or {"vocabulary": key_words(content, book.language, book.level)},
         audio=_audio_out(book.id, (ch.extra or {}).get("audio")),
+    )
+
+
+@router.get("/books/{book_id}/excerpt", response_model=ExcerptOut)
+async def get_excerpt(
+    book_id: uuid.UUID,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> ExcerptOut:
+    book = await _owned_book(session, user, book_id)
+    p = await session.get(ReadingProgress, (user.id, book.id))
+    ch = await session.scalar(
+        select(Chapter).where(
+            Chapter.book_id == book.id, Chapter.index == (p.chapter_index if p else 0)
+        )
+    )
+    sentences = (
+        [
+            s
+            for para in ChapterContent.model_validate(ch.content).paragraphs
+            if para.kind == "text"
+            for s in para.sentences
+            if s.text.strip()
+        ]
+        if ch
+        else []
+    )
+    if ch is None or not sentences:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nothing to read yet")
+    at = next((i for i, s in enumerate(sentences) if p and s.id == p.sentence_id), 0)
+    # A one-word line ("Sí.") says little on its own, so take the next fuller one close by.
+    shown = next(
+        (s for s in sentences[at : at + 4] if len(s.text) >= EXCERPT_MIN_CHARS), sentences[at]
+    )
+    return ExcerptOut(
+        chapter_index=ch.index,
+        chapter_title=ch.title,
+        text=shown.text,
+        translation=shown.translation,
+        words_left=word_count(" ".join(s.text for s in sentences[at:])),
+        started=p is not None,
     )
 
 

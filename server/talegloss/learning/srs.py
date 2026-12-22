@@ -65,3 +65,18 @@ def review(card: Card, rating: int, now: datetime, rng: random.Random | None = N
 
     interval = _clamp(c.stability * rng.uniform(0.95, 1.05), 1.0, MAX_INTERVAL_DAYS)
     return Scheduled(c, now + timedelta(days=interval), interval)
+
+
+class _Middle(random.Random):
+    """No fuzz: the middle of every range."""
+
+    def uniform(self, a: float, b: float) -> float:
+        return (a + b) / 2
+
+
+def preview(card: Card, now: datetime) -> list[int]:
+    """Minutes until the card returns for each rating, again to easy, to show on the buttons."""
+    return [
+        round((review(card, rating, now, _Middle()).due - now).total_seconds() / 60)
+        for rating in (1, 2, 3, 4)
+    ]
