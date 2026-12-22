@@ -178,7 +178,7 @@ glossed. Henrik and Clara start with *Sie* and move to *du*.
 
 ## Continuity
 
-- The grandfather died three months before chapter 1. The first pause was three weeks before
+- The grandfather died three months before chapter 1. The first pause was almost three weeks before
   chapter 4.
 - The workshop: es-MX Relojería Herrera; de-DE Uhren Wiegand; both since 1961.
 - The unfinished clock is a wall clock with an open pendulum and no numbers on the face yet.

@@ -10,16 +10,52 @@
           "translation": "\"Episode five of What Goes Unsaid. Every official lie needs just one piece to stay standing.\"",
           "words": [
             {
+              "text": "Episodio",
+              "lemma": "episodio",
+              "pos": "noun",
+              "meaning": "episode"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "is said (se dice)"
+            },
+            {
               "text": "mentira",
               "lemma": "mentira",
               "pos": "noun",
               "meaning": "lie"
             },
             {
+              "text": "oficial",
+              "lemma": "oficial",
+              "pos": "adj",
+              "meaning": "official"
+            },
+            {
+              "text": "necesita",
+              "lemma": "necesitar",
+              "pos": "verb",
+              "meaning": "needs"
+            },
+            {
+              "text": "sola",
+              "lemma": "solo",
+              "pos": "adj",
+              "meaning": "single"
+            },
+            {
               "text": "pieza",
               "lemma": "pieza",
               "pos": "noun",
               "meaning": "piece"
+            },
+            {
+              "text": "pie",
+              "lemma": "pie",
+              "pos": "noun",
+              "meaning": "foot (en pie: standing)"
             },
             {
               "text": "sostenerse",
@@ -41,10 +77,52 @@
           "translation": "\"In Lucía Benítez's case, that piece was the testimony of the woman who sold tickets at the bus station.\"",
           "words": [
             {
+              "text": "caso",
+              "lemma": "caso",
+              "pos": "noun",
+              "meaning": "case"
+            },
+            {
+              "text": "pieza",
+              "lemma": "pieza",
+              "pos": "noun",
+              "meaning": "piece"
+            },
+            {
+              "text": "fue",
+              "lemma": "ser",
+              "pos": "verb",
+              "meaning": "was"
+            },
+            {
               "text": "testimonio",
               "lemma": "testimonio",
               "pos": "noun",
               "meaning": "testimony"
+            },
+            {
+              "text": "vendía",
+              "lemma": "vender",
+              "pos": "verb",
+              "meaning": "sold"
+            },
+            {
+              "text": "boletos",
+              "lemma": "boleto",
+              "pos": "noun",
+              "meaning": "tickets"
+            },
+            {
+              "text": "central",
+              "lemma": "central",
+              "pos": "noun",
+              "meaning": "station (central camionera: bus station)"
+            },
+            {
+              "text": "camionera",
+              "lemma": "camionero",
+              "pos": "adj",
+              "meaning": "bus (central camionera: bus station)"
             }
           ],
           "expressions": []
@@ -53,7 +131,38 @@
           "id": "c4p0s2",
           "text": "“Hoy fui a tocar su puerta con la lista de boletos del 19 de agosto de 2006 en mi mochila.”",
           "translation": "\"Today I went to knock on her door with the August 19, 2006 ticket list in my backpack.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "fui",
+              "lemma": "ir",
+              "pos": "verb",
+              "meaning": "I went"
+            },
+            {
+              "text": "tocar",
+              "lemma": "tocar",
+              "pos": "verb",
+              "meaning": "to knock on"
+            },
+            {
+              "text": "lista",
+              "lemma": "lista",
+              "pos": "noun",
+              "meaning": "list"
+            },
+            {
+              "text": "boletos",
+              "lemma": "boleto",
+              "pos": "noun",
+              "meaning": "tickets"
+            },
+            {
+              "text": "mochila",
+              "lemma": "mochila",
+              "pos": "noun",
+              "meaning": "backpack"
+            }
+          ],
           "expressions": []
         },
         {
@@ -62,10 +171,40 @@
           "translation": "\"And I discovered that there are secrets that hurt even when they come into the light.\"",
           "words": [
             {
+              "text": "descubrí",
+              "lemma": "descubrir",
+              "pos": "verb",
+              "meaning": "I discovered"
+            },
+            {
+              "text": "secretos",
+              "lemma": "secreto",
+              "pos": "noun",
+              "meaning": "secrets"
+            },
+            {
               "text": "duelen",
               "lemma": "doler",
               "pos": "verb",
               "meaning": "hurt"
+            },
+            {
+              "text": "incluso",
+              "lemma": "incluso",
+              "pos": "adv",
+              "meaning": "even"
+            },
+            {
+              "text": "salen",
+              "lemma": "salir",
+              "pos": "verb",
+              "meaning": "come out"
+            },
+            {
+              "text": "luz",
+              "lemma": "luz",
+              "pos": "noun",
+              "meaning": "light (salir a la luz: come out)"
             }
           ],
           "expressions": [
@@ -85,7 +224,26 @@
           "id": "c4p1s0",
           "text": "Mónica Ruelas tenía cincuenta y cinco años, pero parecía mayor.",
           "translation": "Mónica Ruelas was fifty-five years old, yet she looked older.",
-          "words": [],
+          "words": [
+            {
+              "text": "cincuenta",
+              "lemma": "cincuenta",
+              "pos": "num",
+              "meaning": "fifty"
+            },
+            {
+              "text": "parecía",
+              "lemma": "parecer",
+              "pos": "verb",
+              "meaning": "looked, looked like"
+            },
+            {
+              "text": "mayor",
+              "lemma": "mayor",
+              "pos": "adj",
+              "meaning": "older"
+            }
+          ],
           "expressions": []
         },
         {
@@ -94,10 +252,64 @@
           "translation": "She lived in a modest brick house in the lower part of town, where the streets are no longer stone but dirt.",
           "words": [
             {
+              "text": "Vivía",
+              "lemma": "vivir",
+              "pos": "verb",
+              "meaning": "lived"
+            },
+            {
+              "text": "sencilla",
+              "lemma": "sencillo",
+              "pos": "adj",
+              "meaning": "simple, modest"
+            },
+            {
               "text": "ladrillo",
               "lemma": "ladrillo",
               "pos": "noun",
               "meaning": "brick"
+            },
+            {
+              "text": "parte",
+              "lemma": "parte",
+              "pos": "noun",
+              "meaning": "part"
+            },
+            {
+              "text": "baja",
+              "lemma": "bajo",
+              "pos": "adj",
+              "meaning": "lower"
+            },
+            {
+              "text": "pueblo",
+              "lemma": "pueblo",
+              "pos": "noun",
+              "meaning": "town"
+            },
+            {
+              "text": "calles",
+              "lemma": "calle",
+              "pos": "noun",
+              "meaning": "streets"
+            },
+            {
+              "text": "piedra",
+              "lemma": "piedra",
+              "pos": "noun",
+              "meaning": "stone"
+            },
+            {
+              "text": "sino",
+              "lemma": "sino",
+              "pos": "conj",
+              "meaning": "but (rather)"
+            },
+            {
+              "text": "tierra",
+              "lemma": "tierra",
+              "pos": "noun",
+              "meaning": "dirt"
             }
           ],
           "expressions": []
@@ -108,16 +320,70 @@
           "translation": "When she opened the door for me, she wore a wool shawl over her shoulders and breathed slowly, with a faint wheeze in her chest.",
           "words": [
             {
+              "text": "abrió",
+              "lemma": "abrir",
+              "pos": "verb",
+              "meaning": "opened"
+            },
+            {
+              "text": "traía",
+              "lemma": "traer",
+              "pos": "verb",
+              "meaning": "was wearing"
+            },
+            {
               "text": "chal",
               "lemma": "chal",
               "pos": "noun",
               "meaning": "shawl"
             },
             {
+              "text": "lana",
+              "lemma": "lana",
+              "pos": "noun",
+              "meaning": "wool"
+            },
+            {
+              "text": "sobre",
+              "lemma": "sobre",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "hombros",
+              "lemma": "hombro",
+              "pos": "noun",
+              "meaning": "shoulders"
+            },
+            {
+              "text": "respiraba",
+              "lemma": "respirar",
+              "pos": "verb",
+              "meaning": "was breathing"
+            },
+            {
+              "text": "despacio",
+              "lemma": "despacio",
+              "pos": "adv",
+              "meaning": "slowly"
+            },
+            {
               "text": "silbido",
               "lemma": "silbido",
               "pos": "noun",
               "meaning": "wheeze, whistle"
+            },
+            {
+              "text": "leve",
+              "lemma": "leve",
+              "pos": "adj",
+              "meaning": "slight, faint"
+            },
+            {
+              "text": "pecho",
+              "lemma": "pecho",
+              "pos": "noun",
+              "meaning": "chest"
             }
           ],
           "expressions": []
@@ -128,10 +394,46 @@
           "translation": "In the small living room it smelled of medicinal herbs and a television was on with the sound muted.",
           "words": [
             {
+              "text": "sala",
+              "lemma": "sala",
+              "pos": "noun",
+              "meaning": "living room"
+            },
+            {
+              "text": "olía",
+              "lemma": "oler",
+              "pos": "verb",
+              "meaning": "smelled"
+            },
+            {
               "text": "hierbas",
               "lemma": "hierba",
               "pos": "noun",
               "meaning": "herbs"
+            },
+            {
+              "text": "medicinales",
+              "lemma": "medicinal",
+              "pos": "adj",
+              "meaning": "medicinal"
+            },
+            {
+              "text": "televisión",
+              "lemma": "televisión",
+              "pos": "noun",
+              "meaning": "television"
+            },
+            {
+              "text": "encendida",
+              "lemma": "encendido",
+              "pos": "adj",
+              "meaning": "on, switched on"
+            },
+            {
+              "text": "volumen",
+              "lemma": "volumen",
+              "pos": "noun",
+              "meaning": "volume"
             }
           ],
           "expressions": []
@@ -141,6 +443,54 @@
           "text": "Sobre un mueble viejo vi varias fotos de su hijo, ahora un joven alto con uniforme de enfermero.",
           "translation": "On an old cabinet I saw several photos of her son, now a tall young man in a nurse's uniform.",
           "words": [
+            {
+              "text": "Sobre",
+              "lemma": "sobre",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "mueble",
+              "lemma": "mueble",
+              "pos": "noun",
+              "meaning": "piece of furniture"
+            },
+            {
+              "text": "viejo",
+              "lemma": "viejo",
+              "pos": "adj",
+              "meaning": "old"
+            },
+            {
+              "text": "vi",
+              "lemma": "ver",
+              "pos": "verb",
+              "meaning": "I saw"
+            },
+            {
+              "text": "varias",
+              "lemma": "varios",
+              "pos": "adj",
+              "meaning": "several"
+            },
+            {
+              "text": "joven",
+              "lemma": "joven",
+              "pos": "noun",
+              "meaning": "young man"
+            },
+            {
+              "text": "alto",
+              "lemma": "alto",
+              "pos": "adj",
+              "meaning": "tall"
+            },
+            {
+              "text": "uniforme",
+              "lemma": "uniforme",
+              "pos": "noun",
+              "meaning": "uniform"
+            },
             {
               "text": "enfermero",
               "lemma": "enfermero",
@@ -160,14 +510,58 @@
           "id": "c4p2s0",
           "text": "“Buenas tardes, Doña Mónica”, la saludé con respeto.",
           "translation": "\"Good afternoon, Doña Mónica,\" I greeted her respectfully.",
-          "words": [],
+          "words": [
+            {
+              "text": "tardes",
+              "lemma": "tarde",
+              "pos": "noun",
+              "meaning": "afternoon (buenas tardes)"
+            },
+            {
+              "text": "saludé",
+              "lemma": "saludar",
+              "pos": "verb",
+              "meaning": "I greeted"
+            },
+            {
+              "text": "respeto",
+              "lemma": "respeto",
+              "pos": "noun",
+              "meaning": "respect"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c4p2s1",
           "text": "“Soy Marisol Ortega. ¿Podemos platicar unos minutos sobre la noche en que desapareció Lucía Benítez?”",
           "translation": "\"I'm Marisol Ortega. Can we talk for a few minutes about the night Lucía Benítez disappeared?\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Podemos",
+              "lemma": "poder",
+              "pos": "verb",
+              "meaning": "can we"
+            },
+            {
+              "text": "platicar",
+              "lemma": "platicar",
+              "pos": "verb",
+              "meaning": "to talk, chat (Mexico)"
+            },
+            {
+              "text": "sobre",
+              "lemma": "sobre",
+              "pos": "prep",
+              "meaning": "about"
+            },
+            {
+              "text": "desapareció",
+              "lemma": "desaparecer",
+              "pos": "verb",
+              "meaning": "disappeared"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -182,6 +576,42 @@
           "translation": "Doña Mónica pulled her shawl tighter against her chest and invited me in without much enthusiasm.",
           "words": [
             {
+              "text": "apretó",
+              "lemma": "apretar",
+              "pos": "verb",
+              "meaning": "pulled tight"
+            },
+            {
+              "text": "chal",
+              "lemma": "chal",
+              "pos": "noun",
+              "meaning": "shawl"
+            },
+            {
+              "text": "contra",
+              "lemma": "contra",
+              "pos": "prep",
+              "meaning": "against"
+            },
+            {
+              "text": "pecho",
+              "lemma": "pecho",
+              "pos": "noun",
+              "meaning": "chest"
+            },
+            {
+              "text": "invitó",
+              "lemma": "invitar",
+              "pos": "verb",
+              "meaning": "invited"
+            },
+            {
+              "text": "pasar",
+              "lemma": "pasar",
+              "pos": "verb",
+              "meaning": "to come in, go in"
+            },
+            {
               "text": "entusiasmo",
               "lemma": "entusiasmo",
               "pos": "noun",
@@ -195,6 +625,12 @@
           "text": "Nos sentamos en dos sillones gastados.",
           "translation": "We sat down in two worn armchairs.",
           "words": [
+            {
+              "text": "sentamos",
+              "lemma": "sentarse",
+              "pos": "verb",
+              "meaning": "we sat down"
+            },
             {
               "text": "sillones",
               "lemma": "sillón",
@@ -214,7 +650,62 @@
           "id": "c4p3s2",
           "text": "“Ya dije todo lo que sé hace dieciocho años, señorita”, empezó ella, mirando hacia la ventana.",
           "translation": "\"I already said everything I know eighteen years ago, miss,\" she began, looking toward the window.",
-          "words": [],
+          "words": [
+            {
+              "text": "dije",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "I said"
+            },
+            {
+              "text": "sé",
+              "lemma": "saber",
+              "pos": "verb",
+              "meaning": "I know"
+            },
+            {
+              "text": "hace",
+              "lemma": "hacer",
+              "pos": "verb",
+              "meaning": "ago"
+            },
+            {
+              "text": "dieciocho",
+              "lemma": "dieciocho",
+              "pos": "num",
+              "meaning": "eighteen"
+            },
+            {
+              "text": "señorita",
+              "lemma": "señorita",
+              "pos": "noun",
+              "meaning": "miss"
+            },
+            {
+              "text": "empezó",
+              "lemma": "empezar",
+              "pos": "verb",
+              "meaning": "began (speaking)"
+            },
+            {
+              "text": "mirando",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looking"
+            },
+            {
+              "text": "hacia",
+              "lemma": "hacia",
+              "pos": "prep",
+              "meaning": "toward"
+            },
+            {
+              "text": "ventana",
+              "lemma": "ventana",
+              "pos": "noun",
+              "meaning": "window"
+            }
+          ],
           "expressions": []
         },
         {
@@ -222,6 +713,24 @@
           "text": "“Esa noche llegó la muchacha corriendo a la taquilla poco antes de las once.”",
           "translation": "\"That night the girl came running up to the ticket counter just before eleven.\"",
           "words": [
+            {
+              "text": "llegó",
+              "lemma": "llegar",
+              "pos": "verb",
+              "meaning": "arrived"
+            },
+            {
+              "text": "muchacha",
+              "lemma": "muchacha",
+              "pos": "noun",
+              "meaning": "girl, young woman"
+            },
+            {
+              "text": "corriendo",
+              "lemma": "correr",
+              "pos": "verb",
+              "meaning": "running"
+            },
             {
               "text": "taquilla",
               "lemma": "taquilla",
@@ -235,7 +744,44 @@
           "id": "c4p3s4",
           "text": "“Llevaba una mochila negra y subió al camión rumbo a Querétaro. Eso fue todo.”",
           "translation": "\"She was carrying a black backpack and got on the bus to Querétaro. That was all.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Llevaba",
+              "lemma": "llevar",
+              "pos": "verb",
+              "meaning": "was carrying"
+            },
+            {
+              "text": "mochila",
+              "lemma": "mochila",
+              "pos": "noun",
+              "meaning": "backpack"
+            },
+            {
+              "text": "subió",
+              "lemma": "subir",
+              "pos": "verb",
+              "meaning": "got on"
+            },
+            {
+              "text": "camión",
+              "lemma": "camión",
+              "pos": "noun",
+              "meaning": "bus (Mexico)"
+            },
+            {
+              "text": "rumbo",
+              "lemma": "rumbo",
+              "pos": "noun",
+              "meaning": "direction (rumbo a: heading for)"
+            },
+            {
+              "text": "fue",
+              "lemma": "ser",
+              "pos": "verb",
+              "meaning": "was"
+            }
+          ],
           "expressions": []
         },
         {
@@ -244,10 +790,58 @@
           "translation": "She spoke quickly, almost by heart, like someone repeating a lesson learned long ago.",
           "words": [
             {
+              "text": "Hablaba",
+              "lemma": "hablar",
+              "pos": "verb",
+              "meaning": "spoke"
+            },
+            {
+              "text": "rápido",
+              "lemma": "rápido",
+              "pos": "adv",
+              "meaning": "quickly"
+            },
+            {
+              "text": "memoria",
+              "lemma": "memoria",
+              "pos": "noun",
+              "meaning": "memory (de memoria: by heart)"
+            },
+            {
+              "text": "quien",
+              "lemma": "quien",
+              "pos": "pron",
+              "meaning": "someone who"
+            },
+            {
+              "text": "repite",
+              "lemma": "repetir",
+              "pos": "verb",
+              "meaning": "repeats"
+            },
+            {
               "text": "lección",
               "lemma": "lección",
               "pos": "noun",
               "meaning": "lesson"
+            },
+            {
+              "text": "aprendida",
+              "lemma": "aprender",
+              "pos": "verb",
+              "meaning": "learned"
+            },
+            {
+              "text": "hace",
+              "lemma": "hacer",
+              "pos": "verb",
+              "meaning": "ago"
+            },
+            {
+              "text": "tiempo",
+              "lemma": "tiempo",
+              "pos": "noun",
+              "meaning": "time"
             }
           ],
           "expressions": []
@@ -262,7 +856,32 @@
           "id": "c4p4s0",
           "text": "“¿Usted recuerda qué clima hacía esa noche?”, le pregunté con calma.",
           "translation": "\"Do you remember what the weather was like that night?\" I asked her calmly.",
-          "words": [],
+          "words": [
+            {
+              "text": "recuerda",
+              "lemma": "recordar",
+              "pos": "verb",
+              "meaning": "do you remember"
+            },
+            {
+              "text": "clima",
+              "lemma": "clima",
+              "pos": "noun",
+              "meaning": "weather"
+            },
+            {
+              "text": "hacía",
+              "lemma": "hacer",
+              "pos": "verb",
+              "meaning": "was (weather)"
+            },
+            {
+              "text": "calma",
+              "lemma": "calma",
+              "pos": "noun",
+              "meaning": "calm"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -281,6 +900,18 @@
               "lemma": "parpadear",
               "pos": "verb",
               "meaning": "blinked"
+            },
+            {
+              "text": "sorprendida",
+              "lemma": "sorprendido",
+              "pos": "adj",
+              "meaning": "surprised"
+            },
+            {
+              "text": "pregunta",
+              "lemma": "pregunta",
+              "pos": "noun",
+              "meaning": "question"
             }
           ],
           "expressions": []
@@ -289,7 +920,44 @@
           "id": "c4p5s1",
           "text": "“Hacía calor, creo. O tal vez llovió un poco. Ya pasaron muchos años.”",
           "translation": "\"It was hot, I think. Or maybe it rained a bit. So many years have passed.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Hacía",
+              "lemma": "hacer",
+              "pos": "verb",
+              "meaning": "was (weather)"
+            },
+            {
+              "text": "calor",
+              "lemma": "calor",
+              "pos": "noun",
+              "meaning": "heat (hacía calor: it was hot)"
+            },
+            {
+              "text": "creo",
+              "lemma": "creer",
+              "pos": "verb",
+              "meaning": "I believe"
+            },
+            {
+              "text": "tal",
+              "lemma": "tal",
+              "pos": "adj",
+              "meaning": "such (tal vez: maybe)"
+            },
+            {
+              "text": "llovió",
+              "lemma": "llover",
+              "pos": "verb",
+              "meaning": "it rained"
+            },
+            {
+              "text": "pasaron",
+              "lemma": "pasar",
+              "pos": "verb",
+              "meaning": "have passed"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -302,7 +970,20 @@
           "id": "c4p6s0",
           "text": "“¿Y de qué color era el vestido de Lucía?”",
           "translation": "\"And what color was Lucía's dress?\"",
-          "words": [],
+          "words": [
+            {
+              "text": "color",
+              "lemma": "color",
+              "pos": "noun",
+              "meaning": "color"
+            },
+            {
+              "text": "vestido",
+              "lemma": "vestido",
+              "pos": "noun",
+              "meaning": "dress"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -321,6 +1002,18 @@
               "lemma": "fijarse",
               "pos": "verb",
               "meaning": "I noticed, paid attention"
+            },
+            {
+              "text": "vi",
+              "lemma": "ver",
+              "pos": "verb",
+              "meaning": "I saw"
+            },
+            {
+              "text": "mochila",
+              "lemma": "mochila",
+              "pos": "noun",
+              "meaning": "backpack"
             }
           ],
           "expressions": []
@@ -335,7 +1028,26 @@
           "id": "c4p8s0",
           "text": "“Pero Doña Graciela dice que Lucía no tenía ninguna mochila negra.”",
           "translation": "\"But Doña Graciela says Lucía didn't own a black backpack.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "ninguna",
+              "lemma": "ninguno",
+              "pos": "adj",
+              "meaning": "any"
+            },
+            {
+              "text": "mochila",
+              "lemma": "mochila",
+              "pos": "noun",
+              "meaning": "backpack"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -350,10 +1062,22 @@
           "translation": "Doña Mónica pressed her lips together and did not answer.",
           "words": [
             {
+              "text": "apretó",
+              "lemma": "apretar",
+              "pos": "verb",
+              "meaning": "pressed together"
+            },
+            {
               "text": "labios",
               "lemma": "labio",
               "pos": "noun",
               "meaning": "lips"
+            },
+            {
+              "text": "contestó",
+              "lemma": "contestar",
+              "pos": "verb",
+              "meaning": "answered"
             }
           ],
           "expressions": []
@@ -370,10 +1094,52 @@
           "translation": "I calmly opened my backpack and took out the printed sheets Kevin had emailed me.",
           "words": [
             {
+              "text": "Abrí",
+              "lemma": "abrir",
+              "pos": "verb",
+              "meaning": "I opened"
+            },
+            {
+              "text": "mochila",
+              "lemma": "mochila",
+              "pos": "noun",
+              "meaning": "backpack"
+            },
+            {
+              "text": "calma",
+              "lemma": "calma",
+              "pos": "noun",
+              "meaning": "calm"
+            },
+            {
+              "text": "saqué",
+              "lemma": "sacar",
+              "pos": "verb",
+              "meaning": "I took out"
+            },
+            {
+              "text": "hojas",
+              "lemma": "hoja",
+              "pos": "noun",
+              "meaning": "sheets of paper"
+            },
+            {
               "text": "impresas",
               "lemma": "impreso",
               "pos": "adj",
               "meaning": "printed"
+            },
+            {
+              "text": "mandado",
+              "lemma": "mandar",
+              "pos": "verb",
+              "meaning": "sent"
+            },
+            {
+              "text": "correo",
+              "lemma": "correo",
+              "pos": "noun",
+              "meaning": "email"
             }
           ],
           "expressions": []
@@ -384,10 +1150,28 @@
           "translation": "I set them on the coffee table between us.",
           "words": [
             {
+              "text": "dejé",
+              "lemma": "dejar",
+              "pos": "verb",
+              "meaning": "I put down, left"
+            },
+            {
+              "text": "sobre",
+              "lemma": "sobre",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
               "text": "mesita",
               "lemma": "mesita",
               "pos": "noun",
               "meaning": "small table"
+            },
+            {
+              "text": "centro",
+              "lemma": "centro",
+              "pos": "noun",
+              "meaning": "center (mesita de centro: coffee table)"
             }
           ],
           "expressions": [
@@ -401,21 +1185,120 @@
           "id": "c4p10s2",
           "text": "“Doña Mónica, esta es la lista oficial de boletos vendidos en Santa Inés el 19 de agosto de 2006”, le dije con voz suave.",
           "translation": "\"Doña Mónica, this is the official list of tickets sold in Santa Inés on August 19, 2006,\" I told her gently.",
-          "words": [],
+          "words": [
+            {
+              "text": "lista",
+              "lemma": "lista",
+              "pos": "noun",
+              "meaning": "list"
+            },
+            {
+              "text": "oficial",
+              "lemma": "oficial",
+              "pos": "adj",
+              "meaning": "official"
+            },
+            {
+              "text": "boletos",
+              "lemma": "boleto",
+              "pos": "noun",
+              "meaning": "tickets"
+            },
+            {
+              "text": "vendidos",
+              "lemma": "vender",
+              "pos": "verb",
+              "meaning": "sold"
+            },
+            {
+              "text": "dije",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "I told"
+            },
+            {
+              "text": "voz",
+              "lemma": "voz",
+              "pos": "noun",
+              "meaning": "voice"
+            },
+            {
+              "text": "suave",
+              "lemma": "suave",
+              "pos": "adj",
+              "meaning": "soft, gentle"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c4p10s3",
           "text": "“En la corrida de las once solo subieron tres pasajeros: dos señores mayores y una mujer con un bebé.”",
           "translation": "\"On the eleven o'clock bus only three passengers boarded: two older men and a woman with a baby.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "corrida",
+              "lemma": "corrida",
+              "pos": "noun",
+              "meaning": "scheduled bus run (Mexico)"
+            },
+            {
+              "text": "subieron",
+              "lemma": "subir",
+              "pos": "verb",
+              "meaning": "got on"
+            },
+            {
+              "text": "pasajeros",
+              "lemma": "pasajero",
+              "pos": "noun",
+              "meaning": "passengers"
+            },
+            {
+              "text": "señores",
+              "lemma": "señor",
+              "pos": "noun",
+              "meaning": "men, gentlemen"
+            },
+            {
+              "text": "mayores",
+              "lemma": "mayor",
+              "pos": "adj",
+              "meaning": "older"
+            },
+            {
+              "text": "bebé",
+              "lemma": "bebé",
+              "pos": "noun",
+              "meaning": "baby"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c4p10s4",
           "text": "“Lucía nunca compró ningún boleto esa noche.”",
           "translation": "\"Lucía never bought any ticket that night.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "compró",
+              "lemma": "comprar",
+              "pos": "verb",
+              "meaning": "bought"
+            },
+            {
+              "text": "ningún",
+              "lemma": "ninguno",
+              "pos": "adj",
+              "meaning": "any"
+            },
+            {
+              "text": "boleto",
+              "lemma": "boleto",
+              "pos": "noun",
+              "meaning": "ticket"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -428,7 +1311,26 @@
           "id": "c4p11s0",
           "text": "Doña Mónica miró las hojas impresas.",
           "translation": "Doña Mónica stared at the printed pages.",
-          "words": [],
+          "words": [
+            {
+              "text": "miró",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looked at"
+            },
+            {
+              "text": "hojas",
+              "lemma": "hoja",
+              "pos": "noun",
+              "meaning": "sheets of paper"
+            },
+            {
+              "text": "impresas",
+              "lemma": "imprimir",
+              "pos": "verb",
+              "meaning": "printed"
+            }
+          ],
           "expressions": []
         },
         {
@@ -437,10 +1339,28 @@
           "translation": "Her hands began to tremble on the edge of the table.",
           "words": [
             {
+              "text": "manos",
+              "lemma": "mano",
+              "pos": "noun",
+              "meaning": "hands"
+            },
+            {
+              "text": "empezaron",
+              "lemma": "empezar",
+              "pos": "verb",
+              "meaning": "began"
+            },
+            {
               "text": "temblar",
               "lemma": "temblar",
               "pos": "verb",
               "meaning": "to tremble"
+            },
+            {
+              "text": "sobre",
+              "lemma": "sobre",
+              "pos": "prep",
+              "meaning": "on"
             },
             {
               "text": "borde",
@@ -455,7 +1375,44 @@
           "id": "c4p11s2",
           "text": "Durante casi un minuto, en la sala solo se escuchó el tic-tac de un reloj de pared.",
           "translation": "For almost a minute, the only sound in the living room was the ticking of a wall clock.",
-          "words": [],
+          "words": [
+            {
+              "text": "Durante",
+              "lemma": "durante",
+              "pos": "prep",
+              "meaning": "for, during"
+            },
+            {
+              "text": "sala",
+              "lemma": "sala",
+              "pos": "noun",
+              "meaning": "living room"
+            },
+            {
+              "text": "escuchó",
+              "lemma": "escuchar",
+              "pos": "verb",
+              "meaning": "was heard"
+            },
+            {
+              "text": "tic-tac",
+              "lemma": "tic-tac",
+              "pos": "noun",
+              "meaning": "ticking"
+            },
+            {
+              "text": "reloj",
+              "lemma": "reloj",
+              "pos": "noun",
+              "meaning": "clock"
+            },
+            {
+              "text": "pared",
+              "lemma": "pared",
+              "pos": "noun",
+              "meaning": "wall"
+            }
+          ],
           "expressions": []
         },
         {
@@ -464,10 +1421,46 @@
           "translation": "Suddenly, Doña Mónica covered her face with her hands and began to cry quietly.",
           "words": [
             {
+              "text": "pronto",
+              "lemma": "pronto",
+              "pos": "adv",
+              "meaning": "soon (de pronto: suddenly)"
+            },
+            {
               "text": "cubrió",
               "lemma": "cubrir",
               "pos": "verb",
               "meaning": "covered"
+            },
+            {
+              "text": "cara",
+              "lemma": "cara",
+              "pos": "noun",
+              "meaning": "face"
+            },
+            {
+              "text": "manos",
+              "lemma": "mano",
+              "pos": "noun",
+              "meaning": "hands"
+            },
+            {
+              "text": "empezó",
+              "lemma": "empezar",
+              "pos": "verb",
+              "meaning": "started"
+            },
+            {
+              "text": "llorar",
+              "lemma": "llorar",
+              "pos": "verb",
+              "meaning": "to cry"
+            },
+            {
+              "text": "silencio",
+              "lemma": "silencio",
+              "pos": "noun",
+              "meaning": "silence"
             }
           ],
           "expressions": [
@@ -482,6 +1475,18 @@
           "text": "“Yo nunca la vi, señorita”, confesó entre lágrimas.",
           "translation": "\"I never saw her, miss,\" she confessed through tears.",
           "words": [
+            {
+              "text": "vi",
+              "lemma": "ver",
+              "pos": "verb",
+              "meaning": "I saw"
+            },
+            {
+              "text": "señorita",
+              "lemma": "señorita",
+              "pos": "noun",
+              "meaning": "miss"
+            },
             {
               "text": "confesó",
               "lemma": "confesar",
@@ -503,16 +1508,46 @@
           "translation": "\"That night I didn't even work the eleven o'clock shift. I left early because my son Mateo had a high fever.\"",
           "words": [
             {
+              "text": "siquiera",
+              "lemma": "siquiera",
+              "pos": "adv",
+              "meaning": "even (ni siquiera: not even)"
+            },
+            {
+              "text": "trabajé",
+              "lemma": "trabajar",
+              "pos": "verb",
+              "meaning": "I worked"
+            },
+            {
               "text": "turno",
               "lemma": "turno",
               "pos": "noun",
               "meaning": "shift"
             },
             {
+              "text": "fui",
+              "lemma": "irse",
+              "pos": "verb",
+              "meaning": "I left (me fui)"
+            },
+            {
+              "text": "temprano",
+              "lemma": "temprano",
+              "pos": "adv",
+              "meaning": "early"
+            },
+            {
               "text": "fiebre",
               "lemma": "fiebre",
               "pos": "noun",
               "meaning": "fever"
+            },
+            {
+              "text": "alta",
+              "lemma": "alto",
+              "pos": "adj",
+              "meaning": "high"
             }
           ],
           "expressions": []
@@ -527,7 +1562,50 @@
           "id": "c4p12s0",
           "text": "“¿Entonces por qué firmó esa declaración ante el comandante Treviño?”, pregunté en voz baja.",
           "translation": "\"Then why did you sign that statement for Commander Treviño?\" I asked softly.",
-          "words": [],
+          "words": [
+            {
+              "text": "Entonces",
+              "lemma": "entonces",
+              "pos": "adv",
+              "meaning": "then, so"
+            },
+            {
+              "text": "firmó",
+              "lemma": "firmar",
+              "pos": "verb",
+              "meaning": "did you sign"
+            },
+            {
+              "text": "declaración",
+              "lemma": "declaración",
+              "pos": "noun",
+              "meaning": "statement"
+            },
+            {
+              "text": "ante",
+              "lemma": "ante",
+              "pos": "prep",
+              "meaning": "before, in front of"
+            },
+            {
+              "text": "comandante",
+              "lemma": "comandante",
+              "pos": "noun",
+              "meaning": "police chief, commander"
+            },
+            {
+              "text": "voz",
+              "lemma": "voz",
+              "pos": "noun",
+              "meaning": "voice"
+            },
+            {
+              "text": "baja",
+              "lemma": "bajo",
+              "pos": "adj",
+              "meaning": "low"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -542,10 +1620,28 @@
           "translation": "\"Because Mateo was eight years old and needed urgent heart surgery in León,\" she sobbed.",
           "words": [
             {
+              "text": "necesitaba",
+              "lemma": "necesitar",
+              "pos": "verb",
+              "meaning": "needed"
+            },
+            {
               "text": "operación",
               "lemma": "operación",
               "pos": "noun",
               "meaning": "surgery, operation"
+            },
+            {
+              "text": "urgente",
+              "lemma": "urgente",
+              "pos": "adj",
+              "meaning": "urgent"
+            },
+            {
+              "text": "corazón",
+              "lemma": "corazón",
+              "pos": "noun",
+              "meaning": "heart"
             },
             {
               "text": "sollozó",
@@ -560,7 +1656,26 @@
           "id": "c4p13s1",
           "text": "“Yo no tenía ni para el camión, mucho menos para el hospital.”",
           "translation": "\"I didn't even have money for the bus, let alone the hospital.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "camión",
+              "lemma": "camión",
+              "pos": "noun",
+              "meaning": "bus (Mexico)"
+            },
+            {
+              "text": "menos",
+              "lemma": "menos",
+              "pos": "adv",
+              "meaning": "less (mucho menos: let alone)"
+            },
+            {
+              "text": "hospital",
+              "lemma": "hospital",
+              "pos": "noun",
+              "meaning": "hospital"
+            }
+          ],
           "expressions": [
             {
               "text": "mucho menos",
@@ -578,6 +1693,18 @@
               "lemma": "estacionar",
               "pos": "verb",
               "meaning": "parked"
+            },
+            {
+              "text": "camioneta",
+              "lemma": "camioneta",
+              "pos": "noun",
+              "meaning": "pickup truck"
+            },
+            {
+              "text": "frente",
+              "lemma": "frente",
+              "pos": "adv",
+              "meaning": "in front (of)"
             }
           ],
           "expressions": []
@@ -588,10 +1715,40 @@
           "translation": "\"A man I didn't know got out, holding a thick envelope full of cash.\"",
           "words": [
             {
+              "text": "Bajó",
+              "lemma": "bajar",
+              "pos": "verb",
+              "meaning": "got out"
+            },
+            {
+              "text": "conocía",
+              "lemma": "conocer",
+              "pos": "verb",
+              "meaning": "I knew"
+            },
+            {
+              "text": "sobre",
+              "lemma": "sobre",
+              "pos": "noun",
+              "meaning": "envelope"
+            },
+            {
               "text": "grueso",
               "lemma": "grueso",
               "pos": "adj",
               "meaning": "thick"
+            },
+            {
+              "text": "lleno",
+              "lemma": "lleno",
+              "pos": "adj",
+              "meaning": "full"
+            },
+            {
+              "text": "billetes",
+              "lemma": "billete",
+              "pos": "noun",
+              "meaning": "bills, banknotes"
             }
           ],
           "expressions": []
@@ -600,7 +1757,56 @@
           "id": "c4p13s4",
           "text": "“Me dijo: Este dinero es para la operación de tu niño. Solo tienes que decirle al comandante que viste a Lucía subir al camión de las once.”",
           "translation": "\"He told me: This money is for your boy's surgery. You only have to tell the commander you saw Lucía get on the eleven o'clock bus.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "dinero",
+              "lemma": "dinero",
+              "pos": "noun",
+              "meaning": "money"
+            },
+            {
+              "text": "operación",
+              "lemma": "operación",
+              "pos": "noun",
+              "meaning": "surgery, operation"
+            },
+            {
+              "text": "niño",
+              "lemma": "niño",
+              "pos": "noun",
+              "meaning": "boy, child"
+            },
+            {
+              "text": "decirle",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "to tell him"
+            },
+            {
+              "text": "comandante",
+              "lemma": "comandante",
+              "pos": "noun",
+              "meaning": "police chief, commander"
+            },
+            {
+              "text": "viste",
+              "lemma": "ver",
+              "pos": "verb",
+              "meaning": "you saw"
+            },
+            {
+              "text": "subir",
+              "lemma": "subir",
+              "pos": "verb",
+              "meaning": "get on"
+            },
+            {
+              "text": "camión",
+              "lemma": "camión",
+              "pos": "noun",
+              "meaning": "bus (Mexico)"
+            }
+          ],
           "expressions": []
         },
         {
@@ -609,10 +1815,34 @@
           "translation": "\"I was ashamed, miss. I was so ashamed... but it was my son's life.\"",
           "words": [
             {
+              "text": "dio",
+              "lemma": "dar",
+              "pos": "verb",
+              "meaning": "made me feel (shame)"
+            },
+            {
               "text": "vergüenza",
               "lemma": "vergüenza",
               "pos": "noun",
               "meaning": "shame"
+            },
+            {
+              "text": "señorita",
+              "lemma": "señorita",
+              "pos": "noun",
+              "meaning": "miss"
+            },
+            {
+              "text": "tanta",
+              "lemma": "tanto",
+              "pos": "adj",
+              "meaning": "so much"
+            },
+            {
+              "text": "vida",
+              "lemma": "vida",
+              "pos": "noun",
+              "meaning": "life"
             }
           ],
           "expressions": []
@@ -627,7 +1857,26 @@
           "id": "c4p14s0",
           "text": "“¿No recuerda nada de ese hombre o de la camioneta?”, pregunté con suavidad.",
           "translation": "\"Do you remember anything about that man or the truck?\" I asked gently.",
-          "words": [],
+          "words": [
+            {
+              "text": "recuerda",
+              "lemma": "recordar",
+              "pos": "verb",
+              "meaning": "do you remember"
+            },
+            {
+              "text": "camioneta",
+              "lemma": "camioneta",
+              "pos": "noun",
+              "meaning": "pickup truck"
+            },
+            {
+              "text": "suavidad",
+              "lemma": "suavidad",
+              "pos": "noun",
+              "meaning": "gentleness"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -642,6 +1891,18 @@
           "translation": "Doña Mónica wiped her eyes with a crumpled handkerchief and pointed at the photo of her son the nurse.",
           "words": [
             {
+              "text": "secó",
+              "lemma": "secarse",
+              "pos": "verb",
+              "meaning": "dried, wiped"
+            },
+            {
+              "text": "ojos",
+              "lemma": "ojo",
+              "pos": "noun",
+              "meaning": "eyes"
+            },
+            {
               "text": "pañuelo",
               "lemma": "pañuelo",
               "pos": "noun",
@@ -652,6 +1913,18 @@
               "lemma": "arrugado",
               "pos": "adj",
               "meaning": "crumpled"
+            },
+            {
+              "text": "señaló",
+              "lemma": "señalar",
+              "pos": "verb",
+              "meaning": "pointed to"
+            },
+            {
+              "text": "enfermero",
+              "lemma": "enfermero",
+              "pos": "noun",
+              "meaning": "nurse (male)"
             }
           ],
           "expressions": []
@@ -660,7 +1933,14 @@
           "id": "c4p15s1",
           "text": "“Nunca supe su nombre”, dijo.",
           "translation": "\"I never learned his name,\" she said.",
-          "words": [],
+          "words": [
+            {
+              "text": "supe",
+              "lemma": "saber",
+              "pos": "verb",
+              "meaning": "I found out"
+            }
+          ],
           "expressions": []
         },
         {
@@ -669,10 +1949,46 @@
           "translation": "\"But the truck had pink dust all over its tires and the quarry logo painted on the door.\"",
           "words": [
             {
+              "text": "camioneta",
+              "lemma": "camioneta",
+              "pos": "noun",
+              "meaning": "pickup truck"
+            },
+            {
+              "text": "polvo",
+              "lemma": "polvo",
+              "pos": "noun",
+              "meaning": "dust"
+            },
+            {
+              "text": "rosa",
+              "lemma": "rosa",
+              "pos": "adj",
+              "meaning": "pink"
+            },
+            {
+              "text": "llantas",
+              "lemma": "llanta",
+              "pos": "noun",
+              "meaning": "tires (Mexico)"
+            },
+            {
               "text": "logotipo",
               "lemma": "logotipo",
               "pos": "noun",
               "meaning": "logo"
+            },
+            {
+              "text": "cantera",
+              "lemma": "cantera",
+              "pos": "noun",
+              "meaning": "quarry"
+            },
+            {
+              "text": "pintado",
+              "lemma": "pintar",
+              "pos": "verb",
+              "meaning": "painted"
             }
           ],
           "expressions": []
@@ -683,10 +1999,46 @@
           "translation": "\"Please, Marisol, don't ruin my son's life now. He never knew where the money for his surgery came from.\"",
           "words": [
             {
+              "text": "favor",
+              "lemma": "favor",
+              "pos": "noun",
+              "meaning": "favor (por favor: please)"
+            },
+            {
               "text": "destruyas",
               "lemma": "destruir",
               "pos": "verb",
               "meaning": "ruin, destroy (subjunctive)"
+            },
+            {
+              "text": "vida",
+              "lemma": "vida",
+              "pos": "noun",
+              "meaning": "life"
+            },
+            {
+              "text": "supo",
+              "lemma": "saber",
+              "pos": "verb",
+              "meaning": "found out, knew"
+            },
+            {
+              "text": "salió",
+              "lemma": "salir",
+              "pos": "verb",
+              "meaning": "came from"
+            },
+            {
+              "text": "dinero",
+              "lemma": "dinero",
+              "pos": "noun",
+              "meaning": "money"
+            },
+            {
+              "text": "operación",
+              "lemma": "operación",
+              "pos": "noun",
+              "meaning": "surgery, operation"
             }
           ],
           "expressions": []
@@ -703,10 +2055,28 @@
           "translation": "I left Doña Mónica's house feeling like a thief of other people's secrets.",
           "words": [
             {
+              "text": "Salí",
+              "lemma": "salir",
+              "pos": "verb",
+              "meaning": "I went out, left"
+            },
+            {
+              "text": "sintiéndome",
+              "lemma": "sentirse",
+              "pos": "verb",
+              "meaning": "feeling"
+            },
+            {
               "text": "ladrona",
               "lemma": "ladrón",
               "pos": "noun",
               "meaning": "thief (female)"
+            },
+            {
+              "text": "secretos",
+              "lemma": "secreto",
+              "pos": "noun",
+              "meaning": "secrets"
             },
             {
               "text": "ajenos",
@@ -721,7 +2091,56 @@
           "id": "c4p16s1",
           "text": "Me senté en una banca del jardín principal y miré mi grabadora durante veinte minutos sin moverme.",
           "translation": "I sat on a bench in the main square and stared at my recorder for twenty minutes without moving.",
-          "words": [],
+          "words": [
+            {
+              "text": "senté",
+              "lemma": "sentarse",
+              "pos": "verb",
+              "meaning": "I sat down"
+            },
+            {
+              "text": "banca",
+              "lemma": "banca",
+              "pos": "noun",
+              "meaning": "bench"
+            },
+            {
+              "text": "jardín",
+              "lemma": "jardín",
+              "pos": "noun",
+              "meaning": "town square (Mexico)"
+            },
+            {
+              "text": "principal",
+              "lemma": "principal",
+              "pos": "adj",
+              "meaning": "main"
+            },
+            {
+              "text": "miré",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "I looked at"
+            },
+            {
+              "text": "grabadora",
+              "lemma": "grabadora",
+              "pos": "noun",
+              "meaning": "voice recorder"
+            },
+            {
+              "text": "durante",
+              "lemma": "durante",
+              "pos": "prep",
+              "meaning": "for, during"
+            },
+            {
+              "text": "moverme",
+              "lemma": "moverse",
+              "pos": "verb",
+              "meaning": "moving"
+            }
+          ],
           "expressions": []
         },
         {
@@ -736,10 +2155,34 @@
               "meaning": "desperate"
             },
             {
+              "text": "mentido",
+              "lemma": "mentir",
+              "pos": "verb",
+              "meaning": "lied"
+            },
+            {
               "text": "salvar",
               "lemma": "salvar",
               "pos": "verb",
               "meaning": "to save"
+            },
+            {
+              "text": "llevaba",
+              "lemma": "llevar",
+              "pos": "verb",
+              "meaning": "had spent (time)"
+            },
+            {
+              "text": "dieciocho",
+              "lemma": "dieciocho",
+              "pos": "num",
+              "meaning": "eighteen"
+            },
+            {
+              "text": "esperando",
+              "lemma": "esperar",
+              "pos": "verb",
+              "meaning": "waiting for"
             }
           ],
           "expressions": []
@@ -750,10 +2193,22 @@
           "translation": "Neither of them was the villain of this story.",
           "words": [
             {
+              "text": "Ninguna",
+              "lemma": "ninguno",
+              "pos": "pron",
+              "meaning": "neither"
+            },
+            {
               "text": "villana",
               "lemma": "villano",
               "pos": "noun",
               "meaning": "villain (female)"
+            },
+            {
+              "text": "historia",
+              "lemma": "historia",
+              "pos": "noun",
+              "meaning": "story"
             }
           ],
           "expressions": []
@@ -762,7 +2217,38 @@
           "id": "c4p16s4",
           "text": "Esa noche edité el episodio cinco con el mayor cuidado de mi vida.",
           "translation": "That night I edited episode five with the greatest care of my life.",
-          "words": [],
+          "words": [
+            {
+              "text": "edité",
+              "lemma": "editar",
+              "pos": "verb",
+              "meaning": "I edited"
+            },
+            {
+              "text": "episodio",
+              "lemma": "episodio",
+              "pos": "noun",
+              "meaning": "episode"
+            },
+            {
+              "text": "mayor",
+              "lemma": "mayor",
+              "pos": "adj",
+              "meaning": "greatest"
+            },
+            {
+              "text": "cuidado",
+              "lemma": "cuidado",
+              "pos": "noun",
+              "meaning": "care"
+            },
+            {
+              "text": "vida",
+              "lemma": "vida",
+              "pos": "noun",
+              "meaning": "life"
+            }
+          ],
           "expressions": []
         },
         {
@@ -771,10 +2257,52 @@
           "translation": "I disguised Doña Mónica's voice, left out her name and her son's, and made it clear that someone powerful at the quarry had taken advantage of her need.",
           "words": [
             {
+              "text": "Distorsioné",
+              "lemma": "distorsionar",
+              "pos": "verb",
+              "meaning": "I disguised, distorted"
+            },
+            {
+              "text": "voz",
+              "lemma": "voz",
+              "pos": "noun",
+              "meaning": "voice"
+            },
+            {
+              "text": "mencioné",
+              "lemma": "mencionar",
+              "pos": "verb",
+              "meaning": "I mentioned"
+            },
+            {
+              "text": "dejé",
+              "lemma": "dejar",
+              "pos": "verb",
+              "meaning": "I made (clear)"
+            },
+            {
+              "text": "claro",
+              "lemma": "claro",
+              "pos": "adj",
+              "meaning": "clear"
+            },
+            {
+              "text": "alguien",
+              "lemma": "alguien",
+              "pos": "pron",
+              "meaning": "someone"
+            },
+            {
               "text": "poderoso",
               "lemma": "poderoso",
               "pos": "adj",
               "meaning": "powerful"
+            },
+            {
+              "text": "cantera",
+              "lemma": "cantera",
+              "pos": "noun",
+              "meaning": "quarry"
             },
             {
               "text": "aprovechó",
@@ -783,10 +2311,10 @@
               "meaning": "took advantage of"
             },
             {
-              "text": "Distorsioné",
-              "lemma": "distorsionar",
-              "pos": "verb",
-              "meaning": "I disguised, distorted"
+              "text": "necesidad",
+              "lemma": "necesidad",
+              "pos": "noun",
+              "meaning": "need"
             }
           ],
           "expressions": [
@@ -808,6 +2336,24 @@
           "translation": "The next day, episode five went viral across all of Mexico.",
           "words": [
             {
+              "text": "siguiente",
+              "lemma": "siguiente",
+              "pos": "adj",
+              "meaning": "next, following"
+            },
+            {
+              "text": "episodio",
+              "lemma": "episodio",
+              "pos": "noun",
+              "meaning": "episode"
+            },
+            {
+              "text": "volvió",
+              "lemma": "volverse",
+              "pos": "verb",
+              "meaning": "became, went"
+            },
+            {
               "text": "viral",
               "lemma": "viral",
               "pos": "adj",
@@ -820,7 +2366,32 @@
           "id": "c4p17s1",
           "text": "Kevin me llamó a mediodía casi gritando de emoción.",
           "translation": "Kevin called me at noon practically shouting with excitement.",
-          "words": [],
+          "words": [
+            {
+              "text": "llamó",
+              "lemma": "llamar",
+              "pos": "verb",
+              "meaning": "called"
+            },
+            {
+              "text": "mediodía",
+              "lemma": "mediodía",
+              "pos": "noun",
+              "meaning": "noon"
+            },
+            {
+              "text": "gritando",
+              "lemma": "gritar",
+              "pos": "verb",
+              "meaning": "shouting"
+            },
+            {
+              "text": "emoción",
+              "lemma": "emoción",
+              "pos": "noun",
+              "meaning": "excitement"
+            }
+          ],
           "expressions": []
         },
         {
@@ -829,10 +2400,46 @@
           "translation": "\"Mari, we passed eighty thousand listens and we're trending nationwide!\" he exclaimed.",
           "words": [
             {
+              "text": "pasamos",
+              "lemma": "pasar",
+              "pos": "verb",
+              "meaning": "we passed"
+            },
+            {
+              "text": "ochenta",
+              "lemma": "ochenta",
+              "pos": "num",
+              "meaning": "eighty"
+            },
+            {
+              "text": "escuchas",
+              "lemma": "escucha",
+              "pos": "noun",
+              "meaning": "listens, plays"
+            },
+            {
+              "text": "somos",
+              "lemma": "ser",
+              "pos": "verb",
+              "meaning": "we are"
+            },
+            {
               "text": "tendencia",
               "lemma": "tendencia",
               "pos": "noun",
               "meaning": "trend, trending topic"
+            },
+            {
+              "text": "nacional",
+              "lemma": "nacional",
+              "pos": "adj",
+              "meaning": "national"
+            },
+            {
+              "text": "exclamó",
+              "lemma": "exclamar",
+              "pos": "verb",
+              "meaning": "exclaimed"
             }
           ],
           "expressions": []
@@ -843,10 +2450,40 @@
           "translation": "\"A producer from a Mexico City TV news show just wrote to me. They want to interview you tomorrow!\"",
           "words": [
             {
+              "text": "acaba",
+              "lemma": "acabar",
+              "pos": "verb",
+              "meaning": "has just (acabar de)"
+            },
+            {
+              "text": "escribir",
+              "lemma": "escribir",
+              "pos": "verb",
+              "meaning": "(just) wrote"
+            },
+            {
+              "text": "productor",
+              "lemma": "productor",
+              "pos": "noun",
+              "meaning": "producer"
+            },
+            {
               "text": "noticiero",
               "lemma": "noticiero",
               "pos": "noun",
               "meaning": "news show"
+            },
+            {
+              "text": "televisión",
+              "lemma": "televisión",
+              "pos": "noun",
+              "meaning": "television"
+            },
+            {
+              "text": "Quieren",
+              "lemma": "querer",
+              "pos": "verb",
+              "meaning": "they want"
             },
             {
               "text": "entrevistarte",
@@ -861,7 +2498,50 @@
           "id": "c4p17s4",
           "text": "“Pero ahora sí, Mari, ten mucho cuidado. Ya nadie en Santa Inés puede fingir que esto es un chisme local.”",
           "translation": "\"But for real now, Mari, be very careful. Nobody in Santa Inés can pretend this is local gossip anymore.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "ten",
+              "lemma": "tener",
+              "pos": "verb",
+              "meaning": "have (ten cuidado: be careful)"
+            },
+            {
+              "text": "cuidado",
+              "lemma": "cuidado",
+              "pos": "noun",
+              "meaning": "care"
+            },
+            {
+              "text": "nadie",
+              "lemma": "nadie",
+              "pos": "pron",
+              "meaning": "nobody"
+            },
+            {
+              "text": "puede",
+              "lemma": "poder",
+              "pos": "verb",
+              "meaning": "can"
+            },
+            {
+              "text": "fingir",
+              "lemma": "fingir",
+              "pos": "verb",
+              "meaning": "pretend"
+            },
+            {
+              "text": "chisme",
+              "lemma": "chisme",
+              "pos": "noun",
+              "meaning": "gossip"
+            },
+            {
+              "text": "local",
+              "lemma": "local",
+              "pos": "adj",
+              "meaning": "local"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -875,6 +2555,24 @@
           "text": "“¿De verdad me va a entrevistar la televisión?”, pregunté incrédula.",
           "translation": "\"Is TV really going to interview me?\" I asked in disbelief.",
           "words": [
+            {
+              "text": "verdad",
+              "lemma": "verdad",
+              "pos": "noun",
+              "meaning": "really (de verdad)"
+            },
+            {
+              "text": "entrevistar",
+              "lemma": "entrevistar",
+              "pos": "verb",
+              "meaning": "to interview"
+            },
+            {
+              "text": "televisión",
+              "lemma": "televisión",
+              "pos": "noun",
+              "meaning": "television"
+            },
             {
               "text": "incrédula",
               "lemma": "incrédulo",
@@ -894,7 +2592,32 @@
           "id": "c4p19s0",
           "text": "“Claro que sí, Mari. Ya te mandé el contacto del productor.”",
           "translation": "\"Of course, Mari. I just sent you the producer's contact.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Claro",
+              "lemma": "claro",
+              "pos": "adv",
+              "meaning": "of course"
+            },
+            {
+              "text": "mandé",
+              "lemma": "mandar",
+              "pos": "verb",
+              "meaning": "I sent"
+            },
+            {
+              "text": "contacto",
+              "lemma": "contacto",
+              "pos": "noun",
+              "meaning": "contact"
+            },
+            {
+              "text": "productor",
+              "lemma": "productor",
+              "pos": "noun",
+              "meaning": "producer"
+            }
+          ],
           "expressions": []
         },
         {
@@ -903,10 +2626,46 @@
           "translation": "\"Just put on a decent blouse and move that stuffed bear out of the background.\"",
           "words": [
             {
+              "text": "ponte",
+              "lemma": "ponerse",
+              "pos": "verb",
+              "meaning": "put on (command)"
+            },
+            {
+              "text": "blusa",
+              "lemma": "blusa",
+              "pos": "noun",
+              "meaning": "blouse"
+            },
+            {
               "text": "decente",
               "lemma": "decente",
               "pos": "adj",
               "meaning": "decent"
+            },
+            {
+              "text": "quita",
+              "lemma": "quitar",
+              "pos": "verb",
+              "meaning": "remove (command)"
+            },
+            {
+              "text": "oso",
+              "lemma": "oso",
+              "pos": "noun",
+              "meaning": "bear"
+            },
+            {
+              "text": "peluche",
+              "lemma": "peluche",
+              "pos": "noun",
+              "meaning": "plush (oso de peluche: teddy bear)"
+            },
+            {
+              "text": "fondo",
+              "lemma": "fondo",
+              "pos": "noun",
+              "meaning": "background"
             }
           ],
           "expressions": []
@@ -921,7 +2680,14 @@
           "id": "c4p20s0",
           "text": "Me reí por primera vez en tres días.",
           "translation": "I laughed for the first time in three days.",
-          "words": [],
+          "words": [
+            {
+              "text": "reí",
+              "lemma": "reírse",
+              "pos": "verb",
+              "meaning": "I laughed"
+            }
+          ],
           "expressions": []
         },
         {
@@ -929,6 +2695,12 @@
           "text": "Pero la risa me duró muy poco.",
           "translation": "Yet the laughter lasted very briefly.",
           "words": [
+            {
+              "text": "risa",
+              "lemma": "risa",
+              "pos": "noun",
+              "meaning": "laugh, laughter"
+            },
             {
               "text": "duró",
               "lemma": "durar",
@@ -944,6 +2716,18 @@
           "translation": "An hour later, the phones in Santa Inés lit up all over again.",
           "words": [
             {
+              "text": "teléfonos",
+              "lemma": "teléfono",
+              "pos": "noun",
+              "meaning": "phones"
+            },
+            {
+              "text": "volvieron",
+              "lemma": "volver",
+              "pos": "verb",
+              "meaning": "did again (volver a)"
+            },
+            {
               "text": "arder",
               "lemma": "arder",
               "pos": "verb",
@@ -956,14 +2740,52 @@
           "id": "c4p20s3",
           "text": "Ahora todo el país conocía el nombre de nuestra cantera.",
           "translation": "Now the whole country knew the name of our quarry.",
-          "words": [],
+          "words": [
+            {
+              "text": "país",
+              "lemma": "país",
+              "pos": "noun",
+              "meaning": "country"
+            },
+            {
+              "text": "conocía",
+              "lemma": "conocer",
+              "pos": "verb",
+              "meaning": "knew"
+            },
+            {
+              "text": "cantera",
+              "lemma": "cantera",
+              "pos": "noun",
+              "meaning": "quarry"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c4p20s4",
           "text": "Y su dueño no tardó en responder.",
           "translation": "And its owner did not take long to respond.",
-          "words": [],
+          "words": [
+            {
+              "text": "dueño",
+              "lemma": "dueño",
+              "pos": "noun",
+              "meaning": "owner"
+            },
+            {
+              "text": "tardó",
+              "lemma": "tardar",
+              "pos": "verb",
+              "meaning": "took (time)"
+            },
+            {
+              "text": "responder",
+              "lemma": "responder",
+              "pos": "verb",
+              "meaning": "to answer"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -978,6 +2800,24 @@
           "translation": "That very afternoon, at six, someone rang our doorbell.",
           "words": [
             {
+              "text": "misma",
+              "lemma": "mismo",
+              "pos": "adj",
+              "meaning": "very (that very)"
+            },
+            {
+              "text": "alguien",
+              "lemma": "alguien",
+              "pos": "pron",
+              "meaning": "someone"
+            },
+            {
+              "text": "tocó",
+              "lemma": "tocar",
+              "pos": "verb",
+              "meaning": "rang"
+            },
+            {
               "text": "timbre",
               "lemma": "timbre",
               "pos": "noun",
@@ -990,14 +2830,106 @@
           "id": "c4p21s1",
           "text": "Un chofer bien vestido dejó un sobre color crema con mi nombre escrito a mano.",
           "translation": "A well-dressed driver left a cream-colored envelope with my name written by hand.",
-          "words": [],
+          "words": [
+            {
+              "text": "chofer",
+              "lemma": "chofer",
+              "pos": "noun",
+              "meaning": "driver"
+            },
+            {
+              "text": "vestido",
+              "lemma": "vestir",
+              "pos": "verb",
+              "meaning": "dressed"
+            },
+            {
+              "text": "dejó",
+              "lemma": "dejar",
+              "pos": "verb",
+              "meaning": "left"
+            },
+            {
+              "text": "sobre",
+              "lemma": "sobre",
+              "pos": "noun",
+              "meaning": "envelope"
+            },
+            {
+              "text": "color",
+              "lemma": "color",
+              "pos": "noun",
+              "meaning": "color"
+            },
+            {
+              "text": "crema",
+              "lemma": "crema",
+              "pos": "noun",
+              "meaning": "cream (color)"
+            },
+            {
+              "text": "escrito",
+              "lemma": "escribir",
+              "pos": "verb",
+              "meaning": "written"
+            },
+            {
+              "text": "mano",
+              "lemma": "mano",
+              "pos": "noun",
+              "meaning": "hand"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c4p21s2",
           "text": "Adentro había una tarjeta gruesa firmada por Ignacio Valdés, el hermano del alcalde y dueño de Cantera Valdés.",
           "translation": "Inside was a heavy card signed by Ignacio Valdés, the mayor's brother and owner of Cantera Valdés.",
-          "words": [],
+          "words": [
+            {
+              "text": "Adentro",
+              "lemma": "adentro",
+              "pos": "adv",
+              "meaning": "inside"
+            },
+            {
+              "text": "tarjeta",
+              "lemma": "tarjeta",
+              "pos": "noun",
+              "meaning": "card"
+            },
+            {
+              "text": "gruesa",
+              "lemma": "grueso",
+              "pos": "adj",
+              "meaning": "thick"
+            },
+            {
+              "text": "firmada",
+              "lemma": "firmar",
+              "pos": "verb",
+              "meaning": "signed"
+            },
+            {
+              "text": "alcalde",
+              "lemma": "alcalde",
+              "pos": "noun",
+              "meaning": "mayor"
+            },
+            {
+              "text": "dueño",
+              "lemma": "dueño",
+              "pos": "noun",
+              "meaning": "owner"
+            },
+            {
+              "text": "Cantera",
+              "lemma": "cantera",
+              "pos": "noun",
+              "meaning": "quarry"
+            }
+          ],
           "expressions": []
         },
         {
@@ -1010,6 +2942,30 @@
               "lemma": "estimado",
               "pos": "adj",
               "meaning": "dear (formal)"
+            },
+            {
+              "text": "invito",
+              "lemma": "invitar",
+              "pos": "verb",
+              "meaning": "I invite"
+            },
+            {
+              "text": "cenar",
+              "lemma": "cenar",
+              "pos": "verb",
+              "meaning": "to have dinner"
+            },
+            {
+              "text": "decía",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "said"
+            },
+            {
+              "text": "nota",
+              "lemma": "nota",
+              "pos": "noun",
+              "meaning": "note"
             }
           ],
           "expressions": []
@@ -1020,10 +2976,52 @@
           "translation": "\"As neighbors and friends of your parents, I would love to chat with you and clear up any misunderstanding. Warm regards, Nacho.\"",
           "words": [
             {
+              "text": "vecinos",
+              "lemma": "vecino",
+              "pos": "noun",
+              "meaning": "neighbors"
+            },
+            {
+              "text": "encantaría",
+              "lemma": "encantar",
+              "pos": "verb",
+              "meaning": "would delight (me encantaría: I'd love)"
+            },
+            {
+              "text": "platicar",
+              "lemma": "platicar",
+              "pos": "verb",
+              "meaning": "to talk, chat (Mexico)"
+            },
+            {
+              "text": "contigo",
+              "lemma": "contigo",
+              "pos": "pron",
+              "meaning": "with you"
+            },
+            {
+              "text": "aclarar",
+              "lemma": "aclarar",
+              "pos": "verb",
+              "meaning": "to clear up"
+            },
+            {
+              "text": "cualquier",
+              "lemma": "cualquiera",
+              "pos": "adj",
+              "meaning": "any"
+            },
+            {
               "text": "malentendido",
               "lemma": "malentendido",
               "pos": "noun",
               "meaning": "misunderstanding"
+            },
+            {
+              "text": "abrazo",
+              "lemma": "abrazo",
+              "pos": "noun",
+              "meaning": "hug (letter closing: warm regards)"
             }
           ],
           "expressions": []
@@ -1032,7 +3030,20 @@
           "id": "c4p21s5",
           "text": "Amable. Demasiado amable.",
           "translation": "Friendly. Far too friendly.",
-          "words": [],
+          "words": [
+            {
+              "text": "Amable",
+              "lemma": "amable",
+              "pos": "adj",
+              "meaning": "kind, friendly"
+            },
+            {
+              "text": "Demasiado",
+              "lemma": "demasiado",
+              "pos": "adv",
+              "meaning": "too"
+            }
+          ],
           "expressions": []
         }
       ]

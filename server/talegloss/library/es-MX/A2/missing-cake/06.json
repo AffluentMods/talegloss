@@ -8,21 +8,102 @@
           "id": "c5p0s0",
           "text": "Libreta verde de Emiliano. Nota seis.",
           "translation": "Emiliano's green notebook. Entry six.",
-          "words": [],
+          "words": [
+            {
+              "text": "Libreta",
+              "lemma": "libreta",
+              "pos": "noun",
+              "meaning": "notebook (Mexico)"
+            },
+            {
+              "text": "verde",
+              "lemma": "verde",
+              "pos": "adj",
+              "meaning": "green"
+            },
+            {
+              "text": "Nota",
+              "lemma": "nota",
+              "pos": "noun",
+              "meaning": "note, entry"
+            },
+            {
+              "text": "seis",
+              "lemma": "seis",
+              "pos": "num",
+              "meaning": "six"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c5p0s1",
           "text": "Domingo, tres y media de la tarde.",
           "translation": "Sunday, three thirty in the afternoon.",
-          "words": [],
+          "words": [
+            {
+              "text": "Domingo",
+              "lemma": "domingo",
+              "pos": "noun",
+              "meaning": "Sunday"
+            },
+            {
+              "text": "tres",
+              "lemma": "tres",
+              "pos": "num",
+              "meaning": "three"
+            },
+            {
+              "text": "media",
+              "lemma": "medio",
+              "pos": "adj",
+              "meaning": "half (y media: half past)"
+            },
+            {
+              "text": "tarde",
+              "lemma": "tarde",
+              "pos": "noun",
+              "meaning": "afternoon"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c5p0s2",
           "text": "Nadie se robó el pastel de doña Carmela.",
           "translation": "Nobody stole Doña Carmela's cake.",
-          "words": [],
+          "words": [
+            {
+              "text": "Nadie",
+              "lemma": "nadie",
+              "pos": "pron",
+              "meaning": "nobody"
+            },
+            {
+              "text": "se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(robarse: to steal, take)"
+            },
+            {
+              "text": "robó",
+              "lemma": "robar",
+              "pos": "verb",
+              "meaning": "stole"
+            },
+            {
+              "text": "pastel",
+              "lemma": "pastel",
+              "pos": "noun",
+              "meaning": "cake"
+            },
+            {
+              "text": "doña",
+              "lemma": "doña",
+              "pos": "noun",
+              "meaning": "respectful title for a woman"
+            }
+          ],
           "expressions": []
         },
         {
@@ -31,10 +112,34 @@
           "translation": "Sometimes fear causes very strange things.",
           "words": [
             {
+              "text": "veces",
+              "lemma": "vez",
+              "pos": "noun",
+              "meaning": "times (a veces: sometimes)"
+            },
+            {
+              "text": "miedo",
+              "lemma": "miedo",
+              "pos": "noun",
+              "meaning": "fear"
+            },
+            {
               "text": "provoca",
               "lemma": "provocar",
               "pos": "verb",
               "meaning": "causes"
+            },
+            {
+              "text": "cosas",
+              "lemma": "cosa",
+              "pos": "noun",
+              "meaning": "things"
+            },
+            {
+              "text": "muy",
+              "lemma": "muy",
+              "pos": "adv",
+              "meaning": "very"
             },
             {
               "text": "raras",
@@ -57,10 +162,64 @@
           "translation": "In the warm kitchen of her bakery, Doña Carmela poured three glasses of cold water.",
           "words": [
             {
+              "text": "cocina",
+              "lemma": "cocina",
+              "pos": "noun",
+              "meaning": "kitchen"
+            },
+            {
+              "text": "caliente",
+              "lemma": "caliente",
+              "pos": "adj",
+              "meaning": "warm, hot"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
+              "text": "pastelería",
+              "lemma": "pastelería",
+              "pos": "noun",
+              "meaning": "cake shop, bakery"
+            },
+            {
+              "text": "doña",
+              "lemma": "doña",
+              "pos": "noun",
+              "meaning": "respectful title for a woman"
+            },
+            {
+              "text": "sirvió",
+              "lemma": "servir",
+              "pos": "verb",
+              "meaning": "poured"
+            },
+            {
+              "text": "tres",
+              "lemma": "tres",
+              "pos": "num",
+              "meaning": "three"
+            },
+            {
               "text": "vasos",
               "lemma": "vaso",
               "pos": "noun",
               "meaning": "glasses"
+            },
+            {
+              "text": "agua",
+              "lemma": "agua",
+              "pos": "noun",
+              "meaning": "water"
+            },
+            {
+              "text": "fría",
+              "lemma": "frío",
+              "pos": "adj",
+              "meaning": "cold"
             }
           ],
           "expressions": []
@@ -69,14 +228,124 @@
           "id": "c5p1s1",
           "text": "Se sentó frente a doña Tere y se limpió las manos con su delantal.",
           "translation": "She sat across from Doña Tere and wiped her hands on her apron.",
-          "words": [],
+          "words": [
+            {
+              "text": "Se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "herself (sat down; wiped her hands)"
+            },
+            {
+              "text": "sentó",
+              "lemma": "sentarse",
+              "pos": "verb",
+              "meaning": "sat down"
+            },
+            {
+              "text": "frente",
+              "lemma": "frente",
+              "pos": "adv",
+              "meaning": "(frente a) across from"
+            },
+            {
+              "text": "doña",
+              "lemma": "doña",
+              "pos": "noun",
+              "meaning": "respectful title for a woman"
+            },
+            {
+              "text": "limpió",
+              "lemma": "limpiar",
+              "pos": "verb",
+              "meaning": "wiped"
+            },
+            {
+              "text": "manos",
+              "lemma": "mano",
+              "pos": "noun",
+              "meaning": "hands"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
+              "text": "delantal",
+              "lemma": "delantal",
+              "pos": "noun",
+              "meaning": "apron"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c5p1s2",
           "text": "“A medianoche volví al salón porque no podía dormir”, confesó Carmela.",
           "translation": "\"At midnight I went back to the hall because I couldn't sleep,\" Carmela confessed.",
-          "words": [],
+          "words": [
+            {
+              "text": "medianoche",
+              "lemma": "medianoche",
+              "pos": "noun",
+              "meaning": "midnight"
+            },
+            {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not, no"
+            },
+            {
+              "text": "volví",
+              "lemma": "volver",
+              "pos": "verb",
+              "meaning": "I went back"
+            },
+            {
+              "text": "al",
+              "lemma": "al",
+              "pos": "prep",
+              "meaning": "to the (a + el)"
+            },
+            {
+              "text": "salón",
+              "lemma": "salón",
+              "pos": "noun",
+              "meaning": "hall"
+            },
+            {
+              "text": "porque",
+              "lemma": "porque",
+              "pos": "conj",
+              "meaning": "because"
+            },
+            {
+              "text": "podía",
+              "lemma": "poder",
+              "pos": "verb",
+              "meaning": "I could"
+            },
+            {
+              "text": "dormir",
+              "lemma": "dormir",
+              "pos": "verb",
+              "meaning": "to sleep"
+            },
+            {
+              "text": "confesó",
+              "lemma": "confesar",
+              "pos": "verb",
+              "meaning": "confessed"
+            }
+          ],
           "expressions": []
         },
         {
@@ -91,10 +360,46 @@
               "meaning": "I wanted"
             },
             {
+              "text": "probar",
+              "lemma": "probar",
+              "pos": "verb",
+              "meaning": "to taste"
+            },
+            {
               "text": "gota",
               "lemma": "gota",
               "pos": "noun",
               "meaning": "drop"
+            },
+            {
+              "text": "crema",
+              "lemma": "crema",
+              "pos": "noun",
+              "meaning": "cream"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "mi",
+              "lemma": "mi",
+              "pos": "det",
+              "meaning": "my"
+            },
+            {
+              "text": "cuchara",
+              "lemma": "cuchara",
+              "pos": "noun",
+              "meaning": "spoon"
+            },
+            {
+              "text": "plata",
+              "lemma": "plata",
+              "pos": "noun",
+              "meaning": "silver"
             }
           ],
           "expressions": []
@@ -105,10 +410,58 @@
           "translation": "\"When I tasted it, I almost fainted. I used salt instead of sugar!\"",
           "words": [
             {
+              "text": "Cuando",
+              "lemma": "cuando",
+              "pos": "conj",
+              "meaning": "when"
+            },
+            {
+              "text": "la",
+              "lemma": "la",
+              "pos": "pron",
+              "meaning": "it"
+            },
+            {
+              "text": "probé",
+              "lemma": "probar",
+              "pos": "verb",
+              "meaning": "I tasted"
+            },
+            {
+              "text": "casi",
+              "lemma": "casi",
+              "pos": "adv",
+              "meaning": "almost"
+            },
+            {
+              "text": "me",
+              "lemma": "me",
+              "pos": "pron",
+              "meaning": "(part of: desmayarse) to faint"
+            },
+            {
               "text": "desmayo",
               "lemma": "desmayar",
               "pos": "verb",
               "meaning": "I faint"
+            },
+            {
+              "text": "Usé",
+              "lemma": "usar",
+              "pos": "verb",
+              "meaning": "I used"
+            },
+            {
+              "text": "sal",
+              "lemma": "sal",
+              "pos": "noun",
+              "meaning": "salt"
+            },
+            {
+              "text": "lugar",
+              "lemma": "lugar",
+              "pos": "noun",
+              "meaning": "place (en lugar de: instead of)"
             },
             {
               "text": "azúcar",
@@ -130,10 +483,58 @@
           "translation": "\"The two jars look the same and I was so tired yesterday that I mixed them up.\"",
           "words": [
             {
+              "text": "dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two"
+            },
+            {
               "text": "frascos",
               "lemma": "frasco",
               "pos": "noun",
               "meaning": "jars"
+            },
+            {
+              "text": "son",
+              "lemma": "ser",
+              "pos": "verb",
+              "meaning": "are"
+            },
+            {
+              "text": "iguales",
+              "lemma": "igual",
+              "pos": "adj",
+              "meaning": "identical, the same"
+            },
+            {
+              "text": "estaba",
+              "lemma": "estar",
+              "pos": "verb",
+              "meaning": "was"
+            },
+            {
+              "text": "tan",
+              "lemma": "tan",
+              "pos": "adv",
+              "meaning": "so"
+            },
+            {
+              "text": "cansada",
+              "lemma": "cansado",
+              "pos": "adj",
+              "meaning": "tired"
+            },
+            {
+              "text": "ayer",
+              "lemma": "ayer",
+              "pos": "adv",
+              "meaning": "yesterday"
+            },
+            {
+              "text": "me",
+              "lemma": "me",
+              "pos": "pron",
+              "meaning": "(part of: confundirse) to get confused"
             },
             {
               "text": "confundí",
@@ -156,10 +557,40 @@
           "translation": "Doña Carmela looked at the wall clock sadly.",
           "words": [
             {
+              "text": "Doña",
+              "lemma": "doña",
+              "pos": "noun",
+              "meaning": "respectful title for a woman"
+            },
+            {
+              "text": "miró",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looked at"
+            },
+            {
+              "text": "reloj",
+              "lemma": "reloj",
+              "pos": "noun",
+              "meaning": "clock"
+            },
+            {
               "text": "pared",
               "lemma": "pared",
               "pos": "noun",
               "meaning": "wall"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "tristeza",
+              "lemma": "tristeza",
+              "pos": "noun",
+              "meaning": "sadness"
             }
           ],
           "expressions": []
@@ -174,6 +605,36 @@
               "lemma": "ganar",
               "pos": "verb",
               "meaning": "I won"
+            },
+            {
+              "text": "nueve",
+              "lemma": "nueve",
+              "pos": "num",
+              "meaning": "nine"
+            },
+            {
+              "text": "años",
+              "lemma": "año",
+              "pos": "noun",
+              "meaning": "years"
+            },
+            {
+              "text": "seguidos",
+              "lemma": "seguido",
+              "pos": "adj",
+              "meaning": "in a row"
+            },
+            {
+              "text": "dijo",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "said"
+            },
+            {
+              "text": "ella",
+              "lemma": "ella",
+              "pos": "pron",
+              "meaning": "she"
             }
           ],
           "expressions": []
@@ -183,6 +644,24 @@
           "text": "“Tenía un miedo terrible de fallar en el décimo año.”",
           "translation": "\"I had a terrible fear of failing in the tenth year.\"",
           "words": [
+            {
+              "text": "Tenía",
+              "lemma": "tener",
+              "pos": "verb",
+              "meaning": "I had"
+            },
+            {
+              "text": "miedo",
+              "lemma": "miedo",
+              "pos": "noun",
+              "meaning": "fear"
+            },
+            {
+              "text": "terrible",
+              "lemma": "terrible",
+              "pos": "adj",
+              "meaning": "terrible"
+            },
             {
               "text": "fallar",
               "lemma": "fallar",
@@ -194,6 +673,12 @@
               "lemma": "décimo",
               "pos": "adj",
               "meaning": "tenth"
+            },
+            {
+              "text": "año",
+              "lemma": "año",
+              "pos": "noun",
+              "meaning": "year"
             }
           ],
           "expressions": []
@@ -204,16 +689,58 @@
           "translation": "\"I panicked, took the cake apart, hid it in the compost, and opened the window.\"",
           "words": [
             {
+              "text": "Entré",
+              "lemma": "entrar",
+              "pos": "verb",
+              "meaning": "I went (into panic)"
+            },
+            {
+              "text": "pánico",
+              "lemma": "pánico",
+              "pos": "noun",
+              "meaning": "panic"
+            },
+            {
               "text": "desarmé",
               "lemma": "desarmar",
               "pos": "verb",
               "meaning": "I took apart"
             },
             {
+              "text": "pastel",
+              "lemma": "pastel",
+              "pos": "noun",
+              "meaning": "cake"
+            },
+            {
+              "text": "lo",
+              "lemma": "lo",
+              "pos": "pron",
+              "meaning": "it"
+            },
+            {
               "text": "escondí",
               "lemma": "esconder",
               "pos": "verb",
               "meaning": "I hid"
+            },
+            {
+              "text": "composta",
+              "lemma": "composta",
+              "pos": "noun",
+              "meaning": "compost"
+            },
+            {
+              "text": "abrí",
+              "lemma": "abrir",
+              "pos": "verb",
+              "meaning": "I opened"
+            },
+            {
+              "text": "ventana",
+              "lemma": "ventana",
+              "pos": "noun",
+              "meaning": "window"
             }
           ],
           "expressions": [
@@ -229,10 +756,82 @@
           "translation": "\"I tried to bake a new one in secret today, but it won't be cool by four.\"",
           "words": [
             {
+              "text": "Quise",
+              "lemma": "querer",
+              "pos": "verb",
+              "meaning": "I tried, wanted"
+            },
+            {
               "text": "hornear",
               "lemma": "hornear",
               "pos": "verb",
               "meaning": "to bake"
+            },
+            {
+              "text": "uno",
+              "lemma": "uno",
+              "pos": "pron",
+              "meaning": "one"
+            },
+            {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not, no"
+            },
+            {
+              "text": "nuevo",
+              "lemma": "nuevo",
+              "pos": "adj",
+              "meaning": "new"
+            },
+            {
+              "text": "secreto",
+              "lemma": "secreto",
+              "pos": "noun",
+              "meaning": "secret (en secreto: secretly)"
+            },
+            {
+              "text": "hoy",
+              "lemma": "hoy",
+              "pos": "adv",
+              "meaning": "today"
+            },
+            {
+              "text": "pero",
+              "lemma": "pero",
+              "pos": "conj",
+              "meaning": "but"
+            },
+            {
+              "text": "va",
+              "lemma": "ir",
+              "pos": "verb",
+              "meaning": "is going (to)"
+            },
+            {
+              "text": "estar",
+              "lemma": "estar",
+              "pos": "verb",
+              "meaning": "to be"
+            },
+            {
+              "text": "frío",
+              "lemma": "frío",
+              "pos": "adj",
+              "meaning": "cold"
+            },
+            {
+              "text": "las",
+              "lemma": "la",
+              "pos": "det",
+              "meaning": "the (used with clock times)"
+            },
+            {
+              "text": "cuatro",
+              "lemma": "cuatro",
+              "pos": "num",
+              "meaning": "four"
             }
           ],
           "expressions": []
@@ -249,16 +848,70 @@
           "translation": "Doña Tere took her hands firmly and kindly, just like a primary-school pupil.",
           "words": [
             {
+              "text": "Doña",
+              "lemma": "doña",
+              "pos": "noun",
+              "meaning": "respectful title for a woman"
+            },
+            {
+              "text": "le",
+              "lemma": "le",
+              "pos": "pron",
+              "meaning": "her, to her"
+            },
+            {
+              "text": "tomó",
+              "lemma": "tomar",
+              "pos": "verb",
+              "meaning": "took"
+            },
+            {
+              "text": "manos",
+              "lemma": "mano",
+              "pos": "noun",
+              "meaning": "hands"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
               "text": "firmeza",
               "lemma": "firmeza",
               "pos": "noun",
               "meaning": "firmness"
             },
             {
+              "text": "cariño",
+              "lemma": "cariño",
+              "pos": "noun",
+              "meaning": "affection"
+            },
+            {
+              "text": "igual",
+              "lemma": "igual",
+              "pos": "adv",
+              "meaning": "(igual que) just like"
+            },
+            {
+              "text": "que",
+              "lemma": "que",
+              "pos": "conj",
+              "meaning": "as (igual que: just like)"
+            },
+            {
               "text": "alumna",
               "lemma": "alumna",
               "pos": "noun",
               "meaning": "student (female)"
+            },
+            {
+              "text": "primaria",
+              "lemma": "primaria",
+              "pos": "noun",
+              "meaning": "primary school"
             }
           ],
           "expressions": []
@@ -275,10 +928,34 @@
               "meaning": "making a mistake"
             },
             {
+              "text": "cocina",
+              "lemma": "cocina",
+              "pos": "noun",
+              "meaning": "kitchen"
+            },
+            {
+              "text": "le",
+              "lemma": "le",
+              "pos": "pron",
+              "meaning": "her, to her"
+            },
+            {
+              "text": "pasa",
+              "lemma": "pasar",
+              "pos": "verb",
+              "meaning": "happens"
+            },
+            {
               "text": "cualquiera",
               "lemma": "cualquiera",
               "pos": "pron",
               "meaning": "anyone"
+            },
+            {
+              "text": "dijo",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "told"
             }
           ],
           "expressions": []
@@ -289,16 +966,58 @@
           "translation": "\"But lying to the whole town only makes you suffer more.\"",
           "words": [
             {
+              "text": "Pero",
+              "lemma": "pero",
+              "pos": "conj",
+              "meaning": "but"
+            },
+            {
               "text": "mentirle",
               "lemma": "mentir",
               "pos": "verb",
               "meaning": "lying to"
             },
             {
+              "text": "todo",
+              "lemma": "todo",
+              "pos": "det",
+              "meaning": "whole, entire"
+            },
+            {
+              "text": "pueblo",
+              "lemma": "pueblo",
+              "pos": "noun",
+              "meaning": "town"
+            },
+            {
+              "text": "solo",
+              "lemma": "solo",
+              "pos": "adv",
+              "meaning": "only"
+            },
+            {
+              "text": "te",
+              "lemma": "te",
+              "pos": "pron",
+              "meaning": "you (informal)"
+            },
+            {
+              "text": "hace",
+              "lemma": "hacer",
+              "pos": "verb",
+              "meaning": "makes"
+            },
+            {
               "text": "sufrir",
               "lemma": "sufrir",
               "pos": "verb",
               "meaning": "to suffer"
+            },
+            {
+              "text": "más",
+              "lemma": "más",
+              "pos": "adv",
+              "meaning": "more"
             }
           ],
           "expressions": []
@@ -307,7 +1026,50 @@
           "id": "c5p3s3",
           "text": "“Ve al salón a las cuatro y cuenta la verdad.”",
           "translation": "\"Go to the hall at four and tell the truth.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Ve",
+              "lemma": "ir",
+              "pos": "verb",
+              "meaning": "go (informal)"
+            },
+            {
+              "text": "al",
+              "lemma": "al",
+              "pos": "prep",
+              "meaning": "to the (a + el)"
+            },
+            {
+              "text": "salón",
+              "lemma": "salón",
+              "pos": "noun",
+              "meaning": "hall"
+            },
+            {
+              "text": "las",
+              "lemma": "la",
+              "pos": "det",
+              "meaning": "the (used with clock times)"
+            },
+            {
+              "text": "cuatro",
+              "lemma": "cuatro",
+              "pos": "num",
+              "meaning": "four"
+            },
+            {
+              "text": "cuenta",
+              "lemma": "contar",
+              "pos": "verb",
+              "meaning": "tell (informal)"
+            },
+            {
+              "text": "verdad",
+              "lemma": "verdad",
+              "pos": "noun",
+              "meaning": "truth"
+            }
+          ],
           "expressions": []
         },
         {
@@ -316,10 +1078,70 @@
           "translation": "\"The neighbors love you for your work, not just for winning nine prizes.\"",
           "words": [
             {
+              "text": "vecinos",
+              "lemma": "vecino",
+              "pos": "noun",
+              "meaning": "neighbors"
+            },
+            {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not, no"
+            },
+            {
+              "text": "te",
+              "lemma": "te",
+              "pos": "pron",
+              "meaning": "you (informal)"
+            },
+            {
               "text": "quieren",
               "lemma": "querer",
               "pos": "verb",
               "meaning": "they love"
+            },
+            {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "for"
+            },
+            {
+              "text": "tu",
+              "lemma": "tu",
+              "pos": "det",
+              "meaning": "your (informal)"
+            },
+            {
+              "text": "trabajo",
+              "lemma": "trabajo",
+              "pos": "noun",
+              "meaning": "work"
+            },
+            {
+              "text": "solo",
+              "lemma": "solo",
+              "pos": "adv",
+              "meaning": "only"
+            },
+            {
+              "text": "ganar",
+              "lemma": "ganar",
+              "pos": "verb",
+              "meaning": "winning"
+            },
+            {
+              "text": "nueve",
+              "lemma": "nueve",
+              "pos": "num",
+              "meaning": "nine"
+            },
+            {
+              "text": "premios",
+              "lemma": "premio",
+              "pos": "noun",
+              "meaning": "prizes"
             }
           ],
           "expressions": []
@@ -334,14 +1156,88 @@
           "id": "c5p4s0",
           "text": "Doña Carmela miró a Emi y luego a su vieja amiga.",
           "translation": "Doña Carmela looked at Emi and then at her old friend.",
-          "words": [],
+          "words": [
+            {
+              "text": "Doña",
+              "lemma": "doña",
+              "pos": "noun",
+              "meaning": "respectful title for a woman"
+            },
+            {
+              "text": "miró",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looked at"
+            },
+            {
+              "text": "luego",
+              "lemma": "luego",
+              "pos": "adv",
+              "meaning": "then"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
+              "text": "vieja",
+              "lemma": "viejo",
+              "pos": "adj",
+              "meaning": "old"
+            },
+            {
+              "text": "amiga",
+              "lemma": "amigo",
+              "pos": "noun",
+              "meaning": "friend (female)"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c5p4s1",
           "text": "Se limpió la harina de la mejilla con una servilleta.",
           "translation": "She wiped the flour from her cheek with a napkin.",
-          "words": [],
+          "words": [
+            {
+              "text": "Se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "herself (from her own cheek)"
+            },
+            {
+              "text": "limpió",
+              "lemma": "limpiar",
+              "pos": "verb",
+              "meaning": "wiped"
+            },
+            {
+              "text": "harina",
+              "lemma": "harina",
+              "pos": "noun",
+              "meaning": "flour"
+            },
+            {
+              "text": "mejilla",
+              "lemma": "mejilla",
+              "pos": "noun",
+              "meaning": "cheek"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "servilleta",
+              "lemma": "servilleta",
+              "pos": "noun",
+              "meaning": "napkin"
+            }
+          ],
           "expressions": []
         },
         {
@@ -354,6 +1250,36 @@
               "lemma": "apagar",
               "pos": "verb",
               "meaning": "turned off"
+            },
+            {
+              "text": "horno",
+              "lemma": "horno",
+              "pos": "noun",
+              "meaning": "oven"
+            },
+            {
+              "text": "se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(part of: quitarse) to take off"
+            },
+            {
+              "text": "quitó",
+              "lemma": "quitarse",
+              "pos": "verb",
+              "meaning": "took off"
+            },
+            {
+              "text": "delantal",
+              "lemma": "delantal",
+              "pos": "noun",
+              "meaning": "apron"
+            },
+            {
+              "text": "despacio",
+              "lemma": "despacio",
+              "pos": "adv",
+              "meaning": "slowly"
             }
           ],
           "expressions": []
@@ -362,7 +1288,56 @@
           "id": "c5p4s3",
           "text": "“Tienes razón, Tere”, dijo por fin. “Voy a decir la verdad.”",
           "translation": "\"You are right, Tere,\" she said at last. \"I am going to tell the truth.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Tienes",
+              "lemma": "tener",
+              "pos": "verb",
+              "meaning": "(part of: tener razón) you are (right)"
+            },
+            {
+              "text": "razón",
+              "lemma": "razón",
+              "pos": "noun",
+              "meaning": "(part of: tener razón) to be right"
+            },
+            {
+              "text": "dijo",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "said"
+            },
+            {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "(part of: por fin) at last"
+            },
+            {
+              "text": "fin",
+              "lemma": "fin",
+              "pos": "noun",
+              "meaning": "(part of: por fin) at last"
+            },
+            {
+              "text": "Voy",
+              "lemma": "ir",
+              "pos": "verb",
+              "meaning": "I am going"
+            },
+            {
+              "text": "decir",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "to say"
+            },
+            {
+              "text": "verdad",
+              "lemma": "verdad",
+              "pos": "noun",
+              "meaning": "truth"
+            }
+          ],
           "expressions": [
             {
               "text": "Tienes razón",
@@ -380,7 +1355,56 @@
           "id": "c5p5s0",
           "text": "A las cuatro en punto, el salón municipal estaba lleno de vecinos.",
           "translation": "At four o'clock sharp, the town hall was full of neighbors.",
-          "words": [],
+          "words": [
+            {
+              "text": "las",
+              "lemma": "la",
+              "pos": "det",
+              "meaning": "the (used with clock times)"
+            },
+            {
+              "text": "cuatro",
+              "lemma": "cuatro",
+              "pos": "num",
+              "meaning": "four"
+            },
+            {
+              "text": "punto",
+              "lemma": "punto",
+              "pos": "noun",
+              "meaning": "point (en punto: sharp)"
+            },
+            {
+              "text": "salón",
+              "lemma": "salón",
+              "pos": "noun",
+              "meaning": "hall"
+            },
+            {
+              "text": "municipal",
+              "lemma": "municipal",
+              "pos": "adj",
+              "meaning": "town, municipal"
+            },
+            {
+              "text": "estaba",
+              "lemma": "estar",
+              "pos": "verb",
+              "meaning": "was"
+            },
+            {
+              "text": "lleno",
+              "lemma": "lleno",
+              "pos": "adj",
+              "meaning": "full"
+            },
+            {
+              "text": "vecinos",
+              "lemma": "vecino",
+              "pos": "noun",
+              "meaning": "neighbors"
+            }
+          ],
           "expressions": []
         },
         {
@@ -389,10 +1413,52 @@
           "translation": "On the long table sat seven beautiful cakes of every flavor.",
           "words": [
             {
+              "text": "Sobre",
+              "lemma": "sobre",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "mesa",
+              "lemma": "mesa",
+              "pos": "noun",
+              "meaning": "table"
+            },
+            {
+              "text": "larga",
+              "lemma": "largo",
+              "pos": "adj",
+              "meaning": "long"
+            },
+            {
+              "text": "había",
+              "lemma": "haber",
+              "pos": "verb",
+              "meaning": "there was, there were"
+            },
+            {
+              "text": "siete",
+              "lemma": "siete",
+              "pos": "num",
+              "meaning": "seven"
+            },
+            {
+              "text": "pasteles",
+              "lemma": "pastel",
+              "pos": "noun",
+              "meaning": "cakes"
+            },
+            {
               "text": "hermosos",
               "lemma": "hermoso",
               "pos": "adj",
               "meaning": "beautiful"
+            },
+            {
+              "text": "todos",
+              "lemma": "todo",
+              "pos": "det",
+              "meaning": "all"
             },
             {
               "text": "sabores",
@@ -407,7 +1473,44 @@
           "id": "c5p5s2",
           "text": "Pero faltaba el pastel de tres leches de doña Carmela.",
           "translation": "But Doña Carmela's tres leches cake was missing.",
-          "words": [],
+          "words": [
+            {
+              "text": "Pero",
+              "lemma": "pero",
+              "pos": "conj",
+              "meaning": "but"
+            },
+            {
+              "text": "faltaba",
+              "lemma": "faltar",
+              "pos": "verb",
+              "meaning": "was missing"
+            },
+            {
+              "text": "pastel",
+              "lemma": "pastel",
+              "pos": "noun",
+              "meaning": "cake"
+            },
+            {
+              "text": "tres",
+              "lemma": "tres",
+              "pos": "num",
+              "meaning": "three"
+            },
+            {
+              "text": "leches",
+              "lemma": "leche",
+              "pos": "noun",
+              "meaning": "milks (tres leches: milk-soaked cake)"
+            },
+            {
+              "text": "doña",
+              "lemma": "doña",
+              "pos": "noun",
+              "meaning": "respectful title for a woman"
+            }
+          ],
           "expressions": []
         },
         {
@@ -416,10 +1519,46 @@
           "translation": "Doña Carmela stepped onto the small stage and took a deep breath.",
           "words": [
             {
+              "text": "Doña",
+              "lemma": "doña",
+              "pos": "noun",
+              "meaning": "respectful title for a woman"
+            },
+            {
+              "text": "subió",
+              "lemma": "subir",
+              "pos": "verb",
+              "meaning": "went up, stepped onto"
+            },
+            {
+              "text": "al",
+              "lemma": "al",
+              "pos": "prep",
+              "meaning": "onto the"
+            },
+            {
+              "text": "pequeño",
+              "lemma": "pequeño",
+              "pos": "adj",
+              "meaning": "small"
+            },
+            {
               "text": "escenario",
               "lemma": "escenario",
               "pos": "noun",
               "meaning": "stage"
+            },
+            {
+              "text": "respiró",
+              "lemma": "respirar",
+              "pos": "verb",
+              "meaning": "breathed"
+            },
+            {
+              "text": "hondo",
+              "lemma": "hondo",
+              "pos": "adv",
+              "meaning": "deeply"
             }
           ],
           "expressions": []
@@ -429,6 +1568,24 @@
           "text": "Miró a doña Tere en la primera fila.",
           "translation": "She looked at Doña Tere in the front row.",
           "words": [
+            {
+              "text": "Miró",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looked at"
+            },
+            {
+              "text": "doña",
+              "lemma": "doña",
+              "pos": "noun",
+              "meaning": "respectful title for a woman"
+            },
+            {
+              "text": "primera",
+              "lemma": "primero",
+              "pos": "adj",
+              "meaning": "first"
+            },
             {
               "text": "fila",
               "lemma": "fila",
@@ -442,21 +1599,144 @@
           "id": "c5p5s5",
           "text": "Luego contó toda la historia de la sal y el azúcar.",
           "translation": "Then she told the whole story of the salt and the sugar.",
-          "words": [],
+          "words": [
+            {
+              "text": "Luego",
+              "lemma": "luego",
+              "pos": "adv",
+              "meaning": "then"
+            },
+            {
+              "text": "contó",
+              "lemma": "contar",
+              "pos": "verb",
+              "meaning": "told"
+            },
+            {
+              "text": "toda",
+              "lemma": "todo",
+              "pos": "det",
+              "meaning": "all, whole"
+            },
+            {
+              "text": "historia",
+              "lemma": "historia",
+              "pos": "noun",
+              "meaning": "story"
+            },
+            {
+              "text": "sal",
+              "lemma": "sal",
+              "pos": "noun",
+              "meaning": "salt"
+            },
+            {
+              "text": "azúcar",
+              "lemma": "azúcar",
+              "pos": "noun",
+              "meaning": "sugar"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c5p5s6",
           "text": "Durante tres segundos hubo un silencio completo en el salón.",
           "translation": "For three seconds there was complete silence in the hall.",
-          "words": [],
+          "words": [
+            {
+              "text": "Durante",
+              "lemma": "durante",
+              "pos": "prep",
+              "meaning": "for (a length of time)"
+            },
+            {
+              "text": "tres",
+              "lemma": "tres",
+              "pos": "num",
+              "meaning": "three"
+            },
+            {
+              "text": "segundos",
+              "lemma": "segundo",
+              "pos": "noun",
+              "meaning": "seconds"
+            },
+            {
+              "text": "hubo",
+              "lemma": "haber",
+              "pos": "verb",
+              "meaning": "there was, there were"
+            },
+            {
+              "text": "silencio",
+              "lemma": "silencio",
+              "pos": "noun",
+              "meaning": "silence"
+            },
+            {
+              "text": "completo",
+              "lemma": "completo",
+              "pos": "adj",
+              "meaning": "complete, total"
+            },
+            {
+              "text": "salón",
+              "lemma": "salón",
+              "pos": "noun",
+              "meaning": "hall"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c5p5s7",
           "text": "Nadie se movió ni susurró una sola palabra.",
           "translation": "Nobody moved or whispered a single word.",
-          "words": [],
+          "words": [
+            {
+              "text": "Nadie",
+              "lemma": "nadie",
+              "pos": "pron",
+              "meaning": "nobody"
+            },
+            {
+              "text": "se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(part of: moverse) to move"
+            },
+            {
+              "text": "movió",
+              "lemma": "moverse",
+              "pos": "verb",
+              "meaning": "moved"
+            },
+            {
+              "text": "ni",
+              "lemma": "ni",
+              "pos": "conj",
+              "meaning": "nor"
+            },
+            {
+              "text": "susurró",
+              "lemma": "susurrar",
+              "pos": "verb",
+              "meaning": "whispered"
+            },
+            {
+              "text": "sola",
+              "lemma": "solo",
+              "pos": "adj",
+              "meaning": "single"
+            },
+            {
+              "text": "palabra",
+              "lemma": "palabra",
+              "pos": "noun",
+              "meaning": "word"
+            }
+          ],
           "expressions": []
         },
         {
@@ -464,6 +1744,42 @@
           "text": "Entonces don Fausto se puso de pie entre el público.",
           "translation": "Then Don Fausto stood up in the audience.",
           "words": [
+            {
+              "text": "Entonces",
+              "lemma": "entonces",
+              "pos": "adv",
+              "meaning": "then"
+            },
+            {
+              "text": "don",
+              "lemma": "don",
+              "pos": "noun",
+              "meaning": "respectful title for a man"
+            },
+            {
+              "text": "se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(part of: ponerse de pie) to stand up"
+            },
+            {
+              "text": "puso",
+              "lemma": "ponerse",
+              "pos": "verb",
+              "meaning": "(ponerse de pie) stood up"
+            },
+            {
+              "text": "pie",
+              "lemma": "pie",
+              "pos": "noun",
+              "meaning": "foot (de pie: standing)"
+            },
+            {
+              "text": "entre",
+              "lemma": "entre",
+              "pos": "prep",
+              "meaning": "among"
+            },
             {
               "text": "público",
               "lemma": "público",
@@ -484,10 +1800,70 @@
           "translation": "\"If today is a day for telling truths, I confess something too,\" he said.",
           "words": [
             {
+              "text": "Si",
+              "lemma": "si",
+              "pos": "conj",
+              "meaning": "if"
+            },
+            {
+              "text": "hoy",
+              "lemma": "hoy",
+              "pos": "adv",
+              "meaning": "today"
+            },
+            {
+              "text": "día",
+              "lemma": "día",
+              "pos": "noun",
+              "meaning": "day"
+            },
+            {
+              "text": "decir",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "to say"
+            },
+            {
+              "text": "verdades",
+              "lemma": "verdad",
+              "pos": "noun",
+              "meaning": "truths"
+            },
+            {
+              "text": "yo",
+              "lemma": "yo",
+              "pos": "pron",
+              "meaning": "I"
+            },
+            {
+              "text": "también",
+              "lemma": "también",
+              "pos": "adv",
+              "meaning": "also, too"
+            },
+            {
               "text": "confieso",
               "lemma": "confesar",
               "pos": "verb",
               "meaning": "I confess"
+            },
+            {
+              "text": "algo",
+              "lemma": "algo",
+              "pos": "pron",
+              "meaning": "something"
+            },
+            {
+              "text": "dijo",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "said"
+            },
+            {
+              "text": "él",
+              "lemma": "él",
+              "pos": "pron",
+              "meaning": "he"
             }
           ],
           "expressions": []
@@ -496,14 +1872,106 @@
           "id": "c5p5s10",
           "text": "“Anoche fui a comprar tu marca secreta de chocolate, Carmela.”",
           "translation": "\"Last night I went to buy your secret brand of chocolate, Carmela.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Anoche",
+              "lemma": "anoche",
+              "pos": "adv",
+              "meaning": "last night"
+            },
+            {
+              "text": "fui",
+              "lemma": "ir",
+              "pos": "verb",
+              "meaning": "I went"
+            },
+            {
+              "text": "comprar",
+              "lemma": "comprar",
+              "pos": "verb",
+              "meaning": "to buy"
+            },
+            {
+              "text": "tu",
+              "lemma": "tu",
+              "pos": "det",
+              "meaning": "your (informal)"
+            },
+            {
+              "text": "marca",
+              "lemma": "marca",
+              "pos": "noun",
+              "meaning": "brand"
+            },
+            {
+              "text": "secreta",
+              "lemma": "secreto",
+              "pos": "adj",
+              "meaning": "secret"
+            },
+            {
+              "text": "chocolate",
+              "lemma": "chocolate",
+              "pos": "noun",
+              "meaning": "chocolate"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c5p5s11",
           "text": "“Y ni así me queda tan bien como a ti.”",
           "translation": "\"And even then mine doesn't turn out as well as yours.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "ni",
+              "lemma": "ni",
+              "pos": "conj",
+              "meaning": "(ni así) not even then"
+            },
+            {
+              "text": "así",
+              "lemma": "así",
+              "pos": "adv",
+              "meaning": "like that (ni así: not even then)"
+            },
+            {
+              "text": "me",
+              "lemma": "me",
+              "pos": "pron",
+              "meaning": "for me"
+            },
+            {
+              "text": "queda",
+              "lemma": "quedar",
+              "pos": "verb",
+              "meaning": "turns out"
+            },
+            {
+              "text": "tan",
+              "lemma": "tan",
+              "pos": "adv",
+              "meaning": "so"
+            },
+            {
+              "text": "bien",
+              "lemma": "bien",
+              "pos": "adv",
+              "meaning": "well"
+            },
+            {
+              "text": "como",
+              "lemma": "como",
+              "pos": "conj",
+              "meaning": "as"
+            },
+            {
+              "text": "ti",
+              "lemma": "ti",
+              "pos": "pron",
+              "meaning": "you (a ti: for you)"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -517,6 +1985,18 @@
           "text": "La gente soltó una carcajada alegre.",
           "translation": "The crowd burst into a cheerful laugh.",
           "words": [
+            {
+              "text": "gente",
+              "lemma": "gente",
+              "pos": "noun",
+              "meaning": "people"
+            },
+            {
+              "text": "soltó",
+              "lemma": "soltar",
+              "pos": "verb",
+              "meaning": "let out"
+            },
             {
               "text": "carcajada",
               "lemma": "carcajada",
@@ -536,14 +2016,100 @@
           "id": "c5p6s1",
           "text": "Luego Itzel levantó la mano desde la primera fila.",
           "translation": "Then Itzel raised her hand from the front row.",
-          "words": [],
+          "words": [
+            {
+              "text": "Luego",
+              "lemma": "luego",
+              "pos": "adv",
+              "meaning": "then"
+            },
+            {
+              "text": "levantó",
+              "lemma": "levantar",
+              "pos": "verb",
+              "meaning": "raised"
+            },
+            {
+              "text": "mano",
+              "lemma": "mano",
+              "pos": "noun",
+              "meaning": "hand"
+            },
+            {
+              "text": "desde",
+              "lemma": "desde",
+              "pos": "prep",
+              "meaning": "from"
+            },
+            {
+              "text": "primera",
+              "lemma": "primero",
+              "pos": "adj",
+              "meaning": "first"
+            },
+            {
+              "text": "fila",
+              "lemma": "fila",
+              "pos": "noun",
+              "meaning": "row"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c5p6s2",
           "text": "“Yo también confieso que fui a una entrevista en la ciudad”, dijo la muchacha.",
           "translation": "\"I also confess that I went to an interview in the city,\" said the young woman.",
-          "words": [],
+          "words": [
+            {
+              "text": "Yo",
+              "lemma": "yo",
+              "pos": "pron",
+              "meaning": "I"
+            },
+            {
+              "text": "también",
+              "lemma": "también",
+              "pos": "adv",
+              "meaning": "also, too"
+            },
+            {
+              "text": "confieso",
+              "lemma": "confesar",
+              "pos": "verb",
+              "meaning": "I confess"
+            },
+            {
+              "text": "fui",
+              "lemma": "ir",
+              "pos": "verb",
+              "meaning": "I went"
+            },
+            {
+              "text": "entrevista",
+              "lemma": "entrevista",
+              "pos": "noun",
+              "meaning": "interview"
+            },
+            {
+              "text": "ciudad",
+              "lemma": "ciudad",
+              "pos": "noun",
+              "meaning": "city"
+            },
+            {
+              "text": "dijo",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "said"
+            },
+            {
+              "text": "muchacha",
+              "lemma": "muchacha",
+              "pos": "noun",
+              "meaning": "girl, young woman"
+            }
+          ],
           "expressions": []
         },
         {
@@ -552,10 +2118,58 @@
           "translation": "\"But I prefer to stay here if we can talk about my salary.\"",
           "words": [
             {
+              "text": "Pero",
+              "lemma": "pero",
+              "pos": "conj",
+              "meaning": "but"
+            },
+            {
               "text": "prefiero",
               "lemma": "preferir",
               "pos": "verb",
               "meaning": "I prefer"
+            },
+            {
+              "text": "quedarme",
+              "lemma": "quedarse",
+              "pos": "verb",
+              "meaning": "to stay"
+            },
+            {
+              "text": "aquí",
+              "lemma": "aquí",
+              "pos": "adv",
+              "meaning": "here"
+            },
+            {
+              "text": "si",
+              "lemma": "si",
+              "pos": "conj",
+              "meaning": "if"
+            },
+            {
+              "text": "podemos",
+              "lemma": "poder",
+              "pos": "verb",
+              "meaning": "we can"
+            },
+            {
+              "text": "hablar",
+              "lemma": "hablar",
+              "pos": "verb",
+              "meaning": "to talk"
+            },
+            {
+              "text": "mi",
+              "lemma": "mi",
+              "pos": "det",
+              "meaning": "my"
+            },
+            {
+              "text": "sueldo",
+              "lemma": "sueldo",
+              "pos": "noun",
+              "meaning": "salary"
             }
           ],
           "expressions": []
@@ -572,10 +2186,58 @@
           "translation": "At the jury table, Don Arnulfo's wife looked at her husband with suspicion.",
           "words": [
             {
+              "text": "mesa",
+              "lemma": "mesa",
+              "pos": "noun",
+              "meaning": "table"
+            },
+            {
+              "text": "del",
+              "lemma": "del",
+              "pos": "prep",
+              "meaning": "of the, from the (de + el)"
+            },
+            {
+              "text": "jurado",
+              "lemma": "jurado",
+              "pos": "noun",
+              "meaning": "jury"
+            },
+            {
+              "text": "esposa",
+              "lemma": "esposa",
+              "pos": "noun",
+              "meaning": "wife"
+            },
+            {
+              "text": "don",
+              "lemma": "don",
+              "pos": "noun",
+              "meaning": "respectful title for a man"
+            },
+            {
+              "text": "miró",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looked at"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
               "text": "marido",
               "lemma": "marido",
               "pos": "noun",
               "meaning": "husband"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
             },
             {
               "text": "sospecha",
@@ -592,10 +2254,40 @@
           "translation": "Don Arnulfo quickly hid his hands under the table.",
           "words": [
             {
+              "text": "Don",
+              "lemma": "don",
+              "pos": "noun",
+              "meaning": "respectful title for a man"
+            },
+            {
+              "text": "escondió",
+              "lemma": "esconder",
+              "pos": "verb",
+              "meaning": "hid"
+            },
+            {
               "text": "rápidamente",
               "lemma": "rápidamente",
               "pos": "adv",
               "meaning": "quickly"
+            },
+            {
+              "text": "manos",
+              "lemma": "mano",
+              "pos": "noun",
+              "meaning": "hands"
+            },
+            {
+              "text": "debajo",
+              "lemma": "debajo",
+              "pos": "adv",
+              "meaning": "(debajo de) under"
+            },
+            {
+              "text": "mesa",
+              "lemma": "mesa",
+              "pos": "noun",
+              "meaning": "table"
             }
           ],
           "expressions": []
@@ -605,6 +2297,72 @@
           "text": "“Yo no tengo nada que confesar”, dijo él con voz muy aguda.",
           "translation": "\"I have nothing to confess,\" he said in a very high voice.",
           "words": [
+            {
+              "text": "Yo",
+              "lemma": "yo",
+              "pos": "pron",
+              "meaning": "I"
+            },
+            {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not, no"
+            },
+            {
+              "text": "tengo",
+              "lemma": "tener",
+              "pos": "verb",
+              "meaning": "I have"
+            },
+            {
+              "text": "nada",
+              "lemma": "nada",
+              "pos": "pron",
+              "meaning": "nothing"
+            },
+            {
+              "text": "que",
+              "lemma": "que",
+              "pos": "conj",
+              "meaning": "to (nada que confesar)"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "confesar",
+              "lemma": "confesar",
+              "pos": "verb",
+              "meaning": "to confess"
+            },
+            {
+              "text": "dijo",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "said"
+            },
+            {
+              "text": "él",
+              "lemma": "él",
+              "pos": "pron",
+              "meaning": "he"
+            },
+            {
+              "text": "voz",
+              "lemma": "voz",
+              "pos": "noun",
+              "meaning": "voice"
+            },
+            {
+              "text": "muy",
+              "lemma": "muy",
+              "pos": "adv",
+              "meaning": "very"
+            },
             {
               "text": "aguda",
               "lemma": "agudo",
@@ -618,7 +2376,44 @@
           "id": "c5p7s3",
           "text": "Todos se rieron todavía más fuerte.",
           "translation": "Everyone laughed even harder.",
-          "words": [],
+          "words": [
+            {
+              "text": "Todos",
+              "lemma": "todo",
+              "pos": "pron",
+              "meaning": "everyone"
+            },
+            {
+              "text": "se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(part of: reírse) to laugh"
+            },
+            {
+              "text": "rieron",
+              "lemma": "reír",
+              "pos": "verb",
+              "meaning": "laughed"
+            },
+            {
+              "text": "todavía",
+              "lemma": "todavía",
+              "pos": "adv",
+              "meaning": "still"
+            },
+            {
+              "text": "más",
+              "lemma": "más",
+              "pos": "adv",
+              "meaning": "more (-er)"
+            },
+            {
+              "text": "fuerte",
+              "lemma": "fuerte",
+              "pos": "adv",
+              "meaning": "loudly, hard"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -633,10 +2428,40 @@
           "translation": "The jury decided to go ahead with the contest.",
           "words": [
             {
+              "text": "jurado",
+              "lemma": "jurado",
+              "pos": "noun",
+              "meaning": "jury"
+            },
+            {
               "text": "decidió",
               "lemma": "decidir",
               "pos": "verb",
               "meaning": "decided"
+            },
+            {
+              "text": "seguir",
+              "lemma": "seguir",
+              "pos": "verb",
+              "meaning": "to continue"
+            },
+            {
+              "text": "adelante",
+              "lemma": "adelante",
+              "pos": "adv",
+              "meaning": "ahead, forward"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "concurso",
+              "lemma": "concurso",
+              "pos": "noun",
+              "meaning": "contest"
             }
           ],
           "expressions": [
@@ -656,6 +2481,36 @@
               "lemma": "probar",
               "pos": "verb",
               "meaning": "they tasted"
+            },
+            {
+              "text": "siete",
+              "lemma": "siete",
+              "pos": "num",
+              "meaning": "seven"
+            },
+            {
+              "text": "pasteles",
+              "lemma": "pastel",
+              "pos": "noun",
+              "meaning": "cakes"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "mucho",
+              "lemma": "mucho",
+              "pos": "det",
+              "meaning": "much, great"
+            },
+            {
+              "text": "cuidado",
+              "lemma": "cuidado",
+              "pos": "noun",
+              "meaning": "care"
             }
           ],
           "expressions": []
@@ -664,7 +2519,68 @@
           "id": "c5p8s2",
           "text": "Por fin, después de nueve segundos lugares, ganó el pastel de chocolate de don Fausto.",
           "translation": "At last, after nine second places, Don Fausto's chocolate cake won.",
-          "words": [],
+          "words": [
+            {
+              "text": "Por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "(part of: por fin) at last"
+            },
+            {
+              "text": "fin",
+              "lemma": "fin",
+              "pos": "noun",
+              "meaning": "(part of: por fin) at last"
+            },
+            {
+              "text": "después",
+              "lemma": "después",
+              "pos": "adv",
+              "meaning": "after"
+            },
+            {
+              "text": "nueve",
+              "lemma": "nueve",
+              "pos": "num",
+              "meaning": "nine"
+            },
+            {
+              "text": "segundos",
+              "lemma": "segundo",
+              "pos": "adj",
+              "meaning": "second"
+            },
+            {
+              "text": "lugares",
+              "lemma": "lugar",
+              "pos": "noun",
+              "meaning": "places"
+            },
+            {
+              "text": "ganó",
+              "lemma": "ganar",
+              "pos": "verb",
+              "meaning": "won"
+            },
+            {
+              "text": "pastel",
+              "lemma": "pastel",
+              "pos": "noun",
+              "meaning": "cake"
+            },
+            {
+              "text": "chocolate",
+              "lemma": "chocolate",
+              "pos": "noun",
+              "meaning": "chocolate"
+            },
+            {
+              "text": "don",
+              "lemma": "don",
+              "pos": "noun",
+              "meaning": "respectful title for a man"
+            }
+          ],
           "expressions": []
         },
         {
@@ -673,10 +2589,40 @@
           "translation": "The audience gave a standing ovation for a whole minute.",
           "words": [
             {
+              "text": "público",
+              "lemma": "público",
+              "pos": "noun",
+              "meaning": "audience"
+            },
+            {
               "text": "aplaudió",
               "lemma": "aplaudir",
               "pos": "verb",
               "meaning": "applauded"
+            },
+            {
+              "text": "pie",
+              "lemma": "pie",
+              "pos": "noun",
+              "meaning": "foot (de pie: standing)"
+            },
+            {
+              "text": "durante",
+              "lemma": "durante",
+              "pos": "prep",
+              "meaning": "for (a length of time)"
+            },
+            {
+              "text": "minuto",
+              "lemma": "minuto",
+              "pos": "noun",
+              "meaning": "minute"
+            },
+            {
+              "text": "entero",
+              "lemma": "entero",
+              "pos": "adj",
+              "meaning": "whole"
             }
           ],
           "expressions": []
@@ -687,16 +2633,34 @@
           "translation": "Don Fausto hugged Doña Carmela and announced his decision.",
           "words": [
             {
+              "text": "Don",
+              "lemma": "don",
+              "pos": "noun",
+              "meaning": "respectful title for a man"
+            },
+            {
               "text": "abrazó",
               "lemma": "abrazar",
               "pos": "verb",
               "meaning": "hugged"
             },
             {
+              "text": "doña",
+              "lemma": "doña",
+              "pos": "noun",
+              "meaning": "respectful title for a woman"
+            },
+            {
               "text": "anunció",
               "lemma": "anunciar",
               "pos": "verb",
               "meaning": "announced"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "his"
             },
             {
               "text": "decisión",
@@ -717,6 +2681,48 @@
               "lemma": "compartir",
               "pos": "verb",
               "meaning": "I share"
+            },
+            {
+              "text": "premio",
+              "lemma": "premio",
+              "pos": "noun",
+              "meaning": "prize"
+            },
+            {
+              "text": "contigo",
+              "lemma": "contigo",
+              "pos": "pron",
+              "meaning": "with you"
+            },
+            {
+              "text": "próximo",
+              "lemma": "próximo",
+              "pos": "adj",
+              "meaning": "next"
+            },
+            {
+              "text": "año",
+              "lemma": "año",
+              "pos": "noun",
+              "meaning": "year"
+            },
+            {
+              "text": "vamos",
+              "lemma": "ir",
+              "pos": "verb",
+              "meaning": "we are going (to)"
+            },
+            {
+              "text": "hornear",
+              "lemma": "hornear",
+              "pos": "verb",
+              "meaning": "to bake"
+            },
+            {
+              "text": "juntos",
+              "lemma": "junto",
+              "pos": "adj",
+              "meaning": "together"
             }
           ],
           "expressions": []
@@ -726,6 +2732,30 @@
           "text": "Doña Carmela sonrió con lágrimas de alegría.",
           "translation": "Doña Carmela smiled with tears of joy.",
           "words": [
+            {
+              "text": "Doña",
+              "lemma": "doña",
+              "pos": "noun",
+              "meaning": "respectful title for a woman"
+            },
+            {
+              "text": "sonrió",
+              "lemma": "sonreír",
+              "pos": "verb",
+              "meaning": "smiled"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "lágrimas",
+              "lemma": "lágrima",
+              "pos": "noun",
+              "meaning": "tears"
+            },
             {
               "text": "alegría",
               "lemma": "alegría",
@@ -741,6 +2771,30 @@
           "translation": "Right then and there she gave Itzel a raise.",
           "words": [
             {
+              "text": "Ahí",
+              "lemma": "ahí",
+              "pos": "adv",
+              "meaning": "there"
+            },
+            {
+              "text": "mismo",
+              "lemma": "mismo",
+              "pos": "adv",
+              "meaning": "right (ahí mismo: right there)"
+            },
+            {
+              "text": "le",
+              "lemma": "le",
+              "pos": "pron",
+              "meaning": "her, to her"
+            },
+            {
+              "text": "dio",
+              "lemma": "dar",
+              "pos": "verb",
+              "meaning": "gave"
+            },
+            {
               "text": "aumento",
               "lemma": "aumento",
               "pos": "noun",
@@ -755,10 +2809,52 @@
           "translation": "She also promised to put huge labels on the salt and sugar jars.",
           "words": [
             {
+              "text": "También",
+              "lemma": "también",
+              "pos": "adv",
+              "meaning": "also, too"
+            },
+            {
+              "text": "prometió",
+              "lemma": "prometer",
+              "pos": "verb",
+              "meaning": "promised"
+            },
+            {
+              "text": "poner",
+              "lemma": "poner",
+              "pos": "verb",
+              "meaning": "to put"
+            },
+            {
               "text": "etiquetas",
               "lemma": "etiqueta",
               "pos": "noun",
               "meaning": "labels"
+            },
+            {
+              "text": "enormes",
+              "lemma": "enorme",
+              "pos": "adj",
+              "meaning": "huge"
+            },
+            {
+              "text": "frascos",
+              "lemma": "frasco",
+              "pos": "noun",
+              "meaning": "jars"
+            },
+            {
+              "text": "sal",
+              "lemma": "sal",
+              "pos": "noun",
+              "meaning": "salt"
+            },
+            {
+              "text": "azúcar",
+              "lemma": "azúcar",
+              "pos": "noun",
+              "meaning": "sugar"
             }
           ],
           "expressions": []
@@ -769,10 +2865,46 @@
           "translation": "At the end, they sliced the cakes for all the neighbors.",
           "words": [
             {
+              "text": "Al",
+              "lemma": "al",
+              "pos": "prep",
+              "meaning": "at the (al final: in the end)"
+            },
+            {
+              "text": "final",
+              "lemma": "final",
+              "pos": "noun",
+              "meaning": "end"
+            },
+            {
               "text": "partieron",
               "lemma": "partir",
               "pos": "verb",
               "meaning": "they sliced"
+            },
+            {
+              "text": "pasteles",
+              "lemma": "pastel",
+              "pos": "noun",
+              "meaning": "cakes"
+            },
+            {
+              "text": "para",
+              "lemma": "para",
+              "pos": "prep",
+              "meaning": "for"
+            },
+            {
+              "text": "todos",
+              "lemma": "todo",
+              "pos": "det",
+              "meaning": "all"
+            },
+            {
+              "text": "vecinos",
+              "lemma": "vecino",
+              "pos": "noun",
+              "meaning": "neighbors"
             }
           ],
           "expressions": []
@@ -783,10 +2915,46 @@
           "translation": "Even Canela got a small piece of plain sponge without chocolate.",
           "words": [
             {
+              "text": "Hasta",
+              "lemma": "hasta",
+              "pos": "adv",
+              "meaning": "even"
+            },
+            {
               "text": "recibió",
               "lemma": "recibir",
               "pos": "verb",
               "meaning": "received"
+            },
+            {
+              "text": "pequeño",
+              "lemma": "pequeño",
+              "pos": "adj",
+              "meaning": "small"
+            },
+            {
+              "text": "pedazo",
+              "lemma": "pedazo",
+              "pos": "noun",
+              "meaning": "piece"
+            },
+            {
+              "text": "pan",
+              "lemma": "pan",
+              "pos": "noun",
+              "meaning": "sponge cake, bread"
+            },
+            {
+              "text": "sin",
+              "lemma": "sin",
+              "pos": "prep",
+              "meaning": "without"
+            },
+            {
+              "text": "chocolate",
+              "lemma": "chocolate",
+              "pos": "noun",
+              "meaning": "chocolate"
             }
           ],
           "expressions": []
@@ -801,7 +2969,32 @@
           "id": "c5p9s0",
           "text": "Libreta verde de Emiliano. Nota siete.",
           "translation": "Emiliano's green notebook. Entry seven.",
-          "words": [],
+          "words": [
+            {
+              "text": "Libreta",
+              "lemma": "libreta",
+              "pos": "noun",
+              "meaning": "notebook (Mexico)"
+            },
+            {
+              "text": "verde",
+              "lemma": "verde",
+              "pos": "adj",
+              "meaning": "green"
+            },
+            {
+              "text": "Nota",
+              "lemma": "nota",
+              "pos": "noun",
+              "meaning": "note, entry"
+            },
+            {
+              "text": "siete",
+              "lemma": "siete",
+              "pos": "num",
+              "meaning": "seven"
+            }
+          ],
           "expressions": []
         },
         {
@@ -810,10 +3003,34 @@
           "translation": "Sunday, six in the evening. Case closed.",
           "words": [
             {
+              "text": "Domingo",
+              "lemma": "domingo",
+              "pos": "noun",
+              "meaning": "Sunday"
+            },
+            {
+              "text": "seis",
+              "lemma": "seis",
+              "pos": "num",
+              "meaning": "six"
+            },
+            {
+              "text": "tarde",
+              "lemma": "tarde",
+              "pos": "noun",
+              "meaning": "afternoon, evening"
+            },
+            {
               "text": "Caso",
               "lemma": "caso",
               "pos": "noun",
               "meaning": "case"
+            },
+            {
+              "text": "cerrado",
+              "lemma": "cerrado",
+              "pos": "adj",
+              "meaning": "closed"
             }
           ],
           "expressions": []
@@ -824,10 +3041,52 @@
           "translation": "My grandmother says a good detective needs three things.",
           "words": [
             {
+              "text": "Mi",
+              "lemma": "mi",
+              "pos": "det",
+              "meaning": "my"
+            },
+            {
+              "text": "abuela",
+              "lemma": "abuela",
+              "pos": "noun",
+              "meaning": "grandmother"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "buen",
+              "lemma": "bueno",
+              "pos": "adj",
+              "meaning": "good"
+            },
+            {
               "text": "detective",
               "lemma": "detective",
               "pos": "noun",
               "meaning": "detective"
+            },
+            {
+              "text": "necesita",
+              "lemma": "necesitar",
+              "pos": "verb",
+              "meaning": "needs"
+            },
+            {
+              "text": "tres",
+              "lemma": "tres",
+              "pos": "num",
+              "meaning": "three"
+            },
+            {
+              "text": "cosas",
+              "lemma": "cosa",
+              "pos": "noun",
+              "meaning": "things"
             }
           ],
           "expressions": []
@@ -838,10 +3097,34 @@
           "translation": "Sharp eyes, patience, and a smart dog.",
           "words": [
             {
+              "text": "Ojos",
+              "lemma": "ojo",
+              "pos": "noun",
+              "meaning": "eyes"
+            },
+            {
+              "text": "atentos",
+              "lemma": "atento",
+              "pos": "adj",
+              "meaning": "alert, attentive"
+            },
+            {
               "text": "paciencia",
               "lemma": "paciencia",
               "pos": "noun",
               "meaning": "patience"
+            },
+            {
+              "text": "perro",
+              "lemma": "perro",
+              "pos": "noun",
+              "meaning": "dog"
+            },
+            {
+              "text": "listo",
+              "lemma": "listo",
+              "pos": "adj",
+              "meaning": "smart, clever"
             }
           ],
           "expressions": []
@@ -851,6 +3134,12 @@
           "text": "Yo agrego una cuarta cosa muy importante.",
           "translation": "I add a fourth very important thing.",
           "words": [
+            {
+              "text": "Yo",
+              "lemma": "yo",
+              "pos": "pron",
+              "meaning": "I"
+            },
             {
               "text": "agrego",
               "lemma": "agregar",
@@ -862,6 +3151,24 @@
               "lemma": "cuarto",
               "pos": "adj",
               "meaning": "fourth"
+            },
+            {
+              "text": "cosa",
+              "lemma": "cosa",
+              "pos": "noun",
+              "meaning": "thing"
+            },
+            {
+              "text": "muy",
+              "lemma": "muy",
+              "pos": "adv",
+              "meaning": "very"
+            },
+            {
+              "text": "importante",
+              "lemma": "importante",
+              "pos": "adj",
+              "meaning": "important"
             }
           ],
           "expressions": []
@@ -870,21 +3177,156 @@
           "id": "c5p9s5",
           "text": "Una buena rebanada de pastel.",
           "translation": "A good slice of cake.",
-          "words": [],
+          "words": [
+            {
+              "text": "buena",
+              "lemma": "bueno",
+              "pos": "adj",
+              "meaning": "good"
+            },
+            {
+              "text": "rebanada",
+              "lemma": "rebanada",
+              "pos": "noun",
+              "meaning": "slice"
+            },
+            {
+              "text": "pastel",
+              "lemma": "pastel",
+              "pos": "noun",
+              "meaning": "cake"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c5p9s6",
           "text": "Hoy comí pastel de chocolate con mi abuela bajo los árboles de la plaza.",
           "translation": "Today I ate chocolate cake with my grandmother under the trees of the square.",
-          "words": [],
+          "words": [
+            {
+              "text": "Hoy",
+              "lemma": "hoy",
+              "pos": "adv",
+              "meaning": "today"
+            },
+            {
+              "text": "comí",
+              "lemma": "comer",
+              "pos": "verb",
+              "meaning": "I ate"
+            },
+            {
+              "text": "pastel",
+              "lemma": "pastel",
+              "pos": "noun",
+              "meaning": "cake"
+            },
+            {
+              "text": "chocolate",
+              "lemma": "chocolate",
+              "pos": "noun",
+              "meaning": "chocolate"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "mi",
+              "lemma": "mi",
+              "pos": "det",
+              "meaning": "my"
+            },
+            {
+              "text": "abuela",
+              "lemma": "abuela",
+              "pos": "noun",
+              "meaning": "grandmother"
+            },
+            {
+              "text": "bajo",
+              "lemma": "bajo",
+              "pos": "prep",
+              "meaning": "under"
+            },
+            {
+              "text": "árboles",
+              "lemma": "árbol",
+              "pos": "noun",
+              "meaning": "trees"
+            },
+            {
+              "text": "plaza",
+              "lemma": "plaza",
+              "pos": "noun",
+              "meaning": "town square"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c5p9s7",
           "text": "El próximo año vamos a volver a la feria, y voy a traer una libreta nueva.",
           "translation": "Next year we are going to come back to the fair, and I am going to bring a new notebook.",
-          "words": [],
+          "words": [
+            {
+              "text": "próximo",
+              "lemma": "próximo",
+              "pos": "adj",
+              "meaning": "next"
+            },
+            {
+              "text": "año",
+              "lemma": "año",
+              "pos": "noun",
+              "meaning": "year"
+            },
+            {
+              "text": "vamos",
+              "lemma": "ir",
+              "pos": "verb",
+              "meaning": "we are going (to)"
+            },
+            {
+              "text": "volver",
+              "lemma": "volver",
+              "pos": "verb",
+              "meaning": "to go back, return"
+            },
+            {
+              "text": "feria",
+              "lemma": "feria",
+              "pos": "noun",
+              "meaning": "fair"
+            },
+            {
+              "text": "voy",
+              "lemma": "ir",
+              "pos": "verb",
+              "meaning": "I am going"
+            },
+            {
+              "text": "traer",
+              "lemma": "traer",
+              "pos": "verb",
+              "meaning": "to bring"
+            },
+            {
+              "text": "libreta",
+              "lemma": "libreta",
+              "pos": "noun",
+              "meaning": "notebook (Mexico)"
+            },
+            {
+              "text": "nueva",
+              "lemma": "nuevo",
+              "pos": "adj",
+              "meaning": "new"
+            }
+          ],
           "expressions": []
         }
       ]
