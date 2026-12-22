@@ -17,8 +17,8 @@
             },
             {
               "text": "Vergessenen",
-              "lemma": "Vergessenen",
-              "pos": "",
+              "lemma": "Vergessene",
+              "pos": "noun (m)",
               "meaning": "forgotten: one of the creatures of ash and shadow from the wilds"
             }
           ],
@@ -445,8 +445,8 @@
         },
         {
           "id": "c6p5s3",
-          "text": "„Ich habe die Gabe, für die man euch auf dem Kronenplatz verbrennt“, sagte ich.",
-          "translation": "\"I have the gift they burn you for on Crown Square,\" I said.",
+          "text": "„Ich habe die Gabe, für die man auf dem Kronenplatz verbrannt wird“, sagte ich.",
+          "translation": "\"I have the gift you get burned for on Crown Square,\" I said.",
           "words": [
             {
               "text": "Kronenplatz",
@@ -495,21 +495,9 @@
       "sentences": [
         {
           "id": "c6p6s0",
-          "text": "Nix war erbleicht, so fahl, dass seine Sommersprossen aussahen wie Flugrost auf einem weißen Blech.",
-          "translation": "Nix had blanched, so pallid that his freckles looked like surface rust on white sheet metal.",
+          "text": "Nix war so blass geworden, dass seine Sommersprossen aussahen wie Rostflecken auf weißem Blech.",
+          "translation": "Nix had turned so pale that his freckles looked like spots of rust on white sheet metal.",
           "words": [
-            {
-              "text": "erbleicht",
-              "lemma": "erbleichen",
-              "pos": "verb",
-              "meaning": "turned pale"
-            },
-            {
-              "text": "Flugrost",
-              "lemma": "Flugrost",
-              "pos": "noun (m)",
-              "meaning": "surface rust"
-            },
             {
               "text": "Sommersprossen",
               "lemma": "Sommersprosse",
@@ -521,6 +509,12 @@
               "lemma": "Blech",
               "pos": "noun (n)",
               "meaning": "sheet metal"
+            },
+            {
+              "text": "Rostflecken",
+              "lemma": "Rostfleck",
+              "pos": "noun (m)",
+              "meaning": "spots of rust"
             }
           ],
           "expressions": []
@@ -554,8 +548,8 @@
       "sentences": [
         {
           "id": "c6p7s0",
-          "text": "Ich dachte an seine Mutter, die in der Gerberei arbeitete und seine ersten Jahre verbrannt hatte, und an seine Großmutter, die vor vierzig Jahren auf dem Kronenplatz gestanden und zugesehen hatte.",
-          "translation": "I thought of his mother, who worked at the tannery and had burned his first years, and of his grandmother, who had stood on Crown Square forty years ago and watched.",
+          "text": "Ich dachte an seine Mutter, die in der Gerberei gearbeitet und seine ersten Jahre verbrannt hatte, und an seine Großmutter, die vor vierzig Jahren auf dem Kronenplatz gestanden und zugesehen hatte.",
+          "translation": "I thought of his mother, who had worked at the tannery and burned his first years, and of his grandmother, who had stood on Crown Square forty years ago and watched.",
           "words": [
             {
               "text": "Gerberei",
@@ -926,7 +920,7 @@
         {
           "id": "c6p14s0",
           "text": "Wir saßen lange schweigend da, und es war bitterkalt, so eisig, dass mein Atem in kleinen weißen Wolken vor meinem Gesicht hing.",
-          "translation": "We sat there in silence for a long time, and it was cold, so cold that my breath hung in little white clouds in front of my face.",
+          "translation": "We sat there in silence for a long time, and it was bitterly cold, so icy that my breath hung in little white clouds in front of my face.",
           "words": [
             {
               "text": "bitterkalt",
@@ -952,7 +946,7 @@
         {
           "id": "c6p14s1",
           "text": "Über uns war der Himmel pechschwarz, ohne einen einzigen Stern, weil der Aschenschleier sie alle verschluckt hatte.",
-          "translation": "Above us the sky was pitch black, without a single star, because the ash had swallowed them all.",
+          "translation": "Above us the sky was pitch black, without a single star, because the veil of ash had swallowed them all.",
           "words": [
             {
               "text": "pechschwarz",
@@ -1033,8 +1027,8 @@
             },
             {
               "text": "Brennstuben",
-              "lemma": "Brennstuben",
-              "pos": "",
+              "lemma": "Brennstube",
+              "pos": "noun (f)",
               "meaning": "burning dens: shops that buy memories and burn them for ember"
             }
           ],
@@ -1047,20 +1041,20 @@
         },
         {
           "id": "c6p15s2",
-          "text": "„Eines Tages hat sie aufgehört zu streiten. Einfach so, von einem Tag auf den anderen. Sie hat gelächelt, wenn er etwas sagte, und gefällig genickt. Ich war elf, und ich dachte, sie hätten sich versöhnt.“",
-          "translation": "\"One day she stopped arguing. Just like that, from one day to the next. She smiled when he said something and nodded obligingly. I was eleven, and I thought they had made up.\"",
+          "text": "„Eines Tages hat sie aufgehört zu streiten. Einfach so, von einem Tag auf den anderen. Sie hat gelächelt, wenn er etwas sagte, und brav genickt. Ich war elf, und ich dachte, sie hätten sich versöhnt.“",
+          "translation": "\"One day she stopped arguing. Just like that, from one day to the next. She smiled when he said something and nodded obediently. I was eleven, and I thought they had made up.\"",
           "words": [
-            {
-              "text": "gefällig",
-              "lemma": "gefällig",
-              "pos": "adv",
-              "meaning": "obligingly"
-            },
             {
               "text": "versöhnt",
               "lemma": "sich versöhnen",
               "pos": "verb",
               "meaning": "made up, reconciled"
+            },
+            {
+              "text": "brav",
+              "lemma": "brav",
+              "pos": "adv",
+              "meaning": "obediently, like a good child"
             }
           ],
           "expressions": [
@@ -1078,20 +1072,14 @@
       "sentences": [
         {
           "id": "c6p16s0",
-          "text": "Er verstummte eine Weile, und ich harrte aus, weil ich ahnte, was kam, und weil ich wusste, dass man so etwas nicht beschleunigen darf.",
-          "translation": "He fell silent for a while, and I held out, because I suspected what was coming and because I knew you mustn't rush something like that.",
+          "text": "Er verstummte eine Weile, und ich wartete, weil ich ahnte, was kam, und weil ich wusste, dass man so etwas nicht beschleunigen darf.",
+          "translation": "He fell silent for a while, and I waited, because I suspected what was coming and because I knew you mustn't rush something like that.",
           "words": [
             {
               "text": "verstummte",
               "lemma": "verstummen",
               "pos": "verb",
               "meaning": "fell silent"
-            },
-            {
-              "text": "harrte",
-              "lemma": "ausharren",
-              "pos": "verb",
-              "meaning": "held out, waited patiently (with aus)"
             },
             {
               "text": "ahnte",
@@ -1111,7 +1099,7 @@
         {
           "id": "c6p16s1",
           "text": "„Ein Jahr später hat sie aufgehört, in Rage zu geraten. Über gar nichts mehr. Nicht einmal, als ich die Porzellanvase zerbrochen habe, die ihre Mutter ihr geschenkt hatte.“",
-          "translation": "\"A year later she stopped flying into a rage. About anything at all. Not even when I broke the porcelain vase her mother had given her.\"",
+          "translation": "\"A year later she stopped losing her temper. About anything at all. Not even when I broke the porcelain vase her mother had given her.\"",
           "words": [
             {
               "text": "Porzellanvase",
@@ -1244,26 +1232,20 @@
         },
         {
           "id": "c6p19s1",
-          "text": "Ich dachte an die ausgemergelte Frau in der Kesselgasse, deren Mann ihr den Kohlensack abgenommen hatte, als wäre sie eine Fremde.",
-          "translation": "I thought of the emaciated woman on Kettle Lane whose husband had taken the sack of coal from her as if she were a stranger.",
+          "text": "Ich dachte an die Frau in der Kesselgasse, die ihren eigenen Mann angesehen hatte wie einen Fremden, als er ihr den Kohlensack abnahm.",
+          "translation": "I thought of the woman on Kettle Lane who had looked at her own husband as if he were a stranger when he took the sack of coal from her.",
           "words": [
-            {
-              "text": "ausgemergelte",
-              "lemma": "ausgemergelt",
-              "pos": "adj",
-              "meaning": "emaciated"
-            },
-            {
-              "text": "abgenommen",
-              "lemma": "abnehmen",
-              "pos": "verb",
-              "meaning": "taken (from someone)"
-            },
             {
               "text": "Kesselgasse",
               "lemma": "Kesselgasse",
               "pos": "",
               "meaning": "Kettle Lane, the street of the burning dens in the Pit"
+            },
+            {
+              "text": "abnahm",
+              "lemma": "abnehmen",
+              "pos": "verb",
+              "meaning": "took (from someone)"
             }
           ],
           "expressions": [
@@ -1603,8 +1585,8 @@
           "words": [
             {
               "text": "nickte",
-              "lemma": "nickte",
-              "pos": "",
+              "lemma": "einnicken",
+              "pos": "verb",
               "meaning": "(nickte ... ein, einnicken) nodded off"
             }
           ],
@@ -1621,15 +1603,9 @@
         },
         {
           "id": "c6p26s1",
-          "text": "Ich wartete auf den Sonnenaufgang, so wie man auf einen betagten Bekannten wartet, der jeden Tag ein bisschen später kommt und ein bisschen schwächer.",
-          "translation": "I waited for the sunrise the way you wait for an aged acquaintance who comes a little later every day and a little weaker.",
+          "text": "Ich wartete auf den Sonnenaufgang, so wie man auf einen alten Bekannten wartet, der jeden Tag ein bisschen später kommt und ein bisschen schwächer.",
+          "translation": "I waited for the sunrise the way you wait for an old acquaintance who comes a little later every day and a little weaker.",
           "words": [
-            {
-              "text": "betagten",
-              "lemma": "betagt",
-              "pos": "adj",
-              "meaning": "aged, elderly"
-            },
             {
               "text": "Bekannten",
               "lemma": "Bekannter",
@@ -1819,20 +1795,20 @@
         },
         {
           "id": "c6p28s4",
-          "text": "Jetzt erst sah die Stadt richtig zu, auf jedem Platz, hinter jeder Glasscheibe, und ich fragte mich, ob sie dort oben im Kronenring beim Zusehen Nüsse knackten.",
-          "translation": "Only now was the city really watching, on every square, behind every pane of glass, and I wondered whether up there in the Crown Ring they were cracking nuts while they watched.",
+          "text": "Jetzt erst sah die Stadt richtig zu, auf jedem Platz, vor jeder Glasfläche, und ich fragte mich, ob sie dort oben im Kronenring beim Zusehen Nüsse knackten.",
+          "translation": "Only now was the city really watching, in every square, in front of every glass panel, and I wondered whether up there in the Crown Ring they were cracking nuts while they watched.",
           "words": [
-            {
-              "text": "Glasscheibe",
-              "lemma": "Glasscheibe",
-              "pos": "noun (f)",
-              "meaning": "pane of glass"
-            },
             {
               "text": "knackten",
               "lemma": "knacken",
               "pos": "verb",
               "meaning": "cracked"
+            },
+            {
+              "text": "Glasfläche",
+              "lemma": "Glasfläche",
+              "pos": "noun (f)",
+              "meaning": "glass panel"
             }
           ],
           "expressions": []

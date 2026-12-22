@@ -12,7 +12,15 @@ Each edition has a `book.json` manifest. Use the reviewed sentence count for eac
 }
 ```
 
-Optional manifest fields are `author` and `description`. Chapter files start at
+Optional manifest fields are `author`, `description` and `cast`. The cast lists the characters
+who speak, by the name the text uses, with a one-line voice description in English; the audiobook
+gives each of them that voice. Without a cast the narrator reads everything.
+
+```json
+"cast": [{"name": "Mia", "voice": "A woman of 24, bright and quick, warm and playful."}]
+```
+
+A `cover.webp` (2:3) beside `book.json` becomes the book's cover. Chapter files start at
 `01.json` and follow the manifest's order. Every chapter is a ChapterContent object.
 
 ```json
@@ -46,6 +54,6 @@ python -m talegloss.seed_books --owner OWNER --edition talegloss/library/de-DE/A
 The directory above is an example. Omit `--edition` to load every edition under
 the library root. For the Compose service, run the module with `docker compose exec app python -m`
 once the files are in the image. The destination account must already exist.
-Seeding is insert-only. A repeat run skips existing editions for that owner and preserves
+Seeding is insert-only for text; the cover and cast are refreshed when they change. A repeat run skips existing editions for that owner and preserves
 reading progress. Seed revised pilot content on a fresh test database or delete the
 existing pilot book through the app before seeding again.

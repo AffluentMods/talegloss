@@ -221,8 +221,8 @@
         },
         {
           "id": "c8p3s3",
-          "text": "„Es darf nicht“, sagte Daven leise, und es war das Erste, was er an diesem Morgen sagte, der kein Morgen war. „Jemand hat ihm verboten, hier hineinzusehen.“",
-          "translation": "\"It isn't allowed,\" said Daven quietly, and it was the first thing he said that morning, which was no morning. \"Someone has forbidden it to look in here.\"",
+          "text": "„Es darf nicht“, sagte Daven leise, und er klang, als hätte er es lieber nicht begriffen. „Jemand hat ihm verboten, hier hineinzusehen.“",
+          "translation": "\"It isn't allowed,\" said Daven quietly, and he sounded as if he would rather not have understood it. \"Someone has forbidden it to look in here.\"",
           "words": [],
           "expressions": []
         }
@@ -404,14 +404,20 @@
         },
         {
           "id": "c8p6s2",
-          "text": "Die Neuesten standen ganz vorn, am Eingang, wo die Rinnen zusammenliefen, und einer davon war ein Mädchen, das ich kannte.",
-          "translation": "The newest stood right at the front, by the entrance, where the channels converged, and one of them was a girl I knew.",
+          "text": "Die Neuesten standen ganz vorn, am Eingang, wo die Rinnen zusammenliefen, als hätte sie jemand dort abgestellt, und eine davon war ein Mädchen, das ich kannte.",
+          "translation": "The newest stood right at the front, by the entrance, where the channels converged, as if someone had put them there, and one of them was a girl I knew.",
           "words": [
             {
               "text": "zusammenliefen",
               "lemma": "zusammenlaufen",
               "pos": "verb",
               "meaning": "converged"
+            },
+            {
+              "text": "abgestellt",
+              "lemma": "abstellen",
+              "pos": "verb",
+              "meaning": "put down, left (like an object)"
             }
           ],
           "expressions": []
@@ -667,15 +673,9 @@
         },
         {
           "id": "c8p9s4",
-          "text": "Man schickte jedes Jahr hundert junge Leute in die Wildnis, ließ sie Glut sammeln wie Bienen Honig, und die, die starben, wurden hierher geleitet und ausgepresst, und die zwölf, die überlebten, bekamen einen Mantel und einen Titel und wurden Wächter, und die Stadt jubelte und wärmte sich an den Toten.",
-          "translation": "Every year they sent a hundred young people into the wilds, let them gather ember like bees gather honey, and the ones who died were channelled here and squeezed dry, and the twelve who survived got a coat and a title and became Wardens, and the city cheered and warmed itself on the dead.",
+          "text": "Man schickte jedes Jahr hundert junge Leute in die Wildnis, ließ sie Glut sammeln wie Bienen Honig, und die, die starben, wurden hierher geschafft und ausgepresst, und die zwölf, die überlebten, bekamen einen Mantel und einen Titel und wurden Wächter, und die Stadt jubelte und wärmte sich an den Toten.",
+          "translation": "Every year they sent a hundred young people into the wilds, let them gather ember like bees gather honey, and the ones who died were hauled here and squeezed dry, and the twelve who survived got a coat and a title and became Wardens, and the city cheered and warmed itself on the dead.",
           "words": [
-            {
-              "text": "geleitet",
-              "lemma": "leiten",
-              "pos": "verb",
-              "meaning": "guided, channelled"
-            },
             {
               "text": "ausgepresst",
               "lemma": "auspressen",
@@ -687,6 +687,12 @@
               "lemma": "jubeln",
               "pos": "verb",
               "meaning": "cheered"
+            },
+            {
+              "text": "geschafft",
+              "lemma": "schaffen",
+              "pos": "verb",
+              "meaning": "brought, hauled"
             }
           ],
           "expressions": []
@@ -889,8 +895,8 @@
         },
         {
           "id": "c8p13s1",
-          "text": "Nicht das Marmorgesicht vom Kronenplatz, nicht das müde Gesicht von der Mauer, sondern etwas Härteres, Schärferes, wie ein Messer, das man so lange geschliffen hat, bis von der ursprünglichen Klinge nur noch die Schneide übrig ist.",
-          "translation": "Not the marble face from Crown Square, not the tired face from the wall, but something harder, sharper, like a knife that has been ground so long that only the edge is left of the original blade.",
+          "text": "Nicht das Marmorgesicht vom ersten Tag, nicht das müde Gesicht von der Mauer, sondern etwas Härteres, Schärferes, wie ein Messer, das man so lange geschliffen hat, bis von der ursprünglichen Klinge nur noch die Schneide übrig ist.",
+          "translation": "Not the marble face from the first day, not the tired face from the wall, but something harder, sharper, like a knife that has been ground so long that only the edge is left of the original blade.",
           "words": [
             {
               "text": "geschliffen",
@@ -1265,7 +1271,7 @@
         },
         {
           "id": "c8p19s2",
-          "text": "Dann kam der Geruch, Asche und Rauch und etwas Süßliches darunter, und dann kam das Geräusch, und es war nicht das Rascheln von Papier, es war das Rauschen von einem ganzen Wald aus Papier, der gleichzeitig zu sprechen begann.",
+          "text": "Dann kam der Geruch, Asche und Rauch und etwas Süßliches darunter, und dann kam das Geräusch, und es war nicht das Rascheln von Papier, es war das Rauschen eines ganzen Waldes aus Papier, der gleichzeitig zu sprechen begann.",
           "translation": "Then came the smell, ash and smoke and something sweetish beneath it, and then came the sound, and it wasn't the rustle of paper, it was the roar of a whole forest of paper beginning to speak at once.",
           "words": [
             {
@@ -1302,8 +1308,8 @@
             },
             {
               "text": "Vergessener",
-              "lemma": "Vergessener",
-              "pos": "",
+              "lemma": "Vergessene",
+              "pos": "noun (m)",
               "meaning": "a forgotten: one of the creatures of ash and shadow"
             }
           ],
@@ -1399,8 +1405,8 @@
         },
         {
           "id": "c8p21s2",
-          "text": "Und mitten in diesem Chor, ganz leise, so leise, dass ich sie unter tausend anderen nie hätte hören dürfen, und trotzdem hörte ich sie so deutlich, als stünde er neben mir, war eine Stimme, die ich seit zwei Jahren nicht mehr gehört hatte.",
-          "translation": "And in the middle of that choir, very quietly, so quietly that I should never have been able to hear it among a thousand others, and yet I heard it as clearly as if he were standing next to me, was a voice I hadn't heard for two years.",
+          "text": "Und mitten in diesem Chor war eine Stimme, so leise, dass ich sie unter tausend anderen nie hätte hören dürfen, und doch so deutlich, als stünde jemand neben mir, eine Stimme, die ich seit zwei Jahren nicht mehr gehört hatte.",
+          "translation": "And in the middle of that choir was a voice, so quiet that I should never have been able to hear it among a thousand others, and yet as clear as if someone were standing next to me, a voice I hadn't heard for two years.",
           "words": [],
           "expressions": []
         },
