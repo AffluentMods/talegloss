@@ -136,12 +136,12 @@ def test_library_covers_are_added_and_replaced(tmp_path, settings, client, owner
         )
 
     headers = bearer(owner)
-    assert seed() == (1, 0)
+    assert seed() == (1, 0, 0)
     assert client.get("/api/books", headers=headers).json()[0]["has_cover"] is False
     paths = []
     for body in (b"one", b"two"):
         (folder / "cover.webp").write_bytes(b"RIFF\x00\x00\x00\x00WEBP" + body)
-        assert seed() == (0, 1)
+        assert seed() == (0, 0, 1)
         [book] = client.get("/api/books", headers=headers).json()
         paths.append(book["cover_path"])
         r = client.get(f"/api/books/{book['id']}/files/{book['cover_path']}", headers=headers)
