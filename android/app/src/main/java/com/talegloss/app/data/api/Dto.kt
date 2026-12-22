@@ -104,14 +104,6 @@ data class UsageDto(
 )
 
 @Serializable
-data class HealthDto(
-    val status: String,
-    val version: String,
-    val database: Boolean,
-    @SerialName("claude_configured") val claudeConfigured: Boolean,
-)
-
-@Serializable
 data class ErrorDto(val detail: kotlinx.serialization.json.JsonElement? = null)
 
 // Devices, password, invites and the household

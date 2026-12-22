@@ -6,8 +6,6 @@ retries alone, and optional assets (illustrations, narration) never block readin
 
 import logging
 import uuid
-from datetime import UTC, datetime
-from decimal import Decimal
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -48,7 +46,8 @@ from talegloss.books.state import (
     set_narration,
     settle_generation,
 )
-from talegloss.db.models import AiUsage, Book, Chapter, Job, StoryBible, UserPreferences
+from talegloss.budget import budget_problem
+from talegloss.db.models import Book, Chapter, Job, StoryBible
 from talegloss.jobs.queue import JobCancelled, JobPaused
 from talegloss.languages import CEFR_LEVELS, get_language
 from talegloss.validate_books import validate_text
@@ -64,18 +63,8 @@ class GenerationStopped(RuntimeError):
 
 
 async def check_budget(session: AsyncSession, user_id: uuid.UUID) -> None:
-    start = datetime.now(UTC).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    spent = await session.scalar(
-        select(func.coalesce(func.sum(AiUsage.cost_usd), 0)).where(
-            AiUsage.user_id == user_id, AiUsage.created_at >= start
-        )
-    )
-    prefs = await session.get(UserPreferences, user_id)
-    budget = prefs.monthly_budget_usd if prefs else Decimal("100")
-    if Decimal(str(spent or 0)) >= budget:
-        raise GenerationStopped(
-            f"Paused: this month's AI budget (${budget}) is used up. Raise it in Profile and retry."
-        )
+    if problem := await budget_problem(session, user_id):
+        raise GenerationStopped(f"Paused: {problem[0].lower()}{problem[1:]} Then resume the book.")
 
 
 async def may_continue(ctx, session: AsyncSession, book: Book, job: Job) -> None:

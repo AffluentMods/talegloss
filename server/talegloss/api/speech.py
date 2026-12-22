@@ -105,7 +105,7 @@ async def assessment(
         return AssessmentOut(job_id=job.id, status=job.status, message=msg)
     if job.status != "succeeded":
         return AssessmentOut(
-            job_id=job.id, status=job.status, message=job.error or "The assessment failed."
+            job_id=job.id, status=job.status, message=job.message or "The assessment failed."
         )
 
     if "coaching" not in job.result:
