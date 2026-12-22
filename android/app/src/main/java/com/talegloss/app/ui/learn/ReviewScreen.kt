@@ -61,6 +61,7 @@ import com.talegloss.app.ui.components.GlossMark
 import com.talegloss.app.ui.components.GlossText
 import com.talegloss.app.ui.components.PopIn
 import com.talegloss.app.ui.components.findSpan
+import com.talegloss.app.ui.components.upToScale
 import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.Serif
@@ -266,7 +267,7 @@ private fun RatingRow(minutes: List<Double>, onRate: (Int) -> Unit) {
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(stringResource(label), style = MaterialTheme.typography.titleSmall, maxLines = 1, softWrap = false)
+                    Text(stringResource(label), style = MaterialTheme.typography.titleSmall.upToScale(1.25f), maxLines = 1, softWrap = false)
                     minutes.getOrNull(r - 1)?.let { Text(soon(it), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center) }
                 }
             }

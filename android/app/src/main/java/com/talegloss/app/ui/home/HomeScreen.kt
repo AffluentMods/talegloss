@@ -3,6 +3,7 @@ package com.talegloss.app.ui.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -240,7 +242,7 @@ fun HomeScreen(
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
             item(key = "header") {
                 ScreenHeader(
-                    if (name.isNotEmpty() && look.greeting.isNotEmpty()) stringResource(R.string.home_greeting_name, look.greeting, name)
+                    if (name.isNotEmpty() && look.greeting.isNotEmpty()) stringResource(if (look.unspaced) R.string.home_greeting_name_cjk else R.string.home_greeting_name, look.greeting, name)
                     else stringResource(R.string.tab_home),
                     // The mascot looks over the top of the panel below, which is drawn after it.
                     trailing = {
@@ -385,8 +387,9 @@ private fun Practice(
         SectionHeader(stringResource(if (fresh) R.string.home_start_another_way else R.string.home_then_practice))
         if (p != null && !fresh) {
             val done = p.dailyGoal > 0 && p.todayXp >= p.dailyGoal
-            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ChunkyProgress(if (p.dailyGoal > 0) p.todayXp.toFloat() / p.dailyGoal else 0f, Modifier.weight(1f))
+            // The bar keeps at least a third of the row; long or large text moves below it.
+            FlowRow(Modifier.fillMaxWidth().padding(bottom = 6.dp), itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                ChunkyProgress(if (p.dailyGoal > 0) p.todayXp.toFloat() / p.dailyGoal else 0f, Modifier.weight(1f).widthIn(min = 110.dp))
                 val points = stringResource(if (done) R.string.home_points_done else R.string.home_points, p.todayXp, p.dailyGoal)
                 Text(
                     if (p.streakDays > 0) stringResource(R.string.home_points_day, points, p.streakDays) else points,

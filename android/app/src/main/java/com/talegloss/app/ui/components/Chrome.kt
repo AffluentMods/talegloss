@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -57,6 +58,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -150,8 +152,22 @@ fun LanguageButton(onClick: () -> Unit, level: String?, modifier: Modifier = Mod
     }
 }
 
+/** This style with the phone's text size setting followed only up to [max], for labels in a fixed width. */
+@Composable
+fun TextStyle.upToScale(max: Float): TextStyle {
+    val scale = LocalDensity.current.fontScale
+    return if (scale <= max) this else copy(fontSize = fontSize * (max / scale))
+}
+
 @Composable
 private fun LookUpButton(onClick: () -> Unit) {
+    // With large text the language name needs the room more than this label does.
+    if (LocalDensity.current.fontScale > 1.2f) {
+        Surface(onClick = onClick, shape = CircleShape, color = LocalCandy.current.fill, modifier = Modifier.size(42.dp)) {
+            Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.lookup_title), modifier = Modifier.size(22.dp)) }
+        }
+        return
+    }
     Surface(onClick = onClick, shape = CircleShape, color = LocalCandy.current.fill) {
         Row(
             Modifier.heightIn(min = 42.dp).padding(start = 12.dp, end = 15.dp),

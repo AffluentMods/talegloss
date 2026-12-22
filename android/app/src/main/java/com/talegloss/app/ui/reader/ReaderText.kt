@@ -41,7 +41,8 @@ class ParagraphLayout(
         val sb = StringBuilder()
         val r = mutableListOf<Pair<SentenceDto, IntRange>>()
         paragraph.sentences.forEachIndexed { i, s ->
-            if (i > 0) sb.append(' ')
+            // Japanese and Chinese put no space after a full stop.
+            if (i > 0 && !isCjk(sb.last())) sb.append(' ')
             val start = sb.length
             sb.append(s.text)
             r += s to (start until sb.length)
@@ -117,6 +118,8 @@ class ParagraphLayout(
         }
         return text[o].toString() to (o..o)
     }
+
+    private fun isCjk(c: Char) = isUnspaced(c) || c in "。、！？」』）…" && paragraph.sentences.any { s -> s.text.any(::isUnspaced) }
 
     private fun isUnspaced(c: Char): Boolean {
         val b = Character.UnicodeBlock.of(c)

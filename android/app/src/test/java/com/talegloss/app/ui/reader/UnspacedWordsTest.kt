@@ -31,4 +31,10 @@ class UnspacedWordsTest {
         val l = layout { error("no ICU here") }
         assertEquals("書", l.wordAt(sentence.indexOf("書"))?.first)
     }
+
+    @Test fun sentencesJoinWithoutASpaceOnlyInUnspacedText() {
+        fun joined(vararg s: String) = ParagraphLayout(ParagraphDto(id = "p", sentences = s.mapIndexed { i, t -> SentenceDto("s$i", t) }), fakeBreaks).text
+        assertEquals("猫である。名前はまだ無い。", joined("猫である。", "名前はまだ無い。"))
+        assertEquals("Bueno… Vamos.", joined("Bueno…", "Vamos."))
+    }
 }

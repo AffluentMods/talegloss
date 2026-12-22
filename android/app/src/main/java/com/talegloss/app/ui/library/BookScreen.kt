@@ -323,7 +323,7 @@ private fun ChapterRow(b: BookDetailDto, ch: ChapterInfoDto, onClick: () -> Unit
                 color = if (current) candy.accentText else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.widthIn(min = 36.dp).padding(end = 8.dp),
             )
-            Text(ch.title, style = TaleType.study.copy(fontSize = 18.sp, lineHeight = 24.sp, localeList = LocalLanguage.current.locale), modifier = Modifier.weight(1f))
+            Text(if (ch.title == "${ch.index + 1}") stringResource(R.string.reader_chapter, ch.index + 1) else ch.title, style = TaleType.study.copy(fontSize = 18.sp, lineHeight = 24.sp, localeList = LocalLanguage.current.locale), modifier = Modifier.weight(1f))
             Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, modifier = Modifier.padding(start = 10.dp).widthIn(max = 130.dp))
         }
         if (!current && ch.index + 1 != at) HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)

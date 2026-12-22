@@ -65,6 +65,7 @@ import com.talegloss.app.ui.components.LanguageSheet
 import com.talegloss.app.ui.components.LanguagesViewModel
 import com.talegloss.app.ui.components.LocalAppActions
 import com.talegloss.app.ui.components.rememberArt
+import com.talegloss.app.ui.components.upToScale
 import com.talegloss.app.ui.home.HomeScreen
 import com.talegloss.app.ui.learn.LearnScreen
 import com.talegloss.app.ui.learn.LessonScreen
@@ -281,6 +282,8 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
 private fun TabBar(isSelected: (TopLevel) -> Boolean, onSelect: (TopLevel) -> Unit) {
     val candy = LocalCandy.current
     val soft = MaterialTheme.colorScheme.onSurfaceVariant
+    // Five names share the width of the phone, so they stop growing before they get cut off.
+    val label = MaterialTheme.typography.labelSmall.upToScale(1.15f)
     Column(Modifier.background(MaterialTheme.colorScheme.background)) {
         HorizontalDivider(color = candy.line)
         Row(Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup().padding(horizontal = 4.dp)) {
@@ -305,7 +308,7 @@ private fun TabBar(isSelected: (TopLevel) -> Boolean, onSelect: (TopLevel) -> Un
                     )
                     Text(
                         stringResource(tab.label),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = label,
                         color = if (selected) candy.accentText else soft,
                         maxLines = 1,
                         softWrap = false,

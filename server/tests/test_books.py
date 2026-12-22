@@ -398,3 +398,20 @@ def test_unexpected_import_failure_shows_a_plain_message(client, owner, job_ctx,
     assert "server log" in book["status_message"]
     job = client.get(f"/api/jobs/{r.json()['job_id']}", headers=h).json()
     assert "MeCab" in job["error"]  # the details stay with the job
+
+
+def test_txt_chapters_are_found_in_every_language():
+    from talegloss.books.parsers import parse_txt
+
+    for first, second in (
+        ("第一章", "第二章　海へ"),
+        ("第1回", "第2回"),
+        ("Глава первая", "Глава вторая"),
+        ("Chapitre 1", "Chapitre 2"),
+        ("Capítulo I", "Capítulo II"),
+    ):
+        text = f"{first}\n\nUno.\n\n{second}\n\nDos."
+        titles = [c.title for c in parse_txt(text.encode(), "x.txt").chapters]
+        assert len(titles) == 2 and titles[0] == first, titles
+    # A sentence that merely starts like a heading stays text.
+    assert len(parse_txt("第一章を読みました。\n\nはい。".encode(), "x.txt").chapters) == 1

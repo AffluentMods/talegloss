@@ -1,6 +1,7 @@
 package com.talegloss.app.ui.reader
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,12 +10,11 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -261,8 +261,15 @@ private fun Reader(
         if (s.panel == null || panelHeight == 0 || touchY == 0f) return@LaunchedEffect
         val hidden = touchY + room - (pageHeight - panelHeight)
         if (hidden > 0f) {
-            touchY -= hidden
-            list.animateScrollBy(hidden)
+            // The panel grows when the answer arrives and restarts this, so count only what has really moved.
+            list.scroll {
+                var moved = 0f
+                animate(0f, hidden) { to, _ ->
+                    val step = scrollBy(to - moved)
+                    moved = to
+                    touchY -= step
+                }
+            }
         }
     }
 
@@ -396,14 +403,16 @@ private fun TopBar(s: ReaderState, prefs: ReaderPrefs, vm: ReaderActions, onBack
 @Composable
 private fun ChapterTitle(ch: ChapterDto, total: Int, scale: Float) {
     val soft = MaterialTheme.colorScheme.onSurfaceVariant
+    // A chapter the book gave no name is stored under its number.
+    val named = ch.title != "${ch.index + 1}"
     Column(Modifier.padding(top = 14.dp, bottom = 16.dp)) {
-        Text(
+        if (named) Text(
             if (total > 0) stringResource(R.string.reader_chapter_of, ch.index + 1, total) else stringResource(R.string.reader_chapter, ch.index + 1),
             style = MaterialTheme.typography.bodyMedium,
             color = soft,
         )
         Text(
-            ch.title,
+            if (named) ch.title else stringResource(R.string.reader_chapter, ch.index + 1),
             style = TaleType.bookTitle.copy(fontSize = (30 * scale).sp, lineHeight = (37 * scale).sp, localeList = LocalLanguage.current.locale),
             modifier = Modifier.padding(top = 2.dp).semantics { heading() },
         )

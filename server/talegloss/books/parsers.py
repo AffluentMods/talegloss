@@ -100,7 +100,9 @@ def _is_gutenberg_block(text: str) -> bool:
 # ---------- TXT ----------
 
 _HEADING = re.compile(
-    r"^(cap[ií]tulo|chapter|kapitel|parte|teil|libro|buch|book|part)\b[\s\w.:\-–—]*$|^[IVXLC]{1,7}\.?$",
+    r"^(cap[ií]tulo|chapter|kapitel|parte|teil|libro|buch|book|part)\b[\s\w.:\-–—]*$|^[IVXLC]{1,7}\.?$"
+    r"|^(chapitre|partie|capitolo|parte|cap[ií]tulo|глава|часть)\b[\s\w.:\-–—]*$"
+    r"|^第\s*[0-9０-９〇一二三四五六七八九十百千]+\s*[章回話话節节編编部卷巻][^。！？]*$",
     re.I,
 )
 
