@@ -10,12 +10,14 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     String,
     Text,
     UniqueConstraint,
     Uuid,
+    false,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -34,6 +36,8 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     display_name: Mapped[str] = mapped_column(String(100))
     native_language: Mapped[str] = mapped_column(String(16), default="en")
+    # The owner invites the others and sets everyone's AI budget.
+    is_owner: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -50,6 +54,38 @@ class RefreshToken(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # One sign-in on one device. Every renewal stays in the family, so a session can be shown
+    # and ended as a whole. Older rows have none and count as their own family.
+    family_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, index=True, nullable=True)
+    # Set when a renewal replaced this token. It is still accepted for a short while after, in
+    # case the reply carrying the new one never reached the device.
+    rotated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Invite(Base):
+    """A one-time code from the owner that lets one more person create an account."""
+
+    __tablename__ = "invites"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    code_hash: Mapped[str] = mapped_column(String(64), unique=True)  # SHA-256 of the code
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    used_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+
+
+class SystemState(Base):
+    """Small server-wide facts, such as when a worker was last heard from."""
+
+    __tablename__ = "system_state"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[dict] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class LanguageProfile(Base):
@@ -87,6 +123,7 @@ class AiUsage(Base):
     """One row per Claude request, for the spending dashboard."""
 
     __tablename__ = "ai_usage"
+    __table_args__ = (Index("ix_ai_usage_user_created", "user_id", "created_at"),)
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -195,6 +232,10 @@ class VocabularyItem(Base):
     difficulty: Mapped[float] = mapped_column(Float, default=0.0)
     reps: Mapped[int] = mapped_column(Integer, default=0)
     lapses: Mapped[int] = mapped_column(Integer, default=0)
+    # First review of the word: what the daily limit on new words counts.
+    introduced_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), index=True, nullable=True
+    )
     last_reviewed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
@@ -222,6 +263,8 @@ class Job(Base):
     error: Mapped[str] = mapped_column(Text, default="")
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     max_attempts: Mapped[int] = mapped_column(Integer, default=3)
+    # Higher runs first; equal priorities run oldest first.
+    priority: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     cancel_requested: Mapped[bool] = mapped_column(Boolean, default=False)
     run_after: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -298,6 +341,8 @@ class ReadingProgress(Base):
     sentence_id: Mapped[str] = mapped_column(String(32), default="")
     percent: Mapped[float] = mapped_column(Float, default=0.0)
     mode: Mapped[str] = mapped_column(String(16), default="read")  # read, listen, read_listen
+    # First time the end was reached. Looking back into the book doesn't undo it.
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, index=True
     )
@@ -355,6 +400,9 @@ class VocabularyReview(Base):
     """One review of a saved word, for history, streaks and statistics."""
 
     __tablename__ = "vocabulary_reviews"
+    __table_args__ = (
+        UniqueConstraint("user_id", "client_id", name="uq_vocabulary_reviews_user_client"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -366,6 +414,10 @@ class VocabularyReview(Base):
     language: Mapped[str] = mapped_column(String(16))
     rating: Mapped[int] = mapped_column(Integer)
     interval_days: Mapped[float] = mapped_column(Float, default=0.0)
+    # The app's id for this rating, so a resent one is counted once.
+    client_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # The card's schedule before this rating, so it can be undone.
+    before: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")
     reviewed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, index=True
     )
