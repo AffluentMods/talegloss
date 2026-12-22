@@ -228,6 +228,8 @@ private fun Reader(
             if (forward && !panelOpen) chrome = false
             if (back || !list.canScrollForward || i == 0) chrome = true
             if (forward || back) { lastIndex = i; lastOffset = off }
+            val total = list.layoutInfo.totalItemsCount
+            if (total > 0 && !list.canScrollForward && list.layoutInfo.visibleItemsInfo.lastOrNull()?.index == total - 1) vm.onChapterEnd()
         }
     }
     // Back closes the lookup first, so a stray swipe doesn't leave the book.

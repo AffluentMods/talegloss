@@ -294,8 +294,7 @@ private fun ChapterRow(b: BookDetailDto, ch: ChapterInfoDto, onClick: () -> Unit
     val at = b.progress?.chapterIndex
     val current = ch.index == at
     val finished = (b.progress?.percent ?: 0f) >= 0.98f
-    // Words up to the end of this chapter, less those already read.
-    val left = if (current) b.chapters.takeWhile { it.index <= ch.index }.sumOf { it.wordCount } - ((b.progress?.percent ?: 0f) * b.wordCount).toInt() else 0
+    val left = if (current) wordsLeft(b, ch) else 0
     val done = finished || (at != null && ch.index < at)
     val marks = b.bookmarks.count { it.chapterIndex == ch.index }
     val minutes = stringResource(R.string.book_minutes, minutesFor(ch.wordCount))
@@ -354,3 +353,9 @@ private fun Bookmarks(b: BookDetailDto, onRead: (String, Int) -> Unit) {
 @Composable
 private fun words(count: Int): String =
     pluralStringResource(R.plurals.library_words, count, java.text.NumberFormat.getIntegerInstance().format(count))
+
+/** Words left in the chapter the reader is in. Progress counts chapters as equal shares of the book. */
+internal fun wordsLeft(b: BookDetailDto, ch: ChapterInfoDto): Int {
+    val into = (b.progress?.percent ?: 0f) * b.chapterCount - ch.index
+    return ((1f - into.coerceIn(0f, 1f)) * ch.wordCount).toInt()
+}

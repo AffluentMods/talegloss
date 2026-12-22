@@ -14,6 +14,10 @@ data class EntrySummaryDto(
     val tags: List<String> = emptyList(),
     val handwritten: Boolean = false,
     val checked: Boolean = false,
+    /** The corrections that fall inside the excerpt, so the list can show the teacher's marks. */
+    val corrections: List<CorrectionDto> = emptyList(),
+    @SerialName("correction_count") val correctionCount: Int = 0,
+    @SerialName("card_count") val cardCount: Int = 0,
     @SerialName("created_at") val createdAt: String,
     @SerialName("updated_at") val updatedAt: String,
 )
@@ -36,7 +40,12 @@ data class WritingCheckDto(
 data class SheetSectionDto(val heading: String, val points: List<String> = emptyList())
 
 @Serializable
-data class QuizQuestionDto(val question: String, val answer: String)
+data class QuizQuestionDto(
+    val question: String,
+    val answer: String,
+    /** Two to four options with the answer among them, or none for a free answer. */
+    val choices: List<String> = emptyList(),
+)
 
 @Serializable
 data class StudySheetDto(

@@ -1,18 +1,12 @@
 package com.talegloss.app.ui.notebook
 
-import androidx.compose.foundation.background
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
-import com.talegloss.app.R
-import com.talegloss.app.ui.theme.LocalCandy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -22,56 +16,73 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Draw
-import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Keyboard
-import androidx.compose.material.icons.outlined.StickyNote2
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.talegloss.app.R
 import com.talegloss.app.data.AccountRepository
 import com.talegloss.app.data.NotebookRepository
 import com.talegloss.app.data.UserFacingException
+import com.talegloss.app.data.api.CorrectionDto
 import com.talegloss.app.data.api.EntrySummaryDto
 import com.talegloss.app.data.api.TagCountDto
 import com.talegloss.app.data.api.language
+import com.talegloss.app.ui.components.Art
+import com.talegloss.app.ui.components.Button
 import com.talegloss.app.ui.components.ChoiceChip
 import com.talegloss.app.ui.components.EmptyState
 import com.talegloss.app.ui.components.ErrorNote
-import com.talegloss.app.ui.components.Pill
+import com.talegloss.app.ui.components.Fix
+import com.talegloss.app.ui.components.OutlinedButton
 import com.talegloss.app.ui.components.ScreenHeader
 import com.talegloss.app.ui.components.SkeletonLines
 import com.talegloss.app.ui.components.Tile
+import com.talegloss.app.ui.components.markInline
+import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.TaleType
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
@@ -141,6 +152,12 @@ class NotebookViewModel @Inject constructor(
         refresh()
     }
 
+    fun clearSearch() {
+        search?.cancel()
+        _state.update { it.copy(query = "", tag = null) }
+        refresh()
+    }
+
     fun setQuery(q: String) {
         _state.update { it.copy(query = q) }
         search?.cancel()
@@ -160,78 +177,40 @@ private val KINDS = listOf(
 @Composable
 fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Boolean) -> Unit, vm: NotebookViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
-    val look = LocalLanguage.current
     var choosing by rememberSaveable { mutableStateOf(false) }
+    var searching by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.refresh() }
+    BackHandler(enabled = searching) { searching = false; vm.clearSearch() }
 
-    Scaffold(
-        containerColor = Color.Transparent,
-        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
-    ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 32.dp)) {
-            item {
-                ScreenHeader(
-                    stringResource(R.string.tab_notebook),
-                    subtitle = stringResource(R.string.notebook_subtitle, look.englishName),
-                )
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+            item(key = "header") {
+                ScreenHeader(stringResource(R.string.tab_notebook), trailing = {
+                    IconButton(onClick = {
+                        searching = !searching
+                        if (!searching) vm.clearSearch()
+                    }) {
+                        if (searching) Icon(Icons.Filled.Close, stringResource(R.string.notebook_close_search)) else Icon(Icons.Filled.Search, stringResource(R.string.notebook_search))
+                    }
+                })
             }
-            item {
-                com.talegloss.app.ui.components.Button(
-                    onClick = { choosing = true },
-                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp),
-                ) {
-                    Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(R.string.notebook_new_entry), modifier = Modifier.padding(start = 8.dp))
-                }
-            }
-            item {
+            if (searching) item(key = "search") { SearchField(s, vm) }
+            item(key = "kinds") {
                 // A scrolling row of chips: four segments squeezed "Study sheets" at 360dp.
-                LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyRow(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(KINDS, key = { it.first ?: "all" }) { (k, label) ->
                         ChoiceChip(selected = s.kind == k, onClick = { vm.setKind(k) }, label = { Text(stringResource(label), maxLines = 1) })
                     }
                 }
             }
-            item {
-                TextField(
-                    value = s.query,
-                    onValueChange = vm::setQuery,
-                    placeholder = { Text(stringResource(R.string.notebook_search), maxLines = 1) },
-                    leadingIcon = { Icon(Icons.Filled.Search, null) },
-                    singleLine = true,
-                    shape = CircleShape,
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                )
-            }
-            if (s.tags.isNotEmpty()) {
-                item {
-                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(s.tags, key = { it.tag }) { t ->
-                            ChoiceChip(
-                                selected = s.tag == t.tag,
-                                onClick = { vm.setTag(t.tag) },
-                                label = { Text(stringResource(R.string.notebook_tag_count, t.tag, t.count), maxLines = 1) },
-                            )
-                        }
-                    }
-                }
-            }
-            item { ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), onRetry = { vm.refresh() }) }
+            item(key = "error") { ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), onRetry = { vm.refresh() }) }
             when {
-                s.loading && s.entries.isEmpty() -> item {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                        repeat(3) { SkeletonLines(3) }
-                    }
+                s.loading && s.entries.isEmpty() -> item(key = "loading") {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) { repeat(3) { SkeletonLines(3) } }
                 }
-                s.entries.isEmpty() -> item {
+                s.entries.isEmpty() -> item(key = "empty") {
                     Box(Modifier.padding(horizontal = 20.dp)) {
-                        val filtered = s.query.isNotBlank() || s.tag != null
+                        val filtered = s.query.isNotBlank() || s.tag != null || s.kind != null
                         EmptyState(
                             stringResource(if (filtered) R.string.notebook_no_match else R.string.notebook_empty),
                             stringResource(if (filtered) R.string.notebook_no_match_body else R.string.notebook_empty_body),
@@ -239,62 +218,77 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
                         )
                     }
                 }
-                else -> items(s.entries, key = { it.id }) { e ->
-                    EntryCard(e, onClick = { onOpen(e.id) }, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
-                }
+                else -> items(s.entries, key = { it.id }) { e -> EntryCard(e, onClick = { onOpen(e.id) }, modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp)) }
             }
+        }
+        Button(onClick = { choosing = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).heightIn(min = 54.dp)) {
+            Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(stringResource(R.string.notebook_write), modifier = Modifier.padding(start = 8.dp))
         }
     }
 
     if (choosing) {
-        ModalBottomSheet(
-            onDismissRequest = { choosing = false },
-            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        ) {
+        ModalBottomSheet(onDismissRequest = { choosing = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(stringResource(R.string.notebook_new_entry), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 8.dp))
-                NewOption(
-                    Icons.Outlined.Keyboard,
-                    stringResource(R.string.notebook_new_journal_typed),
-                    stringResource(R.string.notebook_new_journal_typed_body, look.englishName),
-                ) { choosing = false; onNew("journal", false) }
-                NewOption(
-                    Icons.Outlined.Draw,
-                    stringResource(R.string.notebook_new_journal_hand),
-                    stringResource(R.string.notebook_new_journal_hand_body),
-                ) { choosing = false; onNew("journal", true) }
-                NewOption(
-                    Icons.Outlined.StickyNote2,
-                    stringResource(R.string.notebook_new_notes_typed),
-                    stringResource(R.string.notebook_new_notes_typed_body),
-                ) { choosing = false; onNew("note", false) }
-                NewOption(
-                    Icons.Outlined.EditNote,
-                    stringResource(R.string.notebook_new_notes_hand),
-                    stringResource(R.string.notebook_new_notes_hand_body),
-                ) { choosing = false; onNew("note", true) }
+                Text(stringResource(R.string.notebook_what), style = MaterialTheme.typography.titleLarge)
+                val open: (String, Boolean) -> Unit = { kind, hand -> choosing = false; onNew(kind, hand) }
+                NewOption("mascot_write", stringResource(R.string.notebook_kind_journal), stringResource(R.string.notebook_journal_about), main = true) { open("journal", it) }
+                NewOption("mascot_think", stringResource(R.string.notebook_kind_notes), stringResource(R.string.notebook_notes_about), main = false) { open("note", it) }
+            }
+        }
+    }
+}
+
+/** Words to look for, and the topics entries have been filed under. */
+@Composable
+private fun SearchField(s: NotebookState, vm: NotebookViewModel) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    Column(Modifier.padding(bottom = 8.dp)) {
+        OutlinedTextField(
+            value = s.query,
+            onValueChange = vm::setQuery,
+            placeholder = { Text(stringResource(R.string.notebook_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            leadingIcon = { Icon(Icons.Filled.Search, null) },
+            singleLine = true,
+            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).focusRequester(focus),
+        )
+        if (s.tags.isNotEmpty()) {
+            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(s.tags, key = { it.tag }) { t ->
+                    ChoiceChip(selected = s.tag == t.tag, onClick = { vm.setTag(t.tag) }, label = { Text(stringResource(R.string.notebook_tag_count, t.tag, t.count), maxLines = 1) })
+                }
             }
         }
     }
 }
 
 @Composable
-private fun NewOption(icon: ImageVector, title: String, sub: String, onClick: () -> Unit) {
-    val candy = LocalCandy.current
-    Tile(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(14.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(candy.accentTint),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = candy.accentText)
+private fun NewOption(art: String, title: String, sub: String, main: Boolean, onPick: (byHand: Boolean) -> Unit) {
+    Tile(onClick = null, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Art(art, Modifier.size(70.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-            Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall)
-                Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                val wide = Modifier.weight(1f).heightIn(min = 50.dp)
+                val typed: @Composable RowScope.() -> Unit = {
+                    Icon(Icons.Outlined.Keyboard, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text(stringResource(R.string.talk_type), modifier = Modifier.padding(start = 8.dp))
+                }
+                if (main) Button(onClick = { onPick(false) }, modifier = wide, content = typed) else OutlinedButton(onClick = { onPick(false) }, modifier = wide, content = typed)
+                OutlinedButton(onClick = { onPick(true) }, modifier = wide) {
+                    Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text(stringResource(R.string.notebook_by_hand), modifier = Modifier.padding(start = 8.dp))
+                }
             }
         }
     }
@@ -303,37 +297,51 @@ private fun NewOption(icon: ImageVector, title: String, sub: String, onClick: ()
 @Composable
 private fun EntryCard(e: EntrySummaryDto, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val look = LocalLanguage.current
+    val candy = LocalCandy.current
+    val soft = MaterialTheme.colorScheme.onSurfaceVariant
     Tile(onClick = onClick, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            val kind = stringResource(kindLabel(e.kind))
+            val date = friendlyDate(e.updatedAt, stringResource(R.string.notebook_today), stringResource(R.string.notebook_yesterday))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val kind = stringResource(kindLabel(e.kind))
-                val date = friendlyDate(e.updatedAt, stringResource(R.string.notebook_today), stringResource(R.string.notebook_yesterday))
                 Text(
                     if (date.isEmpty()) kind else stringResource(R.string.notebook_kind_date, kind, date),
                     style = MaterialTheme.typography.labelMedium,
-                    color = LocalCandy.current.accentText,
+                    color = candy.accentText,
                     modifier = Modifier.weight(1f),
                 )
-                if (e.handwritten) {
-                    Icon(
-                        Icons.Outlined.Draw,
-                        contentDescription = stringResource(R.string.notebook_handwritten),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
+                if (e.handwritten) Icon(Icons.Outlined.Draw, contentDescription = stringResource(R.string.notebook_handwritten), tint = soft, modifier = Modifier.size(18.dp))
             }
-            Text(e.title.ifBlank { stringResource(R.string.notebook_untitled) }, style = TaleType.bookTitleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(e.title.ifBlank { stringResource(R.string.notebook_untitled) }, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (e.excerpt.isNotBlank()) {
-                Text(e.excerpt, style = MaterialTheme.typography.bodyMedium.copy(localeList = look.locale), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-            if (e.tags.isNotEmpty() || e.checked) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 2.dp)) {
-                    if (e.checked) Pill(stringResource(R.string.notebook_checked), strong = true)
-                    e.tags.take(3).forEach { Pill(it) }
+                if (e.kind == "journal") {
+                    Text(
+                        teacherMarks(e.excerpt, e.corrections),
+                        style = TaleType.study.copy(fontSize = 17.sp, lineHeight = 26.sp, localeList = look.locale),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                } else {
+                    Text(e.excerpt, style = MaterialTheme.typography.bodyMedium.copy(localeList = look.locale), color = soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
+            val facts = listOfNotNull(
+                pluralStringResource(R.plurals.notebook_corrections, e.correctionCount, e.correctionCount).takeIf { e.correctionCount > 0 },
+                stringResource(R.string.notebook_no_mistakes_short).takeIf { e.checked && e.correctionCount == 0 },
+                pluralStringResource(R.plurals.notebook_new_cards, e.cardCount, e.cardCount).takeIf { e.cardCount > 0 },
+            )
+            if (facts.isNotEmpty()) Text(facts.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = soft, modifier = Modifier.padding(top = 4.dp))
         }
+    }
+}
+
+/** Text with its corrections written in: the slip struck out in red, the right form in green. */
+@Composable
+internal fun teacherMarks(text: String, corrections: List<CorrectionDto>): AnnotatedString {
+    val candy = LocalCandy.current
+    return remember(text, corrections, candy) {
+        markInline(text, corrections.map { Fix(it.original, it.corrected) }, SpanStyle(color = candy.onCorrectTint), wrong = SpanStyle(color = candy.onWrongTint))
     }
 }
 
@@ -347,9 +355,9 @@ internal fun kindLabel(kind: String): Int = when (kind) {
 internal fun friendlyDate(iso: String, today: String, yesterday: String): String = runCatching {
     // Times come with an offset from Postgres; a bare time (SQLite in development) is UTC.
     val instant = runCatching { OffsetDateTime.parse(iso).toInstant() }
-        .getOrElse { java.time.LocalDateTime.parse(iso).toInstant(java.time.ZoneOffset.UTC) }
-    val d = instant.atZone(java.time.ZoneId.systemDefault())
-    val now = java.time.LocalDate.now()
+        .getOrElse { LocalDateTime.parse(iso).toInstant(ZoneOffset.UTC) }
+    val d = instant.atZone(ZoneId.systemDefault())
+    val now = LocalDate.now()
     when (d.toLocalDate()) {
         now -> today
         now.minusDays(1) -> yesterday

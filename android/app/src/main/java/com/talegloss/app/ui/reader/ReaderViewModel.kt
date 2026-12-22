@@ -75,6 +75,8 @@ data class ReaderState(
 /** What the reader can ask for. The view model does it; tests can fake it. */
 interface ReaderActions {
     fun onVisible(paragraphIndex: Int)
+    /** The last line of the chapter is on screen. */
+    fun onChapterEnd() = Unit
     fun itemId(chapterIndex: Int): String
     fun playFrom(sentenceId: String?)
     fun togglePlay()
@@ -116,6 +118,8 @@ class ReaderViewModel @Inject constructor(
     private var panelJob: Job? = null
     private var chapterJob: Job? = null
     private var lastRequestedChapter: Int = -1
+    /** The last chapter has been read to its end; scrolling back up in it doesn't undo that. */
+    private var finished = false
 
     init {
         // When a chapter's narration ends, continue with the next chapter.
@@ -165,6 +169,7 @@ class ReaderViewModel @Inject constructor(
 
     fun loadChapter(index: Int, resumeSentence: String? = null): Job {
         lastRequestedChapter = index
+        finished = resumeSentence != null && (_state.value.book?.progress?.percent ?: 0f) >= 0.98f
         chapterJob?.cancel()
         panelJob?.cancel()
         return viewModelScope.launch {
@@ -198,11 +203,21 @@ class ReaderViewModel @Inject constructor(
         val sid = para.sentences.firstOrNull()?.id ?: ""
         val total = book.chapterCount.coerceAtLeast(1)
         val inChapter = paragraphIndex.toFloat() / ch.content.paragraphs.size.coerceAtLeast(1)
-        val percent = ((ch.index + inChapter) / total).coerceIn(0f, 1f)
+        save(ch.index, sid, if (finished) 1f else ((ch.index + inChapter) / total).coerceIn(0f, 1f))
+    }
+
+    override fun onChapterEnd() {
+        val ch = _state.value.chapter ?: return
+        if (ch.hasNext || finished) return
+        finished = true
+        save(ch.index, ch.content.paragraphs.lastOrNull { it.sentences.isNotEmpty() }?.sentences?.first()?.id ?: "", 1f)
+    }
+
+    private fun save(chapter: Int, sentenceId: String, percent: Float) {
         progressJob?.cancel()
         progressJob = viewModelScope.launch {
             delay(1500)
-            books.saveProgress(route.bookId, ch.index, sid, percent)
+            books.saveProgress(route.bookId, chapter, sentenceId, percent)
         }
     }
 

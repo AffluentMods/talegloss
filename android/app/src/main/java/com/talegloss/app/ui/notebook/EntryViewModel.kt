@@ -39,6 +39,8 @@ data class EntryState(
     val ink: InkPage = InkPage(),
     val entry: EntryDto? = null,
     val dirty: Boolean = false,
+    /** Changing an entry that has been checked; otherwise it is shown with its marking. */
+    val editing: Boolean = false,
     val busy: Busy = Busy.None,
     val error: String? = null,
     /** A study sheet was made; open it. */
@@ -93,6 +95,7 @@ class EntryViewModel @Inject constructor(
     fun setBody(t: String) = _state.update { it.copy(body = t, dirty = true) }
     fun inkChanged(page: InkPage = currentInk()) = _state.update { it.copy(ink = page, dirty = true) }
     fun setHandwriting(on: Boolean) = _state.update { it.copy(handwriting = on, ink = currentInk()) }
+    fun edit() = _state.update { it.copy(editing = true) }
     fun dismissError() = _state.update { it.copy(error = null) }
     fun opened() = _state.update { it.copy(openId = null) }
 
@@ -166,7 +169,7 @@ class EntryViewModel @Inject constructor(
         _state.update { it.copy(busy = Busy.Checking) }
         try {
             val e = repo.check(id)
-            _state.update { it.copy(entry = e, title = e.title) }
+            _state.update { it.copy(entry = e, title = e.title, body = e.body, editing = false) }
         } catch (ex: UserFacingException) {
             _state.update { it.copy(error = ex.message) }
         } finally {

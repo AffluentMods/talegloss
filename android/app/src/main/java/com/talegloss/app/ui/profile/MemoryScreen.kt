@@ -1,5 +1,6 @@
 package com.talegloss.app.ui.profile
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,15 +10,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.talegloss.app.ui.components.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,26 +24,35 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import com.talegloss.app.R
 import com.talegloss.app.data.AccountRepository
 import com.talegloss.app.data.NotebookRepository
 import com.talegloss.app.data.UserFacingException
-import com.talegloss.app.data.api.MemoryDto
 import com.talegloss.app.data.api.MeDto
+import com.talegloss.app.data.api.MemoryDto
 import com.talegloss.app.ui.components.BackHeader
 import com.talegloss.app.ui.components.EmptyState
 import com.talegloss.app.ui.components.ErrorNote
+import com.talegloss.app.ui.components.Fix
 import com.talegloss.app.ui.components.SectionHeader
+import com.talegloss.app.ui.components.SettingSwitch
 import com.talegloss.app.ui.components.SkeletonLines
 import com.talegloss.app.ui.components.Tile
+import com.talegloss.app.ui.components.markInline
+import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
+import com.talegloss.app.ui.theme.TaleType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -100,9 +105,14 @@ class MemoryViewModel @Inject constructor(
 private val GROUPS = listOf(
     setOf("fact", "interest") to R.string.profile_memory_about_you,
     setOf("mistake") to R.string.profile_memory_mistakes,
-    setOf("word") to R.string.profile_memory_words,
-    setOf("grammar") to R.string.profile_memory_grammar,
+    setOf("word", "grammar") to R.string.profile_memory_words_grammar,
 )
+
+/** A remembered mistake is stored as "wrong → right"; null when it is written some other way. */
+internal fun mistakeParts(text: String): Fix? {
+    val parts = text.split("→", "->").map { it.trim() }
+    return if (parts.size == 2 && parts.all { it.isNotEmpty() }) Fix(parts[0], parts[1]) else null
+}
 
 /** Everything TaleGloss remembers about the learner in the current language, and the switches for it. */
 @Composable
@@ -110,65 +120,46 @@ fun MemoryScreen(onBack: () -> Unit, vm: MemoryViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     val me by vm.me.collectAsStateWithLifecycle()
     val look = LocalLanguage.current
+    val candy = LocalCandy.current
     var confirm by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.load() }
 
     Column(Modifier.fillMaxSize()) {
         BackHeader(stringResource(R.string.profile_memory_title), onBack)
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
-            item {
-                Text(
-                    stringResource(R.string.profile_memory_intro),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                )
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp)) {
+            item(key = "intro") {
+                Text(stringResource(R.string.profile_memory_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            item {
-                Tile(onClick = null, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
-                    Column {
-                        SwitchRow(stringResource(R.string.profile_memory_remember), me?.remember ?: true, vm::setRemember)
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        SwitchRow(stringResource(R.string.profile_memory_auto_cards), me?.autoCards ?: true, vm::setAutoCards)
-                    }
-                }
-            }
-            item { ErrorNote(s.error, Modifier.padding(horizontal = 20.dp)) }
+            item(key = "error") { ErrorNote(s.error, Modifier.padding(top = 10.dp)) }
             when {
-                s.loading -> item { SkeletonLines(4, Modifier.padding(20.dp)) }
-                s.items.isEmpty() -> item {
-                    Column(Modifier.padding(horizontal = 20.dp)) {
-                        EmptyState(
-                            stringResource(R.string.profile_memory_empty_title, look.englishName),
-                            stringResource(R.string.profile_memory_empty_body),
-                            art = "mascot_think",
-                        )
+                s.loading -> item(key = "loading") { SkeletonLines(4, Modifier.padding(vertical = 20.dp)) }
+                s.items.isEmpty() -> item(key = "empty") {
+                    EmptyState(
+                        stringResource(R.string.profile_memory_empty_title, look.englishName),
+                        stringResource(R.string.profile_memory_empty_body),
+                        art = "mascot_think",
+                    )
+                }
+                else -> GROUPS.forEach { (kinds, title) ->
+                    val group = s.items.filter { it.kind in kinds }
+                    if (group.isEmpty()) return@forEach
+                    item(key = "group-$title") { SectionHeader(stringResource(title)) }
+                    itemsIndexed(group, key = { _, m -> m.id }) { i, m -> MemoryRow(m, divider = i < group.lastIndex) { vm.forget(m) } }
+                }
+            }
+            item(key = "switches") {
+                Tile(onClick = null, modifier = Modifier.fillMaxWidth().padding(top = 24.dp)) {
+                    Column(Modifier.padding(horizontal = 18.dp, vertical = 8.dp)) {
+                        SettingSwitch(stringResource(R.string.profile_memory_remember_short), me?.remember ?: true, vm::setRemember)
+                        SettingSwitch(stringResource(R.string.profile_memory_cards_short), me?.autoCards ?: true, vm::setAutoCards)
                     }
                 }
-                else -> {
-                    GROUPS.forEach { (kinds, title) ->
-                        val group = s.items.filter { it.kind in kinds }
-                        if (group.isEmpty()) return@forEach
-                        item { SectionHeader(stringResource(title), Modifier.padding(horizontal = 20.dp)) }
-                        items(group, key = { it.id }) { m ->
-                            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(m.text, style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale))
-                                    val sub = listOfNotNull(
-                                        m.detail.takeIf { it.isNotBlank() },
-                                        pluralStringResource(R.plurals.profile_memory_times, m.times, m.times).takeIf { m.times > 1 },
-                                    ).joinToString(" · ")
-                                    if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                                IconButton(onClick = { vm.forget(m) }) {
-                                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.profile_memory_forget_item, m.text), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                            }
-                        }
-                    }
-                    item {
-                        OutlinedButton(onClick = { confirm = true }, modifier = Modifier.padding(20.dp).heightIn(min = 48.dp)) {
-                            Text(stringResource(R.string.profile_memory_forget_all, look.englishName))
+            }
+            if (s.items.isNotEmpty()) {
+                item(key = "all") {
+                    Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+                        TextButton(onClick = { confirm = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.profile_memory_forget_all, look.englishName.substringBefore(" (")), color = candy.onWrongTint, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -181,16 +172,33 @@ fun MemoryScreen(onBack: () -> Unit, vm: MemoryViewModel = hiltViewModel()) {
             onDismissRequest = { confirm = false },
             title = { Text(stringResource(R.string.profile_memory_forget_title, look.englishName)) },
             text = { Text(stringResource(R.string.profile_memory_forget_body, look.englishName)) },
-            confirmButton = { TextButton(onClick = { confirm = false; vm.forgetAll() }) { Text(stringResource(R.string.profile_memory_forget_confirm)) } },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.profile_keep_it)) } },
+            confirmButton = { TextButton(onClick = { confirm = false; vm.forgetAll() }) { Text(stringResource(R.string.profile_memory_forget_confirm), color = candy.onWrongTint) } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.profile_keep_it), color = candy.accentText) } },
         )
     }
 }
 
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
-        Switch(checked = checked, onCheckedChange = onChange)
+private fun MemoryRow(m: MemoryDto, divider: Boolean, onForget: () -> Unit) {
+    val look = LocalLanguage.current
+    val candy = LocalCandy.current
+    val soft = MaterialTheme.colorScheme.onSurfaceVariant
+    Column {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                val fix = if (m.kind == "mistake") mistakeParts(m.text) else null
+                val study = TaleType.study.copy(localeList = look.locale)
+                when {
+                    fix != null -> Text(markInline(fix.wrong, listOf(fix), SpanStyle(color = candy.onCorrectTint), wrong = SpanStyle(color = candy.onWrongTint)), style = study)
+                    m.kind == "word" || m.kind == "mistake" -> Text(m.text, style = study)
+                    else -> Text(m.text, style = MaterialTheme.typography.titleSmall.copy(localeList = look.locale))
+                }
+                if (m.detail.isNotBlank()) Text(m.detail, style = MaterialTheme.typography.bodySmall, color = soft)
+                if (m.kind == "mistake" && m.times > 1) Text(pluralStringResource(R.plurals.profile_memory_times, m.times, m.times), style = MaterialTheme.typography.bodySmall, color = soft)
+            }
+            val label = stringResource(R.string.profile_memory_forget_item, m.text)
+            TextButton(onClick = onForget, modifier = Modifier.semantics { contentDescription = label }) { Text(stringResource(R.string.profile_memory_forget), color = soft) }
+        }
+        if (divider) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }

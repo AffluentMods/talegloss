@@ -49,6 +49,10 @@ class EntrySummary(BaseModel):
     tags: list[str]
     handwritten: bool
     checked: bool
+    # Corrections whose wording falls inside the excerpt, so a list can show the marks in place.
+    corrections: list[dict] = []
+    correction_count: int = 0
+    card_count: int = 0
     created_at: datetime
     updated_at: datetime
 
@@ -68,15 +72,22 @@ class TagCount(BaseModel):
 
 
 def _summary(e: NotebookEntry) -> EntrySummary:
+    extra = e.extra or {}
+    text = e.body if e.kind != "study" else (extra.get("sheet") or {}).get("summary", "") or e.body
+    excerpt = " ".join(text.split())[:160]
+    fixes = (extra.get("check") or {}).get("corrections", [])
     return EntrySummary(
         id=e.id,
         kind=e.kind,
         language=e.language,
         title=e.title,
-        excerpt=" ".join(e.body.split())[:160],
+        excerpt=excerpt,
         tags=list(e.tags or []),
         handwritten=bool((e.ink or {}).get("strokes")),
-        checked="check" in (e.extra or {}),
+        checked="check" in extra,
+        corrections=[c for c in fixes if c.get("original") and c["original"] in excerpt],
+        correction_count=len(fixes),
+        card_count=len(extra.get("cards_added", [])),
         created_at=e.created_at,
         updated_at=e.updated_at,
     )

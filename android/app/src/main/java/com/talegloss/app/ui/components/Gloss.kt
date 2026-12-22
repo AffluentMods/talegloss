@@ -303,11 +303,11 @@ fun locate(text: String, fixes: List<Fix>): List<Pair<IntRange, Fix>> {
 }
 
 /** A learner's sentence as a teacher marks it: the slip struck through, the right form beside it. */
-fun markInline(text: String, fixes: List<Fix>, right: SpanStyle): AnnotatedString = buildAnnotatedString {
+fun markInline(text: String, fixes: List<Fix>, right: SpanStyle, wrong: SpanStyle = SpanStyle()): AnnotatedString = buildAnnotatedString {
     var at = 0
     locate(text, fixes).forEach { (range, fix) ->
         append(text.substring(at, range.first))
-        withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { append(text.substring(range.first, range.last + 1)) }
+        withStyle(wrong.copy(textDecoration = TextDecoration.LineThrough)) { append(text.substring(range.first, range.last + 1)) }
         if (fix.right.isNotBlank()) {
             append(' ')
             withStyle(right.copy(fontWeight = FontWeight.Bold)) { append(fix.right) }

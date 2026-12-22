@@ -37,4 +37,18 @@ class HomeShelfTest {
         assertFalse(showStartCard(HomeState(me = me, loaded = true, unread = listOf(book("b")))))
         assertFalse(showStartCard(HomeState(me = me, loaded = false)))
     }
+
+    @Test fun suggestsABookAtTheLearnersLevelThenAnEasierOne() {
+        fun at(level: String) = book(level).copy(level = level)
+        assertEquals("A2", bookForLevel(listOf(at("C1"), at("A1"), at("A2"), at("B1")), "A2")?.id)
+        assertEquals("A1", bookForLevel(listOf(at("C1"), at("A1"), at("B1")), "A2")?.id)
+        assertEquals("B1", bookForLevel(listOf(at("C1"), at("B1")), "A1")?.id)
+        assertEquals(null, bookForLevel(emptyList(), "A1"))
+    }
+
+    @Test fun minutesRoundUpAndAreNeverZero() {
+        assertEquals(1, minutesFor(0))
+        assertEquals(1, minutesFor(120))
+        assertEquals(2, minutesFor(121))
+    }
 }
