@@ -44,17 +44,13 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +60,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -75,6 +73,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.edit
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talegloss.app.R
 import com.talegloss.app.data.api.EntryDto
@@ -82,7 +82,6 @@ import com.talegloss.app.data.api.QuizQuestionDto
 import com.talegloss.app.data.api.SheetSectionDto
 import com.talegloss.app.data.api.StudySheetDto
 import com.talegloss.app.ink.InkCanvas
-import com.talegloss.app.ink.rememberInkState
 import com.talegloss.app.ui.components.Art
 import com.talegloss.app.ui.components.BackHeader
 import com.talegloss.app.ui.components.Button
@@ -98,6 +97,7 @@ import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.components.dismissKeyboardOnTap
 import com.talegloss.app.ui.components.locate
 import com.talegloss.app.ui.learn.CardsAdded
+import com.talegloss.app.ui.learn.UndoBar
 import com.talegloss.app.ui.theme.Languages
 import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
@@ -121,6 +121,8 @@ fun EntryScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: EntryViewModel
         }
     }
     BackHandler(onBack = leave)
+    // Going to another app may be the last this screen is seen.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { vm.keepDraft() }
     LaunchedEffect(s.deleted) { if (s.deleted) onBack() }
     LaunchedEffect(s.openId) { s.openId?.let { vm.opened(); onOpen(it) } }
 
@@ -130,21 +132,25 @@ fun EntryScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: EntryViewModel
         Column(Modifier.fillMaxSize().imePadding()) {
             BackHeader(stringResource(kindLabel(s.kind)), leave) {
                 if (s.busy == Busy.Saving) Text(stringResource(R.string.notebook_saving), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (!reading && byHand && s.busy != Busy.Loading) InputSwitch(s.handwriting) { vm.setHandwriting(!s.handwriting) }
+                if (!reading && byHand && !s.locked && !s.loadFailed) InputSwitch(s.handwriting) { vm.setHandwriting(!s.handwriting) }
                 val again = stringResource(R.string.notebook_check_again)
                 val page = stringResource(R.string.notebook_see_page)
                 val delete = stringResource(R.string.notebook_delete_confirm)
                 val options = buildList<Pair<String, () -> Unit>> {
                     if (reading && s.kind != "study") add(again to { vm.check() })
-                    if (reading && !s.ink.isEmpty) add(page to { vm.edit(); vm.setHandwriting(true) })
-                    if (s.id != null) add(delete to { confirmDelete = true })
+                    if (reading && !vm.ink.isEmpty) add(page to { vm.edit(); vm.setHandwriting(true) })
+                    if ((s.id != null || s.dirty) && s.busy == Busy.None) add(delete to { confirmDelete = true })
                 }
                 if (options.isNotEmpty()) OverflowMenu(options)
             }
-            ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), onRetry = null)
+            val retry: (() -> Unit)? = if (s.loadFailed) vm::open else if (s.saveFailed && s.dirty) ({ vm.save() }) else null
+            ErrorNote(s.error, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), onRetry = retry)
+            if (s.saveFailed && s.dirty) Kept(R.string.notebook_kept_on_phone) else if (s.recovered) Kept(R.string.notebook_recovered)
             val entry = s.entry
             when {
                 s.busy == Busy.Loading -> Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                // Nothing to show and nothing to write over: only the note above and its retry.
+                s.loadFailed -> Unit
                 s.kind == "study" -> entry?.sheet?.let { StudySheetView(it, entry, vm::speak) }
                 reading && entry != null -> MarkedEntry(entry, s.busy, vm)
                 s.handwriting -> HandPage(s, vm)
@@ -168,6 +174,15 @@ fun EntryScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: EntryViewModel
     }
 }
 
+/** Where writing that isn't on the server yet is. */
+@Composable
+private fun Kept(text: Int) = Text(
+    stringResource(text),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+)
+
 @Composable
 private fun InputSwitch(handwriting: Boolean, onSwitch: () -> Unit) {
     val candy = LocalCandy.current
@@ -180,21 +195,14 @@ private fun InputSwitch(handwriting: Boolean, onSwitch: () -> Unit) {
 /** A lined page to write on with a stylus or a finger. */
 @Composable
 private fun ColumnScope.HandPage(s: EntryState, vm: EntryViewModel) {
-    val ink = rememberInkState(s.ink)
+    val ink = vm.ink
     var stylusOnly by rememberSaveable { mutableStateOf(false) }
-    val savedStrokeCount = rememberUpdatedState(s.ink.strokes.size)
-    // Handing the page to the view model is a side effect, not part of composing the screen.
-    SideEffect { vm.currentInk = { ink.page() } }
-    // Leaving the page keeps what is on it.
-    DisposableEffect(ink) { onDispose { val page = ink.page(); vm.currentInk = { page } } }
-    LaunchedEffect(ink) {
-        snapshotFlow { ink.strokes.size }.collect { count -> if (count != savedStrokeCount.value) vm.inkChanged(ink.page()) }
-    }
     val candy = LocalCandy.current
     val scheme = MaterialTheme.colorScheme
     Box(Modifier.weight(1f).fillMaxWidth().heightIn(min = 200.dp).padding(horizontal = 20.dp).clipToBounds()) {
-        InkCanvas(state = ink, ink = scheme.onSurface, rule = scheme.outlineVariant, paper = scheme.background, stylusOnly = stylusOnly)
+        InkCanvas(state = ink, ink = scheme.onSurface, rule = scheme.outlineVariant, paper = scheme.background, stylusOnly = stylusOnly, enabled = !s.locked)
         if (ink.isEmpty) Text(stringResource(R.string.notebook_ink_hint), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 14.dp))
+        UndoBar(ink.clearings.takeIf { it > 0 }, stringResource(R.string.notebook_page_cleared), ink::undoClear, Modifier.align(Alignment.BottomCenter))
     }
     Dock(Modifier.navigationBarsPadding(), line = true) {
         if (s.busy == Busy.Downloading) {
@@ -206,9 +214,9 @@ private fun ColumnScope.HandPage(s: EntryState, vm: EntryViewModel) {
             )
         }
         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = ink::undo, enabled = !ink.isEmpty) { Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(R.string.notebook_undo_stroke)) }
-            TextButton(onClick = ink::clear, enabled = !ink.isEmpty) {
-                Text(stringResource(R.string.notebook_clear_page), color = if (ink.isEmpty) scheme.onSurfaceVariant else candy.accentText)
+            IconButton(onClick = ink::undo, enabled = !s.locked && (!ink.isEmpty || ink.clearings > 0)) { Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(R.string.notebook_undo_stroke)) }
+            TextButton(onClick = ink::clear, enabled = !ink.isEmpty && !s.locked) {
+                Text(stringResource(R.string.notebook_clear_page), color = if (ink.isEmpty || s.locked) scheme.onSurfaceVariant else candy.accentText)
             }
             Row(
                 Modifier.weight(1f).toggleable(value = stylusOnly, role = Role.Switch) { stylusOnly = it },
@@ -239,6 +247,7 @@ private fun ColumnScope.Typed(s: EntryState, vm: EntryViewModel) {
         TextField(
             value = s.title,
             onValueChange = vm::setTitle,
+            readOnly = s.locked,
             placeholder = { Text(stringResource(R.string.notebook_title_placeholder), style = MaterialTheme.typography.headlineSmall) },
             textStyle = MaterialTheme.typography.headlineSmall,
             maxLines = 3,
@@ -248,12 +257,13 @@ private fun ColumnScope.Typed(s: EntryState, vm: EntryViewModel) {
         TextField(
             value = s.body,
             onValueChange = vm::setBody,
+            readOnly = s.locked,
             placeholder = { Text(stringResource(if (note) R.string.notebook_body_placeholder_notes else R.string.notebook_body_placeholder_journal, look.englishName), style = MaterialTheme.typography.bodyLarge) },
             textStyle = TaleType.study.copy(fontSize = 20.sp, lineHeight = 31.sp, localeList = look.locale),
             colors = clearField(),
             modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp).padding(horizontal = 4.dp),
         )
-        if (!s.ink.isEmpty) Text(stringResource(R.string.notebook_converted_note), style = MaterialTheme.typography.bodySmall, color = soft, modifier = Modifier.padding(horizontal = 20.dp))
+        if (!vm.ink.isEmpty) Text(stringResource(R.string.notebook_converted_note), style = MaterialTheme.typography.bodySmall, color = soft, modifier = Modifier.padding(horizontal = 20.dp))
     }
     Dock(Modifier.navigationBarsPadding(), line = true) {
         Text(
@@ -464,7 +474,7 @@ private fun Choice(text: String, right: Boolean, answered: Boolean, picked: Bool
         picked -> Triple(candy.wrongTint, candy.wrong, candy.onWrongTint)
         else -> Triple(scheme.background, scheme.outline, scheme.onSurface)
     }
-    Surface(onClick = onClick, enabled = !answered, shape = RoundedCornerShape(16.dp), color = fill, border = BorderStroke(if (answered && (right || picked)) 2.dp else 1.dp, line), modifier = modifier) {
+    Surface(onClick = onClick, enabled = !answered, shape = RoundedCornerShape(16.dp), color = fill, border = BorderStroke(if (answered && (right || picked)) 2.dp else 1.dp, line), modifier = modifier.semantics { role = Role.RadioButton; selected = picked }) {
         Row(Modifier.heightIn(min = 50.dp).padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Text(text, style = TaleType.study.copy(fontSize = 17.sp, lineHeight = 23.sp, localeList = LocalLanguage.current.locale), color = ink, textAlign = TextAlign.Center)
             // Not by colour alone.
