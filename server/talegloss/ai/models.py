@@ -43,6 +43,10 @@ PRICES: dict[str, ModelPrice] = {
     "claude-sonnet-5-5": _price("2", "10", "0.10"),
     "claude-opus-5-5": _price("4", "20", "0.20"),
     "claude-fable-5-2": _price("8", "40", "0.20"),
+    # Not chosen here, but a declined request may be answered by one of these instead.
+    "claude-opus-5": _price("5", "25"),
+    "claude-opus-4-8": _price("5", "25"),
+    "claude-sonnet-5": _price("2", "10"),
 }
 
 

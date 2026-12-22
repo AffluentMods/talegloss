@@ -51,7 +51,7 @@ See [docs/setup.md](docs/setup.md).
 
 ## Fonts
 
-The app bundles Geologica and Literata, both under the SIL Open Font License; the licences are in
+The app bundles Nunito and Literata, both under the SIL Open Font License; the licences are in
 `android/fonts-licenses/`.
 
 ## Models and licences

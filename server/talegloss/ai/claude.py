@@ -4,6 +4,7 @@ Every request asks for a role (not a model), returns a validated Pydantic object
 recorded in ai_usage with its token counts and cost, whether it succeeded or not.
 """
 
+import asyncio
 import logging
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -39,6 +40,28 @@ def _quick(model: str) -> dict[str, Any]:
     if model in _THINKING_OFF:
         out["thinking"] = _THINKING_OFF[model]
     return out
+
+
+# A busy or briefly broken service answers these without charging for them, so they are worth another
+# try. A timeout is not in the list: that answer may have been written, and billed.
+TRANSIENT_WAITS = (1.0, 4.0)
+MAX_WAIT = 20.0
+
+
+def _wait_before_retry(e: Exception, tries: int) -> float | None:
+    """Seconds to wait before trying again after `e`, or None when trying again won't help."""
+    if tries >= len(TRANSIENT_WAITS) or isinstance(e, anthropic.APITimeoutError):
+        return None
+    if isinstance(e, anthropic.APIStatusError):
+        if e.status_code != 429 and e.status_code < 500:
+            return None
+        try:
+            asked = float(e.response.headers.get("retry-after", ""))
+        except ValueError:
+            asked = 0.0
+        # Asked to wait longer than a person would: say so instead.
+        return max(asked, TRANSIENT_WAITS[tries]) if asked <= MAX_WAIT else None
+    return TRANSIENT_WAITS[tries] if isinstance(e, anthropic.APIConnectionError) else None
 
 
 class ClaudeError(RuntimeError):
@@ -134,7 +157,9 @@ class ClaudeService:
             kwargs.update(_quick(model))
 
         last_problem = ""
-        for attempt in range(1, MAX_ATTEMPTS + 1):
+        attempt = 1
+        transient = 0
+        while attempt <= MAX_ATTEMPTS:
             if attempt > 1 and before_retry is not None:
                 await before_retry()
             try:
@@ -152,9 +177,15 @@ class ClaudeService:
             except (ValidationError, ValueError) as e:
                 # The SDK could not parse the model's output into the schema.
                 last_problem = f"unparseable output ({type(e).__name__})"
+                attempt += 1
                 await self._record(user_id, purpose, role, model, None, "invalid", last_problem)
                 continue
             except anthropic.APIError as e:
+                wait = _wait_before_retry(e, transient)
+                if wait is not None:
+                    transient += 1
+                    await asyncio.sleep(wait)
+                    continue
                 await self._record(user_id, purpose, role, model, None, "error", type(e).__name__)
                 raise ClaudeUnavailable(
                     "Claude is unavailable right now. Try again shortly."
@@ -172,6 +203,7 @@ class ClaudeService:
             parsed = getattr(resp, "parsed_output", None)
             if resp.stop_reason == "max_tokens" or parsed is None:
                 last_problem = f"stop_reason={resp.stop_reason}, attempt {attempt}"
+                attempt += 1
                 await self._record(user_id, purpose, role, served_by, resp, "invalid", last_problem)
                 continue
 
@@ -210,12 +242,24 @@ class ClaudeService:
         final = None
         stream = None
         completed = False
+        spoken = False
+        transient = 0
         try:
-            async with self._client.messages.stream(**kwargs) as stream:
-                async for text in stream.text_stream:
-                    yield text
-                final = await stream.get_final_message()
-            completed = True
+            while not completed:
+                try:
+                    async with self._client.messages.stream(**kwargs) as stream:
+                        async for text in stream.text_stream:
+                            spoken = True
+                            yield text
+                        final = await stream.get_final_message()
+                    completed = True
+                except anthropic.APIError as e:
+                    # Once the learner has heard part of a reply, starting over would repeat it.
+                    wait = None if spoken else _wait_before_retry(e, transient)
+                    if wait is None:
+                        raise
+                    transient += 1
+                    await asyncio.sleep(wait)
         except anthropic.APIError as e:
             await self._record(user_id, purpose, role, model, None, "error", type(e).__name__)
             raise ClaudeUnavailable("Claude is unavailable right now. Try again shortly.") from e

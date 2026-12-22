@@ -1,6 +1,8 @@
 from decimal import Decimal
 from types import SimpleNamespace
 
+import anthropic
+import httpx
 import pytest
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -11,6 +13,7 @@ from talegloss.ai.claude import (
     ClaudeOutputInvalid,
     ClaudeRefused,
     ClaudeService,
+    ClaudeUnavailable,
 )
 from talegloss.ai.models import ModelRegistry, ModelRole
 from talegloss.db.models import AiUsage
@@ -47,7 +50,10 @@ class FakeMessages:
 
     async def parse(self, **kwargs):
         self.calls.append(kwargs)
-        return self.replies.pop(0)
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
 
     def stream(self, **kwargs):
         self.calls.append({**kwargs, "streamed": True})
@@ -247,3 +253,79 @@ async def test_interrupted_stream_still_records_usage(settings, maker):
     assert rows[0].outcome == "interrupted"
     assert rows[0].output_tokens == 40 and rows[0].input_tokens == 1200
     assert rows[0].cost_usd > 0
+
+
+def _api_error(status, **headers):
+    r = httpx.Response(status, headers=headers, request=httpx.Request("POST", "https://x.test"))
+    return anthropic.APIStatusError("busy", response=r, body=None)
+
+
+@pytest.fixture
+def waits(monkeypatch):
+    slept = []
+
+    async def sleep(seconds):
+        slept.append(seconds)
+
+    monkeypatch.setattr("talegloss.ai.claude.asyncio.sleep", sleep)
+    return slept
+
+
+async def _ask(settings, maker, client):
+    return await service(settings, maker, client).structured(
+        role=ModelRole.FAST, purpose="t", system="s", messages=[], output_model=Answer
+    )
+
+
+async def test_a_busy_service_is_tried_again(settings, maker, waits):
+    client = FakeClient([_api_error(529), _api_error(429, **{"retry-after": "3"}), resp()])
+    assert (await _ask(settings, maker, client)).text == "hola"
+    assert waits == [1.0, 4.0]
+    # Only the answer that arrived was paid for, so only that one is on the books.
+    assert [r.outcome for r in await _usage_rows(maker)] == ["ok"]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        _api_error(400),
+        _api_error(429, **{"retry-after": "600"}),
+        anthropic.APITimeoutError(request=httpx.Request("POST", "https://x.test")),
+    ],
+)
+async def test_errors_that_waiting_will_not_fix_are_reported_at_once(settings, maker, waits, error):
+    client = FakeClient([error, resp()])
+    with pytest.raises(ClaudeUnavailable):
+        await _ask(settings, maker, client)
+    assert waits == [] and len(client.messages.calls) == 1
+
+
+async def test_a_reply_starts_over_only_before_its_first_words(settings, maker, waits):
+    class Broken(_PartialStream):
+        @property
+        def text_stream(self):
+            async def gen():
+                for p in self.pieces:
+                    yield p
+                raise _api_error(529)
+
+            return gen()
+
+    class Whole(_PartialStream):
+        async def get_final_message(self):
+            return resp(model="claude-sonnet-5-5")
+
+    async def reply(*streams):
+        client, queue = FakeClient(), list(streams)
+        client.messages.stream = lambda **kw: queue.pop(0)
+        svc = service(settings, maker, client)
+        return [
+            t
+            async for t in svc.stream_text(
+                role=ModelRole.STANDARD, purpose="v", system="s", messages=[]
+            )
+        ]
+
+    assert await reply(Broken([]), Whole(["Hola."])) == ["Hola."]
+    with pytest.raises(ClaudeUnavailable):
+        await reply(Broken(["Ho"]), Whole(["Hola."]))
