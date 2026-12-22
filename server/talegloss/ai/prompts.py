@@ -83,7 +83,8 @@ VOICE_CHECK = (
     "correct phrase as a mistake, and don't swap a valid phrase for one you prefer. English said "
     "on purpose (questions, requests) is not a mistake. Explanations are short and in English. "
     "With correction mode on_request or none, list no mistakes. Give each correction the English "
-    "meaning of the corrected phrase. Whatever the mode, also pick up to three words from the "
+    "meaning of the corrected phrase and copy the original span verbatim from the transcript. "
+    "Whatever the mode, also pick up to three words from the "
     "tutor's reply the learner may not know, and note anything new the learner said about "
     "themselves.\n"
 )
@@ -98,7 +99,8 @@ MEMORY = (
 
 WRITING = (
     "\nTask: the learner wrote this in {name} (a journal entry or notes). Mark it like a kind, "
-    "precise teacher. Correct real mistakes only; don't rewrite their style in corrected_text. "
+    "precise teacher. Keep valid regional usage and the writer's style in corrected_text. "
+    "Copy each correction span exactly from the input. "
     "Explanations are short and in English. Pitch the natural version a little above their level.\n"
 )
 

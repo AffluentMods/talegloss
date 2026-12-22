@@ -241,6 +241,7 @@ async def check(
         max_tokens=6000,
         effort="low",
     )
+    result.corrections = [c for c in result.corrections if c.matches(e.body)]
     added = await memory.learn_from_turn(
         session,
         user.id,

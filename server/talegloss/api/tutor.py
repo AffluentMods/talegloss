@@ -211,9 +211,7 @@ async def send(
         for c in reply.corrections
         if conv.correction_mode != "none"
         and (conv.correction_mode != "important" or c.importance == "important")
-        and c.original.strip()
-        and c.original in body.content.strip()
-        and c.original != c.corrected
+        and c.matches(body.content.strip())
     ]
     vocabulary = [v for v in reply.new_vocabulary if v.text.strip() and v.text in reply.reply][:2]
     added = await memory.learn_from_turn(
@@ -578,11 +576,12 @@ async def voice_turn(
                     user_id=user.id,
                     max_tokens=1500,
                 )
-                corrections = (
-                    check.corrections
-                    if mode in ("every", "important") and not low_confidence
-                    else []
-                )
+                if mode in ("every", "important") and not low_confidence:
+                    corrections = [
+                        c
+                        for c in check.corrections
+                        if c.matches(said) and (mode == "every" or c.importance == "important")
+                    ]
                 vocabulary, facts = check.new_vocabulary, check.learner_facts
             except ClaudeError:
                 pass  # feedback is optional; the conversation goes on without it

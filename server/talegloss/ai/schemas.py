@@ -119,6 +119,14 @@ class Correction(BaseModel):
     )
     importance: Literal["minor", "important"]
 
+    def matches(self, source: str) -> bool:
+        """Whether the correction can mark a real span of this learner turn."""
+        return (
+            bool(self.original.strip())
+            and self.original in source
+            and self.original != self.corrected
+        )
+
 
 class TutorReply(BaseModel):
     reply: str = Field(description="The tutor's message to the learner")
@@ -132,7 +140,7 @@ class TutorReply(BaseModel):
     learner_facts: list[str] = Field(
         default_factory=list,
         description="New things the learner said about themselves worth remembering for later "
-        "conversations (job, family, pets, plans, likes), as short English notes like 'works as a "
+        "conversations (job, family, pets, plans, likes), omitting secrets and sensitive details. Use short English notes like 'works as a "
         "nurse' or 'has a dog called Toby'; empty if none",
     )
 
@@ -150,7 +158,7 @@ class VoiceCheck(BaseModel):
     learner_facts: list[str] = Field(
         default_factory=list,
         description="New things the learner said about themselves worth remembering for later "
-        "conversations (job, family, pets, plans, likes), as short English notes like 'works as a "
+        "conversations (job, family, pets, plans, likes), omitting secrets and sensitive details. Use short English notes like 'works as a "
         "nurse' or 'has a dog called Toby'; empty if none",
     )
 
