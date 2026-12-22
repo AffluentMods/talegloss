@@ -21,6 +21,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from talegloss.books.segment import _ends_with_abbreviation
+
 PACES = {"slow", "slower", "words", "syllables"}
 SPEEDS = ("normal", "slow", "slower")
 CORRECTION_MODES = {"every", "important", "on_request", "none"}
@@ -36,6 +38,7 @@ _NON_LATIN = re.compile(r"[Ѐ-ӿ぀-ヿ㐀-鿿가-힯豈-﫿]")
 # A note that mentions a target word in English ("を marks the object") stays a note.
 _ENGLISH_WORD = re.compile(r"[A-Za-z]{2,}")
 _SPEAKABLE = re.compile(r"\w", re.UNICODE)
+_ENGLISH_ABBREVIATION = re.compile(r"\b(?:mr|mrs|ms|dr|vs|e\.g|i\.e)\.$", re.I)
 _MAX_TAG = 300  # a '<' with no '>' this far after it is just a character
 
 
@@ -71,7 +74,8 @@ Event = Say | Control
 class MarkupStream:
     """Feeds on streamed text; returns speech segments and controls as they complete."""
 
-    def __init__(self) -> None:
+    def __init__(self, language: str = "") -> None:
+        self._language = language
         self._buf = ""
         self._mode = "native"  # native | target | translation | exercise
         self._pace: str | None = None
@@ -210,13 +214,23 @@ class MarkupStream:
         if self._pace is not None:
             return []
         out: list[Event] = []
+        start = 0
         while True:
-            m = _SENTENCE_END.search(self._piece)
+            m = _SENTENCE_END.search(self._piece, start)
             if m is None:
                 break
+            if self._abbreviated(self._piece[: m.end()]):
+                start = m.end()  # "Sr. García" is one sentence
+                continue
+            start = 0
             sentence, self._piece = self._piece[: m.end()], self._piece[m.end() :]
             out += self._emit(sentence)
         return out
+
+    def _abbreviated(self, text: str) -> bool:
+        if self._mode == "target":
+            return _ends_with_abbreviation(text, self._language)
+        return _ENGLISH_ABBREVIATION.search(text) is not None
 
     def _flush(self) -> list[Event]:
         piece, self._piece = self._piece, ""

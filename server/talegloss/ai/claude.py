@@ -8,14 +8,19 @@ import asyncio
 import logging
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import aclosing
+from dataclasses import replace
 from decimal import Decimal
 from typing import Any, TypeVar
 
 import anthropic
+import anyio
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from talegloss import budget
 from talegloss.ai.models import ModelRegistry, ModelRole, UnknownModelPrice, Usage
+from talegloss.ai.sdk import AnswerClient
 from talegloss.config import Settings
 from talegloss.db.models import AiUsage
 
@@ -27,6 +32,10 @@ T = TypeVar("T", bound=BaseModel)
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 FALLBACK_MODELS = frozenset({"claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2"})
 MAX_ATTEMPTS = 2
+# The most an answer cut short may ask for on its second try, without streaming.
+MAX_RETRY_TOKENS = 16_000
+UNAVAILABLE = "The AI service isn't answering right now. Try again shortly."
+NOT_CONFIGURED = "AI isn't set up on this server yet."
 # How each model turns thinking off; models not listed can't, and run at low effort instead.
 _THINKING_OFF: dict[str, dict] = {
     "claude-sonnet-5-5": {"type": "between_tools"},
@@ -74,7 +83,7 @@ class ClaudeNotConfigured(ClaudeError):
 
 class ClaudeRefused(ClaudeError):
     def __init__(self, category: str | None) -> None:
-        super().__init__(f"Claude declined this request ({category or 'no category'})")
+        super().__init__("The AI declined this request. Try wording it differently.")
         self.category = category
 
 
@@ -107,12 +116,15 @@ class ClaudeService:
         client: Any | None = None,
     ) -> None:
         self._registry = registry
+        budget.set_server_budget(settings.server_budget_usd)
         self._sessionmaker = sessionmaker
         if client is not None:
             self._client = client
         elif settings.anthropic_api_key is not None:
-            self._client = anthropic.AsyncAnthropic(
-                api_key=settings.anthropic_api_key.get_secret_value(), max_retries=0
+            self._client = AnswerClient(
+                anthropic.AsyncAnthropic(
+                    api_key=settings.anthropic_api_key.get_secret_value(), max_retries=0
+                )
             )
         else:
             self._client = None
@@ -140,7 +152,7 @@ class ClaudeService:
         a single request that long could outlive the HTTP timeout. `quick` is for answers someone
         is waiting on: no thinking where the model allows it, and low effort."""
         if self._client is None:
-            raise ClaudeNotConfigured("Claude is not configured on the server")
+            raise ClaudeNotConfigured(NOT_CONFIGURED)
 
         model = self._registry.model_for(role)
         kwargs: dict[str, Any] = {
@@ -156,6 +168,28 @@ class ClaudeService:
         if quick:
             kwargs.update(_quick(model))
 
+        with budget.reserve(user_id, self._most(model, system, messages, max_tokens)):
+            return await self._ask(role, purpose, model, kwargs, user_id, stream, before_retry)
+
+    @staticmethod
+    def _most(model: str, system: str, messages: list[dict[str, Any]], max_tokens: int) -> Decimal:
+        """Roughly the most a request can cost, held until its real cost is known."""
+        prompt = (len(system) + sum(len(str(m["content"])) for m in messages)) // 3
+        try:
+            return ModelRegistry.cost_usd(model, Usage(prompt, max_tokens))
+        except UnknownModelPrice:
+            return Decimal(0)
+
+    async def _ask(
+        self,
+        role: ModelRole,
+        purpose: str,
+        model: str,
+        kwargs: dict[str, Any],
+        user_id: uuid.UUID | None,
+        stream: bool,
+        before_retry: Callable[[], Awaitable[None]] | None,
+    ) -> Any:
         last_problem = ""
         attempt = 1
         transient = 0
@@ -187,9 +221,7 @@ class ClaudeService:
                     await asyncio.sleep(wait)
                     continue
                 await self._record(user_id, purpose, role, model, None, "error", type(e).__name__)
-                raise ClaudeUnavailable(
-                    "Claude is unavailable right now. Try again shortly."
-                ) from e
+                raise ClaudeUnavailable(UNAVAILABLE) from e
 
             served_by = getattr(resp, "model", None) or model
             if resp.stop_reason == "refusal":
@@ -202,7 +234,12 @@ class ClaudeService:
 
             parsed = getattr(resp, "parsed_output", None)
             if resp.stop_reason == "max_tokens" or parsed is None:
-                last_problem = f"stop_reason={resp.stop_reason}, attempt {attempt}"
+                why = getattr(resp, "problem", "")
+                last_problem = f"stop_reason={resp.stop_reason}, attempt {attempt} {why}".strip()
+                if resp.stop_reason == "max_tokens" and not stream:
+                    # The same limit would cut the answer off at the same place.
+                    cap = kwargs["max_tokens"]
+                    kwargs["max_tokens"] = max(cap, min(cap * 2, MAX_RETRY_TOKENS))
                 attempt += 1
                 await self._record(user_id, purpose, role, served_by, resp, "invalid", last_problem)
                 continue
@@ -210,7 +247,8 @@ class ClaudeService:
             await self._record(user_id, purpose, role, served_by, resp, "ok", "")
             return parsed
 
-        raise ClaudeOutputInvalid(f"Claude did not return a valid answer ({last_problem})")
+        log.warning("no valid answer for %s: %s", purpose, last_problem)
+        raise ClaudeOutputInvalid("The AI's answer didn't come out right. Try again.")
 
     async def stream_text(
         self,
@@ -229,7 +267,7 @@ class ClaudeService:
         low effort. It brought the first words of a tutor reply from 3 to 5 seconds to 0.6.
         """
         if self._client is None:
-            raise ClaudeNotConfigured("Claude is not configured on the server")
+            raise ClaudeNotConfigured(NOT_CONFIGURED)
         model = self._registry.model_for(role)
         kwargs: dict[str, Any] = {
             "model": model,
@@ -239,8 +277,23 @@ class ClaudeService:
         }
         if quick:
             kwargs.update(_quick(model))
+        with budget.reserve(user_id, self._most(model, system, messages, max_tokens)):
+            # Closed here, not whenever it is collected: that is when the cost is recorded.
+            async with aclosing(self._stream(role, purpose, model, kwargs, user_id)) as pieces:
+                async for text in pieces:
+                    yield text
+
+    async def _stream(
+        self,
+        role: ModelRole,
+        purpose: str,
+        model: str,
+        kwargs: dict[str, Any],
+        user_id: uuid.UUID | None,
+    ) -> AsyncIterator[str]:
         final = None
         stream = None
+        written = 0
         completed = False
         spoken = False
         transient = 0
@@ -250,6 +303,7 @@ class ClaudeService:
                     async with self._client.messages.stream(**kwargs) as stream:
                         async for text in stream.text_stream:
                             spoken = True
+                            written += len(text)
                             yield text
                         final = await stream.get_final_message()
                     completed = True
@@ -262,14 +316,20 @@ class ClaudeService:
                     await asyncio.sleep(wait)
         except anthropic.APIError as e:
             await self._record(user_id, purpose, role, model, None, "error", type(e).__name__)
-            raise ClaudeUnavailable("Claude is unavailable right now. Try again shortly.") from e
+            raise ClaudeUnavailable(UNAVAILABLE) from e
         finally:
             if not completed and final is None:
                 # The listener cut the reply off (barge-in) or the task was cancelled. Tokens were
                 # still generated, so record what the stream reported up to that point.
-                partial = getattr(stream, "current_message_snapshot", None) if stream else None
+                try:
+                    partial = stream.current_message_snapshot if stream else None
+                except AssertionError:  # nothing had arrived yet
+                    partial = None
                 if partial is not None:
-                    await self._record(user_id, purpose, role, model, partial, "interrupted", "")
+                    # The final count never arrived, so go by the length of what did.
+                    await self._record(
+                        user_id, purpose, role, model, partial, "interrupted", "", written // 3
+                    )
         served_by = getattr(final, "model", None) or model
         if getattr(final, "stop_reason", None) == "refusal":
             details = getattr(final, "stop_details", None)
@@ -287,8 +347,11 @@ class ClaudeService:
         resp: Any,
         outcome: str,
         detail: str,
+        least_output: int = 0,
     ) -> None:
         usage = _usage(resp)
+        if usage.output_tokens < least_output:
+            usage = replace(usage, output_tokens=least_output)
         try:
             cost = ModelRegistry.cost_usd(model, usage)
         except UnknownModelPrice:
@@ -296,24 +359,26 @@ class ClaudeService:
             cost = Decimal(0)
             detail = (detail + f" [no price for {model}]").strip()
         try:
-            async with self._sessionmaker() as session:
-                session.add(
-                    AiUsage(
-                        user_id=user_id,
-                        purpose=purpose,
-                        role=role.value,
-                        model=model,
-                        input_tokens=usage.input_tokens,
-                        output_tokens=usage.output_tokens,
-                        cache_read_input_tokens=usage.cache_read_input_tokens,
-                        cache_creation_input_tokens=usage.cache_creation_input_tokens,
-                        cost_usd=cost,
-                        outcome=outcome,
-                        detail=detail,
-                        stop_reason=str(getattr(resp, "stop_reason", None) or "")[:32],
+            # Shielded: money was spent even when the person who asked has gone.
+            with anyio.CancelScope(shield=True):
+                async with self._sessionmaker() as session:
+                    session.add(
+                        AiUsage(
+                            user_id=user_id,
+                            purpose=purpose,
+                            role=role.value,
+                            model=model,
+                            input_tokens=usage.input_tokens,
+                            output_tokens=usage.output_tokens,
+                            cache_read_input_tokens=usage.cache_read_input_tokens,
+                            cache_creation_input_tokens=usage.cache_creation_input_tokens,
+                            cost_usd=cost,
+                            outcome=outcome,
+                            detail=detail,
+                            stop_reason=str(getattr(resp, "stop_reason", None) or "")[:32],
+                        )
                     )
-                )
-                await session.commit()
+                    await session.commit()
         except Exception:
             # Usage logging must never turn a good answer into an error.
             log.exception("failed to record AI usage")

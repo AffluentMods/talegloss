@@ -4,7 +4,7 @@
 last phrase again at a new pace, or silence. Handling them here makes them instant, free and
 exact (the same phrase, really slower), which a model can't promise. Only an utterance that is
 nothing but a command is handled here; anything more goes to the tutor, which has the same
-controls through its markup.
+controls through its markup. So does a word that may just as well be the learner's answer.
 """
 
 from __future__ import annotations
@@ -245,6 +245,26 @@ def normalize(text: str) -> str:
     return " ".join(t.split())
 
 
+# Single words that are also ordinary answers ("¿Cómo estás?" "Normal."). They are commands only
+# when nothing was asked.
+_ALSO_ANSWERS = {
+    normalize(p)
+    for p in (
+        "normal|slowly|pardon|sorry|como|mande|perdón|despacio|despacito|lento|espera|momento|"
+        "moment|warte|encore|attends|ancora|come|aspetta|devagar|обычно|ゆっくり|천천히"
+    ).split("|")
+}
+# Words that are a command in one language and something else in the others ("come", "como").
+_ONLY_IN = {
+    "come": {"it"},
+    "como": {"es", "pt"},
+    "mande": {"es"},
+    "encore": {"fr"},
+    "ancora": {"it"},
+    "moment": {"de"},
+    "momento": {"es", "it", "pt"},
+}
+
 _LOOKUP = {normalize(p): kind for kind, phrases in _PHRASES.items() for p in phrases}
 
 
@@ -259,8 +279,12 @@ def _single(t: str) -> str | None:
     return None
 
 
-def classify(text: str) -> str | None:
+def classify(text: str, language: str = "", last_line: str = "") -> str | None:
     """The command an utterance is, if it is nothing but a command; otherwise None.
+
+    `last_line` is what the tutor just said in the language being learned. After a question, a
+    word like "Perdón" is probably the answer, and a word from that line is probably the learner
+    saying it back: both go to the tutor.
 
     Several phrases asking for the same thing count too ("I'm thinking, hold on").
     """
@@ -268,6 +292,14 @@ def classify(text: str) -> str | None:
         return None
     whole = normalize(text)
     if not whole:
+        return None
+    if language and language.split("-")[0].lower() not in _ONLY_IN.get(
+        whole, {language.split("-")[0].lower()}
+    ):
+        return None
+    if whole in _ALSO_ANSWERS and re.search(r"[?？]", last_line):
+        return None
+    if f" {whole} " in f" {normalize(last_line)} ":
         return None
     kind = _single(whole)
     if kind:

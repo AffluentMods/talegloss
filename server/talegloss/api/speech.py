@@ -10,17 +10,22 @@ import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from talegloss.ai.models import ModelRole
-from talegloss.api.deps import claude, learner, require_budget
+from talegloss.ai import requests
+from talegloss.ai.claude import ClaudeError
+from talegloss.ai.schemas import Coaching, Tip
+from talegloss.api.deps import claude, learner
 from talegloss.auth import current_user, get_session
+from talegloss.budget import budget_problem
 from talegloss.db.models import Job, User
 from talegloss.jobs.queue import enqueue
+from talegloss.locks import one_at_a_time
 from talegloss.providers.storage import Storage
 
 router = APIRouter(prefix="/api/speech", tags=["speech"])
+__all__ = ["Coaching", "Tip", "router", "store_assessment"]
 
 MAX_RECORDING_BYTES = 5 * 1024 * 1024  # about a minute of compressed audio
 AUDIO_TYPES = {
@@ -41,24 +46,6 @@ class AssessmentOut(BaseModel):
     status: str
     message: str = ""
     result: dict = {}
-
-
-class Tip(BaseModel):
-    word: str
-    issue: str = Field(description="What went wrong, plainly, in English")
-    how_to_fix: str = Field(
-        description="A concrete mouth or tongue instruction, or a comparison with an English sound"
-    )
-
-
-class Coaching(BaseModel):
-    summary: str = Field(description="One or two encouraging, honest sentences about the attempt")
-    tips: list[Tip] = Field(
-        description="One tip per reported issue, most important first; at most 4"
-    )
-    uncertain_note: str = Field(
-        description="If some sounds could not be assessed, say so plainly; empty otherwise"
-    )
 
 
 @router.post("/assess", response_model=AssessmentOut, status_code=status.HTTP_202_ACCEPTED)
@@ -121,17 +108,40 @@ async def assessment(
             job_id=job.id, status=job.status, message=job.error or "The assessment failed."
         )
 
-    result = dict(job.result)
-    if "coaching" not in result:
-        result["coaching"] = await _coach(request, session, user, job.payload, result)
-        job.result = result
+    if "coaching" not in job.result:
         await session.commit()
-    return AssessmentOut(job_id=job.id, status="succeeded", result=result)
+        async with one_at_a_time("coaching", job_id):
+            await session.refresh(job)
+            if "coaching" not in job.result:
+                coaching = await _coach(request, session, user, job.payload, job.result)
+                if coaching is None:
+                    # Not stored, so the next look tries again. The score doesn't depend on it.
+                    result = {**job.result, "coaching": None}
+                    return AssessmentOut(job_id=job.id, status="succeeded", result=result)
+                job.result = {**job.result, "coaching": coaching}
+                await session.commit()
+    return AssessmentOut(job_id=job.id, status="succeeded", result=job.result)
+
+
+UNCLEAR = "The recording was too unclear to judge. Try again somewhere quieter, close to the phone."
+
+
+def _no_issues(score: float | None, uncertain: int) -> Coaching:
+    """What to say when the assessor found nothing wrong for sure, without overselling it."""
+    if uncertain >= 3 or (score is not None and score < 0.6):
+        return Coaching(summary=UNCLEAR, tips=[], uncertain_note="")
+    note = "Some sounds were unclear in the recording and weren't judged." if uncertain else ""
+    if score is None or score >= 0.85:
+        summary = "Clear and accurate. Nice work."
+    else:
+        summary = "Easy to understand, and no sound stood out as wrong."
+    return Coaching(summary=summary, tips=[], uncertain_note=note)
 
 
 async def _coach(
     request: Request, session: AsyncSession, user: User, payload: dict, result: dict
-) -> dict:
+) -> dict | None:
+    """Advice on the assessment, or None when the AI can't be asked right now."""
     issues = [i for i in result.get("issues", []) if i.get("confident")]
     uncertain = [i for i in result.get("issues", []) if not i.get("confident")]
     if not result.get("matched_text", True):
@@ -141,36 +151,25 @@ async def _coach(
             uncertain_note=f"Heard: “{result.get('transcript', '')}”. Try again, reading the sentence exactly.",
         ).model_dump()
     if not issues:
-        note = "Some sounds were unclear in the recording and weren't judged." if uncertain else ""
-        return Coaching(
-            summary="Clear and accurate. Nice work.", tips=[], uncertain_note=note
-        ).model_dump()
-    await require_budget(session, user)
+        return _no_issues(result.get("score"), len(uncertain)).model_dump()
+    if await budget_problem(session, user.id):
+        return None
     ctx = await learner(session, user, payload.get("code"))
-    listing = "\n".join(
-        f"- word '{i['word']}': expected [{i['expected']}], heard [{i['heard'] or 'nothing'}] ({i['kind']})"
-        for i in issues
-    )
-    coaching = await claude(request).structured(
-        role=ModelRole.FAST,
-        purpose="speech.coach",
-        system=(
-            f"You are a friendly {ctx.language.name} pronunciation coach for an English speaker at level "
-            f"{ctx.level}. Explain ONLY the issues listed (IPA sounds from an automatic assessor). Never add "
-            "problems that are not listed. Give practical articulation tips, comparing with English sounds where "
-            f"helpful. {ctx.language.tutor_guidance[:400]}"
-        ),
-        messages=[
-            {
-                "role": "user",
-                "content": f"Sentence: {payload['text']}\nScore: {result.get('score')}\nIssues:\n{listing}\n"
-                f"Unassessed sounds: {len(uncertain)}",
-            }
-        ],
-        output_model=Coaching,
-        user_id=user.id,
-        max_tokens=1500,
-    )
+    await session.commit()  # don't hold a database connection meanwhile
+    try:
+        coaching = await claude(request).structured(
+            **requests.coaching(
+                ctx.language,
+                level=ctx.level,
+                text=payload["text"],
+                score=result.get("score"),
+                issues=issues,
+                uncertain=len(uncertain),
+            ),
+            user_id=user.id,
+        )
+    except ClaudeError:
+        return None
     return coaching.model_dump()
 
 

@@ -260,11 +260,15 @@ class FakeClaudeClient:
                 )
 
         def stream(**kw):
-            return ParsedStream(parse, kw) if "output_format" in kw else _Stream(kw)
+            if "output_format" in kw:
+                return ParsedStream(self.messages.parse, kw)
+            return _Stream(kw)
 
         self.messages = SimpleNamespace(parse=parse, stream=stream)
         self.beta = SimpleNamespace(
-            messages=SimpleNamespace(parse=parse, stream=lambda **kw: ParsedStream(parse, kw))
+            messages=SimpleNamespace(
+                parse=parse, stream=lambda **kw: ParsedStream(self.beta.messages.parse, kw)
+            )
         )
 
 

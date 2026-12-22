@@ -1,17 +1,19 @@
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from talegloss.ai.models import ModelRole
-from talegloss.ai.prompts import PROMPT_VERSION, explain_system, translate_system
+from talegloss.ai import requests
+from talegloss.ai.prompts import PROMPT_VERSION
 from talegloss.ai.schemas import TranslationResult, WordExplanation
 from talegloss.api.deps import cache_key, claude, learner, require_budget
 from talegloss.auth import current_user, get_session
 from talegloss.db.models import AiResult, User
+from talegloss.locks import one_at_a_time
 
 router = APIRouter(prefix="/api", tags=["translate"])
 
@@ -45,7 +47,36 @@ class ExplainResponse(BaseModel):
 
 async def _cached(session: AsyncSession, user: User, key: str) -> AiResult | None:
     return await session.scalar(
-        select(AiResult).where(AiResult.user_id == user.id, AiResult.cache_key == key)
+        select(AiResult)
+        .where(AiResult.user_id == user.id, AiResult.cache_key == key)
+        .execution_options(populate_existing=True)
+    )
+
+
+async def _store(session: AsyncSession, user: User, row: AiResult) -> AiResult:
+    """Saves an answer, or returns the one another process saved at the same moment."""
+    key = row.cache_key
+    session.add(row)
+    try:
+        await session.commit()
+        return row
+    except IntegrityError:
+        await session.rollback()
+        await session.refresh(user)  # a rollback forgets what was loaded, the user too
+        found = await _cached(session, user, key)
+        if found is None:
+            raise
+        return found
+
+
+def _translation(row: AiResult, cached: bool) -> TranslateResponse:
+    return TranslateResponse(
+        id=row.id,
+        language=row.language,
+        input_text=row.input_text,
+        cached=cached,
+        created_at=row.created_at,
+        result=TranslationResult.model_validate(row.result),
     )
 
 
@@ -57,56 +88,38 @@ async def translate(
     session: AsyncSession = Depends(get_session),
 ) -> TranslateResponse:
     ctx = await learner(session, user, body.language)
+    if not body.text.strip():
+        raise HTTPException(422, "Write something to translate.")
     key = cache_key(
         "translate", PROMPT_VERSION, ctx.language.code, ctx.level, body.text, body.context
     )
-    row = await _cached(session, user, key)
-    if row is not None:
-        row.in_history = True
-        row.created_at = datetime.now(row.created_at.tzinfo)
+    await session.commit()  # waiting and asking the AI both happen without a connection
+    async with one_at_a_time("translate", user.id, key):
+        row = await _cached(session, user, key)
+        if row is not None:
+            row.in_history = True
+            row.created_at = datetime.now(UTC)
+            await session.commit()
+            return _translation(row, cached=True)
+        await require_budget(session, user)
         await session.commit()
-        return TranslateResponse(
-            id=row.id,
-            language=row.language,
-            input_text=row.input_text,
-            cached=True,
-            created_at=row.created_at,
-            result=TranslationResult.model_validate(row.result),
+        result = await claude(request).structured(
+            **requests.translate(ctx.language, ctx.level, body.text, body.context),
+            user_id=user.id,
         )
-
-    await require_budget(session, user)
-    prompt = f"Learner level: {ctx.level}\n"
-    if body.context.strip():
-        prompt += f"Context: {body.context.strip()}\n"
-    prompt += f"Text to translate:\n{body.text.strip()}"
-    result = await claude(request).structured(
-        role=ModelRole.STANDARD,
-        purpose="translate",
-        system=translate_system(ctx.language),
-        messages=[{"role": "user", "content": prompt}],
-        output_model=TranslationResult,
-        user_id=user.id,
-        max_tokens=4000,
-        effort="low",
-    )
-    row = AiResult(
-        user_id=user.id,
-        kind="translate",
-        language=ctx.language.code,
-        input_text=body.text.strip(),
-        cache_key=key,
-        result=result.model_dump(mode="json"),
-    )
-    session.add(row)
-    await session.commit()
-    return TranslateResponse(
-        id=row.id,
-        language=row.language,
-        input_text=row.input_text,
-        cached=False,
-        created_at=row.created_at,
-        result=result,
-    )
+        row = await _store(
+            session,
+            user,
+            AiResult(
+                user_id=user.id,
+                kind="translate",
+                language=ctx.language.code,
+                input_text=body.text.strip(),
+                cache_key=key,
+                result=result.model_dump(mode="json"),
+            ),
+        )
+    return _translation(row, cached=False)
 
 
 @router.post("/tutor/explain", response_model=ExplainResponse)
@@ -117,45 +130,53 @@ async def explain(
     session: AsyncSession = Depends(get_session),
 ) -> ExplainResponse:
     ctx = await learner(session, user, body.language)
+    # The same sentence can mean something else in another passage.
+    passage = [body.paragraph] if body.paragraph.strip() else []
     key = cache_key(
-        "explain", PROMPT_VERSION, ctx.language.code, ctx.level, body.selection, body.sentence
-    )
-    row = await _cached(session, user, key)
-    if row is not None:
-        return ExplainResponse(cached=True, result=WordExplanation.model_validate(row.result))
-
-    await require_budget(session, user)
-    prompt = (
-        f"Learner level: {ctx.level}\n"
-        f"Selected: {body.selection.strip()}\n"
-        f"Sentence: {body.sentence.strip()}\n"
-    )
-    if body.paragraph.strip():
-        prompt += f"Surrounding passage: {body.paragraph.strip()}\n"
-    result = await claude(request).structured(
-        role=ModelRole.FAST,
-        purpose="explain",
-        system=explain_system(ctx.language),
-        messages=[{"role": "user", "content": prompt}],
-        output_model=WordExplanation,
-        user_id=user.id,
-        max_tokens=2500,
-        # Someone tapped a word and is waiting: thinking off took this from about 8s to 3s.
-        quick=True,
-    )
-    session.add(
-        AiResult(
-            user_id=user.id,
-            kind="explain",
-            language=ctx.language.code,
-            input_text=f"{body.selection} | {body.sentence}"[:4000],
-            cache_key=key,
-            result=result.model_dump(mode="json"),
-            in_history=False,
-        )
+        "explain",
+        PROMPT_VERSION,
+        ctx.language.code,
+        ctx.level,
+        body.selection,
+        body.sentence,
+        *passage,
     )
     await session.commit()
-    return ExplainResponse(cached=False, result=result)
+    async with one_at_a_time("explain", key):
+        row = await _cached(session, user, key)
+        if row is not None:
+            return ExplainResponse(cached=True, result=WordExplanation.model_validate(row.result))
+        # Someone else here tapped the same word in the same place: the answer is the same.
+        result = await session.scalar(
+            select(AiResult.result)
+            .where(AiResult.cache_key == key, AiResult.kind == "explain")
+            .limit(1)
+        )
+        shared = result is not None
+        if not shared:
+            await require_budget(session, user)
+            await session.commit()
+            answer = await claude(request).structured(
+                **requests.explain(
+                    ctx.language, ctx.level, body.selection, body.sentence, body.paragraph
+                ),
+                user_id=user.id,
+            )
+            result = answer.model_dump(mode="json")
+        row = await _store(
+            session,
+            user,
+            AiResult(
+                user_id=user.id,
+                kind="explain",
+                language=ctx.language.code,
+                input_text=f"{body.selection} | {body.sentence}"[:4000],
+                cache_key=key,
+                result=result,
+                in_history=False,
+            ),
+        )
+    return ExplainResponse(cached=shared, result=WordExplanation.model_validate(row.result))
 
 
 class HistoryItem(BaseModel):

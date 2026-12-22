@@ -139,7 +139,7 @@ class TutorReply(BaseModel):
     suggested_title: str = Field(description="A short title for this conversation (under 6 words)")
     learner_facts: list[str] = Field(
         default_factory=list,
-        description="New things the learner said about themselves worth remembering for later "
+        description="New things the learner said about themselves, not already known, worth remembering for later "
         "conversations (job, family, pets, plans, likes), omitting secrets and sensitive details. Use short English notes like 'works as a "
         "nurse' or 'has a dog called Toby'; empty if none",
     )
@@ -153,11 +153,11 @@ class VoiceCheck(BaseModel):
         "punctuation, capitalisation and spelling: this was transcribed from speech."
     )
     new_vocabulary: list[VocabItem] = Field(
-        description="Words in the tutor's reply the learner may not know at their level; up to 3"
+        description="Words copied exactly from the tutor's reply that the learner may not know at their level; up to 2"
     )
     learner_facts: list[str] = Field(
         default_factory=list,
-        description="New things the learner said about themselves worth remembering for later "
+        description="New things the learner said about themselves, not already known, worth remembering for later "
         "conversations (job, family, pets, plans, likes), omitting secrets and sensitive details. Use short English notes like 'works as a "
         "nurse' or 'has a dog called Toby'; empty if none",
     )
@@ -194,8 +194,8 @@ class WritingCheck(BaseModel):
     )
     learner_facts: list[str] = Field(
         default_factory=list,
-        description="Things the text says about the learner's life worth remembering, as short "
-        "English notes; empty if none",
+        description="Things the text says about the learner's life worth remembering and not "
+        "already known, as short English notes; empty if none",
     )
 
 
@@ -218,7 +218,8 @@ class QuizQuestion(BaseModel):
             or len(normalized) != len(self.choices)
             or self.answer not in self.choices
         ):
-            raise ValueError("choices must be distinct, nonblank and include the exact answer")
+            # One badly made question shouldn't cost the whole sheet: ask it without choices.
+            self.choices = []
         return self
 
 
@@ -240,3 +241,21 @@ class StudySheet(BaseModel):
         description="3 to 6 short questions to test yourself, with answers"
     )
     tags: list[str] = Field(description="1 to 3 short lowercase English topic tags")
+
+
+class Tip(BaseModel):
+    word: str
+    issue: str = Field(description="What went wrong, plainly, in English")
+    how_to_fix: str = Field(
+        description="A concrete mouth or tongue instruction, or a comparison with an English sound"
+    )
+
+
+class Coaching(BaseModel):
+    summary: str = Field(description="One or two encouraging, honest sentences about the attempt")
+    tips: list[Tip] = Field(
+        description="One tip per reported issue, most important first; at most 4"
+    )
+    uncertain_note: str = Field(
+        description="If some sounds could not be assessed, say so plainly; empty otherwise"
+    )

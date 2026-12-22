@@ -10,13 +10,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from talegloss.ai.models import ModelRole
-from talegloss.ai.prompts import study_system, writing_system
-from talegloss.ai.schemas import StudySheet, VocabItem, WritingCheck
+from talegloss.ai import requests
+from talegloss.ai.schemas import VocabItem
 from talegloss.api.deps import claude, learner, require_budget
 from talegloss.auth import current_user, get_session
 from talegloss.db.models import NotebookEntry, User
 from talegloss.learning import memory
+from talegloss.locks import one_at_a_time
 
 router = APIRouter(prefix="/api/notebook", tags=["notebook"])
 
@@ -117,6 +117,16 @@ def _clean_tags(tags: list[str]) -> list[str]:
 
 async def _owned(session: AsyncSession, user: User, entry_id: uuid.UUID) -> NotebookEntry:
     e = await session.get(NotebookEntry, entry_id)
+    if e is None or e.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    return e
+
+
+async def _fresh(
+    session: AsyncSession, user: User, entry_id: uuid.UUID, lock: bool = False
+) -> NotebookEntry:
+    """The entry as it is in the database now, not as this request first read it."""
+    e = await session.get(NotebookEntry, entry_id, populate_existing=True, with_for_update=lock)
     if e is None or e.user_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
     return e
@@ -237,43 +247,57 @@ async def check(
     session: AsyncSession = Depends(get_session),
 ) -> Entry:
     """Marks the writing, tags it, remembers what it shows, and makes flashcards from it."""
-    e = await _owned(session, user, entry_id)
-    if not e.body.strip():
-        raise HTTPException(422, "Write something first.")
-    await require_budget(session, user)
-    ctx = await learner(session, user, e.language)
-    result = await claude(request).structured(
-        role=ModelRole.STANDARD,
-        purpose="notebook.check",
-        system=writing_system(ctx.language),
-        messages=[{"role": "user", "content": f"[Level {ctx.level}]\n{e.body}"}],
-        output_model=WritingCheck,
-        user_id=user.id,
-        max_tokens=6000,
-        effort="low",
-    )
-    result.corrections = [c for c in result.corrections if c.matches(e.body)]
-    added = await memory.learn_from_turn(
-        session,
-        user.id,
-        e.language,
-        said=e.body[:500],
-        corrections=result.corrections,
-        vocabulary=[
-            VocabItem(text=c.term, lemma="", part_of_speech="", meaning=c.meaning, notes=c.example)
-            for c in result.cards
-        ],
-        facts=result.learner_facts,
-        source="journal",
-        source_ref=str(e.id),
-    )
-    e.extra = {**(e.extra or {}), "check": result.model_dump(), "cards_added": added}
-    if not e.title and result.title:
-        e.title = result.title[:200]
-    if not e.tags:
-        e.tags = _clean_tags(result.tags)
-    e.updated_at = datetime.now(UTC)
-    await session.commit()
+    await _owned(session, user, entry_id)
+    await session.commit()  # waiting and asking the AI both happen without a connection
+    async with one_at_a_time("notebook", entry_id):
+        e = await _fresh(session, user, entry_id)
+        text = e.body
+        if not text.strip():
+            raise HTTPException(422, "Write something first.")
+        if "check" in (e.extra or {}):
+            return _entry(e)  # changing the text clears the marking, so this one still fits
+        await require_budget(session, user)
+        ctx = await learner(session, user, e.language)
+        facts = await memory.known_facts(session, user.id)
+        await session.commit()
+        result = await claude(request).structured(
+            **requests.writing_check(ctx.language, ctx.level, text, facts), user_id=user.id
+        )
+        e = await _fresh(session, user, entry_id, lock=True)
+        if e.body != text:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "The text changed while it was being checked. Check it again.",
+            )
+        result.corrections = [c for c in result.corrections if c.matches(text)]
+        added = await memory.learn_from_turn(
+            session,
+            user.id,
+            e.language,
+            said=text[:500],
+            corrections=result.corrections,
+            vocabulary=[
+                VocabItem(
+                    text=c.term, lemma="", part_of_speech="", meaning=c.meaning, notes=c.example
+                )
+                for c in result.cards
+            ],
+            facts=result.learner_facts,
+            source="journal",
+            source_ref=str(e.id),
+        )
+        earlier = (e.extra or {}).get("cards_added", [])
+        e.extra = {
+            **(e.extra or {}),
+            "check": result.model_dump(),
+            "cards_added": [*earlier, *(t for t in added if t not in earlier)],
+        }
+        if not e.title and result.title:
+            e.title = result.title[:200]
+        if not e.tags:
+            e.tags = _clean_tags(result.tags)
+        e.updated_at = datetime.now(UTC)
+        await session.commit()
     return _entry(e)
 
 
@@ -285,20 +309,36 @@ async def make_study_sheet(
     session: AsyncSession = Depends(get_session),
 ) -> Entry:
     """Turns notes into a clean study sheet, saved as its own entry, with its words as flashcards."""
-    src = await _owned(session, user, entry_id)
-    if not src.body.strip():
-        raise HTTPException(422, "There's nothing to turn into a study sheet yet.")
+    await _owned(session, user, entry_id)
+    await session.commit()
+    async with one_at_a_time("notebook", entry_id):
+        src = await _fresh(session, user, entry_id)
+        if not src.body.strip():
+            raise HTTPException(422, "There's nothing to turn into a study sheet yet.")
+        made = await session.scalar(
+            select(NotebookEntry)
+            .where(
+                NotebookEntry.user_id == user.id,
+                NotebookEntry.source_id == src.id,
+                NotebookEntry.kind == "study",
+                NotebookEntry.created_at >= src.updated_at,
+            )
+            .order_by(NotebookEntry.created_at.desc())
+            .limit(1)
+        )
+        if made is not None:
+            return _entry(made)  # nothing changed since: the same sheet, not a second one
+        return await _write_sheet(request, session, user, src)
+
+
+async def _write_sheet(
+    request: Request, session: AsyncSession, user: User, src: NotebookEntry
+) -> Entry:
     await require_budget(session, user)
     ctx = await learner(session, user, src.language)
+    await session.commit()
     sheet = await claude(request).structured(
-        role=ModelRole.STANDARD,
-        purpose="notebook.study",
-        system=study_system(ctx.language),
-        messages=[{"role": "user", "content": f"[Level {ctx.level}]\n{src.body}"}],
-        output_model=StudySheet,
-        user_id=user.id,
-        max_tokens=8000,
-        effort="low",
+        **requests.study_sheet(ctx.language, ctx.level, src.body), user_id=user.id
     )
     prefs = await memory.settings_for(session, user.id)
     added: list[str] = []

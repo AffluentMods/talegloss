@@ -84,9 +84,9 @@ VOICE_CHECK = (
     "on purpose (questions, requests) is not a mistake. Explanations are short and in English. "
     "With correction mode on_request or none, list no mistakes. Give each correction the English "
     "meaning of the corrected phrase and copy the original span verbatim from the transcript. "
-    "Whatever the mode, also pick up to three words from the "
-    "tutor's reply the learner may not know, and note anything new the learner said about "
-    "themselves.\n"
+    "Whatever the mode, also pick up to two words from the "
+    "tutor's reply the learner may not know, copied exactly as they appear there, and note "
+    "anything the learner said about themselves that isn't in the list of what is known.\n"
 )
 
 MEMORY = (
@@ -119,6 +119,10 @@ SCENARIOS = {
     "travel": "The learner is travelling and asks you, a local, for directions and help.",
     "work": "You are a friendly coworker making conversation at work.",
     "friends": "You are a friend catching up casually over coffee.",
+    "mistakes": "Practise the learner's own past mistakes. Pick one from what you remember about "
+    "them, set up a short everyday moment where they need the right form, and let them try. Move "
+    "to the next once they get it right, and come back to the hard ones. If no mistakes are "
+    "listed, practise what learners at their level usually get wrong.",
     "dating": "You are on a relaxed first date with the learner. Keep it respectful.",
 }
 

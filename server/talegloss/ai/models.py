@@ -25,21 +25,29 @@ class ModelPrice:
     output: Decimal
     cache_read: Decimal
     cache_write: Decimal
+    # Some models charge everything at a higher rate once the prompt passes LONG_PROMPT tokens.
+    long_factor: Decimal = Decimal(1)
 
 
-def _price(input_: str, output: str, cache_read: str | None = None) -> ModelPrice:
+LONG_PROMPT = 100_000
+
+
+def _price(
+    input_: str, output: str, cache_read: str | None = None, long_factor: str = "1"
+) -> ModelPrice:
     inp = Decimal(input_)
     return ModelPrice(
         input=inp,
         output=Decimal(output),
         cache_read=Decimal(cache_read) if cache_read else inp / 10,
         cache_write=inp * Decimal("1.25"),
+        long_factor=Decimal(long_factor),
     )
 
 
 # Published first-party prices as of 2026-11. Update here when Anthropic changes them.
 PRICES: dict[str, ModelPrice] = {
-    "claude-haiku-5-5": _price("0.10", "0.50"),
+    "claude-haiku-5-5": _price("0.10", "0.50", long_factor="5"),
     "claude-sonnet-5-5": _price("2", "10", "0.10"),
     "claude-opus-5-5": _price("4", "20", "0.20"),
     "claude-fable-5-2": _price("8", "40", "0.20"),
@@ -82,10 +90,18 @@ class ModelRegistry:
             p = PRICES[model]
         except KeyError as e:
             raise UnknownModelPrice(model) from e
+        prompt = (
+            usage.input_tokens + usage.cache_read_input_tokens + usage.cache_creation_input_tokens
+        )
+        factor = p.long_factor if prompt > LONG_PROMPT else Decimal(1)
         million = Decimal(1_000_000)
         return (
-            usage.input_tokens * p.input
-            + usage.output_tokens * p.output
-            + usage.cache_read_input_tokens * p.cache_read
-            + usage.cache_creation_input_tokens * p.cache_write
-        ) / million
+            factor
+            * (
+                usage.input_tokens * p.input
+                + usage.output_tokens * p.output
+                + usage.cache_read_input_tokens * p.cache_read
+                + usage.cache_creation_input_tokens * p.cache_write
+            )
+            / million
+        )
