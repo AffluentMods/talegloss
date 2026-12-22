@@ -97,6 +97,7 @@ import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.components.dismissKeyboardOnTap
 import com.talegloss.app.ui.components.locate
 import com.talegloss.app.ui.components.rememberFieldText
+import com.talegloss.app.ui.components.studyKeyboard
 import com.talegloss.app.ui.learn.CardsAdded
 import com.talegloss.app.ui.learn.UndoBar
 import com.talegloss.app.ui.theme.Languages
@@ -263,6 +264,7 @@ private fun ColumnScope.Typed(s: EntryState, vm: EntryViewModel) {
             readOnly = s.locked,
             placeholder = { Text(stringResource(if (note) R.string.notebook_body_placeholder_notes else R.string.notebook_body_placeholder_journal, look.englishName), style = MaterialTheme.typography.bodyLarge) },
             textStyle = TaleType.study.copy(fontSize = 20.sp, lineHeight = 31.sp, localeList = look.locale),
+            keyboardOptions = studyKeyboard(),
             colors = clearField(),
             modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp).padding(horizontal = 4.dp),
         )

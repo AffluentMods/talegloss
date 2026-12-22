@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
@@ -88,6 +87,7 @@ import com.talegloss.app.ui.components.WordSheet
 import com.talegloss.app.ui.components.dismissKeyboardOnTap
 import com.talegloss.app.ui.components.findSpan
 import com.talegloss.app.ui.components.rememberFieldText
+import com.talegloss.app.ui.components.studyKeyboard
 import com.talegloss.app.ui.learn.UndoBar
 import com.talegloss.app.ui.theme.Languages
 import com.talegloss.app.ui.theme.LocalCandy
@@ -182,7 +182,7 @@ private fun Ask(s: TranslateState, vm: TranslateViewModel) {
         } else null,
         shape = RoundedCornerShape(20.dp),
         textStyle = TaleType.study.copy(localeList = look.locale),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardOptions = studyKeyboard(ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { search() }),
         modifier = Modifier.fillMaxWidth().heightIn(min = 132.dp).focusRequester(focus)
             // A real keyboard's Enter searches too; with Shift it starts a new line.

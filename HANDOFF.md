@@ -1,8 +1,7 @@
 # TaleGloss handoff
 
-State of the `redesign` branch (worktree `TaleGloss-redesign`).
-It is built on `origin/milestone-0`. Nothing from it is pushed, deployed or seeded on the real
-server.
+`milestone-0` is the branch the server pulls. It holds the redesign, the 30 library books and the
+fixes from the full review (app 1.6.0, server migration `0010`).
 
 ## What is in it
 
@@ -21,23 +20,21 @@ server.
 
 ## To put it live
 
-1. Merge `redesign` into `milestone-0` and push. The shared checkout
-   `TaleGloss` has uncommitted edits (`difficulty.py`,
-   `generate.py`, `base.py`, `de_de.py`, `ReaderScreen.kt`, `HANDOFF.md`) and three local commits.
-   The branch already covers all of them in newer form, so they can be dropped after a look.
-2. Deploy the server as described in `docs/deploy.md`.
-3. On the server: `docker compose exec app python -m talegloss.seed_books --owner OWNER --update`.
-   The ten original books get their edited text, and the twenty new ones are added.
-4. Install the new app build.
+Follow `docs/deploy.md`: database dump, pull, `docker compose up -d --build` (migrations run on
+start), health check, `seed_books --update`. Then update the GPU worker, then the app. Server first:
+the new app needs it, while the old app keeps working with the new server.
 
 ## Tests
 
 Run on the final code:
 
-- Server: 243 tests pass, ruff check is clean, all 30 editions validate, level gate flags none.
-- Android: lint has no errors, 64 unit tests and 13 on-device screen tests pass, the release build works.
-- Emulator, against a throwaway server: sign-in, both libraries, book page, reader, word taps,
-  English under the text, dark mode, and the reading place after `--update`.
+- Server: 409 tests pass on SQLite, 410 on Postgres 16. Migrations go up, down and up again on
+  Postgres with data in the tables, and `alembic check` is clean. Ruff is clean.
+- Android: 192 unit tests and 13 on-device tests pass, lint has no errors, the release build works.
+- Emulator, against a throwaway server with canned answers: first-time setup, every tab in light
+  and dark, reading, narration, word taps, download, reading and reviewing with the network off,
+  undo, a lesson, typed chat, a notebook draft surviving a force close, look-up, an invite, the
+  device list, and stopping a book.
 
 ## Reading side of the app
 
@@ -51,14 +48,13 @@ Run on the final code:
 
 ## Not tested
 
-- Live model answers (tutor, story writing, explanations). `python -m talegloss.evals --live` runs
-  38 cases for about 3.84 dollars.
+- Live model answers. `python -m talegloss.evals --live` runs 42 cases for about 5.45 dollars.
 - A real audiobook made with character voices on the GPU.
-- Playback, the player sheet, downloads through WorkManager, the reminder and the widget on a device.
-- A real phone, and the real server. `--update` was tried on SQLite only, not on Postgres.
+- The spoken tutor with a real microphone, the reminder, the widget and the lock-screen player.
+- A real phone, a tablet, TalkBack, and the backup job in `docs/deploy.md`.
 
 ## Open
 
 - Word meanings are thinner in the B2 and C1 books (4 to 9 percent of words); other taps there use
   live lookup.
-- `ruff format` would reformat `server/talegloss/gpu_worker/__main__.py`; left as it was.
+- An undone review whose first answer reached the server just as the connection dropped stays counted.

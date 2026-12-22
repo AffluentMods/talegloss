@@ -52,6 +52,7 @@ import com.talegloss.app.ui.components.findSpan
 import com.talegloss.app.ui.components.locate
 import com.talegloss.app.ui.components.markInline
 import com.talegloss.app.ui.components.rememberFieldText
+import com.talegloss.app.ui.components.studyKeyboard
 import com.talegloss.app.ui.reader.ParagraphLayout
 import com.talegloss.app.ui.reader.shortMeaning
 import com.talegloss.app.ui.theme.LocalCandy
@@ -212,6 +213,7 @@ internal fun MessageField(value: String, onValueChange: (String) -> Unit, hint: 
         shape = RoundedCornerShape(26.dp),
         textStyle = MaterialTheme.typography.bodyLarge.copy(localeList = LocalLanguage.current.locale),
         trailingIcon = trailing,
+        keyboardOptions = studyKeyboard(),
         maxLines = 5,
         modifier = modifier,
     )

@@ -31,7 +31,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
@@ -117,6 +116,7 @@ import com.talegloss.app.ui.components.SectionHeader
 import com.talegloss.app.ui.components.SpeakButton
 import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.components.rememberArt
+import com.talegloss.app.ui.components.studyKeyboard
 import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.TaleType
@@ -789,7 +789,7 @@ private fun TypedAnswer(text: String, onText: (String) -> Unit, disabled: Boolea
         enabled = !disabled,
         placeholder = { Text(stringResource(R.string.learn_type_answer)) },
         shape = RoundedCornerShape(18.dp),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardOptions = studyKeyboard(ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank()) onDone() }),
         modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp),
         textStyle = TaleType.study.copy(localeList = LocalLanguage.current.locale),

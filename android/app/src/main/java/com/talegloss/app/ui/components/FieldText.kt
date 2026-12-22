@@ -1,11 +1,14 @@
 package com.talegloss.app.ui.components
 
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.ImeAction
+import com.talegloss.app.ui.theme.LocalLanguage
 
 /**
  * The text a field shows while its real value lives in a view model.
@@ -47,3 +50,11 @@ fun rememberFieldText(value: String, onChange: (String) -> Unit): Pair<String, (
     val change = remember(field) { { new: String -> field.typed(new); send(new) } }
     return field.text to change
 }
+
+/**
+ * For writing in the language being learned. The keyboard is asked for that language, and never
+ * changes a word by itself: an English keyboard turns "fue" into "fuel".
+ */
+@Composable
+fun studyKeyboard(action: ImeAction = ImeAction.Unspecified): KeyboardOptions =
+    KeyboardOptions(autoCorrectEnabled = false, imeAction = action, hintLocales = LocalLanguage.current.locale)

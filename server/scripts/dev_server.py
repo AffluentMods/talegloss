@@ -258,8 +258,18 @@ class _FakeClaude:
             parsed = model.model_validate(canned[model.__name__])
             return SimpleNamespace(**vars(final), parsed_output=parsed)
 
-        self.messages = SimpleNamespace(stream=lambda **kw: Stream(), parse=parse)
-        self.beta = SimpleNamespace(messages=SimpleNamespace(parse=parse))
+        class ParsedStream(Stream):
+            def __init__(self, kwargs):
+                self.kwargs = kwargs
+
+            async def get_final_message(self):
+                return await parse(**self.kwargs)
+
+        def stream(**kwargs):
+            return ParsedStream(kwargs) if "output_format" in kwargs else Stream()
+
+        self.messages = SimpleNamespace(stream=stream, parse=parse)
+        self.beta = SimpleNamespace(messages=SimpleNamespace(parse=parse, stream=stream))
 
 
 if __name__ == "__main__":

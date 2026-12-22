@@ -430,6 +430,6 @@ internal fun friendlyDate(iso: String, today: String, yesterday: String): String
     when (d.toLocalDate()) {
         now -> today
         now.minusDays(1) -> yesterday
-        else -> d.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
+        else -> d.format(DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH))
     }
 }.getOrDefault("")
