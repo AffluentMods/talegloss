@@ -11,6 +11,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -205,8 +207,11 @@ private fun Reader(
     val list = rememberLazyListState()
     val snackbar = remember { SnackbarHostState() }
     var scrolledChapter by rememberSaveable { mutableIntStateOf(-1) }
-    // Chrome hides while reading forward and comes back on any scroll up or at the ends.
+    // Chrome hides while reading forward and comes back on any scroll up, at the ends, or on a tap beside the text.
+    // Only the reader's own finger hides it: a page that opens where you stopped still shows the way back.
     var chrome by remember { mutableStateOf(true) }
+    var dragged by remember { mutableStateOf(false) }
+    LaunchedEffect(list) { list.interactionSource.interactions.collect { if (it is DragInteraction.Start) dragged = true } }
     var lastIndex by remember { mutableIntStateOf(0) }
     var lastOffset by remember { mutableIntStateOf(0) }
     val panelOpen by rememberUpdatedState(s.panel != null)
@@ -218,6 +223,7 @@ private fun Reader(
             scrolledChapter = chapterIdx
             list.scrollToItem(if (s.initialParagraph <= 0) 0 else s.initialParagraph + 1)
             chrome = true
+            dragged = false
         }
     }
     LaunchedEffect(list, ch?.index) {
@@ -225,7 +231,7 @@ private fun Reader(
             vm.onVisible((i - 1).coerceAtLeast(0))
             val forward = i > lastIndex || (i == lastIndex && off > lastOffset + 24)
             val back = i < lastIndex || (i == lastIndex && off < lastOffset - 24)
-            if (forward && !panelOpen) chrome = false
+            if (forward && dragged && !panelOpen) chrome = false
             if (back || !list.canScrollForward || i == 0) chrome = true
             if (forward || back) { lastIndex = i; lastOffset = off }
             val total = list.layoutInfo.totalItemsCount
@@ -264,6 +270,8 @@ private fun Reader(
     Box(
         Modifier.fillMaxSize().background(scheme.background).onSizeChanged { pageHeight = it.height }.pointerInput(Unit) {
             awaitEachGesture { touchY = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).position.y }
+        }.pointerInput(Unit) {
+            detectTapGestures { if (panelOpen) vm.closePanel() else chrome = !chrome }
         },
     ) {
         if (ch != null) {

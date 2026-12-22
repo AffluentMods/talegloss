@@ -108,7 +108,7 @@ private fun BoxScope.Promise() {
         stringResource(R.string.auth_demo_word_1) to stringResource(R.string.auth_demo_meaning_1),
         stringResource(R.string.auth_demo_word_2) to stringResource(R.string.auth_demo_meaning_2),
     ).mapNotNull { (word, meaning) -> findSpan(sentence, word)?.let { GlossMark(it, meaning) } }
-    Art("mascot_wave", Modifier.align(Alignment.BottomEnd).size(184.dp).offset(x = 4.dp, y = 10.dp))
+    Art("mascot_wave", Modifier.align(Alignment.BottomEnd).size(150.dp).offset(x = 2.dp, y = 8.dp))
     Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 18.dp)) {
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displayMedium, color = LocalCandy.current.accentText, modifier = Modifier.semantics { heading() })
         GlossText(

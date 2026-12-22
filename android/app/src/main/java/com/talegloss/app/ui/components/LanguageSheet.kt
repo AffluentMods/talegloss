@@ -46,8 +46,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -257,11 +255,6 @@ fun LanguageOption(
     val look = Languages.look(lang.code)
     val dot = if (LocalDark.current) look.dark else look.light
     val english = look.englishName.ifBlank { lang.name }
-    val names = buildAnnotatedString {
-        append(look.nativeName.ifBlank { lang.nativeName })
-        append("  ")
-        withStyle(MaterialTheme.typography.bodySmall.toSpanStyle().copy(color = MaterialTheme.colorScheme.onSurfaceVariant)) { append(english) }
-    }
     val picked = level != null
     val row: @Composable () -> Unit = {
         Row(
@@ -273,7 +266,8 @@ fun LanguageOption(
         ) {
             LanguageDot(dot)
             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-                Text(names, style = MaterialTheme.typography.titleMedium.copy(localeList = look.locale))
+                Text(look.nativeName.ifBlank { lang.nativeName }, style = MaterialTheme.typography.titleMedium.copy(localeList = look.locale))
+                Text(english, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (!lang.hasNarration) Text(stringResource(R.string.lang_no_narration_yet), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (picked) Icon(Icons.Filled.Check, contentDescription = null, tint = LocalCandy.current.accentText) else mark()
