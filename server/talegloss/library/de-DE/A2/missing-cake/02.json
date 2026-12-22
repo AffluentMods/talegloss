@@ -52,7 +52,26 @@
      "id": "c1p0s1",
      "text": "Wer war es?",
      "translation": "Who did it?",
-     "words": [],
+     "words": [
+      {
+       "text": "Wer",
+       "lemma": "wer",
+       "pos": "pron",
+       "meaning": "who"
+      },
+      {
+       "text": "war",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "was"
+      },
+      {
+       "text": "es",
+       "lemma": "es",
+       "pos": "pron",
+       "meaning": "it"
+      }
+     ],
      "expressions": []
     },
     {
@@ -67,10 +86,22 @@
        "meaning": "number"
       },
       {
+       "text": "er",
+       "lemma": "er",
+       "pos": "pron",
+       "meaning": "he"
+      },
+      {
        "text": "eins",
        "lemma": "eins",
        "pos": "num",
        "meaning": "one"
+      },
+      {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
       },
       {
        "text": "will",
@@ -111,10 +142,28 @@
        "meaning": "two"
       },
       {
+       "text": "sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "she"
+      },
+      {
        "text": "arbeitet",
        "lemma": "arbeiten",
        "pos": "verb",
        "meaning": "works"
+      },
+      {
+       "text": "bei",
+       "lemma": "bei",
+       "pos": "prep",
+       "meaning": "for (arbeiten bei = to work for)"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
       }
      ],
      "expressions": []
@@ -131,10 +180,28 @@
        "meaning": "number"
       },
       {
+       "text": "er",
+       "lemma": "er",
+       "pos": "pron",
+       "meaning": "he"
+      },
+      {
        "text": "drei",
        "lemma": "drei",
        "pos": "num",
        "meaning": "three"
+      },
+      {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
+      },
+      {
+       "text": "hat",
+       "lemma": "haben",
+       "pos": "verb",
+       "meaning": "has"
       },
       {
        "text": "zweiten",
@@ -175,10 +242,34 @@
        "meaning": "mayor"
       },
       {
+       "text": "ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
        "text": "weiß",
        "lemma": "wissen",
        "pos": "verb",
        "meaning": "knows, know"
+      },
+      {
+       "text": "noch",
+       "lemma": "noch",
+       "pos": "adv",
+       "meaning": "yet (noch nicht = not yet)"
+      },
+      {
+       "text": "nicht",
+       "lemma": "nicht",
+       "pos": "adv",
+       "meaning": "not"
+      },
+      {
+       "text": "warum",
+       "lemma": "warum",
+       "pos": "adv",
+       "meaning": "why"
       }
      ],
      "expressions": [
@@ -255,10 +346,40 @@
        "meaning": "is, is written (literally: stands)"
       },
       {
+       "text": "auch",
+       "lemma": "auch",
+       "pos": "adv",
+       "meaning": "also, too"
+      },
+      {
+       "text": "auf",
+       "lemma": "auf",
+       "pos": "prep",
+       "meaning": "on"
+      },
+      {
        "text": "Liste",
        "lemma": "Liste",
        "pos": "noun (f)",
        "meaning": "list"
+      },
+      {
+       "text": "aber",
+       "lemma": "aber",
+       "pos": "conj",
+       "meaning": "but"
+      },
+      {
+       "text": "nur",
+       "lemma": "nur",
+       "pos": "adv",
+       "meaning": "only"
+      },
+      {
+       "text": "zum",
+       "lemma": "zu",
+       "pos": "prep",
+       "meaning": "for (zum Spaß = for fun)"
       },
       {
        "text": "Spaß",
@@ -292,6 +413,30 @@
        "meaning": "bakery"
       },
       {
+       "text": "von",
+       "lemma": "von",
+       "pos": "prep",
+       "meaning": "of, belonging to"
+      },
+      {
+       "text": "Herrn",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
+      },
+      {
+       "text": "am",
+       "lemma": "an",
+       "pos": "prep",
+       "meaning": "on the, at the (an + dem)"
+      },
+      {
        "text": "Marktplatz",
        "lemma": "Marktplatz",
        "pos": "noun (m)",
@@ -306,10 +451,22 @@
      "translation": "It is only a five-minute walk.",
      "words": [
       {
+       "text": "Sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "they"
+      },
+      {
        "text": "müssen",
        "lemma": "müssen",
        "pos": "verb",
        "meaning": "have to, must"
+      },
+      {
+       "text": "nur",
+       "lemma": "nur",
+       "pos": "adv",
+       "meaning": "only"
       },
       {
        "text": "fünf",
@@ -361,10 +518,22 @@
        "meaning": "greet, say hello to"
       },
       {
+       "text": "alle",
+       "lemma": "alle",
+       "pos": "pron",
+       "meaning": "all"
+      },
+      {
        "text": "Leute",
        "lemma": "Leute",
        "pos": "noun (pl)",
        "meaning": "people"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
       }
      ],
      "expressions": []
@@ -385,6 +554,36 @@
        "lemma": "Morgen",
        "pos": "noun (m)",
        "meaning": "morning"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
+      },
+      {
+       "text": "Haben",
+       "lemma": "haben",
+       "pos": "verb",
+       "meaning": "have (helper verb for the past)"
+      },
+      {
+       "text": "Sie",
+       "lemma": "Sie",
+       "pos": "pron",
+       "meaning": "you (formal)"
+      },
+      {
+       "text": "schon",
+       "lemma": "schon",
+       "pos": "adv",
+       "meaning": "yet, already (in a question)"
+      },
+      {
+       "text": "von",
+       "lemma": "von",
+       "pos": "prep",
+       "meaning": "about (hören von = to hear about)"
       },
       {
        "text": "Torte",
@@ -412,6 +611,18 @@
      "translation": "It is only eight o'clock, but the whole village already knows.",
      "words": [
       {
+       "text": "Es",
+       "lemma": "es",
+       "pos": "pron",
+       "meaning": "it"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
+      },
+      {
        "text": "erst",
        "lemma": "erst",
        "pos": "adv",
@@ -430,6 +641,12 @@
        "meaning": "o'clock, clock"
       },
       {
+       "text": "aber",
+       "lemma": "aber",
+       "pos": "conj",
+       "meaning": "but"
+      },
+      {
        "text": "ganze",
        "lemma": "ganz",
        "pos": "adj",
@@ -446,6 +663,12 @@
        "lemma": "wissen",
        "pos": "verb",
        "meaning": "knows, know"
+      },
+      {
+       "text": "schon",
+       "lemma": "schon",
+       "pos": "adv",
+       "meaning": "already"
       }
      ],
      "expressions": [
@@ -467,10 +690,22 @@
      "translation": "On Sunday mornings the bakery is normally closed, but there is a light on inside.",
      "words": [
       {
+       "text": "Am",
+       "lemma": "an",
+       "pos": "prep",
+       "meaning": "on (an + dem, with days)"
+      },
+      {
        "text": "Sonntagmorgen",
        "lemma": "Sonntagmorgen",
        "pos": "noun (m)",
        "meaning": "Sunday morning"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
       },
       {
        "text": "Bäckerei",
@@ -489,6 +724,12 @@
        "lemma": "schließen",
        "pos": "verb",
        "meaning": "closed"
+      },
+      {
+       "text": "aber",
+       "lemma": "aber",
+       "pos": "conj",
+       "meaning": "but"
       },
       {
        "text": "innen",
@@ -522,10 +763,22 @@
      "translation": "Mrs Hartwig knocks on the door.",
      "words": [
       {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
+      },
+      {
        "text": "klopft",
        "lemma": "klopfen",
        "pos": "verb",
        "meaning": "knocks"
+      },
+      {
+       "text": "an",
+       "lemma": "an",
+       "pos": "prep",
+       "meaning": "on, at"
       },
       {
        "text": "Tür",
@@ -548,6 +801,12 @@
      "translation": "Mr Bächle opens up.",
      "words": [
       {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
+      },
+      {
        "text": "macht",
        "lemma": "aufmachen",
        "pos": "verb",
@@ -568,6 +827,18 @@
      "translation": "He is forty-five years old and has flour on his apron.",
      "words": [
       {
+       "text": "Er",
+       "lemma": "er",
+       "pos": "pron",
+       "meaning": "he"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
+      },
+      {
        "text": "fünfundvierzig",
        "lemma": "fünfundvierzig",
        "pos": "num",
@@ -586,10 +857,22 @@
        "meaning": "old"
       },
       {
+       "text": "hat",
+       "lemma": "haben",
+       "pos": "verb",
+       "meaning": "has"
+      },
+      {
        "text": "Mehl",
        "lemma": "Mehl",
        "pos": "noun (n)",
        "meaning": "flour"
+      },
+      {
+       "text": "an",
+       "lemma": "an",
+       "pos": "prep",
+       "meaning": "on"
       },
       {
        "text": "Schürze",
@@ -618,10 +901,28 @@
        "meaning": "morning"
       },
       {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
+      },
+      {
        "text": "sagt",
        "lemma": "sagen",
        "pos": "verb",
        "meaning": "says"
+      },
+      {
+       "text": "er",
+       "lemma": "er",
+       "pos": "pron",
+       "meaning": "he"
+      },
+      {
+       "text": "So",
+       "lemma": "so",
+       "pos": "adv",
+       "meaning": "so"
       },
       {
        "text": "früh",
@@ -667,10 +968,34 @@
        "meaning": "says"
       },
       {
+       "text": "sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "she"
+      },
+      {
+       "text": "Wir",
+       "lemma": "wir",
+       "pos": "pron",
+       "meaning": "we"
+      },
+      {
        "text": "müssen",
        "lemma": "müssen",
        "pos": "verb",
        "meaning": "have to, must"
+      },
+      {
+       "text": "mit",
+       "lemma": "mit",
+       "pos": "prep",
+       "meaning": "with"
+      },
+      {
+       "text": "dir",
+       "lemma": "du",
+       "pos": "pron",
+       "meaning": "you (informal)"
       },
       {
        "text": "reden",
@@ -687,10 +1012,34 @@
      "translation": "Mr Bächle used to be her pupil too.",
      "words": [
       {
+       "text": "Auch",
+       "lemma": "auch",
+       "pos": "adv",
+       "meaning": "also, too"
+      },
+      {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
+      },
+      {
+       "text": "war",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "was"
+      },
+      {
        "text": "früher",
        "lemma": "früher",
        "pos": "adv",
        "meaning": "in the past, formerly"
+      },
+      {
+       "text": "ihr",
+       "lemma": "ihr",
+       "pos": "det",
+       "meaning": "her"
       },
       {
        "text": "Schüler",
@@ -718,10 +1067,28 @@
      "translation": "In the bakery kitchen it is warm, and it smells of chocolate.",
      "words": [
       {
+       "text": "In",
+       "lemma": "in",
+       "pos": "prep",
+       "meaning": "in"
+      },
+      {
        "text": "Backstube",
        "lemma": "Backstube",
        "pos": "noun (f)",
        "meaning": "bakery kitchen, the room where a baker bakes"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
+      },
+      {
+       "text": "es",
+       "lemma": "es",
+       "pos": "pron",
+       "meaning": "it"
       },
       {
        "text": "warm",
@@ -734,6 +1101,12 @@
        "lemma": "riechen",
        "pos": "verb",
        "meaning": "smells"
+      },
+      {
+       "text": "nach",
+       "lemma": "nach",
+       "pos": "prep",
+       "meaning": "of (riechen nach = to smell of)"
       },
       {
        "text": "Schokolade",
@@ -755,6 +1128,12 @@
      "translation": "His cake for the competition is standing on the table.",
      "words": [
       {
+       "text": "Auf",
+       "lemma": "auf",
+       "pos": "prep",
+       "meaning": "on"
+      },
+      {
        "text": "Tisch",
        "lemma": "Tisch",
        "pos": "noun (m)",
@@ -767,10 +1146,22 @@
        "meaning": "stands, is standing"
       },
       {
+       "text": "seine",
+       "lemma": "sein",
+       "pos": "det",
+       "meaning": "his"
+      },
+      {
        "text": "Torte",
        "lemma": "Torte",
        "pos": "noun (f)",
        "meaning": "gateau, fancy cake"
+      },
+      {
+       "text": "für",
+       "lemma": "für",
+       "pos": "prep",
+       "meaning": "for"
       },
       {
        "text": "Wettbewerb",
@@ -787,10 +1178,22 @@
      "translation": "It looks very good.",
      "words": [
       {
+       "text": "Sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "it (the cake)"
+      },
+      {
        "text": "sieht",
        "lemma": "aussehen",
        "pos": "verb",
        "meaning": "looks (aussehen)"
+      },
+      {
+       "text": "sehr",
+       "lemma": "sehr",
+       "pos": "adv",
+       "meaning": "very"
       },
       {
        "text": "gut",
@@ -802,7 +1205,7 @@
        "text": "aus",
        "lemma": "aussehen",
        "pos": "part",
-       "meaning": "(part of aussehen, to look, to appear)"
+       "meaning": "part of aussehen, to look, to appear"
       }
      ],
      "expressions": []
@@ -812,6 +1215,18 @@
      "text": "Sie ist dunkel und glänzt, mit weißer Sahne und einer Kirsche in der Mitte.",
      "translation": "It is dark and shiny, with white cream and a cherry in the middle.",
      "words": [
+      {
+       "text": "Sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "it (the cake)"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
+      },
       {
        "text": "dunkel",
        "lemma": "dunkel",
@@ -825,6 +1240,12 @@
        "meaning": "shines, is shiny"
       },
       {
+       "text": "mit",
+       "lemma": "mit",
+       "pos": "prep",
+       "meaning": "with"
+      },
+      {
        "text": "weißer",
        "lemma": "weiß",
        "pos": "adj",
@@ -835,6 +1256,12 @@
        "lemma": "Sahne",
        "pos": "noun (f)",
        "meaning": "cream"
+      },
+      {
+       "text": "in",
+       "lemma": "in",
+       "pos": "prep",
+       "meaning": "in"
       },
       {
        "text": "Kirsche",
@@ -861,6 +1288,12 @@
      "text": "Ben hat sofort wieder Hunger.",
      "translation": "Ben is instantly hungry again.",
      "words": [
+      {
+       "text": "hat",
+       "lemma": "haben",
+       "pos": "verb",
+       "meaning": "has (Hunger haben = to be hungry)"
+      },
       {
        "text": "sofort",
        "lemma": "sofort",
@@ -899,6 +1332,24 @@
      "translation": "\"Have you heard yet?\" asks Mrs Hartwig.",
      "words": [
       {
+       "text": "Hast",
+       "lemma": "haben",
+       "pos": "verb",
+       "meaning": "you have (helper verb for the past)"
+      },
+      {
+       "text": "du",
+       "lemma": "du",
+       "pos": "pron",
+       "meaning": "you (informal)"
+      },
+      {
+       "text": "schon",
+       "lemma": "schon",
+       "pos": "adv",
+       "meaning": "yet, already (in a question)"
+      },
+      {
        "text": "gehört",
        "lemma": "hören",
        "pos": "verb",
@@ -909,6 +1360,12 @@
        "lemma": "fragen",
        "pos": "verb",
        "meaning": "asks"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
       }
      ],
      "expressions": []
@@ -923,6 +1380,24 @@
        "lemma": "Torte",
        "pos": "noun (f)",
        "meaning": "gateau, fancy cake"
+      },
+      {
+       "text": "von",
+       "lemma": "von",
+       "pos": "prep",
+       "meaning": "of, belonging to"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
       },
       {
        "text": "weg",
@@ -951,6 +1426,12 @@
        "meaning": "gone, away"
       },
       {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
+      },
+      {
        "text": "wird",
        "lemma": "werden",
        "pos": "verb",
@@ -961,6 +1442,12 @@
        "lemma": "rot",
        "pos": "adj",
        "meaning": "red"
+      },
+      {
+       "text": "im",
+       "lemma": "in",
+       "pos": "prep",
+       "meaning": "in the (in + dem)"
       },
       {
        "text": "Gesicht",
@@ -982,6 +1469,24 @@
      "translation": "\"Why, that's terrible,\" he says quickly.",
      "words": [
       {
+       "text": "Das",
+       "lemma": "das",
+       "pos": "pron",
+       "meaning": "that"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
+      },
+      {
+       "text": "ja",
+       "lemma": "ja",
+       "pos": "part",
+       "meaning": "really (ja adds surprise here)"
+      },
+      {
        "text": "furchtbar",
        "lemma": "furchtbar",
        "pos": "adj",
@@ -992,6 +1497,12 @@
        "lemma": "sagen",
        "pos": "verb",
        "meaning": "says"
+      },
+      {
+       "text": "er",
+       "lemma": "er",
+       "pos": "pron",
+       "meaning": "he"
       },
       {
        "text": "schnell",
@@ -1019,10 +1530,22 @@
      "translation": "\"Where were you yesterday evening, Martin?\"",
      "words": [
       {
+       "text": "Wo",
+       "lemma": "wo",
+       "pos": "adv",
+       "meaning": "where"
+      },
+      {
        "text": "warst",
        "lemma": "sein",
        "pos": "verb",
-       "meaning": "(you) were"
+       "meaning": "you were"
+      },
+      {
+       "text": "du",
+       "lemma": "du",
+       "pos": "pron",
+       "meaning": "you (informal)"
       },
       {
        "text": "gestern",
@@ -1056,10 +1579,34 @@
      "translation": "\"At home. I went to bed at nine o'clock.\"",
      "words": [
       {
+       "text": "Zu",
+       "lemma": "zu",
+       "pos": "prep",
+       "meaning": "at (zu Hause = at home)"
+      },
+      {
        "text": "Hause",
        "lemma": "Haus",
        "pos": "noun (n)",
-       "meaning": "home (in nach Hause)"
+       "meaning": "home (in zu Hause, at home)"
+      },
+      {
+       "text": "Ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
+       "text": "bin",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "I have (helper verb for the past)"
+      },
+      {
+       "text": "um",
+       "lemma": "um",
+       "pos": "prep",
+       "meaning": "at (a time)"
       },
       {
        "text": "neun",
@@ -1072,6 +1619,12 @@
        "lemma": "Uhr",
        "pos": "noun (f)",
        "meaning": "o'clock, clock"
+      },
+      {
+       "text": "ins",
+       "lemma": "in",
+       "pos": "prep",
+       "meaning": "to (ins Bett gehen = to go to bed)"
       },
       {
        "text": "Bett",
@@ -1109,6 +1662,12 @@
      "translation": "\"At nine o'clock?\"",
      "words": [
       {
+       "text": "Um",
+       "lemma": "um",
+       "pos": "prep",
+       "meaning": "at (a time)"
+      },
+      {
        "text": "neun",
        "lemma": "neun",
        "pos": "num",
@@ -1135,16 +1694,40 @@
      "translation": "\"Yes. After all, I always have to get up at three.\"",
      "words": [
       {
+       "text": "Ja",
+       "lemma": "ja",
+       "pos": "interj",
+       "meaning": "yes"
+      },
+      {
+       "text": "Ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
        "text": "muss",
        "lemma": "müssen",
        "pos": "verb",
        "meaning": "has to, must"
       },
       {
+       "text": "doch",
+       "lemma": "doch",
+       "pos": "part",
+       "meaning": "after all"
+      },
+      {
        "text": "immer",
        "lemma": "immer",
        "pos": "adv",
        "meaning": "always"
+      },
+      {
+       "text": "um",
+       "lemma": "um",
+       "pos": "prep",
+       "meaning": "at (a time)"
       },
       {
        "text": "drei",
@@ -1190,6 +1773,12 @@
        "meaning": "writes down (aufschreiben)"
       },
       {
+       "text": "alles",
+       "lemma": "alles",
+       "pos": "pron",
+       "meaning": "everything"
+      },
+      {
        "text": "auf",
        "lemma": "aufschreiben",
        "pos": "part",
@@ -1204,16 +1793,40 @@
      "translation": "Then he sees Mr Bächle's sleeve.",
      "words": [
       {
+       "text": "Dann",
+       "lemma": "dann",
+       "pos": "adv",
+       "meaning": "then"
+      },
+      {
        "text": "sieht",
        "lemma": "sehen",
        "pos": "verb",
        "meaning": "sees, looks"
       },
       {
+       "text": "er",
+       "lemma": "er",
+       "pos": "pron",
+       "meaning": "he"
+      },
+      {
        "text": "Ärmel",
        "lemma": "Ärmel",
        "pos": "noun (m)",
        "meaning": "sleeve"
+      },
+      {
+       "text": "von",
+       "lemma": "von",
+       "pos": "prep",
+       "meaning": "of, belonging to"
+      },
+      {
+       "text": "Herrn",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
       }
      ],
      "expressions": []
@@ -1224,10 +1837,22 @@
      "translation": "There is a brown stain on the sleeve.",
      "words": [
       {
+       "text": "Am",
+       "lemma": "an",
+       "pos": "prep",
+       "meaning": "on the (an + dem)"
+      },
+      {
        "text": "Ärmel",
        "lemma": "Ärmel",
        "pos": "noun (m)",
        "meaning": "sleeve"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
       },
       {
        "text": "brauner",
@@ -1262,6 +1887,18 @@
        "meaning": "hand"
       },
       {
+       "text": "wie",
+       "lemma": "wie",
+       "pos": "conj",
+       "meaning": "as, like"
+      },
+      {
+       "text": "in",
+       "lemma": "in",
+       "pos": "prep",
+       "meaning": "in"
+      },
+      {
        "text": "Schule",
        "lemma": "Schule",
        "pos": "noun (f)",
@@ -1287,10 +1924,22 @@
      "translation": "\"Yes, Ben?\" says his grandma.",
      "words": [
       {
+       "text": "Ja",
+       "lemma": "ja",
+       "pos": "interj",
+       "meaning": "yes"
+      },
+      {
        "text": "sagt",
        "lemma": "sagen",
        "pos": "verb",
        "meaning": "says"
+      },
+      {
+       "text": "seine",
+       "lemma": "sein",
+       "pos": "det",
+       "meaning": "his"
       },
       {
        "text": "Oma",
@@ -1313,10 +1962,28 @@
      "translation": "\"Mr Bächle has chocolate on his sleeve.\"",
      "words": [
       {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
+      },
+      {
+       "text": "hat",
+       "lemma": "haben",
+       "pos": "verb",
+       "meaning": "has"
+      },
+      {
        "text": "Schokolade",
        "lemma": "Schokolade",
        "pos": "noun (f)",
        "meaning": "chocolate"
+      },
+      {
+       "text": "am",
+       "lemma": "an",
+       "pos": "prep",
+       "meaning": "on the (an + dem)"
       },
       {
        "text": "Ärmel",
@@ -1339,6 +2006,18 @@
      "translation": "\"I'm a baker!\" says Mr Bächle. \"I always have chocolate on my sleeve.\"",
      "words": [
       {
+       "text": "Ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
+       "text": "bin",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "I am"
+      },
+      {
        "text": "Bäcker",
        "lemma": "Bäcker",
        "pos": "noun (m)",
@@ -1351,6 +2030,18 @@
        "meaning": "says"
       },
       {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
+      },
+      {
+       "text": "habe",
+       "lemma": "haben",
+       "pos": "verb",
+       "meaning": "I have"
+      },
+      {
        "text": "immer",
        "lemma": "immer",
        "pos": "adv",
@@ -1361,6 +2052,12 @@
        "lemma": "Schokolade",
        "pos": "noun (f)",
        "meaning": "chocolate"
+      },
+      {
+       "text": "am",
+       "lemma": "an",
+       "pos": "prep",
+       "meaning": "on the (an + dem)"
       },
       {
        "text": "Ärmel",
@@ -1383,6 +2080,12 @@
      "translation": "\"That is true,\" says Mrs Hartwig.",
      "words": [
       {
+       "text": "Das",
+       "lemma": "das",
+       "pos": "pron",
+       "meaning": "that"
+      },
+      {
        "text": "stimmt",
        "lemma": "stimmen",
        "pos": "verb",
@@ -1393,6 +2096,12 @@
        "lemma": "sagen",
        "pos": "verb",
        "meaning": "says"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
       }
      ],
      "expressions": [
@@ -1407,6 +2116,30 @@
      "text": "„Aber das ist keine normale Schokolade, Martin.“",
      "translation": "\"But that is no ordinary chocolate, Martin.\"",
      "words": [
+      {
+       "text": "Aber",
+       "lemma": "aber",
+       "pos": "conj",
+       "meaning": "but"
+      },
+      {
+       "text": "das",
+       "lemma": "das",
+       "pos": "pron",
+       "meaning": "that"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
+      },
+      {
+       "text": "keine",
+       "lemma": "kein",
+       "pos": "det",
+       "meaning": "no, not a"
+      },
       {
        "text": "normale",
        "lemma": "normal",
@@ -1428,6 +2161,12 @@
      "translation": "She sniffs briefly at his sleeve, like a dog.",
      "words": [
       {
+       "text": "Sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "she"
+      },
+      {
        "text": "riecht",
        "lemma": "riechen",
        "pos": "verb",
@@ -1440,10 +2179,28 @@
        "meaning": "briefly, for a moment"
       },
       {
+       "text": "an",
+       "lemma": "an",
+       "pos": "prep",
+       "meaning": "at (with verbs of smelling and sniffing)"
+      },
+      {
+       "text": "seinem",
+       "lemma": "sein",
+       "pos": "det",
+       "meaning": "his"
+      },
+      {
        "text": "Ärmel",
        "lemma": "Ärmel",
        "pos": "noun (m)",
        "meaning": "sleeve"
+      },
+      {
+       "text": "wie",
+       "lemma": "wie",
+       "pos": "conj",
+       "meaning": "like"
       },
       {
        "text": "Hund",
@@ -1465,6 +2222,24 @@
      "translation": "\"That one is very good and very expensive.",
      "words": [
       {
+       "text": "Die",
+       "lemma": "die",
+       "pos": "pron",
+       "meaning": "it, that one"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
+      },
+      {
+       "text": "sehr",
+       "lemma": "sehr",
+       "pos": "adv",
+       "meaning": "very"
+      },
+      {
        "text": "gut",
        "lemma": "gut",
        "pos": "adj",
@@ -1485,16 +2260,52 @@
      "translation": "Your bakery has never smelled this good before.\"",
      "words": [
       {
+       "text": "In",
+       "lemma": "in",
+       "pos": "prep",
+       "meaning": "in"
+      },
+      {
+       "text": "deiner",
+       "lemma": "dein",
+       "pos": "det",
+       "meaning": "your (informal)"
+      },
+      {
        "text": "Bäckerei",
        "lemma": "Bäckerei",
        "pos": "noun (f)",
        "meaning": "bakery"
       },
       {
+       "text": "hat",
+       "lemma": "haben",
+       "pos": "verb",
+       "meaning": "has (helper verb for the past)"
+      },
+      {
+       "text": "es",
+       "lemma": "es",
+       "pos": "pron",
+       "meaning": "it"
+      },
+      {
+       "text": "noch",
+       "lemma": "noch",
+       "pos": "adv",
+       "meaning": "ever (noch nie = never before)"
+      },
+      {
        "text": "nie",
        "lemma": "nie",
        "pos": "adv",
        "meaning": "never"
+      },
+      {
+       "text": "so",
+       "lemma": "so",
+       "pos": "adv",
+       "meaning": "so"
       },
       {
        "text": "gut",
@@ -1528,6 +2339,12 @@
      "translation": "Mr Bächle says nothing.",
      "words": [
       {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
+      },
+      {
        "text": "sagt",
        "lemma": "sagen",
        "pos": "verb",
@@ -1554,6 +2371,12 @@
      "translation": "Mrs Hartwig says nothing.",
      "words": [
       {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
+      },
+      {
        "text": "sagt",
        "lemma": "sagen",
        "pos": "verb",
@@ -1574,10 +2397,22 @@
      "translation": "She looks out of the window.",
      "words": [
       {
+       "text": "Sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "she"
+      },
+      {
        "text": "sieht",
        "lemma": "sehen",
        "pos": "verb",
        "meaning": "sees, looks"
+      },
+      {
+       "text": "aus",
+       "lemma": "aus",
+       "pos": "prep",
+       "meaning": "out of"
       },
       {
        "text": "Fenster",
@@ -1594,6 +2429,12 @@
      "translation": "On the other side of the market square an old woman is standing in front of her house.",
      "words": [
       {
+       "text": "Auf",
+       "lemma": "auf",
+       "pos": "prep",
+       "meaning": "on"
+      },
+      {
        "text": "anderen",
        "lemma": "anderer",
        "pos": "adj",
@@ -1604,6 +2445,12 @@
        "lemma": "Seite",
        "pos": "noun (f)",
        "meaning": "side, page"
+      },
+      {
+       "text": "vom",
+       "lemma": "von",
+       "pos": "prep",
+       "meaning": "of the (von + dem)"
       },
       {
        "text": "Marktplatz",
@@ -1622,6 +2469,24 @@
        "lemma": "alt",
        "pos": "adj",
        "meaning": "old"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "woman"
+      },
+      {
+       "text": "vor",
+       "lemma": "vor",
+       "pos": "prep",
+       "meaning": "in front of"
+      },
+      {
+       "text": "ihrem",
+       "lemma": "ihr",
+       "pos": "det",
+       "meaning": "her"
       },
       {
        "text": "Haus",
@@ -1643,6 +2508,24 @@
      "translation": "\"That is Mrs Gruber,\" says Mrs Hartwig.",
      "words": [
       {
+       "text": "Das",
+       "lemma": "das",
+       "pos": "pron",
+       "meaning": "that"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
+      },
+      {
        "text": "sagt",
        "lemma": "sagen",
        "pos": "verb",
@@ -1656,6 +2539,12 @@
      "text": "„Sie schläft schlecht und sitzt nachts oft am Fenster.",
      "translation": "\"She sleeps badly and often sits at her window at night.",
      "words": [
+      {
+       "text": "Sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "she"
+      },
       {
        "text": "schläft",
        "lemma": "schlafen",
@@ -1687,6 +2576,12 @@
        "meaning": "often"
       },
       {
+       "text": "am",
+       "lemma": "an",
+       "pos": "prep",
+       "meaning": "at the (an + dem)"
+      },
+      {
        "text": "Fenster",
        "lemma": "Fenster",
        "pos": "noun (n)",
@@ -1707,10 +2602,40 @@
        "meaning": "shall, should"
       },
       {
+       "text": "wir",
+       "lemma": "wir",
+       "pos": "pron",
+       "meaning": "we"
+      },
+      {
+       "text": "sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "her"
+      },
+      {
        "text": "fragen",
        "lemma": "fragen",
        "pos": "verb",
        "meaning": "ask"
+      },
+      {
+       "text": "wann",
+       "lemma": "wann",
+       "pos": "adv",
+       "meaning": "when"
+      },
+      {
+       "text": "du",
+       "lemma": "du",
+       "pos": "pron",
+       "meaning": "you (informal)"
+      },
+      {
+       "text": "nach",
+       "lemma": "nach",
+       "pos": "prep",
+       "meaning": "to (nach Hause = home)"
       },
       {
        "text": "Hause",
@@ -1723,6 +2648,12 @@
        "lemma": "kommen",
        "pos": "verb",
        "meaning": "come, came"
+      },
+      {
+       "text": "bist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "you have (helper verb for the past)"
       }
      ],
      "expressions": [
@@ -1748,10 +2679,28 @@
      "translation": "Mr Bächle sits down on a chair.",
      "words": [
       {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
+      },
+      {
        "text": "setzt",
        "lemma": "setzen",
        "pos": "verb",
        "meaning": "sits (sich setzen = to sit down)"
+      },
+      {
+       "text": "sich",
+       "lemma": "sich",
+       "pos": "pron",
+       "meaning": "himself (sich setzen = to sit down)"
+      },
+      {
+       "text": "auf",
+       "lemma": "auf",
+       "pos": "prep",
+       "meaning": "on, onto"
       },
       {
        "text": "Stuhl",
@@ -1785,6 +2734,12 @@
        "meaning": "says"
       },
       {
+       "text": "er",
+       "lemma": "er",
+       "pos": "pron",
+       "meaning": "he"
+      },
+      {
        "text": "nichts",
        "lemma": "nichts",
        "pos": "pron",
@@ -1799,6 +2754,30 @@
      "translation": "\"I wasn't in bed,\" he says then, quietly.",
      "words": [
       {
+       "text": "Ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
+       "text": "war",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "was"
+      },
+      {
+       "text": "nicht",
+       "lemma": "nicht",
+       "pos": "adv",
+       "meaning": "not"
+      },
+      {
+       "text": "im",
+       "lemma": "in",
+       "pos": "prep",
+       "meaning": "in (im Bett = in bed)"
+      },
+      {
        "text": "Bett",
        "lemma": "Bett",
        "pos": "noun (n)",
@@ -1809,6 +2788,18 @@
        "lemma": "sagen",
        "pos": "verb",
        "meaning": "says"
+      },
+      {
+       "text": "er",
+       "lemma": "er",
+       "pos": "pron",
+       "meaning": "he"
+      },
+      {
+       "text": "dann",
+       "lemma": "dann",
+       "pos": "adv",
+       "meaning": "then"
       },
       {
        "text": "leise",
@@ -1831,6 +2822,12 @@
      "translation": "\"I know,\" says Mrs Hartwig.",
      "words": [
       {
+       "text": "Ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
        "text": "weiß",
        "lemma": "wissen",
        "pos": "verb",
@@ -1841,6 +2838,12 @@
        "lemma": "sagen",
        "pos": "verb",
        "meaning": "says"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
       }
      ],
      "expressions": []
@@ -1851,10 +2854,40 @@
      "translation": "\"And you don't say 'I wasn't in bed', Martin.",
      "words": [
       {
+       "text": "es",
+       "lemma": "es",
+       "pos": "pron",
+       "meaning": "it"
+      },
+      {
        "text": "heißt",
        "lemma": "heißen",
        "pos": "verb",
        "meaning": "is said (es heißt = the right way to say it is)"
+      },
+      {
+       "text": "nicht",
+       "lemma": "nicht",
+       "pos": "adv",
+       "meaning": "not"
+      },
+      {
+       "text": "ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
+       "text": "war",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "was"
+      },
+      {
+       "text": "im",
+       "lemma": "in",
+       "pos": "prep",
+       "meaning": "in (im Bett = in bed)"
       },
       {
        "text": "Bett",
@@ -1876,10 +2909,28 @@
      "translation": "You say: 'I lied.'\"",
      "words": [
       {
+       "text": "Es",
+       "lemma": "es",
+       "pos": "pron",
+       "meaning": "it"
+      },
+      {
        "text": "heißt",
        "lemma": "heißen",
        "pos": "verb",
        "meaning": "is said (es heißt = the right way to say it is)"
+      },
+      {
+       "text": "Ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
+       "text": "habe",
+       "lemma": "haben",
+       "pos": "verb",
+       "meaning": "I have (helper verb for the past)"
       },
       {
        "text": "gelogen",
@@ -1907,6 +2958,18 @@
      "translation": "Mr Bächle gives a short laugh, but he does not look cheerful.",
      "words": [
       {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
+      },
+      {
+       "text": "er",
+       "lemma": "er",
+       "pos": "pron",
+       "meaning": "he"
+      },
+      {
        "text": "lacht",
        "lemma": "lachen",
        "pos": "verb",
@@ -1919,10 +2982,22 @@
        "meaning": "briefly, for a moment"
       },
       {
+       "text": "aber",
+       "lemma": "aber",
+       "pos": "conj",
+       "meaning": "but"
+      },
+      {
        "text": "sieht",
        "lemma": "aussehen",
        "pos": "verb",
        "meaning": "looks (aussehen)"
+      },
+      {
+       "text": "nicht",
+       "lemma": "nicht",
+       "pos": "adv",
+       "meaning": "not"
       },
       {
        "text": "fröhlich",
@@ -1934,7 +3009,7 @@
        "text": "aus",
        "lemma": "aussehen",
        "pos": "part",
-       "meaning": "(part of aussehen, to look, to appear)"
+       "meaning": "part of aussehen, to look, to appear"
       }
      ],
      "expressions": []
@@ -1957,6 +3032,18 @@
        "meaning": "good, well"
       },
       {
+       "text": "Ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
+       "text": "habe",
+       "lemma": "haben",
+       "pos": "verb",
+       "meaning": "I have (helper verb for the past)"
+      },
+      {
        "text": "gelogen",
        "lemma": "lügen",
        "pos": "verb",
@@ -1976,6 +3063,12 @@
      "translation": "At eleven o'clock I was still out in the street.",
      "words": [
       {
+       "text": "Um",
+       "lemma": "um",
+       "pos": "prep",
+       "meaning": "at (a time)"
+      },
+      {
        "text": "elf",
        "lemma": "elf",
        "pos": "num",
@@ -1986,6 +3079,30 @@
        "lemma": "Uhr",
        "pos": "noun (f)",
        "meaning": "o'clock, clock"
+      },
+      {
+       "text": "war",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "was"
+      },
+      {
+       "text": "ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
+       "text": "noch",
+       "lemma": "noch",
+       "pos": "adv",
+       "meaning": "still"
+      },
+      {
+       "text": "auf",
+       "lemma": "auf",
+       "pos": "prep",
+       "meaning": "in, on (auf der Straße = in the street)"
       },
       {
        "text": "Straße",
@@ -2002,6 +3119,36 @@
      "translation": "But I was not in the hall!",
      "words": [
       {
+       "text": "Aber",
+       "lemma": "aber",
+       "pos": "conj",
+       "meaning": "but"
+      },
+      {
+       "text": "ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
+       "text": "war",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "was"
+      },
+      {
+       "text": "nicht",
+       "lemma": "nicht",
+       "pos": "adv",
+       "meaning": "not"
+      },
+      {
+       "text": "in",
+       "lemma": "in",
+       "pos": "prep",
+       "meaning": "in"
+      },
+      {
        "text": "Halle",
        "lemma": "Halle",
        "pos": "noun (f)",
@@ -2016,10 +3163,40 @@
      "translation": "I was behind Mrs Maier's shop.\"",
      "words": [
       {
+       "text": "Ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
+       "text": "war",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "was"
+      },
+      {
+       "text": "hinter",
+       "lemma": "hinter",
+       "pos": "prep",
+       "meaning": "behind"
+      },
+      {
        "text": "Laden",
        "lemma": "Laden",
        "pos": "noun (m)",
        "meaning": "shop"
+      },
+      {
+       "text": "von",
+       "lemma": "von",
+       "pos": "prep",
+       "meaning": "of, belonging to"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
       }
      ],
      "expressions": []
@@ -2036,10 +3213,22 @@
      "translation": "\"Behind the shop? At night?\" asks Ben.",
      "words": [
       {
+       "text": "Hinter",
+       "lemma": "hinter",
+       "pos": "prep",
+       "meaning": "behind"
+      },
+      {
        "text": "Laden",
        "lemma": "Laden",
        "pos": "noun (m)",
        "meaning": "shop"
+      },
+      {
+       "text": "In",
+       "lemma": "in",
+       "pos": "prep",
+       "meaning": "at, in (in der Nacht = at night)"
       },
       {
        "text": "Nacht",
@@ -2068,10 +3257,28 @@
      "translation": "\"Mrs Winkler buys her chocolate there,\" says Mr Bächle.",
      "words": [
       {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
+      },
+      {
        "text": "kauft",
        "lemma": "kaufen",
        "pos": "verb",
        "meaning": "buys"
+      },
+      {
+       "text": "dort",
+       "lemma": "dort",
+       "pos": "adv",
+       "meaning": "there"
+      },
+      {
+       "text": "ihre",
+       "lemma": "ihr",
+       "pos": "det",
+       "meaning": "her"
       },
       {
        "text": "Schokolade",
@@ -2084,6 +3291,12 @@
        "lemma": "sagen",
        "pos": "verb",
        "meaning": "says"
+      },
+      {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
       }
      ],
      "expressions": []
@@ -2106,10 +3319,22 @@
        "meaning": "chocolate"
       },
       {
+       "text": "aus",
+       "lemma": "aus",
+       "pos": "prep",
+       "meaning": "from"
+      },
+      {
        "text": "Schweiz",
        "lemma": "Schweiz",
        "pos": "noun (f)",
        "meaning": "Switzerland"
+      },
+      {
+       "text": "sehr",
+       "lemma": "sehr",
+       "pos": "adv",
+       "meaning": "very"
       },
       {
        "text": "teuer",
@@ -2131,10 +3356,34 @@
      "translation": "Mrs Maier sells it only to Mrs Winkler.",
      "words": [
       {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
+      },
+      {
        "text": "verkauft",
        "lemma": "verkaufen",
        "pos": "verb",
        "meaning": "sells"
+      },
+      {
+       "text": "sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "it (the chocolate)"
+      },
+      {
+       "text": "nur",
+       "lemma": "nur",
+       "pos": "adv",
+       "meaning": "only"
+      },
+      {
+       "text": "an",
+       "lemma": "an",
+       "pos": "prep",
+       "meaning": "to (verkaufen an = to sell to)"
       }
      ],
      "expressions": []
@@ -2145,10 +3394,34 @@
      "translation": "But yesterday she sold me three bars, at the back door.",
      "words": [
       {
+       "text": "Aber",
+       "lemma": "aber",
+       "pos": "conj",
+       "meaning": "but"
+      },
+      {
        "text": "gestern",
        "lemma": "gestern",
        "pos": "adv",
        "meaning": "yesterday"
+      },
+      {
+       "text": "hat",
+       "lemma": "haben",
+       "pos": "verb",
+       "meaning": "has (helper verb for the past)"
+      },
+      {
+       "text": "sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "she"
+      },
+      {
+       "text": "mir",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "me, to me"
       },
       {
        "text": "drei",
@@ -2167,6 +3440,12 @@
        "lemma": "verkaufen",
        "pos": "verb",
        "meaning": "sold"
+      },
+      {
+       "text": "an",
+       "lemma": "an",
+       "pos": "prep",
+       "meaning": "at"
       },
       {
        "text": "Hintertür",
@@ -2188,16 +3467,34 @@
      "translation": "Just for once I wanted to bake a cake like hers.\"",
      "words": [
       {
+       "text": "Ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
        "text": "wollte",
        "lemma": "wollen",
        "pos": "verb",
        "meaning": "wanted"
       },
       {
+       "text": "auch",
+       "lemma": "auch",
+       "pos": "adv",
+       "meaning": "also, too"
+      },
+      {
        "text": "einmal",
        "lemma": "einmal",
        "pos": "adv",
        "meaning": "for once, once"
+      },
+      {
+       "text": "so",
+       "lemma": "so",
+       "pos": "adv",
+       "meaning": "such (so eine Torte wie sie = a cake like hers)"
       },
       {
        "text": "Torte",
@@ -2210,6 +3507,18 @@
        "lemma": "backen",
        "pos": "verb",
        "meaning": "to bake"
+      },
+      {
+       "text": "wie",
+       "lemma": "wie",
+       "pos": "conj",
+       "meaning": "like"
+      },
+      {
+       "text": "sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "her (wie sie = like her)"
       }
      ],
      "expressions": [
@@ -2233,10 +3542,28 @@
      "translation": "He points at his cake.",
      "words": [
       {
+       "text": "Er",
+       "lemma": "er",
+       "pos": "pron",
+       "meaning": "he"
+      },
+      {
        "text": "zeigt",
        "lemma": "zeigen",
        "pos": "verb",
        "meaning": "shows, points"
+      },
+      {
+       "text": "auf",
+       "lemma": "auf",
+       "pos": "prep",
+       "meaning": "at (zeigen auf = to point at)"
+      },
+      {
+       "text": "seine",
+       "lemma": "sein",
+       "pos": "det",
+       "meaning": "his"
       },
       {
        "text": "Torte",
@@ -2268,6 +3595,12 @@
        "lemma": "Zweiter",
        "pos": "noun (m)",
        "meaning": "second, the one in second place"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
       }
      ],
      "expressions": []
@@ -2293,13 +3626,25 @@
        "text": "gratuliere",
        "lemma": "gratulieren",
        "pos": "verb",
-       "meaning": "(I) congratulate"
+       "meaning": "I congratulate"
+      },
+      {
+       "text": "ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
+       "text": "ihr",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "her, to her"
       },
       {
        "text": "lächle",
        "lemma": "lächeln",
        "pos": "verb",
-       "meaning": "(I) smile"
+       "meaning": "I smile"
       }
      ],
      "expressions": [
@@ -2333,6 +3678,18 @@
        "meaning": "says"
       },
       {
+       "text": "meine",
+       "lemma": "mein",
+       "pos": "det",
+       "meaning": "my"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "wife"
+      },
+      {
        "text": "Nächstes",
        "lemma": "nächster",
        "pos": "adj",
@@ -2362,6 +3719,18 @@
        "lemma": "finden",
        "pos": "verb",
        "meaning": "finds, thinks"
+      },
+      {
+       "text": "Herrn",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
+      },
+      {
+       "text": "jetzt",
+       "lemma": "jetzt",
+       "pos": "adv",
+       "meaning": "now"
       },
       {
        "text": "eigentlich",
@@ -2395,16 +3764,64 @@
      "translation": "But he doesn't write that down, because it is not evidence.",
      "words": [
       {
+       "text": "Aber",
+       "lemma": "aber",
+       "pos": "conj",
+       "meaning": "but"
+      },
+      {
+       "text": "er",
+       "lemma": "er",
+       "pos": "pron",
+       "meaning": "he"
+      },
+      {
        "text": "schreibt",
        "lemma": "aufschreiben",
        "pos": "verb",
        "meaning": "writes down (aufschreiben)"
       },
       {
+       "text": "das",
+       "lemma": "das",
+       "pos": "pron",
+       "meaning": "that"
+      },
+      {
+       "text": "nicht",
+       "lemma": "nicht",
+       "pos": "adv",
+       "meaning": "not"
+      },
+      {
        "text": "auf",
        "lemma": "aufschreiben",
        "pos": "part",
        "meaning": "down (part of aufschreiben, to write down)"
+      },
+      {
+       "text": "denn",
+       "lemma": "denn",
+       "pos": "conj",
+       "meaning": "because, for"
+      },
+      {
+       "text": "es",
+       "lemma": "es",
+       "pos": "pron",
+       "meaning": "it"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
+      },
+      {
+       "text": "kein",
+       "lemma": "kein",
+       "pos": "det",
+       "meaning": "no, not a"
       },
       {
        "text": "Beweis",
@@ -2445,10 +3862,22 @@
        "meaning": "at (part of ansehen, to look at)"
       },
       {
+       "text": "dann",
+       "lemma": "dann",
+       "pos": "adv",
+       "meaning": "then"
+      },
+      {
        "text": "Fleck",
        "lemma": "Fleck",
        "pos": "noun (m)",
        "meaning": "stain, spot"
+      },
+      {
+       "text": "am",
+       "lemma": "an",
+       "pos": "prep",
+       "meaning": "on the (an + dem)"
       },
       {
        "text": "Ärmel",
@@ -2464,6 +3893,12 @@
      "text": "Er schreibt: „Schokolade gekauft, heimlich. Peinlich, aber kein Diebstahl.“",
      "translation": "He writes: \"Bought chocolate, secretly. Embarrassing, but not a theft.\"",
      "words": [
+      {
+       "text": "Er",
+       "lemma": "er",
+       "pos": "pron",
+       "meaning": "he"
+      },
       {
        "text": "schreibt",
        "lemma": "schreiben",
@@ -2495,6 +3930,18 @@
        "meaning": "embarrassing"
       },
       {
+       "text": "aber",
+       "lemma": "aber",
+       "pos": "conj",
+       "meaning": "but"
+      },
+      {
+       "text": "kein",
+       "lemma": "kein",
+       "pos": "det",
+       "meaning": "no, not a"
+      },
+      {
        "text": "Diebstahl",
        "lemma": "Diebstahl",
        "pos": "noun (m)",
@@ -2515,16 +3962,52 @@
      "translation": "\"That is not nice of you, Martin,\" says Mrs Hartwig.",
      "words": [
       {
+       "text": "Das",
+       "lemma": "das",
+       "pos": "pron",
+       "meaning": "that"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
+      },
+      {
+       "text": "nicht",
+       "lemma": "nicht",
+       "pos": "adv",
+       "meaning": "not"
+      },
+      {
        "text": "schön",
        "lemma": "schön",
        "pos": "adj",
        "meaning": "nice"
       },
       {
+       "text": "von",
+       "lemma": "von",
+       "pos": "prep",
+       "meaning": "of"
+      },
+      {
+       "text": "dir",
+       "lemma": "du",
+       "pos": "pron",
+       "meaning": "you (informal)"
+      },
+      {
        "text": "sagt",
        "lemma": "sagen",
        "pos": "verb",
        "meaning": "says"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
       }
      ],
      "expressions": [
@@ -2539,6 +4022,36 @@
      "text": "„Aber es ist auch nicht verboten.“",
      "translation": "\"But it is not against the law either.\"",
      "words": [
+      {
+       "text": "Aber",
+       "lemma": "aber",
+       "pos": "conj",
+       "meaning": "but"
+      },
+      {
+       "text": "es",
+       "lemma": "es",
+       "pos": "pron",
+       "meaning": "it"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "is"
+      },
+      {
+       "text": "auch",
+       "lemma": "auch",
+       "pos": "adv",
+       "meaning": "either (auch nicht = not ... either)"
+      },
+      {
+       "text": "nicht",
+       "lemma": "nicht",
+       "pos": "adv",
+       "meaning": "not"
+      },
       {
        "text": "verboten",
        "lemma": "verboten",
@@ -2571,16 +4084,46 @@
        "meaning": "say"
       },
       {
+       "text": "Sie",
+       "lemma": "Sie",
+       "pos": "pron",
+       "meaning": "you (formal)"
+      },
+      {
+       "text": "es",
+       "lemma": "es",
+       "pos": "pron",
+       "meaning": "it"
+      },
+      {
        "text": "bitte",
        "lemma": "bitte",
        "pos": "part",
        "meaning": "please"
       },
       {
+       "text": "nicht",
+       "lemma": "nicht",
+       "pos": "adv",
+       "meaning": "not"
+      },
+      {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
+      },
+      {
        "text": "sagt",
        "lemma": "sagen",
        "pos": "verb",
        "meaning": "says"
+      },
+      {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
       }
      ],
      "expressions": []
@@ -2597,10 +4140,28 @@
      "translation": "\"You will tell her that yourself. Today.\"",
      "words": [
       {
+       "text": "Das",
+       "lemma": "das",
+       "pos": "pron",
+       "meaning": "that"
+      },
+      {
        "text": "sagst",
        "lemma": "sagen",
        "pos": "verb",
-       "meaning": "(you) say"
+       "meaning": "you say"
+      },
+      {
+       "text": "du",
+       "lemma": "du",
+       "pos": "pron",
+       "meaning": "you (informal)"
+      },
+      {
+       "text": "ihr",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "her, to her"
       },
       {
        "text": "selbst",
@@ -2613,6 +4174,12 @@
        "lemma": "heute",
        "pos": "adv",
        "meaning": "today"
+      },
+      {
+       "text": "noch",
+       "lemma": "noch",
+       "pos": "adv",
+       "meaning": "still (heute noch = before today is over)"
       }
      ],
      "expressions": [
@@ -2634,16 +4201,40 @@
      "translation": "Mr Bächle looks at the floor, like a boy in Year Three.",
      "words": [
       {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
+      },
+      {
        "text": "sieht",
        "lemma": "sehen",
        "pos": "verb",
        "meaning": "sees, looks"
       },
       {
+       "text": "auf",
+       "lemma": "auf",
+       "pos": "prep",
+       "meaning": "at (sehen auf = to look at)"
+      },
+      {
        "text": "Boden",
        "lemma": "Boden",
        "pos": "noun (m)",
        "meaning": "floor (what you stand on)"
+      },
+      {
+       "text": "wie",
+       "lemma": "wie",
+       "pos": "conj",
+       "meaning": "like"
+      },
+      {
+       "text": "in",
+       "lemma": "in",
+       "pos": "prep",
+       "meaning": "in"
       },
       {
        "text": "Junge",
@@ -2683,6 +4274,12 @@
      "translation": "Mrs Hartwig gets up and walks to the door.",
      "words": [
       {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "Mrs"
+      },
+      {
        "text": "steht",
        "lemma": "aufstehen",
        "pos": "verb",
@@ -2699,6 +4296,12 @@
        "lemma": "gehen",
        "pos": "verb",
        "meaning": "goes, walks"
+      },
+      {
+       "text": "zur",
+       "lemma": "zu",
+       "pos": "prep",
+       "meaning": "to the (zu + der)"
       },
       {
        "text": "Tür",
@@ -2727,10 +4330,22 @@
        "meaning": "wait"
       },
       {
+       "text": "Sie",
+       "lemma": "Sie",
+       "pos": "pron",
+       "meaning": "you (formal)"
+      },
+      {
        "text": "ruft",
        "lemma": "rufen",
        "pos": "verb",
        "meaning": "calls, shouts"
+      },
+      {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
       }
      ],
      "expressions": []
@@ -2741,10 +4356,34 @@
      "translation": "\"I saw someone else during the night.",
      "words": [
       {
+       "text": "Ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
+       "text": "habe",
+       "lemma": "haben",
+       "pos": "verb",
+       "meaning": "I have (helper verb for the past)"
+      },
+      {
+       "text": "in",
+       "lemma": "in",
+       "pos": "prep",
+       "meaning": "in, during"
+      },
+      {
        "text": "Nacht",
        "lemma": "Nacht",
        "pos": "noun (f)",
        "meaning": "night"
+      },
+      {
+       "text": "noch",
+       "lemma": "noch",
+       "pos": "adv",
+       "meaning": "else (noch jemand = somebody else)"
       },
       {
        "text": "jemanden",
@@ -2778,10 +4417,40 @@
        "meaning": "young"
       },
       {
+       "text": "Frau",
+       "lemma": "Frau",
+       "pos": "noun (f)",
+       "meaning": "woman"
+      },
+      {
+       "text": "Sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "she"
+      },
+      {
+       "text": "ist",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "has (helper verb for the past)"
+      },
+      {
+       "text": "sehr",
+       "lemma": "sehr",
+       "pos": "adv",
+       "meaning": "very"
+      },
+      {
        "text": "schnell",
        "lemma": "schnell",
        "pos": "adj",
        "meaning": "quick, quickly"
+      },
+      {
+       "text": "zur",
+       "lemma": "zu",
+       "pos": "prep",
+       "meaning": "to the (zu + der)"
       },
       {
        "text": "Bushaltestelle",
@@ -2810,6 +4479,24 @@
      "translation": "\"When was that?\" asks Ben.",
      "words": [
       {
+       "text": "Wann",
+       "lemma": "wann",
+       "pos": "adv",
+       "meaning": "when"
+      },
+      {
+       "text": "war",
+       "lemma": "sein",
+       "pos": "verb",
+       "meaning": "was"
+      },
+      {
+       "text": "das",
+       "lemma": "das",
+       "pos": "pron",
+       "meaning": "that"
+      },
+      {
        "text": "fragt",
        "lemma": "fragen",
        "pos": "verb",
@@ -2836,6 +4523,12 @@
        "meaning": "shortly"
       },
       {
+       "text": "vor",
+       "lemma": "vor",
+       "pos": "prep",
+       "meaning": "before"
+      },
+      {
        "text": "elf",
        "lemma": "elf",
        "pos": "num",
@@ -2846,6 +4539,12 @@
        "lemma": "sagen",
        "pos": "verb",
        "meaning": "says"
+      },
+      {
+       "text": "Herr",
+       "lemma": "Herr",
+       "pos": "noun (m)",
+       "meaning": "Mr"
       }
      ],
      "expressions": [
@@ -2861,16 +4560,28 @@
      "translation": "\"And I think I know her.\"",
      "words": [
       {
+       "text": "ich",
+       "lemma": "ich",
+       "pos": "pron",
+       "meaning": "I"
+      },
+      {
        "text": "glaube",
        "lemma": "glauben",
        "pos": "verb",
-       "meaning": "(I) think, believe"
+       "meaning": "I think, believe"
       },
       {
        "text": "kenne",
        "lemma": "kennen",
        "pos": "verb",
-       "meaning": "(I) know"
+       "meaning": "I know"
+      },
+      {
+       "text": "sie",
+       "lemma": "sie",
+       "pos": "pron",
+       "meaning": "her"
       }
      ],
      "expressions": []

@@ -17,6 +17,24 @@
           "translation": "Today I'm talking to the man who closed the Lisa Brandt case after only three days.\"",
           "words": [
             {
+              "text": "spreche",
+              "lemma": "sprechen",
+              "pos": "verb",
+              "meaning": "am talking, speak"
+            },
+            {
+              "text": "der",
+              "lemma": "der",
+              "pos": "pron",
+              "meaning": "who"
+            },
+            {
+              "text": "nach",
+              "lemma": "nach",
+              "pos": "prep",
+              "meaning": "after"
+            },
+            {
               "text": "geschlossen",
               "lemma": "schließen",
               "pos": "verb",
@@ -42,10 +60,40 @@
           "translation": "Werner Fuchs had been a police officer for forty years, the last fifteen of them as head of the police station in Kaltenbach.",
           "words": [
             {
+              "text": "war",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            },
+            {
               "text": "Polizist",
               "lemma": "Polizist",
               "pos": "noun (m)",
               "meaning": "police officer"
+            },
+            {
+              "text": "letzten",
+              "lemma": "letzt",
+              "pos": "adj",
+              "meaning": "last"
+            },
+            {
+              "text": "fünfzehn",
+              "lemma": "fünfzehn",
+              "pos": "num",
+              "meaning": "fifteen"
+            },
+            {
+              "text": "davon",
+              "lemma": "davon",
+              "pos": "adv",
+              "meaning": "of them"
+            },
+            {
+              "text": "als",
+              "lemma": "als",
+              "pos": "conj",
+              "meaning": "as (in the role or time of)"
             },
             {
               "text": "Leiter",
@@ -73,6 +121,12 @@
           "translation": "Since retiring he had kept bees.",
           "words": [
             {
+              "text": "Seit",
+              "lemma": "seit",
+              "pos": "prep",
+              "meaning": "since"
+            },
+            {
               "text": "Pensionierung",
               "lemma": "Pensionierung",
               "pos": "noun (f)",
@@ -99,10 +153,40 @@
           "translation": "His house was up on the hillside, and behind the garden stood twelve colourful beehives in a row, like little houses in a street.",
           "words": [
             {
+              "text": "lag",
+              "lemma": "liegen",
+              "pos": "verb",
+              "meaning": "lay"
+            },
+            {
+              "text": "oben",
+              "lemma": "oben",
+              "pos": "adv",
+              "meaning": "up, above"
+            },
+            {
               "text": "Hang",
               "lemma": "Hang",
               "pos": "noun (m)",
               "meaning": "slope, hillside"
+            },
+            {
+              "text": "hinter",
+              "lemma": "hinter",
+              "pos": "prep",
+              "meaning": "behind"
+            },
+            {
+              "text": "standen",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "stood"
+            },
+            {
+              "text": "bunte",
+              "lemma": "bunt",
+              "pos": "adj",
+              "meaning": "colourful"
             },
             {
               "text": "Bienenkästen",
@@ -115,6 +199,18 @@
               "lemma": "Reihe",
               "pos": "noun (f)",
               "meaning": "row"
+            },
+            {
+              "text": "wie",
+              "lemma": "wie",
+              "pos": "conj",
+              "meaning": "like"
+            },
+            {
+              "text": "Straße",
+              "lemma": "Straße",
+              "pos": "noun (f)",
+              "meaning": "street"
             }
           ],
           "expressions": [
@@ -129,6 +225,24 @@
           "text": "Von dort oben konnte man das ganze Dorf sehen, die Kirche, die Linde und den weißen Steinbruch.",
           "translation": "From up there you could see the whole village, the church, the linden tree and the white quarry.",
           "words": [
+            {
+              "text": "oben",
+              "lemma": "oben",
+              "pos": "adv",
+              "meaning": "up, above"
+            },
+            {
+              "text": "konnte",
+              "lemma": "können",
+              "pos": "verb",
+              "meaning": "could"
+            },
+            {
+              "text": "man",
+              "lemma": "man",
+              "pos": "pron",
+              "meaning": "you, people (anyone in general)"
+            },
             {
               "text": "ganze",
               "lemma": "ganz",
@@ -167,16 +281,34 @@
           "translation": "I had expected him to send me away.",
           "words": [
             {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            },
+            {
               "text": "erwartet",
               "lemma": "erwarten",
               "pos": "verb",
               "meaning": "expected"
             },
             {
+              "text": "dass",
+              "lemma": "dass",
+              "pos": "conj",
+              "meaning": "that"
+            },
+            {
               "text": "wegschicken",
               "lemma": "wegschicken",
               "pos": "verb",
               "meaning": "send away"
+            },
+            {
+              "text": "würde",
+              "lemma": "werden",
+              "pos": "verb",
+              "meaning": "would"
             }
           ],
           "expressions": [
@@ -222,7 +354,32 @@
           "id": "c3p2s2",
           "text": "„Grüß Gott, Frau Krüger! Ich hab schon gedacht, Sie kommen nie.“",
           "translation": "\"Hello, Ms Krüger! I was starting to think you'd never come.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Grüß",
+              "lemma": "grüßen",
+              "pos": "verb",
+              "meaning": "greet (Grüß Gott: hello, in southern Germany)"
+            },
+            {
+              "text": "Gott",
+              "lemma": "Gott",
+              "pos": "noun (m)",
+              "meaning": "God (Grüß Gott: hello, in southern Germany)"
+            },
+            {
+              "text": "schon",
+              "lemma": "schon",
+              "pos": "adv",
+              "meaning": "already, almost"
+            },
+            {
+              "text": "nie",
+              "lemma": "nie",
+              "pos": "adv",
+              "meaning": "never"
+            }
+          ],
           "expressions": [
             {
               "text": "Grüß Gott",
@@ -246,10 +403,34 @@
           "translation": "He was sixty-eight, tanned, with a white moustache and hands as big as frying pans.",
           "words": [
             {
+              "text": "braun",
+              "lemma": "braun",
+              "pos": "adj",
+              "meaning": "brown (braun gebrannt = tanned)"
+            },
+            {
+              "text": "gebrannt",
+              "lemma": "brennen",
+              "pos": "verb",
+              "meaning": "burned (braun gebrannt = tanned)"
+            },
+            {
               "text": "Schnurrbart",
               "lemma": "Schnurrbart",
               "pos": "noun (m)",
               "meaning": "moustache"
+            },
+            {
+              "text": "so",
+              "lemma": "so",
+              "pos": "adv",
+              "meaning": "as (as ... as)"
+            },
+            {
+              "text": "wie",
+              "lemma": "wie",
+              "pos": "conj",
+              "meaning": "as"
             },
             {
               "text": "Bratpfannen",
@@ -275,10 +456,28 @@
           "translation": "On the table on the terrace there were already two cups and a jar of honey.",
           "words": [
             {
+              "text": "Auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
               "text": "Terrasse",
               "lemma": "Terrasse",
               "pos": "noun (f)",
               "meaning": "terrace"
+            },
+            {
+              "text": "standen",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "stood"
+            },
+            {
+              "text": "schon",
+              "lemma": "schon",
+              "pos": "adv",
+              "meaning": "already"
             },
             {
               "text": "Tassen",
@@ -317,6 +516,18 @@
               "lemma": "Lindenblüte",
               "pos": "noun (f)",
               "meaning": "lime blossom"
+            },
+            {
+              "text": "auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "in, on"
+            },
+            {
+              "text": "ganzen",
+              "lemma": "ganz",
+              "pos": "adj",
+              "meaning": "whole"
             }
           ],
           "expressions": []
@@ -331,6 +542,18 @@
               "lemma": "probieren",
               "pos": "verb",
               "meaning": "tried"
+            },
+            {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "was (recht haben = to be right)"
+            },
+            {
+              "text": "recht",
+              "lemma": "recht",
+              "pos": "noun (n)",
+              "meaning": "right (recht haben = to be right)"
             }
           ],
           "expressions": [
@@ -358,10 +581,28 @@
               "meaning": "talked"
             },
             {
+              "text": "gern",
+              "lemma": "gern",
+              "pos": "adv",
+              "meaning": "gladly (er redete gern: he liked talking)"
+            },
+            {
+              "text": "das",
+              "lemma": "das",
+              "pos": "pron",
+              "meaning": "that"
+            },
+            {
               "text": "merkte",
               "lemma": "merken",
               "pos": "verb",
               "meaning": "noticed"
+            },
+            {
+              "text": "sofort",
+              "lemma": "sofort",
+              "pos": "adv",
+              "meaning": "at once, immediately"
             }
           ],
           "expressions": [
@@ -395,6 +636,12 @@
               "meaning": "bank robber"
             },
             {
+              "text": "der",
+              "lemma": "der",
+              "pos": "pron",
+              "meaning": "who"
+            },
+            {
               "text": "Traktor",
               "lemma": "Traktor",
               "pos": "noun (m)",
@@ -407,16 +654,34 @@
               "meaning": "escaped"
             },
             {
+              "text": "war",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            },
+            {
               "text": "Kuh",
               "lemma": "Kuh",
               "pos": "noun (f)",
               "meaning": "cow"
             },
             {
+              "text": "die",
+              "lemma": "der",
+              "pos": "pron",
+              "meaning": "who"
+            },
+            {
               "text": "Rathaus",
               "lemma": "Rathaus",
               "pos": "noun (n)",
               "meaning": "town hall"
+            },
+            {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
             }
           ],
           "expressions": []
@@ -439,10 +704,40 @@
               "meaning": "funny"
             },
             {
+              "text": "nach",
+              "lemma": "nach",
+              "pos": "prep",
+              "meaning": "after"
+            },
+            {
+              "text": "halben",
+              "lemma": "halb",
+              "pos": "adj",
+              "meaning": "half"
+            },
+            {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            },
+            {
+              "text": "fast",
+              "lemma": "fast",
+              "pos": "adv",
+              "meaning": "almost"
+            },
+            {
               "text": "vergessen",
               "lemma": "vergessen",
               "pos": "verb",
               "meaning": "forgotten"
+            },
+            {
+              "text": "gekommen",
+              "lemma": "kommen",
+              "pos": "verb",
+              "meaning": "come"
             }
           ],
           "expressions": [
@@ -456,7 +751,14 @@
           "id": "c3p4s3",
           "text": "Fast.",
           "translation": "Almost.",
-          "words": [],
+          "words": [
+            {
+              "text": "Fast",
+              "lemma": "fast",
+              "pos": "adv",
+              "meaning": "almost"
+            }
+          ],
           "expressions": []
         },
         {
@@ -464,6 +766,42 @@
           "text": "Mir fiel nämlich auf, dass er in dieser halben Stunde kein einziges Mal den Namen Lisa sagte, obwohl er genau wusste, warum ich da war.",
           "translation": "Because I noticed that in that half hour he didn't say the name Lisa a single time, although he knew exactly why I was there.",
           "words": [
+            {
+              "text": "fiel",
+              "lemma": "auffallen",
+              "pos": "verb",
+              "meaning": "struck (mir fiel ... auf: I noticed)"
+            },
+            {
+              "text": "nämlich",
+              "lemma": "nämlich",
+              "pos": "part",
+              "meaning": "because, you see (explains what came before)"
+            },
+            {
+              "text": "auf",
+              "lemma": "auffallen",
+              "pos": "part",
+              "meaning": "part of auffallen (to be noticeable, to strike)"
+            },
+            {
+              "text": "dass",
+              "lemma": "dass",
+              "pos": "conj",
+              "meaning": "that"
+            },
+            {
+              "text": "halben",
+              "lemma": "halb",
+              "pos": "adj",
+              "meaning": "half"
+            },
+            {
+              "text": "Mal",
+              "lemma": "Mal",
+              "pos": "noun (n)",
+              "meaning": "time (one occasion)"
+            },
             {
               "text": "obwohl",
               "lemma": "obwohl",
@@ -481,12 +819,6 @@
               "lemma": "wissen",
               "pos": "verb",
               "meaning": "knew"
-            },
-            {
-              "text": "nämlich",
-              "lemma": "nämlich",
-              "pos": "part",
-              "meaning": "because, you see (explains what came before)"
             }
           ],
           "expressions": [
@@ -555,6 +887,12 @@
           "translation": "\"Ah, that girl. That was a sad story.",
           "words": [
             {
+              "text": "das",
+              "lemma": "das",
+              "pos": "pron",
+              "meaning": "that, the"
+            },
+            {
               "text": "traurige",
               "lemma": "traurig",
               "pos": "adj",
@@ -578,7 +916,20 @@
           "id": "c3p6s2",
           "text": "Aber so traurig auch wieder nicht, wissen Sie.",
           "translation": "But not that sad, you know.",
-          "words": [],
+          "words": [
+            {
+              "text": "so",
+              "lemma": "so",
+              "pos": "adv",
+              "meaning": "that, so"
+            },
+            {
+              "text": "wieder",
+              "lemma": "wieder",
+              "pos": "adv",
+              "meaning": "again (auch wieder nicht = not really ... either)"
+            }
+          ],
           "expressions": [
             {
               "text": "so traurig auch wieder nicht",
@@ -600,6 +951,18 @@
               "lemma": "jung",
               "pos": "adj",
               "meaning": "young"
+            },
+            {
+              "text": "weg",
+              "lemma": "weg",
+              "pos": "adv",
+              "meaning": "away"
+            },
+            {
+              "text": "Nach",
+              "lemma": "nach",
+              "pos": "prep",
+              "meaning": "to"
             }
           ],
           "expressions": [
@@ -615,16 +978,52 @@
           "translation": "Lisa was cleverer than the others. She just left a little earlier.\"",
           "words": [
             {
+              "text": "Die",
+              "lemma": "der",
+              "pos": "pron",
+              "meaning": "she (emphatic), the"
+            },
+            {
               "text": "klüger",
               "lemma": "klug",
               "pos": "adj",
               "meaning": "cleverer"
             },
             {
+              "text": "als",
+              "lemma": "als",
+              "pos": "conj",
+              "meaning": "than"
+            },
+            {
+              "text": "ist",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "has (helper verb for the past)"
+            },
+            {
+              "text": "einfach",
+              "lemma": "einfach",
+              "pos": "adv",
+              "meaning": "simply, just"
+            },
+            {
+              "text": "bisschen",
+              "lemma": "bisschen",
+              "pos": "pron",
+              "meaning": "bit (ein bisschen = a little)"
+            },
+            {
               "text": "früher",
               "lemma": "früh",
               "pos": "adj",
               "meaning": "earlier"
+            },
+            {
+              "text": "gegangen",
+              "lemma": "gehen",
+              "pos": "verb",
+              "meaning": "left, gone"
             }
           ],
           "expressions": [
@@ -645,6 +1044,18 @@
           "text": "„Und sie hat ihrer Mutter nie wieder geschrieben?“",
           "translation": "\"And she never wrote to her mother again?\"",
           "words": [
+            {
+              "text": "nie",
+              "lemma": "nie",
+              "pos": "adv",
+              "meaning": "never"
+            },
+            {
+              "text": "wieder",
+              "lemma": "wieder",
+              "pos": "adv",
+              "meaning": "again (nie wieder = never again)"
+            },
             {
               "text": "geschrieben",
               "lemma": "schreiben",
@@ -675,6 +1086,12 @@
               "lemma": "heben",
               "pos": "verb",
               "meaning": "raised, lifted"
+            },
+            {
+              "text": "Schultern",
+              "lemma": "Schulter",
+              "pos": "noun (f)",
+              "meaning": "shoulders"
             }
           ],
           "expressions": [
@@ -690,6 +1107,18 @@
           "translation": "\"There are children who break with their parents. It's terrible, but it isn't a crime.\"",
           "words": [
             {
+              "text": "gibt",
+              "lemma": "geben",
+              "pos": "verb",
+              "meaning": "are (es gibt: there are)"
+            },
+            {
+              "text": "die",
+              "lemma": "der",
+              "pos": "pron",
+              "meaning": "who"
+            },
+            {
               "text": "brechen",
               "lemma": "brechen",
               "pos": "verb",
@@ -700,6 +1129,12 @@
               "lemma": "Eltern",
               "pos": "noun (pl)",
               "meaning": "parents"
+            },
+            {
+              "text": "Das",
+              "lemma": "das",
+              "pos": "pron",
+              "meaning": "that"
             },
             {
               "text": "Verbrechen",
@@ -759,10 +1194,28 @@
               "meaning": "even"
             },
             {
+              "text": "Männer",
+              "lemma": "Mann",
+              "pos": "noun (m)",
+              "meaning": "men"
+            },
+            {
+              "text": "aus",
+              "lemma": "aus",
+              "pos": "prep",
+              "meaning": "from"
+            },
+            {
               "text": "geschickt",
               "lemma": "schicken",
               "pos": "verb",
               "meaning": "sent"
+            },
+            {
+              "text": "die",
+              "lemma": "der",
+              "pos": "pron",
+              "meaning": "who"
             },
             {
               "text": "Wald",
@@ -810,16 +1263,40 @@
           "translation": "I took out of my bag the copy that Ms Brandt had given me.",
           "words": [
             {
+              "text": "Aus",
+              "lemma": "aus",
+              "pos": "prep",
+              "meaning": "out of"
+            },
+            {
               "text": "holte",
               "lemma": "holen",
               "pos": "verb",
               "meaning": "took, fetched"
             },
             {
+              "text": "die",
+              "lemma": "der",
+              "pos": "pron",
+              "meaning": "that, which (relative pronoun), the"
+            },
+            {
               "text": "Kopie",
               "lemma": "Kopie",
               "pos": "noun (f)",
               "meaning": "copy"
+            },
+            {
+              "text": "gegeben",
+              "lemma": "geben",
+              "pos": "verb",
+              "meaning": "given"
+            },
+            {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
             }
           ],
           "expressions": []
@@ -830,10 +1307,34 @@
           "translation": "It was the letter in which the police had informed her that the search for Lisa was being called off.",
           "words": [
             {
+              "text": "dem",
+              "lemma": "der",
+              "pos": "pron",
+              "meaning": "which"
+            },
+            {
+              "text": "ihr",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "to her, her"
+            },
+            {
               "text": "mitgeteilt",
               "lemma": "mitteilen",
               "pos": "verb",
               "meaning": "informed"
+            },
+            {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            },
+            {
+              "text": "dass",
+              "lemma": "dass",
+              "pos": "conj",
+              "meaning": "that"
             },
             {
               "text": "Suche",
@@ -842,10 +1343,22 @@
               "meaning": "search"
             },
             {
+              "text": "nach",
+              "lemma": "nach",
+              "pos": "prep",
+              "meaning": "for"
+            },
+            {
               "text": "eingestellt",
               "lemma": "einstellen",
               "pos": "verb",
               "meaning": "stopped, called off"
+            },
+            {
+              "text": "wurde",
+              "lemma": "werden",
+              "pos": "verb",
+              "meaning": "was (forms the passive)"
             }
           ],
           "expressions": [
@@ -860,6 +1373,12 @@
           "text": "Er trug das Datum Dienstag, 18. Juli 2006, und seine Unterschrift.",
           "translation": "It was dated Tuesday, 18 July 2006, and bore his signature.",
           "words": [
+            {
+              "text": "trug",
+              "lemma": "tragen",
+              "pos": "verb",
+              "meaning": "bore, carried"
+            },
             {
               "text": "Datum",
               "lemma": "Datum",
@@ -890,7 +1409,20 @@
           "id": "c3p11s0",
           "text": "„Sie haben den Fall am Dienstag geschlossen“, sagte ich. „Drei Tage nach dem Fest.“",
           "translation": "\"You closed the case on Tuesday,\" I said. \"Three days after the festival.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "nach",
+              "lemma": "nach",
+              "pos": "prep",
+              "meaning": "after"
+            },
+            {
+              "text": "Fest",
+              "lemma": "Fest",
+              "pos": "noun (n)",
+              "meaning": "festival"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -904,6 +1436,12 @@
           "text": "„Wir hatten eine Zeugin.“",
           "translation": "\"We had a witness.\"",
           "words": [
+            {
+              "text": "hatten",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had"
+            },
             {
               "text": "Zeugin",
               "lemma": "Zeugin",
@@ -924,6 +1462,12 @@
           "text": "„Hatten Sie auch die Fahrgastliste vom Nachtbus?“",
           "translation": "\"Did you also have the passenger list from the night bus?\"",
           "words": [
+            {
+              "text": "Hatten",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had"
+            },
             {
               "text": "Fahrgastliste",
               "lemma": "Fahrgastliste",
@@ -971,6 +1515,18 @@
           "translation": "\"The 'Alb-Bote' of 27 July says that the bus company only sent the list to the police the day before.",
           "words": [
             {
+              "text": "steht",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "stands, is written"
+            },
+            {
+              "text": "dass",
+              "lemma": "dass",
+              "pos": "conj",
+              "meaning": "that"
+            },
+            {
               "text": "Busunternehmen",
               "lemma": "Busunternehmen",
               "pos": "noun (n)",
@@ -981,6 +1537,18 @@
               "lemma": "Liste",
               "pos": "noun (f)",
               "meaning": "list"
+            },
+            {
+              "text": "erst",
+              "lemma": "erst",
+              "pos": "adv",
+              "meaning": "only, not until"
+            },
+            {
+              "text": "an",
+              "lemma": "an",
+              "pos": "prep",
+              "meaning": "to"
             },
             {
               "text": "geschickt",
@@ -1000,7 +1568,20 @@
           "id": "c3p15s1",
           "text": "Acht Tage, nachdem Sie den Fall geschlossen hatten.“",
           "translation": "Eight days after you had closed the case.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "nachdem",
+              "lemma": "nachdem",
+              "pos": "conj",
+              "meaning": "after"
+            },
+            {
+              "text": "hatten",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            }
+          ],
           "expressions": [
             {
               "text": "nachdem Sie den Fall geschlossen hatten",
@@ -1018,7 +1599,26 @@
           "id": "c3p16s0",
           "text": "Zum ersten Mal sagte Werner Fuchs nichts.",
           "translation": "For the first time, Werner Fuchs said nothing.",
-          "words": [],
+          "words": [
+            {
+              "text": "Zum",
+              "lemma": "zum",
+              "pos": "prep",
+              "meaning": "for the (zum ersten Mal = for the first time)"
+            },
+            {
+              "text": "Mal",
+              "lemma": "Mal",
+              "pos": "noun (n)",
+              "meaning": "time (one occasion)"
+            },
+            {
+              "text": "nichts",
+              "lemma": "nichts",
+              "pos": "pron",
+              "meaning": "nothing"
+            }
+          ],
           "expressions": [
             {
               "text": "Zum ersten Mal",
@@ -1044,6 +1644,12 @@
               "meaning": "landed"
             },
             {
+              "text": "auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
               "text": "Honigglas",
               "lemma": "Honigglas",
               "pos": "noun (n)",
@@ -1054,6 +1660,12 @@
               "lemma": "kriechen",
               "pos": "verb",
               "meaning": "crawled"
+            },
+            {
+              "text": "über",
+              "lemma": "über",
+              "pos": "prep",
+              "meaning": "over"
             },
             {
               "text": "Rand",
@@ -1070,10 +1682,40 @@
           "translation": "He watched it as if it were the most important thing in the world.",
           "words": [
             {
+              "text": "sah",
+              "lemma": "zusehen",
+              "pos": "verb",
+              "meaning": "watched (sah ... zu)"
+            },
+            {
+              "text": "ihr",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "her"
+            },
+            {
+              "text": "als",
+              "lemma": "als",
+              "pos": "conj",
+              "meaning": "as if"
+            },
+            {
+              "text": "wäre",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "were (als wäre = as if it were)"
+            },
+            {
               "text": "Wichtigste",
               "lemma": "wichtig",
               "pos": "adj",
               "meaning": "most important thing"
+            },
+            {
+              "text": "auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "in, on"
             }
           ],
           "expressions": [
@@ -1092,6 +1734,18 @@
           "text": "„Das ist achtzehn Jahre her, Frau Krüger“, sagte er schließlich.",
           "translation": "\"That was eighteen years ago, Ms Krüger,\" he said finally.",
           "words": [
+            {
+              "text": "Das",
+              "lemma": "das",
+              "pos": "pron",
+              "meaning": "that"
+            },
+            {
+              "text": "her",
+              "lemma": "her",
+              "pos": "adv",
+              "meaning": "ago (das ist ... her)"
+            },
             {
               "text": "schließlich",
               "lemma": "schließlich",
@@ -1112,10 +1766,28 @@
           "translation": "\"I don't remember any more when which piece of paper arrived.",
           "words": [
             {
+              "text": "mehr",
+              "lemma": "mehr",
+              "pos": "adv",
+              "meaning": "any more (nicht mehr, niemand mehr)"
+            },
+            {
               "text": "Papier",
               "lemma": "Papier",
               "pos": "noun (n)",
               "meaning": "paper"
+            },
+            {
+              "text": "gekommen",
+              "lemma": "kommen",
+              "pos": "verb",
+              "meaning": "come"
+            },
+            {
+              "text": "ist",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "has (helper verb for the past)"
             }
           ],
           "expressions": [
@@ -1130,6 +1802,12 @@
           "text": "Wir waren drei Mann für sieben Dörfer, und das Mädle war volljährig.",
           "translation": "There were three of us for seven villages, and the girl was of age.",
           "words": [
+            {
+              "text": "Mann",
+              "lemma": "Mann",
+              "pos": "noun (m)",
+              "meaning": "men (staff)"
+            },
             {
               "text": "Dörfer",
               "lemma": "Dorf",
@@ -1156,16 +1834,34 @@
           "translation": "If an adult wants to leave, she's allowed to. It's a free country.\"",
           "words": [
             {
+              "text": "Wenn",
+              "lemma": "wenn",
+              "pos": "conj",
+              "meaning": "if"
+            },
+            {
               "text": "Erwachsene",
               "lemma": "Erwachsene",
               "pos": "noun (f)",
               "meaning": "adult"
             },
             {
+              "text": "weggehen",
+              "lemma": "weggehen",
+              "pos": "verb",
+              "meaning": "leave, go away"
+            },
+            {
               "text": "darf",
               "lemma": "dürfen",
               "pos": "verb",
               "meaning": "may, is allowed to"
+            },
+            {
+              "text": "das",
+              "lemma": "das",
+              "pos": "pron",
+              "meaning": "that"
             },
             {
               "text": "freies",
@@ -1188,6 +1884,18 @@
           "translation": "Then he stood up and said kindly but very clearly that he had to see to his bees now.",
           "words": [
             {
+              "text": "stand",
+              "lemma": "aufstehen",
+              "pos": "verb",
+              "meaning": "stood (stand ... auf: got up)"
+            },
+            {
+              "text": "auf",
+              "lemma": "aufstehen",
+              "pos": "part",
+              "meaning": "up (part of aufstehen, to stand up)"
+            },
+            {
               "text": "freundlich",
               "lemma": "freundlich",
               "pos": "adv",
@@ -1198,6 +1906,12 @@
               "lemma": "klar",
               "pos": "adv",
               "meaning": "clearly"
+            },
+            {
+              "text": "dass",
+              "lemma": "dass",
+              "pos": "conj",
+              "meaning": "that"
             },
             {
               "text": "musste",
@@ -1223,6 +1937,12 @@
               "lemma": "mitgeben",
               "pos": "verb",
               "meaning": "gave (gab ... mit: gave to take along)"
+            },
+            {
+              "text": "Glas",
+              "lemma": "Glas",
+              "pos": "noun (n)",
+              "meaning": "jar, glass"
             },
             {
               "text": "mit",
@@ -1265,16 +1985,40 @@
           "translation": "He listened to the recording and gave a low whistle.",
           "words": [
             {
+              "text": "sich",
+              "lemma": "sich",
+              "pos": "pron",
+              "meaning": "to himself (sich etwas anhören = to listen to something)"
+            },
+            {
               "text": "Aufnahme",
               "lemma": "Aufnahme",
               "pos": "noun (f)",
               "meaning": "recording"
             },
             {
+              "text": "an",
+              "lemma": "anhören",
+              "pos": "part",
+              "meaning": "to (part of sich anhören, to listen to)"
+            },
+            {
               "text": "pfiff",
               "lemma": "pfeifen",
               "pos": "verb",
               "meaning": "whistled"
+            },
+            {
+              "text": "leise",
+              "lemma": "leise",
+              "pos": "adv",
+              "meaning": "quietly"
+            },
+            {
+              "text": "durch",
+              "lemma": "durch",
+              "pos": "prep",
+              "meaning": "through"
             },
             {
               "text": "Zähne",
@@ -1300,6 +2044,12 @@
           "translation": "\"He's not a bad liar,\" he said. \"But he's lying.\"",
           "words": [
             {
+              "text": "Der",
+              "lemma": "der",
+              "pos": "pron",
+              "meaning": "he (emphatic, that man)"
+            },
+            {
               "text": "lügt",
               "lemma": "lügen",
               "pos": "verb",
@@ -1324,6 +2074,12 @@
               "lemma": "finden",
               "pos": "verb",
               "meaning": "found"
+            },
+            {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
             }
           ],
           "expressions": [
@@ -1338,6 +2094,12 @@
           "text": "Das Busunternehmen, die „Regiobus Alb“, war 2011 pleitegegangen.",
           "translation": "The bus company, \"Regiobus Alb\", had gone bankrupt in 2011.",
           "words": [
+            {
+              "text": "war",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            },
             {
               "text": "pleitegegangen",
               "lemma": "pleitegehen",
@@ -1371,6 +2133,18 @@
               "meaning": "landed, ended up"
             },
             {
+              "text": "vor",
+              "lemma": "vor",
+              "pos": "prep",
+              "meaning": "ago"
+            },
+            {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            },
+            {
               "text": "Student",
               "lemma": "Student",
               "pos": "noun (m)",
@@ -1381,6 +2155,12 @@
               "lemma": "Arbeit",
               "pos": "noun (f)",
               "meaning": "paper (academic)"
+            },
+            {
+              "text": "über",
+              "lemma": "über",
+              "pos": "prep",
+              "meaning": "about"
             },
             {
               "text": "Nahverkehr",
@@ -1409,10 +2189,28 @@
               "meaning": "files (computer)"
             },
             {
+              "text": "niemand",
+              "lemma": "niemand",
+              "pos": "pron",
+              "meaning": "nobody"
+            },
+            {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            },
+            {
               "text": "je",
               "lemma": "je",
               "pos": "adv",
               "meaning": "ever"
+            },
+            {
+              "text": "gelesen",
+              "lemma": "lesen",
+              "pos": "verb",
+              "meaning": "read"
             }
           ],
           "expressions": []
@@ -1422,6 +2220,12 @@
           "text": "Niemand außer Deniz.",
           "translation": "Nobody except Deniz.",
           "words": [
+            {
+              "text": "Niemand",
+              "lemma": "niemand",
+              "pos": "pron",
+              "meaning": "nobody"
+            },
             {
               "text": "außer",
               "lemma": "außer",
@@ -1443,6 +2247,18 @@
           "translation": "\"Back then you had to book the night bus, with your name,\" he said.",
           "words": [
             {
+              "text": "musste",
+              "lemma": "müssen",
+              "pos": "verb",
+              "meaning": "had to"
+            },
+            {
+              "text": "man",
+              "lemma": "man",
+              "pos": "pron",
+              "meaning": "you, people (anyone in general)"
+            },
+            {
               "text": "reservieren",
               "lemma": "reservieren",
               "pos": "verb",
@@ -1457,6 +2273,12 @@
           "translation": "\"On 15 July 2006 there were seven passengers. No Lisa, no Brandt.",
           "words": [
             {
+              "text": "gab",
+              "lemma": "geben",
+              "pos": "verb",
+              "meaning": "was, were (es gab: there was)"
+            },
+            {
               "text": "Fahrgäste",
               "lemma": "Fahrgast",
               "pos": "noun (m)",
@@ -1469,7 +2291,14 @@
           "id": "c3p20s2",
           "text": "Und jetzt kommt das Beste.",
           "translation": "And now comes the best part.",
-          "words": [],
+          "words": [
+            {
+              "text": "kommt",
+              "lemma": "kommen",
+              "pos": "verb",
+              "meaning": "comes"
+            }
+          ],
           "expressions": [
             {
               "text": "das Beste",
@@ -1501,10 +2330,22 @@
               "meaning": "noted"
             },
             {
+              "text": "wie",
+              "lemma": "wie",
+              "pos": "adv",
+              "meaning": "how"
+            },
+            {
               "text": "eingestiegen",
               "lemma": "einsteigen",
               "pos": "verb",
               "meaning": "got on"
+            },
+            {
+              "text": "steht",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "stands, is written"
             },
             {
               "text": "null",
@@ -1525,7 +2366,14 @@
           "id": "c3p21s0",
           "text": "Ich sagte lange nichts.",
           "translation": "For a long time I said nothing.",
-          "words": [],
+          "words": [
+            {
+              "text": "nichts",
+              "lemma": "nichts",
+              "pos": "pron",
+              "meaning": "nothing"
+            }
+          ],
           "expressions": []
         },
         {
@@ -1534,10 +2382,34 @@
           "translation": "If nobody had got on the bus in Kaltenbach, then Gabi Rothe had lied.",
           "words": [
             {
+              "text": "Wenn",
+              "lemma": "wenn",
+              "pos": "conj",
+              "meaning": "if"
+            },
+            {
+              "text": "niemand",
+              "lemma": "niemand",
+              "pos": "pron",
+              "meaning": "nobody"
+            },
+            {
               "text": "gestiegen",
               "lemma": "steigen",
               "pos": "verb",
               "meaning": "got (on)"
+            },
+            {
+              "text": "war",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            },
+            {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
             },
             {
               "text": "gelogen",
@@ -1554,10 +2426,28 @@
           "translation": "But why would a woman from the station kiosk make up something like that?",
           "words": [
             {
+              "text": "so",
+              "lemma": "so",
+              "pos": "adv",
+              "meaning": "such (so etwas = something like that)"
+            },
+            {
+              "text": "sollte",
+              "lemma": "sollen",
+              "pos": "verb",
+              "meaning": "should, would"
+            },
+            {
               "text": "Bahnhofskiosk",
               "lemma": "Bahnhofskiosk",
               "pos": "noun (m)",
               "meaning": "station kiosk"
+            },
+            {
+              "text": "etwas",
+              "lemma": "etwas",
+              "pos": "pron",
+              "meaning": "something (so etwas = something like that)"
             },
             {
               "text": "erfinden",
@@ -1583,10 +2473,28 @@
           "translation": "And why had the police believed her without waiting for the list?",
           "words": [
             {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            },
+            {
+              "text": "ihr",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "her"
+            },
+            {
               "text": "geglaubt",
               "lemma": "glauben",
               "pos": "verb",
               "meaning": "believed"
+            },
+            {
+              "text": "ohne",
+              "lemma": "ohne",
+              "pos": "conj",
+              "meaning": "without"
             },
             {
               "text": "abzuwarten",
@@ -1614,6 +2522,12 @@
           "translation": "\"We're not saying anyone's lying,\" Deniz said quickly. \"We're only saying what's in the files. Promise?\"",
           "words": [
             {
+              "text": "dass",
+              "lemma": "dass",
+              "pos": "conj",
+              "meaning": "that"
+            },
+            {
               "text": "lügt",
               "lemma": "lügen",
               "pos": "verb",
@@ -1624,6 +2538,12 @@
               "lemma": "Akte",
               "pos": "noun (f)",
               "meaning": "files"
+            },
+            {
+              "text": "steht",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "stands, is written"
             },
             {
               "text": "Versprochen",
@@ -1669,6 +2589,24 @@
           "translation": "Then I took my phone and read the message from the unknown number once more.",
           "words": [
             {
+              "text": "nahm",
+              "lemma": "nehmen",
+              "pos": "verb",
+              "meaning": "took"
+            },
+            {
+              "text": "las",
+              "lemma": "lesen",
+              "pos": "verb",
+              "meaning": "read (past tense)"
+            },
+            {
+              "text": "noch",
+              "lemma": "noch",
+              "pos": "adv",
+              "meaning": "more (noch einmal = once more)"
+            },
+            {
               "text": "unbekannten",
               "lemma": "unbekannt",
               "pos": "adj",
@@ -1692,7 +2630,14 @@
           "id": "c3p23s2",
           "text": "Sie ist in keinen Bus gestiegen.",
           "translation": "She didn't get on any bus.",
-          "words": [],
+          "words": [
+            {
+              "text": "ist",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "has (helper verb for the past)"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -1706,6 +2651,18 @@
           "text": "Die vierte Folge ging am Freitag online, und am Samstagmorgen war der Vorderreifen meines Autos platt.",
           "translation": "The fourth episode went online on Friday, and on Saturday morning the front tyre of my car was flat.",
           "words": [
+            {
+              "text": "vierte",
+              "lemma": "viert",
+              "pos": "adj",
+              "meaning": "fourth"
+            },
+            {
+              "text": "ging",
+              "lemma": "gehen",
+              "pos": "verb",
+              "meaning": "went"
+            },
             {
               "text": "Vorderreifen",
               "lemma": "Vorderreifen",
@@ -1726,6 +2683,18 @@
           "text": "Nicht einfach platt: Jemand hatte ein Messer hineingestochen, zweimal.",
           "translation": "Not just flat: someone had stabbed a knife into it, twice.",
           "words": [
+            {
+              "text": "einfach",
+              "lemma": "einfach",
+              "pos": "adv",
+              "meaning": "simply, just"
+            },
+            {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            },
             {
               "text": "Messer",
               "lemma": "Messer",
@@ -1763,6 +2732,18 @@
               "lemma": "Werkstatt",
               "pos": "noun (f)",
               "meaning": "garage"
+            },
+            {
+              "text": "die",
+              "lemma": "der",
+              "pos": "pron",
+              "meaning": "that, whom"
+            },
+            {
+              "text": "anrief",
+              "lemma": "anrufen",
+              "pos": "verb",
+              "meaning": "called"
             }
           ],
           "expressions": []
@@ -1779,16 +2760,40 @@
               "meaning": "crouched"
             },
             {
+              "text": "sich",
+              "lemma": "sich",
+              "pos": "pron",
+              "meaning": "himself (sich hocken = to crouch down)"
+            },
+            {
+              "text": "neben",
+              "lemma": "neben",
+              "pos": "prep",
+              "meaning": "next to"
+            },
+            {
               "text": "Rad",
               "lemma": "Rad",
               "pos": "noun (n)",
               "meaning": "wheel"
             },
             {
+              "text": "fuhr",
+              "lemma": "fahren",
+              "pos": "verb",
+              "meaning": "ran, moved"
+            },
+            {
               "text": "Daumen",
               "lemma": "Daumen",
               "pos": "noun (m)",
               "meaning": "thumb"
+            },
+            {
+              "text": "über",
+              "lemma": "über",
+              "pos": "prep",
+              "meaning": "over"
             },
             {
               "text": "Schnitte",
@@ -1814,10 +2819,34 @@
           "translation": "\"That wasn't a kid,\" he said. \"That was someone who knows how to do it.\"",
           "words": [
             {
+              "text": "Das",
+              "lemma": "das",
+              "pos": "pron",
+              "meaning": "that"
+            },
+            {
               "text": "Kind",
               "lemma": "Kind",
               "pos": "noun (n)",
               "meaning": "child, kid"
+            },
+            {
+              "text": "man",
+              "lemma": "man",
+              "pos": "pron",
+              "meaning": "you, people (anyone in general)"
+            },
+            {
+              "text": "der",
+              "lemma": "der",
+              "pos": "pron",
+              "meaning": "who"
+            },
+            {
+              "text": "wie",
+              "lemma": "wie",
+              "pos": "adv",
+              "meaning": "how"
             }
           ],
           "expressions": [
@@ -1843,6 +2872,48 @@
               "lemma": "Reifen",
               "pos": "noun (m)",
               "meaning": "tyre"
+            },
+            {
+              "text": "ohne",
+              "lemma": "ohne",
+              "pos": "conj",
+              "meaning": "without"
+            },
+            {
+              "text": "dass",
+              "lemma": "dass",
+              "pos": "conj",
+              "meaning": "that"
+            },
+            {
+              "text": "darum",
+              "lemma": "darum",
+              "pos": "adv",
+              "meaning": "for it (bitten um = to ask for)"
+            },
+            {
+              "text": "bitten",
+              "lemma": "bitten",
+              "pos": "verb",
+              "meaning": "ask (bitten um = to ask for)"
+            },
+            {
+              "text": "musste",
+              "lemma": "müssen",
+              "pos": "verb",
+              "meaning": "had to"
+            },
+            {
+              "text": "wollte",
+              "lemma": "wollen",
+              "pos": "verb",
+              "meaning": "wanted (to)"
+            },
+            {
+              "text": "dafür",
+              "lemma": "dafür",
+              "pos": "adv",
+              "meaning": "for it"
             }
           ],
           "expressions": [
@@ -1856,7 +2927,14 @@
           "id": "c3p25s4",
           "text": "„Willkommen im Club“, sagte er nur.",
           "translation": "\"Welcome to the club,\" was all he said.",
-          "words": [],
+          "words": [
+            {
+              "text": "Willkommen",
+              "lemma": "willkommen",
+              "pos": "interj",
+              "meaning": "welcome"
+            }
+          ],
           "expressions": [
             {
               "text": "Willkommen im Club",
@@ -1876,6 +2954,12 @@
           "translation": "On Sunday after mass, the mayor's wife waited for my mother outside the church.",
           "words": [
             {
+              "text": "nach",
+              "lemma": "nach",
+              "pos": "prep",
+              "meaning": "after"
+            },
+            {
               "text": "Messe",
               "lemma": "Messe",
               "pos": "noun (f)",
@@ -1886,6 +2970,12 @@
               "lemma": "Bürgermeister",
               "pos": "noun (m)",
               "meaning": "mayor"
+            },
+            {
+              "text": "vor",
+              "lemma": "vor",
+              "pos": "prep",
+              "meaning": "in front of"
             }
           ],
           "expressions": [
@@ -1926,10 +3016,28 @@
           "translation": "\"Ute, tell your daughter to stop,\" Mrs Hollmann had said. \"It isn't good for the village. And not for you either.\"",
           "words": [
             {
+              "text": "sag",
+              "lemma": "sagen",
+              "pos": "verb",
+              "meaning": "tell, say"
+            },
+            {
               "text": "aufhören",
               "lemma": "aufhören",
               "pos": "verb",
               "meaning": "stop"
+            },
+            {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            },
+            {
+              "text": "Das",
+              "lemma": "das",
+              "pos": "pron",
+              "meaning": "that, the"
             }
           ],
           "expressions": [
@@ -1975,10 +3083,22 @@
           "translation": "My mother put down her fork.",
           "words": [
             {
+              "text": "legte",
+              "lemma": "hinlegen",
+              "pos": "verb",
+              "meaning": "put (legte ... hin: put down)"
+            },
+            {
               "text": "Gabel",
               "lemma": "Gabel",
               "pos": "noun (f)",
               "meaning": "fork"
+            },
+            {
+              "text": "hin",
+              "lemma": "hinlegen",
+              "pos": "part",
+              "meaning": "down (part of hinlegen, to put down)"
             }
           ],
           "expressions": []
@@ -1987,7 +3107,32 @@
           "id": "c3p28s1",
           "text": "„Nichts. Ich bin einfach gegangen.“",
           "translation": "\"Nothing. I just left.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Nichts",
+              "lemma": "nichts",
+              "pos": "pron",
+              "meaning": "nothing"
+            },
+            {
+              "text": "bin",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "have (helper verb for the past)"
+            },
+            {
+              "text": "einfach",
+              "lemma": "einfach",
+              "pos": "adv",
+              "meaning": "simply, just"
+            },
+            {
+              "text": "gegangen",
+              "lemma": "gehen",
+              "pos": "verb",
+              "meaning": "left, gone"
+            }
+          ],
           "expressions": []
         },
         {
@@ -1996,10 +3141,52 @@
           "translation": "She looked at me, and I didn't know whether she was proud of me or afraid for me.",
           "words": [
             {
+              "text": "sah",
+              "lemma": "ansehen",
+              "pos": "verb",
+              "meaning": "looked (sah ... an: looked at)"
+            },
+            {
+              "text": "an",
+              "lemma": "ansehen",
+              "pos": "part",
+              "meaning": "at (part of ansehen, to look at)"
+            },
+            {
+              "text": "wusste",
+              "lemma": "wissen",
+              "pos": "verb",
+              "meaning": "knew"
+            },
+            {
+              "text": "ob",
+              "lemma": "ob",
+              "pos": "conj",
+              "meaning": "whether, if"
+            },
+            {
               "text": "stolz",
               "lemma": "stolz",
               "pos": "adj",
               "meaning": "proud"
+            },
+            {
+              "text": "auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "of (stolz auf = proud of)"
+            },
+            {
+              "text": "um",
+              "lemma": "um",
+              "pos": "prep",
+              "meaning": "for (Angst um = afraid for)"
+            },
+            {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (Angst haben = to be scared)"
             }
           ],
           "expressions": [
@@ -2025,10 +3212,46 @@
           "translation": "What happened next on the hillside above the village, I only found out weeks later.",
           "words": [
             {
+              "text": "danach",
+              "lemma": "danach",
+              "pos": "adv",
+              "meaning": "after that"
+            },
+            {
+              "text": "auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
               "text": "Hang",
               "lemma": "Hang",
               "pos": "noun (m)",
               "meaning": "hillside"
+            },
+            {
+              "text": "über",
+              "lemma": "über",
+              "pos": "prep",
+              "meaning": "above"
+            },
+            {
+              "text": "passierte",
+              "lemma": "passieren",
+              "pos": "verb",
+              "meaning": "happened"
+            },
+            {
+              "text": "erst",
+              "lemma": "erst",
+              "pos": "adv",
+              "meaning": "only, not until"
+            },
+            {
+              "text": "später",
+              "lemma": "später",
+              "pos": "adv",
+              "meaning": "later"
             },
             {
               "text": "erfahren",
@@ -2048,7 +3271,32 @@
           "id": "c3p29s1",
           "text": "Aber ich weiß heute, dass es so gewesen sein muss.",
           "translation": "But I know today that it must have happened like this.",
-          "words": [],
+          "words": [
+            {
+              "text": "dass",
+              "lemma": "dass",
+              "pos": "conj",
+              "meaning": "that"
+            },
+            {
+              "text": "so",
+              "lemma": "so",
+              "pos": "adv",
+              "meaning": "like that, that way"
+            },
+            {
+              "text": "gewesen",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "been"
+            },
+            {
+              "text": "muss",
+              "lemma": "müssen",
+              "pos": "verb",
+              "meaning": "must, have to, has to"
+            }
+          ],
           "expressions": [
             {
               "text": "so gewesen sein muss",
@@ -2068,16 +3316,46 @@
           "translation": "Werner Fuchs was standing alone among his beehives as the sun went down behind the quarry.",
           "words": [
             {
+              "text": "stand",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "stood"
+            },
+            {
               "text": "allein",
               "lemma": "allein",
               "pos": "adv",
               "meaning": "alone"
             },
             {
+              "text": "zwischen",
+              "lemma": "zwischen",
+              "pos": "prep",
+              "meaning": "between"
+            },
+            {
               "text": "Bienenkästen",
               "lemma": "Bienenkasten",
               "pos": "noun (m)",
               "meaning": "beehives"
+            },
+            {
+              "text": "als",
+              "lemma": "als",
+              "pos": "conj",
+              "meaning": "when, as"
+            },
+            {
+              "text": "Sonne",
+              "lemma": "Sonne",
+              "pos": "noun (f)",
+              "meaning": "sun"
+            },
+            {
+              "text": "hinter",
+              "lemma": "hinter",
+              "pos": "prep",
+              "meaning": "behind"
             },
             {
               "text": "unterging",
@@ -2094,10 +3372,28 @@
           "translation": "He had listened to the fourth episode twice.",
           "words": [
             {
+              "text": "hatte",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "had (helper verb for the past)"
+            },
+            {
+              "text": "vierte",
+              "lemma": "viert",
+              "pos": "adj",
+              "meaning": "fourth"
+            },
+            {
               "text": "zweimal",
               "lemma": "zweimal",
               "pos": "adv",
               "meaning": "twice"
+            },
+            {
+              "text": "gehört",
+              "lemma": "hören",
+              "pos": "verb",
+              "meaning": "listened to"
             }
           ],
           "expressions": []
@@ -2108,10 +3404,28 @@
           "translation": "Then he took his old phone out of his pocket and dialled a number he knew by heart.",
           "words": [
             {
+              "text": "nahm",
+              "lemma": "nehmen",
+              "pos": "verb",
+              "meaning": "took"
+            },
+            {
+              "text": "aus",
+              "lemma": "aus",
+              "pos": "prep",
+              "meaning": "out of"
+            },
+            {
               "text": "wählte",
               "lemma": "wählen",
               "pos": "verb",
               "meaning": "dialled"
+            },
+            {
+              "text": "die",
+              "lemma": "der",
+              "pos": "pron",
+              "meaning": "that, which"
             },
             {
               "text": "auswendig",
@@ -2142,10 +3456,22 @@
           "translation": "\"It's me,\" he said quietly. \"The journalist knows about the bus.\"",
           "words": [
             {
+              "text": "leise",
+              "lemma": "leise",
+              "pos": "adv",
+              "meaning": "quietly"
+            },
+            {
               "text": "Journalistin",
               "lemma": "Journalistin",
               "pos": "noun (f)",
               "meaning": "journalist (woman)"
+            },
+            {
+              "text": "das",
+              "lemma": "das",
+              "pos": "pron",
+              "meaning": "that"
             }
           ],
           "expressions": [
