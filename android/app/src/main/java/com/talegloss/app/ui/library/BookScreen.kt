@@ -39,6 +39,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import android.text.format.Formatter
+import androidx.compose.material.icons.outlined.DownloadDone
+import androidx.compose.material.icons.outlined.DownloadForOffline
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.ui.platform.LocalContext
+import com.talegloss.app.data.api.BookmarkDto
+import com.talegloss.app.data.api.WorkerStatusDto
+import com.talegloss.app.offline.Download
+import com.talegloss.app.ui.ReaderRoute
+import com.talegloss.app.ui.components.FilledTonalButton
+import com.talegloss.app.ui.components.OfflineNote
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -67,7 +78,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talegloss.app.R
 import com.talegloss.app.data.api.BookDetailDto
 import com.talegloss.app.data.api.ChapterInfoDto
-import com.talegloss.app.data.api.NarratorDto
 import com.talegloss.app.ui.components.BackHeader
 import com.talegloss.app.ui.components.Button
 import com.talegloss.app.ui.components.ChoiceChip
@@ -87,13 +97,19 @@ import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.TaleType
 
 @Composable
-fun BookScreen(onBack: () -> Unit, onRead: (String, Int) -> Unit, onListen: (String, Int) -> Unit, vm: BookViewModel = hiltViewModel()) {
+fun BookScreen(
+    onBack: () -> Unit,
+    onRead: (ReaderRoute) -> Unit,
+    onSequel: (BookDetailDto) -> Unit,
+    vm: BookViewModel = hiltViewModel(),
+) {
     val s by vm.state.collectAsStateWithLifecycle()
     LifecycleResumeEffect(Unit) {
         vm.setVisible(true)
         onPauseOrDispose { vm.setVisible(false) }
     }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var confirmStop by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.load() }
     LaunchedEffect(s.deleted) { if (s.deleted) onBack() }
     val b = s.book
@@ -114,10 +130,10 @@ fun BookScreen(onBack: () -> Unit, onRead: (String, Int) -> Unit, onListen: (Str
                     }
                 }
             } else {
-                item(key = "top") { Top(b, vm.coverUrl(), onBack, onRead, onListen) { confirmDelete = true } }
-                item(key = "about") { About(b, s.error, s.narrators, vm) }
-                items(b.chapters, key = { it.index }) { ch -> ChapterRow(b, ch) { onRead(b.id, ch.index) } }
-                item(key = "end") { Bookmarks(b, onRead) }
+                item(key = "top") { Top(b, vm.coverUrl(), onBack, onRead) { confirmDelete = true } }
+                item(key = "about") { About(b, s, vm, onStop = { confirmStop = true }) { onSequel(b) } }
+                items(b.chapters, key = { it.index }) { ch -> ChapterRow(b, ch) { onRead(ReaderRoute(b.id, ch.index)) } }
+                item(key = "end") { Bookmarks(b, onRead, vm::removeBookmark) }
                 item(key = "inset") { Spacer(Modifier.navigationBarsPadding().height(24.dp)) }
             }
         }
@@ -126,13 +142,25 @@ fun BookScreen(onBack: () -> Unit, onRead: (String, Int) -> Unit, onListen: (Str
         if (b != null && scrolled) {
             Surface(color = MaterialTheme.colorScheme.background) {
                 Column {
-                    BackHeader(b.title, onBack, Modifier.statusBarsPadding()) { BookMenu { confirmDelete = true } }
+                    BackHeader(b.title, onBack, Modifier.statusBarsPadding()) { BookMenu(b.title) { confirmDelete = true } }
                     HorizontalDivider(color = candy.line)
                 }
             }
         }
     }
 
+    if (confirmStop && b != null) {
+        val writing = b.generation.active
+        AlertDialog(
+            onDismissRequest = { confirmStop = false },
+            title = { Text(stringResource(if (writing) R.string.library_stop_title else R.string.library_stop_narrating)) },
+            text = { Text(stringResource(if (writing) R.string.library_stop_body else R.string.library_stop_narrating_body)) },
+            confirmButton = {
+                TextButton(onClick = { confirmStop = false; vm.stop() }) { Text(stringResource(R.string.library_stop_confirm), color = candy.onWrongTint) }
+            },
+            dismissButton = { TextButton(onClick = { confirmStop = false }) { Text(stringResource(R.string.library_keep_going), color = candy.accentText) } },
+        )
+    }
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
@@ -147,7 +175,7 @@ fun BookScreen(onBack: () -> Unit, onRead: (String, Int) -> Unit, onListen: (Str
 }
 
 @Composable
-private fun BookMenu(onDelete: () -> Unit) = OverflowMenu(listOf(stringResource(R.string.library_delete_book) to onDelete))
+private fun BookMenu(title: String, onDelete: () -> Unit) = OverflowMenu(listOf(stringResource(R.string.library_delete_book) to onDelete), name = title)
 
 /** The cover, what the book is, and the two ways into it, on the language's colour. */
 @Composable
@@ -155,8 +183,7 @@ private fun Top(
     b: BookDetailDto,
     coverUrl: String?,
     onBack: () -> Unit,
-    onRead: (String, Int) -> Unit,
-    onListen: (String, Int) -> Unit,
+    onRead: (ReaderRoute) -> Unit,
     onDelete: () -> Unit,
 ) {
     val candy = LocalCandy.current
@@ -166,7 +193,7 @@ private fun Top(
             Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) }
                 Spacer(Modifier.weight(1f))
-                BookMenu(onDelete)
+                BookMenu(b.title, onDelete)
             }
             Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.Bottom) {
                 BookCover(b.title, b.author, coverUrl, Modifier.width(124.dp))
@@ -186,11 +213,18 @@ private fun Top(
             if (b.chapters.isNotEmpty()) {
                 Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     val at = p?.chapterIndex ?: 0
-                    HeroButton(onClick = { onRead(b.id, at) }, modifier = Modifier.weight(1f)) {
-                        Text(if (p == null) stringResource(R.string.home_start_reading) else stringResource(R.string.library_continue_chapter, at + 1), textAlign = TextAlign.Center)
+                    // The end of the last chapter that exists isn't the end while more is being written.
+                    val again = p != null && p.atEnd && !b.generation.active && !b.generation.halted
+                    HeroButton(onClick = { onRead(if (again) ReaderRoute(b.id, 0, reread = true) else ReaderRoute(b.id, at)) }, modifier = Modifier.weight(1f)) {
+                        val label = when {
+                            p == null -> stringResource(R.string.home_start_reading)
+                            again -> stringResource(R.string.book_read_again)
+                            else -> stringResource(R.string.library_continue_chapter, at + 1)
+                        }
+                        Text(label, textAlign = TextAlign.Center)
                     }
                     if (b.hasAudio) {
-                        HeroButton(onClick = { onListen(b.id, at) }, main = false) {
+                        HeroButton(onClick = { onRead(ReaderRoute(b.id, at, listen = true)) }, main = false) {
                             Icon(Icons.Outlined.Headphones, contentDescription = null, modifier = Modifier.size(20.dp))
                             Text(stringResource(R.string.home_listen), modifier = Modifier.padding(start = 8.dp))
                         }
@@ -202,25 +236,34 @@ private fun Top(
 }
 
 @Composable
-private fun About(b: BookDetailDto, error: String?, narrators: List<NarratorDto>, vm: BookViewModel) {
+private fun About(b: BookDetailDto, s: BookState, vm: BookViewModel, onStop: () -> Unit, onSequel: () -> Unit) {
     val candy = LocalCandy.current
+    val soft = MaterialTheme.colorScheme.onSurfaceVariant
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (s.offline) OfflineNote()
         generationStatus(b.generation)?.let { status ->
             Tile(onClick = null, tonal = true, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val stopped = b.generation.stage == "stopped"
-                    Text(stringResource(if (stopped) R.string.library_writing_stopped else R.string.library_writing_book), style = MaterialTheme.typography.titleMedium)
+                    val halted = b.generation.halted
+                    Text(stringResource(if (halted) R.string.library_writing_stopped else R.string.library_writing_book), style = MaterialTheme.typography.titleMedium)
                     if (b.generation.active) {
                         val total = b.generation.chaptersTotal
                         if (total > 0) ChunkyProgress(b.generation.chaptersWritten.toFloat() / total) else LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
                     Text(status, style = MaterialTheme.typography.bodyMedium)
-                    if (b.generation.active) Text(stringResource(R.string.library_writing_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (stopped) Button(onClick = vm::resume) { Text(stringResource(R.string.library_resume_writing)) }
+                    if (b.generation.active) {
+                        Text(stringResource(R.string.library_writing_hint), style = MaterialTheme.typography.bodySmall, color = soft)
+                        FilledTonalButton(onClick = onStop, enabled = !s.busy) { Text(stringResource(R.string.library_stop_writing)) }
+                    }
+                    if (halted) Button(onClick = { vm.resume() }, enabled = !s.busy) { Text(stringResource(R.string.library_resume_writing)) }
                 }
             }
         }
-        ErrorNote(error)
+        ErrorNote(s.error)
+        if (b.skippedChapters.isNotEmpty()) {
+            val n = b.skippedChapters.size
+            Text(pluralStringResource(R.plurals.book_skipped, n, n, b.skippedChapters.take(5).joinToString(", ") + if (n > 5) "…" else ""), style = MaterialTheme.typography.bodySmall, color = soft)
+        }
         if (b.description.isNotBlank()) {
             var full by rememberSaveable { mutableStateOf(false) }
             var cut by remember { mutableStateOf(false) }
@@ -237,29 +280,108 @@ private fun About(b: BookDetailDto, error: String?, narrators: List<NarratorDto>
                 }
             }
         }
-        if (b.chapters.isNotEmpty()) Narration(b, narrators, onNarrate = vm::narrate)
+        if (b.chapters.isNotEmpty()) {
+            Narration(b, s, onNarrate = { n, mode -> vm.narrate(n, mode) }, onStop = onStop)
+            KeepOffline(b, s.download, onDownload = vm::download, onRemove = vm::removeDownload)
+        }
+        if (b.canSequel) {
+            ListRow(
+                stringResource(R.string.book_sequel),
+                sub = stringResource(R.string.book_sequel_sub),
+                onClick = onSequel,
+                divider = false,
+                start = { IconWell(Icons.Outlined.Edit) },
+            )
+        }
     }
 }
 
-/** How a book gets its narration. Once it has one, the Listen button at the top is enough. */
+/** Keeps the book on the phone: text, meanings, pictures and sound. */
+@Composable
+private fun KeepOffline(b: BookDetailDto, d: Download?, onDownload: () -> Unit, onRemove: () -> Unit) {
+    val context = LocalContext.current
+    val candy = LocalCandy.current
+    val outdated = d?.outdated(b) == true
+    val sub = when {
+        d == null -> stringResource(if (b.hasAudio) R.string.download_start_sub_audio else R.string.download_start_sub)
+        d.status == Download.Status.Waiting -> stringResource(R.string.download_waiting)
+        d.status == Download.Status.Running -> stringResource(R.string.download_running, d.done, d.total)
+        d.status == Download.Status.Failed -> d.error ?: stringResource(R.string.download_failed)
+        outdated -> stringResource(R.string.download_outdated)
+        else -> Formatter.formatShortFileSize(context, d.bytes)
+    }
+    val fetch = d == null || outdated || d.status == Download.Status.Failed
+    Column {
+        ListRow(
+            stringResource(if (d?.status == Download.Status.Done) R.string.download_done else R.string.download_start),
+            sub = sub,
+            onClick = if (d == null) onDownload else null,
+            divider = false,
+            start = { IconWell(if (d?.status == Download.Status.Done) Icons.Outlined.DownloadDone else Icons.Outlined.DownloadForOffline) },
+            end = {
+                if (d != null && fetch) TextButton(onClick = onDownload) {
+                    Text(stringResource(if (outdated) R.string.download_update else R.string.common_try_again), color = candy.accentText)
+                }
+                if (d != null) TextButton(onClick = onRemove) {
+                    Text(stringResource(if (d.busy) R.string.library_stop_confirm else R.string.downloads_remove), color = candy.accentText)
+                }
+            },
+        )
+        if (d?.busy == true && d.total > 0) ChunkyProgress(d.done.toFloat() / d.total)
+    }
+}
+
+/** What the narrator is waiting for, if anything. */
+@Composable
+private fun PcNote(w: WorkerStatusDto?) {
+    if (w == null) return
+    Text(
+        when {
+            !w.pcOnline -> stringResource(R.string.library_pc_off)
+            w.waiting > 0 -> pluralStringResource(R.plurals.library_pc_waiting, w.waiting, w.waiting)
+            else -> stringResource(R.string.library_pc_on)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** How a book gets its narration. Once all of it has one, the Listen button at the top is enough. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Narration(b: BookDetailDto, narrators: List<NarratorDto>, onNarrate: (String, String) -> Unit) {
+private fun Narration(b: BookDetailDto, s: BookState, onNarrate: (String, String) -> Unit, onStop: () -> Unit) {
+    val narrators = s.narrators
     var narrator by remember(narrators) { mutableStateOf(narrators.firstOrNull()?.id) }
     var voices by remember { mutableStateOf(b.hasCast) }
     var open by rememberSaveable { mutableStateOf(false) }
     val n = b.narration
-    val narrating = n.status == "queued" || n.status == "narrating"
-    if (narrating) {
+    val total = maxOf(n.chaptersTotal, if (n.active || b.hasAudio) b.chapterCount else 0)
+    val soft = MaterialTheme.colorScheme.onSurfaceVariant
+    if (n.active) {
         Tile(onClick = null, tonal = true, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.library_narrating), style = MaterialTheme.typography.titleSmall)
-                ChunkyProgress(if (b.chapterCount > 0) n.chaptersDone.size.toFloat() / b.chapterCount else 0f)
-                Text(
-                    pluralStringResource(R.plurals.library_narration_progress, b.chapterCount, n.chaptersDone.size, b.chapterCount),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                ChunkyProgress(if (total > 0) n.ready.toFloat() / total else 0f)
+                Text(pluralStringResource(R.plurals.library_narration_progress, total, n.ready, total), style = MaterialTheme.typography.bodySmall, color = soft)
+                PcNote(s.worker)
+                FilledTonalButton(onClick = onStop, enabled = !s.busy) { Text(stringResource(R.string.library_stop_narrating)) }
+            }
+        }
+        return
+    }
+    val failed = n.status == "failed" || n.status == "cancelled"
+    val missing = (total - n.ready).coerceAtLeast(0)
+    // Part of it has sound, or an attempt ended early: say so and offer the rest, in the same voice.
+    if (failed || b.hasAudio && n.ready > 0 && missing > 0 && !b.generation.active) {
+        Tile(onClick = null, tonal = true, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (failed) Text(stringResource(if (n.status == "failed") R.string.library_narration_failed else R.string.library_narration_cancelled), style = MaterialTheme.typography.titleSmall)
+                if (n.status == "failed" && n.error.isNotBlank()) Text(n.error, style = MaterialTheme.typography.bodyMedium)
+                if (missing > 0) Text(pluralStringResource(R.plurals.library_narration_missing, missing, missing), style = MaterialTheme.typography.bodySmall, color = soft)
+                val voice = n.narrator?.takeIf { it.isNotBlank() } ?: narrator
+                Button(onClick = { voice?.let { onNarrate(it, n.mode?.takeIf { m -> m.isNotBlank() } ?: "narrator") } }, enabled = voice != null && !s.busy) {
+                    Text(stringResource(if (n.ready > 0) R.string.library_narrate_rest else R.string.common_try_again))
+                }
             }
         }
         return
@@ -281,7 +403,7 @@ private fun Narration(b: BookDetailDto, narrators: List<NarratorDto>, onNarrate:
                         narrators.forEach { v -> ChoiceChip(selected = narrator == v.id, onClick = { narrator = v.id }, label = { Text(v.label) }) }
                     }
                     if (b.hasCast) SettingSwitch(stringResource(R.string.library_voice_per_character), voices, { voices = it })
-                    Button(onClick = { narrator?.let { onNarrate(it, if (voices) "dialogue" else "narrator") } }, enabled = narrator != null, modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = { narrator?.let { onNarrate(it, if (voices) "dialogue" else "narrator") } }, enabled = narrator != null && !s.busy, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.library_narrate))
                     }
                 }
@@ -295,9 +417,9 @@ private fun ChapterRow(b: BookDetailDto, ch: ChapterInfoDto, onClick: () -> Unit
     val candy = LocalCandy.current
     val at = b.progress?.chapterIndex
     val current = ch.index == at
-    val finished = (b.progress?.percent ?: 0f) >= 0.98f
+    val atEnd = b.progress?.atEnd == true
     val left = if (current) wordsLeft(b, ch) else 0
-    val done = finished || (at != null && ch.index < at)
+    val done = atEnd || (at != null && ch.index < at) || (b.progress?.finished == true && !current)
     val marks = b.bookmarks.count { it.chapterIndex == ch.index }
     val minutes = stringResource(R.string.book_minutes, minutesFor(ch.wordCount))
     val state = when {
@@ -311,7 +433,7 @@ private fun ChapterRow(b: BookDetailDto, ch: ChapterInfoDto, onClick: () -> Unit
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(if (current && !finished) candy.accentTint else Color.Transparent)
+                .background(if (current && !atEnd) candy.accentTint else Color.Transparent)
                 .clickable(role = Role.Button, onClick = onClick)
                 .heightIn(min = 58.dp)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -331,7 +453,7 @@ private fun ChapterRow(b: BookDetailDto, ch: ChapterInfoDto, onClick: () -> Unit
 }
 
 @Composable
-private fun Bookmarks(b: BookDetailDto, onRead: (String, Int) -> Unit) {
+private fun Bookmarks(b: BookDetailDto, onRead: (ReaderRoute) -> Unit, onRemove: (BookmarkDto) -> Unit) {
     Column(Modifier.padding(horizontal = 20.dp)) {
         if (b.bookmarks.isNotEmpty()) {
             SectionHeader(stringResource(R.string.library_bookmarks))
@@ -339,9 +461,10 @@ private fun Bookmarks(b: BookDetailDto, onRead: (String, Int) -> Unit) {
                 ListRow(
                     m.excerpt,
                     sub = stringResource(R.string.reader_chapter, m.chapterIndex + 1),
-                    onClick = { onRead(b.id, m.chapterIndex) },
+                    onClick = { onRead(ReaderRoute(b.id, m.chapterIndex, sentence = m.sentenceId)) },
                     titleStyle = TaleType.study.copy(fontSize = 17.sp, lineHeight = 24.sp),
                     divider = i < b.bookmarks.lastIndex,
+                    end = { OverflowMenu(listOf(stringResource(R.string.book_bookmark_remove) to { onRemove(m) }), name = m.excerpt.take(40)) },
                 )
             }
         }

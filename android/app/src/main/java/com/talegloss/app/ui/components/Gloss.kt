@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
@@ -98,12 +100,14 @@ fun GlossText(
     labelColor: Color = LocalCandy.current.accentText,
     onTap: ((Int) -> Unit)? = null,
     onLongPress: ((Int) -> Unit)? = null,
+    /** What a screen reader adds after the text, besides the meanings written under it. */
+    state: String = "",
 ) {
     val measurer = rememberTextMeasurer()
     val geometry = remember { GlossGeometry() }
     val tap by rememberUpdatedState(onTap)
     val press by rememberUpdatedState(onLongPress)
-    val said = marks.map { it.label }.filter { it.isNotBlank() }.joinToString("; ")
+    val said = (marks.map { it.label } + state).filter { it.isNotBlank() }.joinToString("; ")
     val touch = if (onTap == null && onLongPress == null) Modifier else {
         Modifier.pointerInput(Unit) {
             detectTapGestures(
@@ -321,7 +325,7 @@ fun markInline(text: String, fixes: List<Fix>, right: SpanStyle, wrong: SpanStyl
 @Composable
 fun GlossChip(term: String, meaning: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val look = LocalLanguage.current
-    Surface(onClick = onClick, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.semantics { role = Role.Button }) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 9.dp, bottom = 11.dp)) {
             Text(term, style = TaleType.study.copy(localeList = look.locale))
             Text(meaning, style = TaleType.gloss, color = LocalCandy.current.accentText)

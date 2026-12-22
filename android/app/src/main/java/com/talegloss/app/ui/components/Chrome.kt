@@ -53,9 +53,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -163,12 +166,12 @@ fun TextStyle.upToScale(max: Float): TextStyle {
 private fun LookUpButton(onClick: () -> Unit) {
     // With large text the language name needs the room more than this label does.
     if (LocalDensity.current.fontScale > 1.2f) {
-        Surface(onClick = onClick, shape = CircleShape, color = LocalCandy.current.fill, modifier = Modifier.size(42.dp)) {
+        Surface(onClick = onClick, shape = CircleShape, color = LocalCandy.current.fill, modifier = Modifier.size(42.dp).semantics { role = Role.Button }) {
             Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.lookup_title), modifier = Modifier.size(22.dp)) }
         }
         return
     }
-    Surface(onClick = onClick, shape = CircleShape, color = LocalCandy.current.fill) {
+    Surface(onClick = onClick, shape = CircleShape, color = LocalCandy.current.fill, modifier = Modifier.semantics { role = Role.Button }) {
         Row(
             Modifier.heightIn(min = 42.dp).padding(start = 12.dp, end = 15.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -194,7 +197,7 @@ fun ProfileButton(initials: String, onClick: () -> Unit) {
         shape = CircleShape,
         color = candy.accentTint,
         contentColor = candy.accentText,
-        modifier = Modifier.size(42.dp).semantics { contentDescription = description },
+        modifier = Modifier.size(42.dp).semantics { contentDescription = description; role = Role.Button },
     ) {
         Box(contentAlignment = Alignment.Center) {
             if (initials.isBlank()) Icon(Icons.Outlined.Person, contentDescription = null, modifier = Modifier.size(22.dp))
@@ -220,7 +223,7 @@ fun BackHeader(
         Text(
             title,
             style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f).padding(start = 4.dp),
+            modifier = Modifier.weight(1f).padding(start = 4.dp).then(if (title.isBlank()) Modifier else Modifier.semantics { heading() }),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -240,7 +243,7 @@ fun SectionHeader(
         modifier.fillMaxWidth().padding(top = 22.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
         if (action != null) {
             TextButton(onClick = onAction, contentPadding = PaddingValues(horizontal = 10.dp)) {
                 Text(action, color = LocalCandy.current.accentText)
@@ -269,7 +272,7 @@ fun EmptyState(
         horizontalAlignment = if (hasArt) Alignment.CenterHorizontally else Alignment.Start,
     ) {
         if (hasArt) Art(art, Modifier.size(160.dp))
-        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = if (hasArt) TextAlign.Center else TextAlign.Start)
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = if (hasArt) TextAlign.Center else TextAlign.Start, modifier = Modifier.semantics { heading() })
         Text(
             body,
             style = MaterialTheme.typography.bodyMedium,
@@ -295,12 +298,24 @@ fun ErrorNote(message: String?, modifier: Modifier = Modifier, onRetry: (() -> U
                     message.orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = candy.onWrongTint,
-                    modifier = Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp),
+                    // Said by a screen reader as soon as it appears or changes.
+                    modifier = Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
                 )
                 if (onRetry != null) TextButton(onClick = onRetry) { Text(stringResource(R.string.common_try_again), color = candy.onWrongTint) }
             }
         }
     }
+}
+
+/** Said quietly while what is on screen comes from the phone. */
+@Composable
+fun OfflineNote(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(R.string.offline_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 /** A small rounded label, e.g. a CEFR level or a book's state. */
@@ -354,7 +369,10 @@ fun Tile(
             color = face,
             contentColor = ink,
             border = border,
-            modifier = if (selected != null) modifier.semantics { this.selected = picked } else modifier,
+            modifier = modifier.semantics {
+                role = if (selected != null) Role.RadioButton else Role.Button
+                if (selected != null) this.selected = picked
+            },
         ) { content() }
     } else {
         Surface(shape = shape, color = face, contentColor = ink, border = border, modifier = modifier) { content() }
@@ -440,7 +458,7 @@ fun ChoiceChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> 
         shape = CircleShape,
         color = if (selected) candy.accent else candy.fill,
         contentColor = if (selected) candy.onAccent else MaterialTheme.colorScheme.onSurface,
-        modifier = modifier.semantics { this.selected = selected },
+        modifier = modifier.semantics { this.selected = selected; role = Role.Button },
     ) {
         ProvideTextStyle(MaterialTheme.typography.labelLarge) {
             Box(Modifier.heightIn(min = 42.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) { label() }

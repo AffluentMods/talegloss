@@ -31,12 +31,22 @@ import kotlinx.serialization.Serializable
 /** A spoken conversation; id "new" starts one with the given scenario and corrections. */
 @Serializable data class LiveTalkRoute(val id: String, val scenario: String = "free", val correctionMode: String = "important")
 @Serializable data class BookRoute(val id: String)
-@Serializable data object CreateBookRoute
+/** The form for a new story; with [sequelOf], the next book after that one. */
+@Serializable data class CreateBookRoute(val sequelOf: String = "", val title: String = "")
 @Serializable data object ReviewRoute
 @Serializable data class PracticeRoute(val text: String, val language: String)
 @Serializable data class LessonRoute(val language: String, val level: String, val unit: Int, val index: Int)
-/** [listen] starts the narration from the saved position as soon as the chapter opens. */
-@Serializable data class ReaderRoute(val bookId: String, val chapter: Int = -1, val listen: Boolean = false)
+/**
+ * [listen] starts the narration from the saved position as soon as the chapter opens. [sentence]
+ * opens there, for a bookmark. [reread] makes this the place, although it is further back.
+ */
+@Serializable data class ReaderRoute(
+    val bookId: String,
+    val chapter: Int = -1,
+    val listen: Boolean = false,
+    val sentence: String = "",
+    val reread: Boolean = false,
+)
 
 /** The tabs. Profile is reached from the header on every tab, not from the bar. */
 enum class TopLevel(

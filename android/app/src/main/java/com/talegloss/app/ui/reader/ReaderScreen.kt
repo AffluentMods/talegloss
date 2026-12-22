@@ -74,6 +74,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Dp
+import com.talegloss.app.ui.player.PlayKey
+import com.talegloss.app.ui.player.PlayerSheet
+import com.talegloss.app.ui.player.PositionSlider
+import com.talegloss.app.ui.player.SpeedKey
+import com.talegloss.app.ui.player.playerTime
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -148,7 +160,9 @@ fun ReaderScreen(onBack: () -> Unit, onPractice: (String, String) -> Unit = { _,
     val s by vm.state.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val ps by vm.playerState.collectAsStateWithLifecycle()
-    ReaderContent(s, prefs, ps, vm, onBack, onPractice)
+    var player by rememberSaveable { mutableStateOf(false) }
+    ReaderContent(s, prefs, ps, vm, onBack, onPractice, onPlayer = { player = true })
+    if (player) PlayerSheet(onDismiss = { player = false }, onRead = null)
 }
 
 private fun ReaderTheme.page(): PageTheme? = when (this) {
@@ -169,9 +183,10 @@ fun ReaderContent(
     vm: ReaderActions,
     onBack: () -> Unit,
     onPractice: (String, String) -> Unit = { _, _ -> },
+    onPlayer: () -> Unit = {},
 ) {
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
-    PageStyle(prefs.theme.page(), s.book?.language) { Reader(s, prefs, ps, vm, onBack, onPractice) { settingsOpen = true } }
+    PageStyle(prefs.theme.page(), s.book?.language) { Reader(s, prefs, ps, vm, onBack, onPractice, onPlayer) { settingsOpen = true } }
     if (settingsOpen) {
         ModalBottomSheet(
             onDismissRequest = { settingsOpen = false },
@@ -192,6 +207,7 @@ private fun Reader(
     vm: ReaderActions,
     onBack: () -> Unit,
     onPractice: (String, String) -> Unit,
+    onPlayer: () -> Unit,
     onSettings: () -> Unit,
 ) {
     val look = LocalLanguage.current
@@ -216,17 +232,16 @@ private fun Reader(
     var lastOffset by remember { mutableIntStateOf(0) }
     val panelOpen by rememberUpdatedState(s.panel != null)
 
-    LaunchedEffect(ch?.index) {
+    LaunchedEffect(list, ch?.index) {
+        val chapter = ch?.index ?: return@LaunchedEffect
         // Item 0 is the chapter title: scroll to initialParagraph once per chapter, preserving scroll across rotation.
-        val chapterIdx = ch?.index
-        if (chapterIdx != null && scrolledChapter != chapterIdx) {
-            scrolledChapter = chapterIdx
+        if (scrolledChapter != chapter) {
             list.scrollToItem(if (s.initialParagraph <= 0) 0 else s.initialParagraph + 1)
+            scrolledChapter = chapter
             chrome = true
             dragged = false
         }
-    }
-    LaunchedEffect(list, ch?.index) {
+        // Only now: until the scroll above, the list still stands where the last chapter was left.
         snapshotFlow { list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset }.collect { (i, off) ->
             vm.onVisible((i - 1).coerceAtLeast(0))
             val forward = i > lastIndex || (i == lastIndex && off > lastOffset + 24)
@@ -234,10 +249,11 @@ private fun Reader(
             if (forward && dragged && !panelOpen) chrome = false
             if (back || !list.canScrollForward || i == 0) chrome = true
             if (forward || back) { lastIndex = i; lastOffset = off }
-            val total = list.layoutInfo.totalItemsCount
-            if (total > 0 && !list.canScrollForward && list.layoutInfo.visibleItemsInfo.lastOrNull()?.index == total - 1) vm.onChapterEnd()
+            val info = list.layoutInfo
+            if (info.totalItemsCount > 0 && !list.canScrollForward && info.visibleItemsInfo.lastOrNull()?.index == info.totalItemsCount - 1) vm.onChapterEnd()
         }
     }
+
     // Back closes the lookup first, so a stray swipe doesn't leave the book.
     BackHandler(enabled = s.panel != null) { vm.closePanel() }
     LaunchedEffect(s.message) { s.message?.let { snackbar.showSnackbar(it); vm.dismissMessage() } }
@@ -274,8 +290,13 @@ private fun Reader(
     }
 
     val hasAudio = ch?.audio?.available == true
+    var choosing by remember(ch?.index) { mutableStateOf<ParagraphDto?>(null) }
+    val density = LocalDensity.current
+    // Long lines are hard to follow, so on a wide screen the text keeps to a column in the middle.
+    var pageWidth by remember { mutableIntStateOf(0) }
+    val side = with(density) { maxOf(24.dp, (pageWidth.toDp() - PAGE_WIDTH) / 2 + 24.dp) }
     Box(
-        Modifier.fillMaxSize().background(scheme.background).onSizeChanged { pageHeight = it.height }.pointerInput(Unit) {
+        Modifier.fillMaxSize().background(scheme.background).onSizeChanged { pageHeight = it.height; pageWidth = it.width }.pointerInput(Unit) {
             awaitEachGesture { touchY = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).position.y }
         }.pointerInput(Unit) {
             detectTapGestures { if (panelOpen) vm.closePanel() else chrome = !chrome }
@@ -285,14 +306,19 @@ private fun Reader(
             LazyColumn(
                 state = list,
                 contentPadding = PaddingValues(
-                    start = 24.dp,
-                    end = 24.dp,
+                    start = side,
+                    end = side,
                     top = 64.dp,
-                    bottom = if (s.panel != null) with(LocalDensity.current) { panelHeight.toDp() } + 40.dp else if (hasAudio) 124.dp else 40.dp,
+                    bottom = if (s.panel != null) with(LocalDensity.current) { panelHeight.toDp() } + 40.dp else if (hasAudio) 148.dp else 40.dp,
                 ),
-                modifier = Modifier.fillMaxSize().statusBarsPadding().widthIn(max = 720.dp).align(Alignment.TopCenter),
+                modifier = Modifier.fillMaxSize().statusBarsPadding(),
             ) {
-                item(key = "title") { ChapterTitle(ch, s.book?.chapterCount ?: 0, prefs.fontScale) }
+                item(key = "title") {
+                    Column {
+                        ChapterTitle(ch, s.book?.chapterCount ?: 0, prefs.fontScale)
+                        s.placeInChapter?.let { LookingBack(it, vm) }
+                    }
+                }
                 itemsIndexed(ch.content.paragraphs, key = { _, p -> p.id }) { _, p ->
                     when (p.kind) {
                         "image" -> if (prefs.showImages) Picture(vm.imageUrl(p.imageKey), p.caption)
@@ -301,7 +327,7 @@ private fun Reader(
                             style = TaleType.bookTitle.copy(fontSize = (21 * prefs.fontScale).sp, lineHeight = (28 * prefs.fontScale).sp, localeList = look.locale),
                             modifier = Modifier.padding(top = 20.dp, bottom = 8.dp).semantics { heading() },
                         )
-                        else -> Paragraph(s, p, prefs, narrating, vm)
+                        else -> Paragraph(s, p, prefs, narrating, vm) { choosing = p }
                     }
                 }
                 item(key = "end") { ChapterEnd(s, ch, vm) }
@@ -319,13 +345,15 @@ private fun Reader(
 
         if (ch != null && hasAudio) {
             AnimatedVisibility(
-                (chrome || ps.playing) && s.panel == null,
+                (chrome || ps.playing || ps.error != null) && s.panel == null,
                 enter = slideInVertically { it } + fadeIn(),
                 exit = slideOutVertically { it } + fadeOut(),
                 modifier = Modifier.align(Alignment.BottomCenter),
             ) {
                 val here = ps.itemId == vm.itemId(ch.index)
                 AudioBar(
+                    error = ps.error.takeIf { here },
+                    loading = ps.loading && here,
                     playing = ps.playing && here,
                     positionMs = if (here) ps.positionMs else 0,
                     durationMs = (ch.audio.duration * 1000).toLong(),
@@ -334,6 +362,8 @@ private fun Reader(
                     onPrevious = { vm.skipSentence(-1) },
                     onNext = { vm.skipSentence(1) },
                     onSpeed = vm::setSpeed,
+                    onSeek = vm::seekTo,
+                    onMore = onPlayer.takeIf { here },
                 )
             }
         }
@@ -348,7 +378,12 @@ private fun Reader(
             modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { panelHeight = it.height },
         ) {
             shown?.let { panel ->
-                PanelSheet(vm::closePanel) {
+                val name = when (panel) {
+                    is Panel.Word -> stringResource(R.string.reader_panel_word, panel.word)
+                    // The page shows the translation under the text, so here it is only said.
+                    is Panel.Translation -> if (panel.translation.isBlank()) stringResource(R.string.reader_panel_sentence) else stringResource(R.string.reader_panel_translated, panel.translation)
+                }
+                PanelSheet(name, with(density) { (pageHeight * 0.78f).toDp() }, vm::closePanel) {
                     val bookmarked = panel.sentence.id in s.bookmarked
                     when (panel) {
                         is Panel.Word -> WordPanel(panel, hasAudio, isSaved(panel, s.savedWords), bookmarked, vm)
@@ -358,6 +393,46 @@ private fun Reader(
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 56.dp))
+    }
+    choosing?.let { p -> WordChooser(p, { choosing = null }) { w -> choosing = null; vm.tapWord(p, w.sentence, w.word, w.range) } }
+}
+
+/** The widest the page's text gets. */
+private val PAGE_WIDTH = 720.dp
+
+/** Said at the top of an earlier chapter: the place is safe, and how to move it if that is what was meant. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LookingBack(placeChapter: Int, vm: ReaderActions) {
+    val candy = LocalCandy.current
+    Column(
+        Modifier.fillMaxWidth().padding(bottom = 18.dp).clip(RoundedCornerShape(18.dp)).background(candy.accentTint).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+    ) {
+        Text(stringResource(R.string.reader_looking_back, placeChapter + 1), style = MaterialTheme.typography.bodyMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+            Link(stringResource(R.string.reader_back_to_place), onClick = vm::backToPlace)
+            Link(stringResource(R.string.reader_read_from_here), onClick = vm::readFromHere)
+        }
+    }
+}
+
+/** The words of a paragraph as buttons, for looking one up without having to touch it in the text. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun WordChooser(p: ParagraphDto, onDismiss: () -> Unit, onPick: (ParagraphWord) -> Unit) {
+    val words = remember(p) { ParagraphLayout(p).words() }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 20.dp).navigationBarsPadding()) {
+            Text(stringResource(R.string.reader_choose_word), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.reader_choose_word_how), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                words.forEach { w ->
+                    TextButton(onClick = { onPick(w) }, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                        Text(w.word, style = TaleType.study.copy(localeList = LocalLanguage.current.locale), color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -435,7 +510,7 @@ private fun Picture(url: String?, caption: String) {
 }
 
 @Composable
-private fun Paragraph(s: ReaderState, p: ParagraphDto, prefs: ReaderPrefs, narrating: String?, vm: ReaderActions) {
+private fun Paragraph(s: ReaderState, p: ParagraphDto, prefs: ReaderPrefs, narrating: String?, vm: ReaderActions, onChoose: () -> Unit) {
     val candy = LocalCandy.current
     val look = LocalLanguage.current
     val layout = remember(p) { ParagraphLayout(p) }
@@ -454,6 +529,10 @@ private fun Paragraph(s: ReaderState, p: ParagraphDto, prefs: ReaderPrefs, narra
         null -> if (s.panel == null) layout.rangeOf(narrating)?.let { washes += Wash(it, candy.highlight) }
     }
     val saved = remember(layout, s.savedWords) { layout.savedRanges(s.savedWords) }
+    // The dotted lines and the moving highlight, in words.
+    val spoken = p.sentences.firstOrNull { it.id == narrating }?.let { stringResource(R.string.reader_now_reading, it.text) }
+    val known = saved.map { layout.text.substring(it.first, it.last + 1) }.distinct().takeIf { it.isNotEmpty() }
+        ?.let { stringResource(R.string.reader_has_saved, it.joinToString(", ")) }
     Column(Modifier.padding(bottom = 18.dp)) {
         TappableParagraph(
             layout = layout,
@@ -463,6 +542,8 @@ private fun Paragraph(s: ReaderState, p: ParagraphDto, prefs: ReaderPrefs, narra
             dotted = saved,
             onWord = { sentence, word, range -> vm.tapWord(p, sentence, word, range) },
             onSentence = { sentence -> vm.translateSentence(p, sentence) },
+            state = listOfNotNull(spoken, known).joinToString(". "),
+            onChoose = onChoose,
         )
         val whole = (panel as? Panel.Translation)?.takeIf { it.wholeParagraph }?.translation.orEmpty()
         val under = whole.ifBlank { if (prefs.showTranslations) p.sentences.joinToString(" ") { it.translation }.trim() else "" }
@@ -504,16 +585,17 @@ private fun StatusBarIcons(lightBackground: Boolean) {
 
 /** The word or sentence lookup, docked at the bottom so the text it explains stays visible above. */
 @Composable
-private fun PanelSheet(onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+private fun PanelSheet(name: String, tallest: Dp, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val dark = LocalDark.current
     Surface(
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         color = if (dark) LocalCandy.current.card else MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shadowElevation = 20.dp,
-        modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp),
+        // Named as a pane, so a screen reader says it has opened and what it is about.
+        modifier = Modifier.widthIn(max = PAGE_WIDTH).fillMaxWidth().semantics { paneTitle = name },
     ) {
-        Column(Modifier.navigationBarsPadding().heightIn(max = 440.dp).padding(start = 20.dp, end = 20.dp, bottom = 10.dp)) {
+        Column(Modifier.navigationBarsPadding().heightIn(max = minOf(440.dp, tallest)).padding(start = 20.dp, end = 20.dp, bottom = 10.dp)) {
             // Drag it down, or tap it, to go back to the page.
             Box(
                 Modifier
@@ -552,17 +634,19 @@ private fun ColumnScope.WordPanel(panel: Panel.Word, hasAudio: Boolean, saved: B
     Column(
         Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) { WordBody(panel) }
+    ) { WordBody(panel, vm::retryPanel) }
     val canExplain = panel.explanation == null && panel.gloss != null
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         val wide = Modifier.weight(1f).heightIn(min = 50.dp)
         if (saved) {
-            FilledTonalButton(onClick = {}, enabled = false, modifier = wide) {
-                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp))
-                Text(stringResource(R.string.reader_saved_word), textAlign = TextAlign.Center)
+            val remove = stringResource(R.string.reader_unsave_word)
+            val on = stringResource(R.string.reader_saved_word)
+            FilledTonalButton(onClick = vm::unsaveWord, modifier = wide.semantics { stateDescription = on; onClick(remove, null) }) {
+                Icon(Icons.Filled.Check, contentDescription = null, tint = candy.accentText, modifier = Modifier.padding(end = 6.dp).size(18.dp))
+                Text(on, textAlign = TextAlign.Center)
             }
         } else {
-            Button(onClick = vm::saveWord, enabled = !panel.loading || panel.gloss != null, modifier = wide) { Text(stringResource(R.string.reader_save_word)) }
+            Button(onClick = vm::saveWord, enabled = panel.meaning.isNotEmpty(), modifier = wide) { Text(stringResource(R.string.reader_save_word)) }
         }
         if (canExplain) FilledTonalButton(onClick = vm::explainCurrent, enabled = !panel.loading, modifier = wide) { Text(stringResource(R.string.reader_explain_more), textAlign = TextAlign.Center) }
     }
@@ -570,7 +654,7 @@ private fun ColumnScope.WordPanel(panel: Panel.Word, hasAudio: Boolean, saved: B
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Link(stringResource(R.string.reader_whole_sentence)) { vm.translateSentence(panel.paragraph, panel.sentence) }
         if (hasAudio) Link(stringResource(R.string.reader_play_from_here)) { vm.closePanel(); vm.playFrom(panel.sentence.id) }
-        Link(stringResource(if (bookmarked) R.string.reader_bookmarked else R.string.reader_bookmark), enabled = !bookmarked) { vm.bookmark(panel.sentence) }
+        Link(stringResource(if (bookmarked) R.string.reader_bookmark_remove else R.string.reader_bookmark)) { vm.bookmark(panel.sentence) }
     }
 }
 
@@ -582,11 +666,13 @@ private fun Link(label: String, enabled: Boolean = true, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SentencePanel(panel: Panel.Translation, hasAudio: Boolean, bookmarked: Boolean, vm: ReaderActions, onPractice: () -> Unit) {
+private fun ColumnScope.SentencePanel(panel: Panel.Translation, hasAudio: Boolean, bookmarked: Boolean, vm: ReaderActions, onPractice: () -> Unit) {
     val whole = panel.wholeParagraph
-    if (panel.loading) CircularProgressIndicator(Modifier.padding(bottom = 10.dp).size(22.dp), strokeWidth = 2.dp)
-    ErrorNote(panel.error, Modifier.padding(bottom = 10.dp))
-    if (panel.note.isNotBlank()) Text(panel.note, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 12.dp))
+    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+        if (panel.loading) CircularProgressIndicator(Modifier.padding(bottom = 10.dp).size(22.dp), strokeWidth = 2.dp)
+        ErrorNote(panel.error, Modifier.padding(bottom = 10.dp), onRetry = vm::retryPanel)
+        if (panel.note.isNotBlank()) Text(panel.note, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 12.dp))
+    }
     val said = if (whole) panel.paragraph.sentences.joinToString(" ") { it.text } else panel.sentence.text
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         val each = Modifier.weight(1f)
@@ -598,10 +684,9 @@ private fun SentencePanel(panel: Panel.Translation, hasAudio: Boolean, bookmarke
         }
         PanelAction(stringResource(R.string.practice_title), Icons.Outlined.Mic, each, onClick = onPractice)
         PanelAction(
-            stringResource(if (bookmarked) R.string.reader_bookmarked else R.string.reader_bookmark),
+            stringResource(if (bookmarked) R.string.reader_bookmark_remove else R.string.reader_bookmark),
             if (bookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
             each,
-            enabled = !bookmarked,
         ) { vm.bookmark(panel.sentence) }
     }
     if (!whole && panel.paragraph.sentences.size > 1) {
@@ -625,20 +710,20 @@ private fun PanelAction(label: String, icon: ImageVector, modifier: Modifier, en
 }
 
 @Composable
-private fun WordBody(panel: Panel.Word) {
+private fun WordBody(panel: Panel.Word, onRetry: () -> Unit) {
     val candy = LocalCandy.current
     val soft = MaterialTheme.colorScheme.onSurfaceVariant
     val body = MaterialTheme.typography.bodyMedium
     val meaning = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 25.sp)
     val e = panel.explanation
     if (e == null) {
-        panel.gloss?.let { g -> Text(g.meaning, style = meaning) }
+        panel.gloss?.let { g -> Text(g.meaning, style = meaning, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
         panel.expression?.let { x -> ExpressionNote(x.text, x.meaning, "") }
         if (panel.loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-        ErrorNote(panel.error)
+        ErrorNote(panel.error, onRetry = onRetry)
         return
     }
-    Text(e.meaningInContext, style = meaning)
+    Text(e.meaningInContext, style = meaning, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     if (e.grammar.isNotBlank()) Text(e.grammar, style = body)
     e.expression?.let { x -> ExpressionNote(x.text, x.meaning, x.usage) }
     if (e.otherMeanings.isNotEmpty()) Text(stringResource(R.string.reader_also_means, e.otherMeanings.joinToString("; ")), style = body, color = soft)
@@ -816,10 +901,9 @@ private fun KeepWord(v: StudyVocabDto, saved: Boolean, vm: ReaderActions) {
             Text(v.meaning + if (v.note.isNotBlank()) ". ${v.note}" else "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         IconButton(onClick = { vm.speak(v.term) }) { Icon(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.reader_say_term, v.term)) }
-        val label = if (saved) stringResource(R.string.reader_term_saved, v.term) else stringResource(R.string.reader_term_save, v.term)
+        val label = if (saved) stringResource(R.string.reader_term_unsave, v.term) else stringResource(R.string.reader_term_save, v.term)
         Surface(
-            onClick = { vm.saveStudyWord(v) },
-            enabled = !saved,
+            onClick = { if (saved) vm.unsaveStudyWord(v) else vm.saveStudyWord(v) },
             shape = CircleShape,
             color = if (saved) candy.accentTint else candy.fill,
             modifier = Modifier.padding(start = 6.dp).size(48.dp).semantics { contentDescription = label },
@@ -843,10 +927,10 @@ private fun Question(q: QuestionDto) {
     }
 }
 
-private val SPEEDS = listOf(0.75f, 0.9f, 1f, 1.1f, 1.25f)
-
 @Composable
 private fun AudioBar(
+    error: String?,
+    loading: Boolean,
     playing: Boolean,
     positionMs: Long,
     durationMs: Long,
@@ -855,53 +939,36 @@ private fun AudioBar(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onSpeed: (Float) -> Unit,
+    onSeek: (Long) -> Unit,
+    /** Opens the full player; null until this chapter is the one playing. */
+    onMore: (() -> Unit)?,
 ) {
     val candy = LocalCandy.current
     val scheme = MaterialTheme.colorScheme
     Surface(color = scheme.background, contentColor = scheme.onSurface, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.navigationBarsPadding()) {
-            Box(Modifier.fillMaxWidth().height(3.dp).background(scheme.outlineVariant)) {
-                Box(Modifier.fillMaxWidth(if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f).height(3.dp).background(candy.accent))
-            }
-            // The two labels share what the three buttons leave, so play stays in the middle.
-            Row(Modifier.padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+            HorizontalDivider(color = scheme.outlineVariant)
+            ErrorNote(error, Modifier.widthIn(max = PAGE_WIDTH).padding(horizontal = 16.dp, vertical = 6.dp), onRetry = onToggle)
+            PositionSlider(positionMs, durationMs, onSeek, Modifier.widthIn(max = PAGE_WIDTH).padding(horizontal = 18.dp))
+            // The two sides share what the three buttons leave, so play stays in the middle.
+            Row(Modifier.widthIn(max = PAGE_WIDTH).padding(start = 18.dp, end = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(R.string.reader_time, fmt(positionMs), fmt(durationMs)),
+                    stringResource(R.string.reader_time, playerTime(positionMs), playerTime(durationMs)),
                     style = MaterialTheme.typography.labelMedium,
                     color = scheme.onSurfaceVariant,
                     maxLines = 2,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onPrevious) { Icon(Icons.Filled.SkipPrevious, stringResource(R.string.reader_previous_sentence)) }
-                Surface(onClick = onToggle, shape = CircleShape, color = candy.accent, contentColor = candy.onAccent, modifier = Modifier.padding(horizontal = 6.dp).size(52.dp)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, stringResource(if (playing) R.string.reader_pause else R.string.reader_play), Modifier.size(28.dp))
-                    }
-                }
+                PlayKey(playing, loading, onToggle, Modifier.padding(horizontal = 6.dp))
                 IconButton(onClick = onNext) { Icon(Icons.Filled.SkipNext, stringResource(R.string.reader_next_sentence)) }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                    val speedText = speedLabel(speed)
-                    val description = stringResource(R.string.reader_speed_description, speedText)
-                    Surface(
-                        onClick = { onSpeed(SPEEDS[(SPEEDS.indexOf(speed).coerceAtLeast(0) + 1) % SPEEDS.size]) },
-                        shape = CircleShape,
-                        color = candy.fill,
-                        modifier = Modifier.semantics { contentDescription = description },
-                    ) {
-                        Box(Modifier.heightIn(min = 42.dp).widthIn(min = 48.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                            Text(stringResource(R.string.reader_speed, speedText), style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
-                        }
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                    SpeedKey(speed, onSpeed)
+                    if (onMore != null) {
+                        IconButton(onClick = onMore, modifier = Modifier.width(40.dp)) { Icon(Icons.Filled.ExpandLess, stringResource(R.string.player_more), tint = candy.accentText) }
                     }
                 }
             }
         }
     }
-}
-
-/** 1f reads "1", 0.75f reads "0.75": no trailing zeros. */
-private fun speedLabel(speed: Float): String = java.math.BigDecimal(speed.toString()).stripTrailingZeros().toPlainString()
-
-private fun fmt(ms: Long): String {
-    val s = (ms / 1000).coerceAtLeast(0)
-    return "%d:%02d".format(s / 60, s % 60)
 }

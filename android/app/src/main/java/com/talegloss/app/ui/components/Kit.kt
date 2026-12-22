@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -61,7 +62,7 @@ fun Hero(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: 
     val shape = RoundedCornerShape(28.dp)
     val body: @Composable () -> Unit = { Column(Modifier.padding(20.dp), content = content) }
     if (onClick != null) {
-        Surface(onClick = onClick, shape = shape, color = candy.hero, contentColor = candy.onHero, modifier = modifier.fillMaxWidth(), content = body)
+        Surface(onClick = onClick, shape = shape, color = candy.hero, contentColor = candy.onHero, modifier = modifier.fillMaxWidth().semantics { role = Role.Button }, content = body)
     } else {
         Surface(shape = shape, color = candy.hero, contentColor = candy.onHero, modifier = modifier.fillMaxWidth(), content = body)
     }
@@ -272,12 +273,15 @@ fun <T> PickOne(
     }
 }
 
-/** The three-dot menu, where things like deleting live. */
+/**
+ * The three-dot menu, where things like deleting live. In a list, [name] is the row it belongs to,
+ * so a screen reader doesn't read out the same "More options" for all of them.
+ */
 @Composable
-fun OverflowMenu(options: List<Pair<String, () -> Unit>>, modifier: Modifier = Modifier) {
+fun OverflowMenu(options: List<Pair<String, () -> Unit>>, modifier: Modifier = Modifier, name: String? = null) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.common_more)) }
+        IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, contentDescription = if (name.isNullOrBlank()) stringResource(R.string.common_more) else stringResource(R.string.common_more_for, name)) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp)) {
             options.forEach { (label, run) ->
                 DropdownMenuItem(text = { Text(label, style = MaterialTheme.typography.titleSmall) }, onClick = { open = false; run() })

@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.talegloss.app.R
 import com.talegloss.app.data.api.ExampleDto
@@ -45,7 +47,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(top = 12.dp, bottom = 2.dp),
+        modifier = modifier.padding(top = 12.dp, bottom = 2.dp).semantics { heading() },
     )
 }
 
@@ -160,7 +162,8 @@ fun WordSheet(
             }
             content()
             when {
-                !saved -> Button(onClick = onSave, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 52.dp)) {
+                // Saved without a meaning, a word would be a card with no answer.
+                !saved -> Button(onClick = onSave, enabled = word.meaning.isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 52.dp)) {
                     Text(stringResource(R.string.common_save_to_words))
                 }
                 onRemove != null -> TextButton(onClick = onRemove, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp)) {

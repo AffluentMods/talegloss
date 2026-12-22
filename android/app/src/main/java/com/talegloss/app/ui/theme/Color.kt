@@ -124,7 +124,7 @@ internal fun darkCandy(accent: Color, edge: Color, tint: Color, vivid: Color, gr
 enum class PageTheme(val ground: Color, val ink: Color, val soft: Color, val dark: Boolean) {
     Light(Color(0xFFFFFFFF), Color(0xFF1A1C20), Color(0xFF5E636D), false),
     Sepia(Color(0xFFF6EFE3), Color(0xFF2E2419), Color(0xFF6E5F4D), false),
-    Grey(Color(0xFF2A2D33), Color(0xFFDADDE2), Color(0xFF9BA1AB), true),
+    Grey(Color(0xFF2A2D33), Color(0xFFDADDE2), Color(0xFFB3B9C3), true),
     Night(Color(0xFF000000), Color(0xFFC9CCD2), Color(0xFF7D838D), true),
 }
 

@@ -28,6 +28,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.PaddingValues
+import com.talegloss.app.data.AppLink
+import com.talegloss.app.ui.player.MiniPlayer
+import com.talegloss.app.ui.player.PlayerSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -132,6 +136,21 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
         if (shared != null) nav.navigate(LookUpRoute) { launchSingleTop = true }
     }
 
+    val link by vm.link.collectAsStateWithLifecycle()
+    val playing by vm.player.collectAsStateWithLifecycle()
+    var player by rememberSaveable { mutableStateOf(false) }
+    // The narration's own controls are out of the way where the screen has its own sound or microphone.
+    val quiet = current != null && listOf(ReaderRoute::class, LiveTalkRoute::class, PracticeRoute::class, LessonRoute::class, ReviewRoute::class, TutorChatRoute::class).any { current.hasRoute(it) }
+    LaunchedEffect(link, current == null) {
+        if (current == null) return@LaunchedEffect // the graph isn't there yet
+        when (val l = link) {
+            is AppLink.Book -> nav.navigate(ReaderRoute(l.id)) { launchSingleTop = true; popUpTo<ReaderRoute> { inclusive = true } }
+            AppLink.Review -> nav.navigate(ReviewRoute) { launchSingleTop = true }
+            AppLink.Playing -> if (playing.book != null && !quiet) player = true
+            null -> return@LaunchedEffect
+        }
+        vm.linkFollowed()
+    }
     val level = me?.languages?.firstOrNull { it.language == me?.language }?.cefrLevel
     val actions = AppActions(
         openLanguages = { languages.load(); sheet = true },
@@ -144,15 +163,20 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
     CompositionLocalProvider(LocalAppActions provides actions) {
         Scaffold(
             bottomBar = {
-                AnimatedVisibility(
-                    onTopLevel,
-                    enter = slideInVertically { it } + fadeIn(),
-                    exit = slideOutVertically { it } + fadeOut(),
-                ) {
-                    TabBar(
-                        isSelected = { tab -> current?.hierarchy?.any { it.hasRoute(tab.route::class) } == true },
-                        onSelect = { nav.toTab(it.route) },
-                    )
+                Column {
+                    if (playing.book != null && !quiet) {
+                        MiniPlayer(playing, vm::togglePlay, { player = true }, vm::stopPlaying, if (onTopLevel) Modifier else Modifier.navigationBarsPadding())
+                    }
+                    AnimatedVisibility(
+                        onTopLevel,
+                        enter = slideInVertically { it } + fadeIn(),
+                        exit = slideOutVertically { it } + fadeOut(),
+                    ) {
+                        TabBar(
+                            isSelected = { tab -> current?.hierarchy?.any { it.hasRoute(tab.route::class) } == true },
+                            onSelect = { nav.toTab(it.route) },
+                        )
+                    }
                 }
             },
         ) { padding ->
@@ -161,7 +185,12 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                 startDestination = HomeRoute,
                 // Pushed screens still add their own system bar padding; consuming what the
                 // Scaffold already applied keeps those calls from doubling the gap.
-                modifier = if (immersive) Modifier else Modifier.padding(padding).consumeWindowInsets(padding),
+                modifier = when {
+                    !immersive -> Modifier.padding(padding).consumeWindowInsets(padding)
+                    // The book page runs under the status bar but ends above the mini player.
+                    playing.book != null && !quiet -> PaddingValues(bottom = padding.calculateBottomPadding()).let { Modifier.padding(it).consumeWindowInsets(it) }
+                    else -> Modifier
+                },
             ) {
                 composable<HomeRoute> {
                     HomeScreen(
@@ -171,7 +200,7 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                         onReview = { nav.navigate(ReviewRoute) },
                         onLesson = { lang, lvl, unit, index -> nav.navigate(LessonRoute(lang, lvl, unit, index)) },
                         onLibrary = { nav.toTab(LibraryRoute) },
-                        onCreate = { nav.navigate(CreateBookRoute) },
+                        onCreate = { nav.navigate(CreateBookRoute()) },
                         onTalk = { nav.toTab(TalkRoute) },
                         onOpenChat = { nav.navigate(TutorChatRoute(it)) },
                     )
@@ -180,7 +209,7 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                     LibraryScreen(
                         onOpenBook = { nav.navigate(BookRoute(it)) },
                         onRead = { id, ch -> nav.navigate(ReaderRoute(id, ch)) },
-                        onCreate = { nav.navigate(CreateBookRoute) },
+                        onCreate = { nav.navigate(CreateBookRoute()) },
                     )
                 }
                 composable<CreateBookRoute> {
@@ -193,8 +222,8 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                 composable<BookRoute> {
                     BookScreen(
                         onBack = { nav.popBackStack() },
-                        onRead = { id, ch -> nav.navigate(ReaderRoute(id, ch)) },
-                        onListen = { id, ch -> nav.navigate(ReaderRoute(id, ch, listen = true)) },
+                        onRead = { nav.navigate(it) },
+                        onSequel = { b -> nav.navigate(CreateBookRoute(b.id, b.title)) },
                     )
                 }
                 composable<ReaderRoute> {
@@ -260,6 +289,7 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
             }
         }
 
+        if (player) PlayerSheet(onDismiss = { player = false }, onRead = { id, ch -> nav.navigate(ReaderRoute(id, ch)) })
         if (sheet) {
             LanguageSheet(
                 me = me,

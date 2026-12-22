@@ -51,6 +51,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.talegloss.app.ui.theme.LocalCandy
@@ -201,7 +203,7 @@ private fun FlatButton(
         color = if (enabled) face else scheme.surfaceContainerHigh,
         contentColor = if (enabled) content else scheme.onSurfaceVariant.copy(alpha = 0.7f),
         border = border?.takeIf { enabled }?.let { BorderStroke(1.5.dp, it) },
-        modifier = modifier.defaultMinSize(minWidth = 64.dp, minHeight = 48.dp),
+        modifier = modifier.defaultMinSize(minWidth = 64.dp, minHeight = 48.dp).semantics { role = Role.Button },
     ) {
         ProvideTextStyle(MaterialTheme.typography.labelLarge) {
             Row(
