@@ -96,6 +96,7 @@ import com.talegloss.app.ui.components.SectionHeader
 import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.components.dismissKeyboardOnTap
 import com.talegloss.app.ui.components.locate
+import com.talegloss.app.ui.components.rememberFieldText
 import com.talegloss.app.ui.learn.CardsAdded
 import com.talegloss.app.ui.learn.UndoBar
 import com.talegloss.app.ui.theme.Languages
@@ -243,10 +244,12 @@ private fun ColumnScope.Typed(s: EntryState, vm: EntryViewModel) {
     val look = LocalLanguage.current
     val soft = MaterialTheme.colorScheme.onSurfaceVariant
     val note = s.kind == "note"
+    val (title, setTitle) = rememberFieldText(s.title, vm::setTitle)
+    val (body, setBody) = rememberFieldText(s.body, vm::setBody)
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).dismissKeyboardOnTap()) {
         TextField(
-            value = s.title,
-            onValueChange = vm::setTitle,
+            value = title,
+            onValueChange = setTitle,
             readOnly = s.locked,
             placeholder = { Text(stringResource(R.string.notebook_title_placeholder), style = MaterialTheme.typography.headlineSmall) },
             textStyle = MaterialTheme.typography.headlineSmall,
@@ -255,8 +258,8 @@ private fun ColumnScope.Typed(s: EntryState, vm: EntryViewModel) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         )
         TextField(
-            value = s.body,
-            onValueChange = vm::setBody,
+            value = body,
+            onValueChange = setBody,
             readOnly = s.locked,
             placeholder = { Text(stringResource(if (note) R.string.notebook_body_placeholder_notes else R.string.notebook_body_placeholder_journal, look.englishName), style = MaterialTheme.typography.bodyLarge) },
             textStyle = TaleType.study.copy(fontSize = 20.sp, lineHeight = 31.sp, localeList = look.locale),

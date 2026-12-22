@@ -1,6 +1,7 @@
 package com.talegloss.app.ui.auth
 
 import com.talegloss.app.data.HouseholdRepository
+import com.talegloss.app.data.api.plainHttpProblem
 import com.talegloss.app.ui.learn.MainThread
 import com.talegloss.app.ui.learn.TestServer
 import com.talegloss.app.ui.learn.eventually

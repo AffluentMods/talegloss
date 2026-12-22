@@ -35,7 +35,7 @@ class LiveTalkViewModelTest {
         server.on("GET /api/tutor/conversations/c1", """{$c,"messages":[]}""")
         val vm = onMain {
             LiveTalkViewModel(
-                kept, LiveTalkRoute("new"), { id, args -> "$id ${args.joinToString()}" }, LearningRepository(server.account), server.account,
+                kept, LiveTalkRoute("new"), { id, args -> "$id ${args.joinToString()}" }, LearningRepository(server.account, server.offline), server.account,
                 VoiceTurns(server.account), TalkVoices { voice }, focus, settings,
             )
         }

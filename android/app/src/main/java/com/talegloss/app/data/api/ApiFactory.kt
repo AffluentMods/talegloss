@@ -2,6 +2,7 @@ package com.talegloss.app.data.api
 
 import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -21,6 +22,12 @@ fun normalizeServerUrl(input: String): String {
 
 /** Said when an address starts with http://: the app never sends a password or a token unencrypted. */
 const val plainHttpMessage = "That address starts with http://, which isn't encrypted. TaleGloss only connects over https. Use your server's https:// address."
+
+/** Why [address] can't be used, or null. Debug builds may reach the computer an emulator runs on. */
+internal fun plainHttpProblem(address: String): String? {
+    val url = normalizeServerUrl(address).toHttpUrlOrNull() ?: return null
+    return if (url.isHttps || url.host in setOf("10.0.2.2", "localhost")) null else plainHttpMessage
+}
 
 data class ApiHandle(
     val baseUrl: String,

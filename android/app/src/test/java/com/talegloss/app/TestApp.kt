@@ -48,7 +48,6 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
-import mockwebserver3.SocketEffect
 
 class MemoryPreferences : DataStore<Preferences> {
     private val mutex = Mutex()
@@ -90,14 +89,18 @@ class TestApp : AutoCloseable {
     val folder: File = Files.createTempDirectory("talegloss-test").toFile()
     val asked = CopyOnWriteArrayList<Asked>()
 
-    /** True: every connection breaks off, as without a network. */
-    @Volatile var down = false
+    /** True: nothing answers at the server's address, as without a network. */
+    var down = false
+        set(value) {
+            if (value == field) return
+            field = value
+            if (value) server.close() else server = pretend(port)
+        }
     private val answers = java.util.concurrent.ConcurrentHashMap<String, (Asked) -> MockResponse>()
 
-    val server = MockWebServer().apply {
+    private fun pretend(port: Int) = MockWebServer().apply {
         dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
-                if (down) return MockResponse.Builder().onRequestStart(SocketEffect.CloseSocket()).onResponseStart(SocketEffect.CloseSocket()).build()
                 val query = request.url.encodedQuery?.let { "?$it" }.orEmpty()
                 val a = Asked(request.method, request.url.encodedPath + query, request.body?.utf8().orEmpty())
                 asked += a
@@ -105,8 +108,11 @@ class TestApp : AutoCloseable {
                 return answer?.invoke(a) ?: json("""{"detail":"Not found"}""", 404)
             }
         }
-        start()
+        start(port)
     }
+
+    private var server = pretend(0)
+    private val port = server.port
 
     init { Dispatchers.setMain(main) }
 
@@ -118,7 +124,7 @@ class TestApp : AutoCloseable {
     val outbox = newOutbox()
     val context = ContextWrapper(null)
     val books = BooksRepository(context, account, store, outbox)
-    val learning = LearningRepository(account)
+    val learning = LearningRepository(account, store)
     val app = AppScope(SupervisorJob() + Dispatchers.IO)
     val playback = FakePlayback()
     val downloads = Downloads(account, books, store, object : DownloadSchedule {

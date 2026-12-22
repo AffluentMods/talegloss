@@ -18,7 +18,7 @@ import org.junit.Test
 class LearnAndChatTest {
     @get:Rule(order = 0) val main = MainThread()
     @get:Rule(order = 1) val server = TestServer()
-    private val repo get() = LearningRepository(server.account)
+    private val repo get() = LearningRepository(server.account, server.offline)
 
     private fun word(id: String, language: String) = """{"id":"$id","language":"$language","term":"$id","state":"new","due_at":"2026-01-01T00:00:00Z","reps":0}"""
 

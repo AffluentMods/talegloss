@@ -12,7 +12,7 @@ import org.junit.Test
 class LessonAndReviewTest {
     @get:Rule(order = 0) val main = MainThread()
     @get:Rule(order = 1) val server = TestServer()
-    private val repo get() = LearningRepository(server.account)
+    private val repo get() = LearningRepository(server.account, server.offline)
     private val lessonPath = "GET /api/lessons/es-MX/A1/0/0"
 
     private fun exercise(type: String, answer: String) = """{"type":"$type","instruction":"i","target":"$answer","english":"e","answer":"$answer"}"""
@@ -114,5 +114,22 @@ class LessonAndReviewTest {
         val vm = review()
         assertTrue(vm.state.value.done)
         assertFalse(vm.state.value.ahead)
+    }
+
+    @Test fun `without a connection the cards from last time are there, and undo still works`() {
+        server.on("GET /api/review", queue(false, "uno", "dos"))
+        review()
+        server.on("GET /api/review", "{}", 503)
+        server.on("POST /api/review/uno", "{}", 503)
+        server.on("POST /api/review/undo", "{}", 503)
+        val vm = review()
+        assertEquals("uno", vm.state.value.current?.id)
+        onMain { vm.reveal(); vm.rate(3) }
+        eventually { vm.pending.value == 1 && server.count("POST /api/review/uno") > 0 }
+        assertEquals(listOf("dos"), review().state.value.cards.map { it.id })
+        onMain { vm.undo() }
+        eventually { vm.state.value.current?.id == "uno" }
+        assertEquals(0, vm.pending.value)
+        assertEquals(listOf("uno", "dos"), review().state.value.cards.map { it.id })
     }
 }

@@ -77,7 +77,7 @@ class TestServer : ExternalResource() {
     val asked = CopyOnWriteArrayList<Pair<String, String>>()
     lateinit var store: SessionStore
     lateinit var account: AccountRepository
-    private val offline = OfflineStore(Files.createTempDirectory("talegloss-test").toFile())
+    val offline = OfflineStore(Files.createTempDirectory("talegloss-test").toFile())
 
     /** The outbox as the app has it; nothing is left for Android to send later. */
     fun outbox() = Outbox(account, offline, object : OutboxSchedule { override fun sendLater() = Unit })

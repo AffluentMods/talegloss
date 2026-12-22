@@ -22,9 +22,14 @@ import com.talegloss.app.data.api.classifySslError
 import com.talegloss.app.data.api.language
 import com.talegloss.app.data.api.normalizeServerUrl
 import com.talegloss.app.data.api.plainHttpMessage
+import com.talegloss.app.data.api.plainHttpProblem
 import com.talegloss.app.data.session.Session
 import com.talegloss.app.data.session.SessionStore
 import java.io.IOException
+import java.net.ConnectException
+import java.net.NoRouteToHostException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.net.UnknownServiceException
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import javax.inject.Inject
@@ -160,7 +165,7 @@ class AccountRepository @Inject constructor(
     /** Checks the address and reports whether the server still needs its owner account. */
     suspend fun connect(rawUrl: String): Boolean {
         if (rawUrl.isBlank()) throw UserFacingException("Enter your server's address.")
-        if (rawUrl.trim().startsWith("http://", ignoreCase = true)) throw UserFacingException(plainHttpMessage)
+        plainHttpProblem(rawUrl)?.let { throw UserFacingException(it) }
         val url = normalizeServerUrl(rawUrl)
         if (url.toHttpUrlOrNull() == null) {
             throw UserFacingException("That doesn't look like a web address. It should be like https://talegloss.example")
@@ -320,8 +325,17 @@ class AccountRepository @Inject constructor(
     } catch (e: UnknownServiceException) {
         throw UserFacingException(plainHttpMessage, e)
     } catch (e: IOException) {
+        // A reply cut short or slow to come isn't the same as having no server.
+        if (!neverConnected(e)) throw UserFacingException("The connection dropped before the reply came. Try again.", e)
         _offline.value = true
         throw UserFacingException("Can't reach the server. Check the address and that you're on your home network.", e)
+    }
+
+    private fun neverConnected(e: IOException): Boolean = when (e) {
+        is ConnectException, is UnknownHostException, is NoRouteToHostException -> true
+        // OkHttp uses one class for both; only a failed connection says "connect".
+        is SocketTimeoutException -> e.message.orEmpty().contains("connect")
+        else -> false
     }
 
     private fun httpMessage(e: HttpException): String {

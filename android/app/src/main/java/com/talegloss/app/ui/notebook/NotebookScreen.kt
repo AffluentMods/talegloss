@@ -76,6 +76,7 @@ import com.talegloss.app.ui.components.ScreenHeader
 import com.talegloss.app.ui.components.SkeletonLines
 import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.components.markInline
+import com.talegloss.app.ui.components.rememberFieldText
 import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.TaleType
@@ -289,10 +290,11 @@ fun NotebookScreen(onOpen: (String) -> Unit, onNew: (kind: String, handwrite: Bo
 private fun SearchField(s: NotebookState, vm: NotebookViewModel) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    val (query, setQuery) = rememberFieldText(s.query, vm::setQuery)
     Column(Modifier.padding(bottom = 8.dp)) {
         OutlinedTextField(
-            value = s.query,
-            onValueChange = vm::setQuery,
+            value = query,
+            onValueChange = setQuery,
             placeholder = { Text(stringResource(R.string.notebook_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Filled.Search, null) },
             singleLine = true,

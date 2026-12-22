@@ -26,7 +26,7 @@ class TranslateViewModelTest {
         """{"id":"$text","language":"$language","input_text":"$text","cached":false,"created_at":"2026-01-01T00:00:00Z","result":{"detected_language":"$language","natural_translation":"x","literal_translation":"x","explanation":"","formality":"neutral","naturalness":"natural","confidence":"high"}}"""
     private fun item(id: String) = """{"id":"$id","language":"es-MX","input_text":"$id","natural_translation":"x","created_at":"2026-01-01T00:00:00Z"}"""
 
-    private fun screen() = onMain { TranslateViewModel(LearningRepository(server.account), server.account, SilentSpeaker(), shared) }
+    private fun screen() = onMain { TranslateViewModel(LearningRepository(server.account, server.offline), server.account, SilentSpeaker(), shared) }
 
     @Test fun `text shared into a fresh start uses the language being learned`() {
         server.on("GET /api/me", TestServer.me("de-DE"))

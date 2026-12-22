@@ -68,6 +68,7 @@ import com.talegloss.app.ui.components.LanguageOption
 import com.talegloss.app.ui.components.OutlinedDot
 import com.talegloss.app.ui.components.dismissKeyboardOnTap
 import com.talegloss.app.ui.components.findSpan
+import com.talegloss.app.ui.components.rememberFieldText
 import com.talegloss.app.ui.theme.Languages
 import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.TaleGlossTheme
@@ -138,10 +139,11 @@ private fun Field(
     content: ContentType? = null,
     onDone: (() -> Unit)? = null,
 ) {
+    val (text, change) = rememberFieldText(value, onValue)
     Labelled(label, hint) {
         OutlinedTextField(
-            value = value,
-            onValueChange = onValue,
+            value = text,
+            onValueChange = change,
             placeholder = placeholder?.let { { Text(it) } },
             singleLine = true,
             shape = FieldShape,

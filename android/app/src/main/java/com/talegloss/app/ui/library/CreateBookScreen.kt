@@ -62,6 +62,7 @@ import com.talegloss.app.ui.components.SettingSwitch
 import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.components.dismissKeyboardOnTap
 import com.talegloss.app.ui.components.levelHint
+import com.talegloss.app.ui.components.rememberFieldText
 import com.talegloss.app.ui.theme.LocalCandy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -198,9 +199,10 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.semantics { heading() },
                 )
+                val (prompt, setPrompt) = rememberFieldText(s.prompt) { v -> vm.edit { copy(prompt = v) } }
                 OutlinedTextField(
-                    value = s.prompt,
-                    onValueChange = { v -> vm.edit { copy(prompt = v) } },
+                    value = prompt,
+                    onValueChange = setPrompt,
                     placeholder = { Text(stringResource(R.string.create_about_hint)) },
                     shape = RoundedCornerShape(18.dp),
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 104.dp),

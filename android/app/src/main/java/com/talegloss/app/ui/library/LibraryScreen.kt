@@ -76,6 +76,7 @@ import com.talegloss.app.ui.components.ListRow
 import com.talegloss.app.ui.components.ScreenHeader
 import com.talegloss.app.ui.components.Segments
 import com.talegloss.app.ui.components.Skeleton
+import com.talegloss.app.ui.components.rememberFieldText
 import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.TaleType
@@ -342,9 +343,10 @@ private fun Discover(s: LibraryState, vm: LibraryViewModel) {
     val language = LocalLanguage.current.englishName
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
         item(key = "search") {
+            val (query, setQuery) = rememberFieldText(s.query, vm::setQuery)
             OutlinedTextField(
-                value = s.query,
-                onValueChange = vm::setQuery,
+                value = query,
+                onValueChange = setQuery,
                 placeholder = { Text(stringResource(R.string.library_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(Icons.Filled.Search, null) },
                 singleLine = true,

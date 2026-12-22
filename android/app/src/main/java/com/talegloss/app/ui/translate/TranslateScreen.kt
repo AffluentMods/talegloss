@@ -87,6 +87,7 @@ import com.talegloss.app.ui.components.WordDetails
 import com.talegloss.app.ui.components.WordSheet
 import com.talegloss.app.ui.components.dismissKeyboardOnTap
 import com.talegloss.app.ui.components.findSpan
+import com.talegloss.app.ui.components.rememberFieldText
 import com.talegloss.app.ui.learn.UndoBar
 import com.talegloss.app.ui.theme.Languages
 import com.talegloss.app.ui.theme.LocalCandy
@@ -171,9 +172,10 @@ private fun Ask(s: TranslateState, vm: TranslateViewModel) {
     LaunchedEffect(Unit) { if (s.input.isEmpty()) runCatching { focus.requestFocus() } }
     val name = look.englishName.substringBefore(" (")
     val search = { if (s.input.isNotBlank() && !s.busy) { keyboard?.hide(); vm.translate() } }
+    val (input, setInput) = rememberFieldText(s.input, vm::setInput)
     OutlinedTextField(
-        value = s.input,
-        onValueChange = vm::setInput,
+        value = input,
+        onValueChange = setInput,
         placeholder = { Text(stringResource(R.string.lookup_placeholder, name), style = MaterialTheme.typography.bodyLarge) },
         trailingIcon = if (s.input.isNotEmpty()) {
             { IconButton(onClick = vm::clear) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.translate_clear)) } }

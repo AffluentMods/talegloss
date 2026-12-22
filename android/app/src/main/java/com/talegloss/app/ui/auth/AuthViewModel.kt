@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.talegloss.app.data.AccountRepository
 import com.talegloss.app.data.HouseholdRepository
 import com.talegloss.app.data.UserFacingException
-import com.talegloss.app.data.api.normalizeServerUrl
 import com.talegloss.app.data.httpCode
 import com.talegloss.app.data.notOnThisServer
 import com.talegloss.app.ui.theme.Languages
@@ -15,7 +14,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 enum class AuthStep {
     Server,
@@ -107,7 +105,6 @@ class AuthViewModel @Inject constructor(private val repo: AccountRepository, pri
     fun setLevel(code: String, level: String) = _state.update { it.copy(levels = it.levels + (code to level), error = null) }
 
     fun connect() = run {
-        plainHttpProblem(_state.value.serverUrl)?.let { throw UserFacingException(it) }
         val needsSetup = repo.connect(_state.value.serverUrl)
         _state.update { it.copy(step = if (needsSetup) AuthStep.Setup else AuthStep.Login) }
     }
@@ -163,11 +160,4 @@ class AuthViewModel @Inject constructor(private val repo: AccountRepository, pri
             }
         }
     }
-}
-
-/** Android only lets the app talk to a server over https; the emulator's own computer is the exception. */
-internal fun plainHttpProblem(address: String): String? {
-    val url = normalizeServerUrl(address).toHttpUrlOrNull() ?: return null
-    if (url.isHttps || url.host in setOf("10.0.2.2", "localhost")) return null
-    return "The address has to start with https://, so nobody on the way can read your password."
 }

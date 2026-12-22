@@ -7,6 +7,7 @@ what the server uses, and it is stricter about text, lengths and locks. Every te
 
 import asyncio
 import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -73,6 +74,23 @@ def _create_tables(url: str) -> None:
         await engine.dispose()
 
     asyncio.run(go())
+
+
+def run_statement(settings: Settings, statement):
+    """Runs one statement straight on the test database; returns its rows, if it has any."""
+
+    async def go():
+        engine = create_async_engine(settings.database_url)
+        try:
+            async with engine.begin() as conn:
+                out = await conn.execute(statement)
+                return out.all() if out.returns_rows else None
+        finally:
+            await engine.dispose()
+
+    # On its own thread, so it works while a test client's event loop is running.
+    with ThreadPoolExecutor(1) as pool:
+        return pool.submit(lambda: asyncio.run(go())).result()
 
 
 @pytest.fixture

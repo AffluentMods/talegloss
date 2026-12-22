@@ -36,16 +36,16 @@ class TokenAuthenticatorTest {
         MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(body).build()
 
     private val tokensJson = """{"access_token":"new-access","refresh_token":"new-refresh","expires_in":900}"""
-    private val healthJson = """{"status":"ok","version":"x","database":true,"claude_configured":false}"""
+    private val statusJson = """{"setup_required":false}"""
 
     @Test fun refreshesOnceAndRetriesWithNewToken() = runTest {
         server.enqueue(json(401, """{"detail":"Not signed in"}"""))
         server.enqueue(json(200, tokensJson))
-        server.enqueue(json(200, healthJson))
+        server.enqueue(json(200, statusJson))
         val tokens = FakeTokens("old-access", "old-refresh")
 
         val api = ApiFactory.create(server.url("/").toString(), tokens)
-        assertEquals("ok", api.health().status)
+        assertEquals(false, api.setupStatus().setupRequired)
 
         assertEquals("Bearer old-access", server.takeRequest().headers["Authorization"])
         val refresh = server.takeRequest()
@@ -60,7 +60,7 @@ class TokenAuthenticatorTest {
         val tokens = FakeTokens("old-access", "old-refresh")
 
         val api = ApiFactory.create(server.url("/").toString(), tokens)
-        val result = runCatching { api.health() }
+        val result = runCatching { api.setupStatus() }
 
         assertEquals(true, result.isFailure)
         assertNull(tokens.refresh)
@@ -68,7 +68,7 @@ class TokenAuthenticatorTest {
     }
 
     @Test fun normalizesServerUrls() {
-        assertEquals("https://talegloss.home.lan/", normalizeServerUrl(" talegloss.home.lan/ "))
+        assertEquals("https://talegloss.example/", normalizeServerUrl(" talegloss.example/ "))
         assertEquals("http://192.168.1.20:8095/", normalizeServerUrl("http://192.168.1.20:8095"))
     }
 }

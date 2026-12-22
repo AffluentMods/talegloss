@@ -51,6 +51,7 @@ import com.talegloss.app.ui.components.GlossText
 import com.talegloss.app.ui.components.findSpan
 import com.talegloss.app.ui.components.locate
 import com.talegloss.app.ui.components.markInline
+import com.talegloss.app.ui.components.rememberFieldText
 import com.talegloss.app.ui.reader.ParagraphLayout
 import com.talegloss.app.ui.reader.shortMeaning
 import com.talegloss.app.ui.theme.LocalCandy
@@ -203,9 +204,10 @@ internal fun TypingBubble() {
 /** A message field shared by the chat and typing during a spoken conversation. */
 @Composable
 internal fun MessageField(value: String, onValueChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, trailing: @Composable (() -> Unit)? = null) {
+    val (text, change) = rememberFieldText(value, onValueChange)
     OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
+        value = text,
+        onValueChange = change,
         placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         shape = RoundedCornerShape(26.dp),
         textStyle = MaterialTheme.typography.bodyLarge.copy(localeList = LocalLanguage.current.locale),

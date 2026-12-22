@@ -1,6 +1,7 @@
 """The tutor, what it remembers, and the evals: one test per bug found in the review."""
 
 import pytest
+from sqlalchemy import event
 
 from talegloss.ai import voice_commands
 from talegloss.ai.schemas import QuickTranslation, VocabItem, VoiceCheck
@@ -141,12 +142,15 @@ def test_abbreviations_do_not_split_a_line():
 
 def test_no_database_connection_is_held_while_the_ai_answers(ai_client, ai_owner, fake_claude):
     h = bearer(ai_owner)
-    held = []
+    held, out = [], set()
+    pool = ai_client.app.state.engine.sync_engine.pool
+    event.listen(pool, "checkout", lambda _dbapi, record, _proxy: out.add(id(record)))
+    event.listen(pool, "checkin", lambda _dbapi, record: out.discard(id(record)))
     for ns in (fake_claude.messages, fake_claude.beta.messages):
         quick = ns.parse
 
         async def parse(_quick=quick, **kwargs):
-            held.append(ai_client.app.state.engine.pool.checkedout())
+            held.append(len(out))
             return await _quick(**kwargs)
 
         ns.parse = parse

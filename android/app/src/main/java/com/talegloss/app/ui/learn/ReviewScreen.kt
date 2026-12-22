@@ -178,7 +178,10 @@ class ReviewViewModel @Inject constructor(
         }
         sending = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             // The outbox keeps it until the server has it, even when this screen closes.
-            withContext(NonCancellable) { outbox.rating(card.id, RatingInDto(rating, rated.clientId)) }
+            withContext(NonCancellable) {
+                outbox.rating(card.id, RatingInDto(rating, rated.clientId))
+                if (rating > 1) repo.keepDue(card, still = false)
+            }
         }
     }
 
@@ -190,7 +193,8 @@ class ReviewViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 sending?.join()
-                val card = takeBack(last.clientId)
+                val card = takeBack(last)
+                repo.keepDue(card, still = true)
                 _state.update { s ->
                     val at = s.index - 1
                     val cards = if (last.rating == 1) s.cards.dropLast(1) else s.cards
@@ -208,11 +212,14 @@ class ReviewViewModel @Inject constructor(
     }
 
     /** The answer may still be on its way when Undo is tapped, so "not found" is asked again. */
-    private suspend fun takeBack(clientId: String): ReviewCardDto {
+    private suspend fun takeBack(last: Rated): ReviewCardDto {
+        val clientId = last.clientId
         repeat(3) {
             try {
                 return repo.undoReview(clientId)
             } catch (e: UserFacingException) {
+                // Without a connection the answer never left the phone.
+                if (e.unanswered && outbox.withdrawRating(clientId)) return last.card
                 if (!e.notOnThisServer || outbox.pending.value == 0) throw e
                 delay(700)
             }

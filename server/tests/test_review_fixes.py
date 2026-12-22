@@ -5,22 +5,13 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from sqlalchemy import create_engine, select, update
+from sqlalchemy import select, update
 
 from talegloss.db.models import VocabularyItem
 from talegloss.learning import course as C
 from talegloss.learning.srs import Card, _Middle, review, waited
-from tests.conftest import CANNED, bearer
+from tests.conftest import CANNED, bearer, run_statement
 from tests.test_learn import LESSON, NOW, OUTLINE, save
-
-
-def db(settings, statement):
-    engine = create_engine(settings.database_url.replace("+aiosqlite", ""))
-    with engine.begin() as c:
-        out = c.execute(statement)
-        rows = out.all() if out.returns_rows else None
-    engine.dispose()
-    return rows
 
 
 def rate(client, h, item, rating=3, **extra):
@@ -95,7 +86,7 @@ def test_known_words_come_back_when_due(client, owner, settings):
     h = bearer(owner)
     item = save(client, h, "x")["id"]
     past = datetime.now(UTC) - timedelta(days=1)
-    db(
+    run_statement(
         settings,
         update(VocabularyItem).values(
             state="known", stability=200, difficulty=5, due_at=past, introduced_at=past
@@ -135,7 +126,7 @@ def test_undo_puts_the_card_back(client, owner, settings):
     h = bearer(owner)
     item = save(client, h, "x")["id"]
     rate(client, h, item, 3, client_id="r1")
-    before = db(settings, select(VocabularyItem))
+    before = run_statement(settings, select(VocabularyItem))
     rate(client, h, item, 1, client_id="r2")
 
     def undo(client_id):
@@ -144,12 +135,12 @@ def test_undo_puts_the_card_back(client, owner, settings):
     assert undo("r1").status_code == 409  # rated again since
     r = undo("r2")
     assert r.status_code == 200 and r.json()["id"] == item and r.json()["state"] == "review"
-    assert db(settings, select(VocabularyItem)) == before
+    assert run_statement(settings, select(VocabularyItem)) == before
     assert undo("r2").status_code == 200  # a repeated undo changes nothing
     assert client.get("/api/progress", headers=h).json()["today_xp"] == 1
     # The undone rating, resent late, stays undone.
     rate(client, h, item, 1, client_id="r2")
-    assert db(settings, select(VocabularyItem)) == before
+    assert run_statement(settings, select(VocabularyItem)) == before
     # And the first one can be undone too: the word is new again, and doesn't use up the day.
     assert undo("r1").json()["state"] == "new"
     assert queue(client, h)["new_available"] == 1

@@ -6,20 +6,12 @@ from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, update
+from sqlalchemy import update
 
 from talegloss import auth, limits
 from talegloss.db.models import AiUsage, Invite, RefreshToken
 from talegloss.main import create_app
-from tests.conftest import OWNER, _create_tables, bearer, make_settings
-
-
-def change(settings, statement):
-    """Runs one statement straight on the test database."""
-    engine = create_engine(settings.database_url.replace("+aiosqlite", ""))
-    with engine.begin() as db:
-        db.execute(statement)
-    engine.dispose()
+from tests.conftest import OWNER, _create_tables, bearer, make_settings, run_statement
 
 
 def refresh(client, token):
@@ -50,7 +42,7 @@ def test_reuse_after_the_grace_ends_only_that_session(client, owner, settings):
     first = owner["refresh_token"]
     second = refresh(client, first).json()["refresh_token"]
     long_ago = datetime.now(UTC) - auth.REFRESH_GRACE - timedelta(seconds=5)
-    change(
+    run_statement(
         settings,
         update(RefreshToken)
         .where(RefreshToken.token_hash == auth.hash_token(first))
@@ -62,7 +54,7 @@ def test_reuse_after_the_grace_ends_only_that_session(client, owner, settings):
 
 
 def test_tokens_from_before_families_still_work(client, owner, settings):
-    change(settings, update(RefreshToken).values(family_id=None))
+    run_statement(settings, update(RefreshToken).values(family_id=None))
     r = refresh(client, owner["refresh_token"])
     assert r.status_code == 200
     (s,) = client.get("/api/auth/sessions", headers=bearer(r.json())).json()
@@ -82,7 +74,7 @@ def test_expired_tokens_are_cleared_but_the_session_keeps_its_start(client, owne
     for _ in range(3):
         now = refresh(client, now["refresh_token"]).json()
     old = datetime.now(UTC) - timedelta(days=1)
-    change(
+    run_statement(
         settings,
         update(RefreshToken)
         .where(RefreshToken.token_hash != auth.hash_token(now["refresh_token"]))
@@ -252,7 +244,9 @@ def test_a_taken_username_leaves_the_invite_usable(client, owner):
 
 def test_old_and_made_up_invites_are_refused(client, owner, settings):
     code = invite(client, bearer(owner))
-    change(settings, update(Invite).values(expires_at=datetime.now(UTC) - timedelta(minutes=1)))
+    run_statement(
+        settings, update(Invite).values(expires_at=datetime.now(UTC) - timedelta(minutes=1))
+    )
     assert join(client, code).status_code == 403
     codes = [join(client, "AAAA-BBBB-CCCC").status_code for _ in range(10)]
     assert codes[-1] == 429
@@ -302,14 +296,12 @@ async def test_the_server_budget_covers_everyone(tmp_path, fake_claude):
             member = bearer(join(c, invite(c, h)).json())
             ask = {"selection": "da", "sentence": "Me da dos."}
             assert c.post("/api/tutor/explain", json=ask, headers=member).status_code == 200
-            engine = create_engine(s.database_url.replace("+aiosqlite", ""))
-            with engine.begin() as db:
-                db.execute(
-                    AiUsage.__table__.insert().values(
-                        purpose="x", role="fast", model="m", cost_usd=Decimal("1.50")
-                    )
-                )
-            engine.dispose()
+            run_statement(
+                s,
+                AiUsage.__table__.insert().values(
+                    purpose="x", role="fast", model="m", cost_usd=Decimal("1.50")
+                ),
+            )
             ask["sentence"] = "Me da tres."
             assert c.post("/api/tutor/explain", json=ask, headers=member).status_code == 402
             home = c.get("/api/household", headers=h).json()

@@ -8,6 +8,8 @@ import com.talegloss.app.data.api.ExplainResponseDto
 import com.talegloss.app.data.api.HistoryItemDto
 import com.talegloss.app.data.api.MessageDto
 import com.talegloss.app.data.api.NewConversationDto
+import com.talegloss.app.data.api.ReviewCardDto
+import com.talegloss.app.data.api.ReviewQueueDto
 import com.talegloss.app.data.api.SendMessageDto
 import com.talegloss.app.data.api.TranslateRequestDto
 import com.talegloss.app.data.api.TranslateResponseDto
@@ -17,12 +19,18 @@ import com.talegloss.app.data.api.VocabOutDto
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 
 @Singleton
-class LearningRepository @Inject constructor(private val account: AccountRepository) {
+class LearningRepository @Inject constructor(private val account: AccountRepository, private val store: OfflineStore) {
+    private val dueLock = Mutex()
 
     suspend fun translate(text: String, language: String?, context: String = ""): TranslateResponseDto =
         account.request { translate(TranslateRequestDto(text, language, context)) }
@@ -48,7 +56,27 @@ class LearningRepository @Inject constructor(private val account: AccountReposit
     suspend fun saveVocabulary(item: VocabInDto): VocabOutDto = account.request { saveVocabulary(item) }
     suspend fun deleteVocabulary(id: String) = account.request { deleteVocabulary(id) }
 
-    suspend fun reviewQueue(language: String? = null) = account.request { reviewQueue(language) }
+    /** What is due now. Without a connection, the cards from last time that haven't been answered since. */
+    suspend fun reviewQueue(language: String? = null): ReviewQueueDto = try {
+        account.request { reviewQueue(language) }.also { q -> due(language) { q } }
+    } catch (e: UserFacingException) {
+        if (!e.unanswered) throw e
+        withContext(Dispatchers.IO) { store.load(dueName(language), ReviewQueueDto.serializer()) }?.takeIf { it.cards.isNotEmpty() } ?: throw e
+    }
+
+    /** Takes an answered card out of the cards kept for later, or puts it back when the answer is taken back. */
+    suspend fun keepDue(card: ReviewCardDto, still: Boolean) = due(card.language) { q ->
+        q?.copy(cards = (if (still) listOf(card) else emptyList()) + q.cards.filterNot { it.id == card.id })
+    }
+
+    private suspend fun due(language: String?, edit: (ReviewQueueDto?) -> ReviewQueueDto?) = withContext(NonCancellable + Dispatchers.IO) {
+        dueLock.withLock {
+            val type = ReviewQueueDto.serializer()
+            edit(store.load(dueName(language), type))?.let { store.save(dueName(language), type, it) }
+        }
+    }
+
+    private fun dueName(language: String?) = "due-$language"
 
     /** Words that aren't due yet, soonest first. An older server has none to offer. */
     suspend fun reviewAhead(language: String? = null) = account.request { reviewAhead(language) }.let { if (it.ahead) it else it.copy(cards = emptyList()) }

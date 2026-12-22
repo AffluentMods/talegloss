@@ -172,6 +172,22 @@ class Outbox internal constructor(
         send()
     }
 
+    /** Drops an answer that hasn't been sent. False when it isn't here, or is on its way right now. */
+    suspend fun withdrawRating(clientId: String): Boolean {
+        if (!sending.tryLock()) return false
+        try {
+            var found = false
+            change { w ->
+                val left = w.ratings.filterNot { clientId(it.body) == clientId }
+                found = left.size < w.ratings.size
+                w.copy(ratings = left)
+            }
+            return found
+        } finally {
+            sending.unlock()
+        }
+    }
+
     /** The server's answer, or null when it couldn't be reached and will be told later. */
     suspend fun lesson(lessonId: String, body: CompleteInDto): CompleteOutDto? {
         val entry = WaitingLesson(UUID.randomUUID().toString(), lessonId, body)
