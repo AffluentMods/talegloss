@@ -79,6 +79,8 @@ data class EntryDto(
 
 @Serializable
 data class EntryInDto(
+    /** Chosen on the phone, so an entry sent again after a lost reply isn't saved twice. */
+    val id: String? = null,
     val kind: String = "journal",
     val language: String? = null,
     val title: String = "",

@@ -25,6 +25,8 @@ MAX_BODY = 20_000
 
 
 class EntryIn(BaseModel):
+    # Chosen by the app, so an entry sent again after a lost reply isn't saved twice.
+    id: uuid.UUID | None = None
     kind: Kind = "journal"
     language: str | None = None
     title: str = Field(default="", max_length=200)
@@ -180,9 +182,17 @@ async def tags(
 async def create(
     body: EntryIn, user: User = Depends(current_user), session: AsyncSession = Depends(get_session)
 ) -> Entry:
+    if body.id is not None:
+        sent_before = await session.get(NotebookEntry, body.id)
+        if sent_before is not None:
+            if sent_before.user_id != user.id:
+                raise HTTPException(409, "That id is taken")
+            again = EntryUpdate(title=body.title, body=body.body, ink=body.ink)
+            return await update(body.id, again, user, session)
     ctx = await learner(session, user, body.language)
     now = datetime.now(UTC)
     e = NotebookEntry(
+        id=body.id or uuid.uuid4(),
         user_id=user.id,
         language=ctx.language.code,
         kind=body.kind,

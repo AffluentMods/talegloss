@@ -25,8 +25,8 @@ class NotebookRepository @Inject constructor(private val account: AccountReposit
     suspend fun tags(language: String): List<TagCountDto> = account.request { notebookTags(language) }
 
     /** Without a [language] the entry is in the one being learned now. */
-    suspend fun create(kind: String, title: String, body: String, ink: JsonObject, language: String? = null): EntryDto =
-        account.request { createEntry(EntryInDto(kind = kind, language = language ?: account.currentLanguage(), title = title, body = body, ink = ink)) }
+    suspend fun create(kind: String, title: String, body: String, ink: JsonObject, language: String? = null, id: String? = null): EntryDto =
+        account.request { createEntry(EntryInDto(id = id, kind = kind, language = language ?: account.currentLanguage(), title = title, body = body, ink = ink)) }
             .also { _changes.tryEmit(Unit) }
 
     suspend fun entry(id: String): EntryDto = account.request { entry(id) }

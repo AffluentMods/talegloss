@@ -218,7 +218,7 @@ class EntryViewModel internal constructor(
         _state.update { if (it.busy == Busy.None) it.copy(busy = Busy.Saving, error = null) else it.copy(error = null) }
         drafts.sending(key, true)
         try {
-            val e = if (s.id == null) repo.create(s.kind, s.title, s.body, sent.ink.toJson(), language)
+            val e = if (s.id == null) repo.create(s.kind, s.title, s.body, sent.ink.toJson(), language, id = key)
             else repo.update(s.id, title = s.title, body = s.body, ink = sent.ink.toJson())
             kept[ENTRY] = e.id
             language = e.language

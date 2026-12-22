@@ -116,3 +116,14 @@ def test_notes_become_a_study_sheet(ai_client, ai_owner, fake_claude):
     assert "estar cansado: to be tired" in sheet["body"]
     kinds = [x["kind"] for x in ai_client.get("/api/notebook", headers=h).json()]
     assert sorted(kinds) == ["note", "study"]
+
+
+def test_an_entry_sent_twice_is_saved_once(ai_client, ai_owner):
+    h = bearer(ai_owner)
+    entry = {"id": "0b0e7f3a-5b7e-4b39-9d7a-0c8f7c1f2a11", "body": "Hoy llueve."}
+    first = ai_client.post("/api/notebook", json=entry, headers=h)
+    second = ai_client.post("/api/notebook", json={**entry, "body": "Hoy no llueve."}, headers=h)
+    assert first.status_code == second.status_code == 201, second.text
+    assert first.json()["id"] == second.json()["id"] == entry["id"]
+    entries = ai_client.get("/api/notebook", headers=h).json()
+    assert [e["excerpt"] for e in entries] == ["Hoy no llueve."]
