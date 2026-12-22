@@ -52,8 +52,8 @@
         },
         {
           "id": "c3p1s1",
-          "text": "„Verzeihen Sie, ich musste den Koffer aufmachen.“",
-          "translation": "\"Forgive me, I had to open the suitcase.\"",
+          "text": "„Verzeihen Sie, ich musste den Koffer aufmachen.",
+          "translation": "\"Forgive me, I had to open the suitcase.",
           "words": [
             {
               "text": "Verzeihen",
@@ -89,8 +89,8 @@
         },
         {
           "id": "c3p1s2",
-          "text": "„Ich bin in Elbsandstein, auf dem Marktplatz, bei dem Brunnen.“",
-          "translation": "\"I'm in Elbsandstein, in the market square, by the fountain.\"",
+          "text": "Ich bin in Elbsandstein, auf dem Marktplatz, bei dem Brunnen.“",
+          "translation": "I'm in Elbsandstein, in the market square, by the fountain.\"",
           "words": [
             {
               "text": "Marktplatz",
@@ -140,8 +140,8 @@
         },
         {
           "id": "c3p2s1",
-          "text": "„Ich bin auch in Elbsandstein!“",
-          "translation": "\"I'm in Elbsandstein too!\"",
+          "text": "„Ich bin auch in Elbsandstein!",
+          "translation": "\"I'm in Elbsandstein too!",
           "words": [
             {
               "text": "auch",
@@ -154,8 +154,8 @@
         },
         {
           "id": "c3p2s2",
-          "text": "„Bleiben Sie, wo Sie sind. Ich komme.“",
-          "translation": "\"Stay where you are. I'm coming.\"",
+          "text": "Bleiben Sie, wo Sie sind. Ich komme.“",
+          "translation": "Stay where you are. I'm coming.\"",
           "words": [
             {
               "text": "Bleiben",
@@ -576,8 +576,8 @@
         },
         {
           "id": "c3p6s2",
-          "text": "Dann sieht er auf ihr T-Shirt: „Ich brauche Kaffee.“",
-          "translation": "Then he looks at her T-shirt: \"I need coffee.\"",
+          "text": "Dann sieht er auf ihr T-Shirt. Dort steht: „Ich brauche Kaffee.“",
+          "translation": "Then he looks at her T-shirt. It says: \"I need coffee.\"",
           "words": [
             {
               "text": "sieht",
@@ -602,12 +602,24 @@
               "lemma": "Kaffee",
               "pos": "noun (m)",
               "meaning": "coffee"
+            },
+            {
+              "text": "steht",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "is written, says"
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c3p7",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c3p6s3",
+          "id": "c3p7s0",
           "text": "„Ich auch“, sagt er.",
           "translation": "\"So do I,\" he says.",
           "words": [],
@@ -619,9 +631,9 @@
           ]
         },
         {
-          "id": "c3p6s4",
-          "text": "„Und ich brauche ein frisches Hemd.“",
-          "translation": "\"And I need a clean shirt.\"",
+          "id": "c3p7s1",
+          "text": "„Und ich brauche ein frisches Hemd.",
+          "translation": "\"And I need a clean shirt.",
           "words": [
             {
               "text": "brauche",
@@ -645,9 +657,9 @@
           "expressions": []
         },
         {
-          "id": "c3p6s5",
-          "text": "„Meine Hemden waren ja alle in Ihrem Koffer.“",
-          "translation": "\"All my shirts were in your suitcase, after all.\"",
+          "id": "c3p7s2",
+          "text": "Meine Hemden waren ja alle in Ihrem Koffer.“",
+          "translation": "All my shirts were in your suitcase, after all.\"",
           "words": [
             {
               "text": "Hemden",
@@ -684,11 +696,11 @@
       ]
     },
     {
-      "id": "c3p7",
+      "id": "c3p8",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p7s0",
+          "id": "c3p8s0",
           "text": "„In Ihrem Koffer“, sagt Lea, „also in meinem Koffer, also … ach, egal.“",
           "translation": "\"In your suitcase,\" says Lea, \"I mean, in my suitcase, I mean... oh, never mind.\"",
           "words": [
@@ -713,7 +725,7 @@
           ]
         },
         {
-          "id": "c3p7s1",
+          "id": "c3p8s1",
           "text": "Beide lachen, und sie tauschen die Koffer.",
           "translation": "They both laugh, and they swap suitcases.",
           "words": [
@@ -747,11 +759,11 @@
       ]
     },
     {
-      "id": "c3p8",
+      "id": "c3p9",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p8s0",
+          "id": "c3p9s0",
           "text": "„Ihre Rezepte sind übrigens sehr gut“, sagt Herr Wagner.",
           "translation": "\"Your recipes are very good, by the way,\" says Mr Wagner.",
           "words": [
@@ -771,9 +783,9 @@
           "expressions": []
         },
         {
-          "id": "c3p8s1",
-          "text": "„Ich habe ein bisschen darin gelesen.“",
-          "translation": "\"I read a little of it.\"",
+          "id": "c3p9s1",
+          "text": "„Ich habe ein bisschen darin gelesen.",
+          "translation": "\"I read a little of it.",
           "words": [
             {
               "text": "gelesen",
@@ -796,9 +808,9 @@
           ]
         },
         {
-          "id": "c3p8s2",
-          "text": "„Die Suppe mit Linsen und Zitrone …“",
-          "translation": "\"The lentil and lemon soup...\"",
+          "id": "c3p9s2",
+          "text": "Die Suppe mit Linsen und Zitrone …“",
+          "translation": "The lentil and lemon soup...\"",
           "words": [
             {
               "text": "Suppe",
@@ -820,9 +832,15 @@
             }
           ],
           "expressions": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "c3p10",
+      "kind": "text",
+      "sentences": [
         {
-          "id": "c3p8s3",
+          "id": "c3p10s0",
           "text": "Lea wird ein bisschen rot.",
           "translation": "Lea blushes a little.",
           "words": [
@@ -847,7 +865,7 @@
           ]
         },
         {
-          "id": "c3p8s4",
+          "id": "c3p10s1",
           "text": "Im Taxi isst Herr Brückner seine zweite Bratwurst und sieht alles.",
           "translation": "In the taxi, Mr Brückner eats his second bratwurst and watches everything.",
           "words": [
@@ -893,11 +911,11 @@
       ]
     },
     {
-      "id": "c3p9",
+      "id": "c3p11",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p9s0",
+          "id": "c3p11s0",
           "text": "Am Markt gibt es eine kleine Bäckerei mit drei Tischen draußen.",
           "translation": "In the square there's a little bakery with three tables outside.",
           "words": [
@@ -941,7 +959,7 @@
           "expressions": []
         },
         {
-          "id": "c3p9s1",
+          "id": "c3p11s1",
           "text": "Herr Wagner bestellt zwei Kaffee und zwei Stück Eierschecke.",
           "translation": "Mr Wagner orders two coffees and two slices of Eierschecke.",
           "words": [
@@ -982,7 +1000,7 @@
           ]
         },
         {
-          "id": "c3p9s2",
+          "id": "c3p11s2",
           "text": "Er isst ein Stück und macht die Augen zu.",
           "translation": "He eats a bite and closes his eyes.",
           "words": [
@@ -1020,7 +1038,7 @@
           "expressions": []
         },
         {
-          "id": "c3p9s3",
+          "id": "c3p11s3",
           "text": "„Fünfzig Jahre“, sagt er leise.",
           "translation": "\"Fifty years,\" he says quietly.",
           "words": [
@@ -1046,7 +1064,7 @@
           "expressions": []
         },
         {
-          "id": "c3p9s4",
+          "id": "c3p11s4",
           "text": "„Fünfzig Jahre habe ich keine Eierschecke gegessen.“",
           "translation": "\"I haven't eaten Eierschecke for fifty years.\"",
           "words": [
@@ -1074,11 +1092,11 @@
       ]
     },
     {
-      "id": "c3p10",
+      "id": "c3p12",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p10s0",
+          "id": "c3p12s0",
           "text": "Lea legt das Foto auf den Tisch.",
           "translation": "Lea puts the photo on the table.",
           "words": [
@@ -1104,7 +1122,7 @@
           "expressions": []
         },
         {
-          "id": "c3p10s1",
+          "id": "c3p12s1",
           "text": "„Herr Wagner, wer ist Erika?“",
           "translation": "\"Mr Wagner, who is Erika?\"",
           "words": [
@@ -1120,11 +1138,11 @@
       ]
     },
     {
-      "id": "c3p11",
+      "id": "c3p13",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p11s0",
+          "id": "c3p13s0",
           "text": "Er sieht das Foto lange an.",
           "translation": "He looks at the photo for a long time.",
           "words": [
@@ -1156,7 +1174,7 @@
           "expressions": []
         },
         {
-          "id": "c3p11s1",
+          "id": "c3p13s1",
           "text": "Dann erzählt er, langsam und leise.",
           "translation": "Then he tells her, slowly and quietly.",
           "words": [
@@ -1184,13 +1202,13 @@
       ]
     },
     {
-      "id": "c3p12",
+      "id": "c3p14",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p12s0",
-          "text": "„Ich bin hier in Elbsandstein geboren.“",
-          "translation": "\"I was born here in Elbsandstein.\"",
+          "id": "c3p14s0",
+          "text": "„Ich bin hier in Elbsandstein geboren.",
+          "translation": "\"I was born here in Elbsandstein.",
           "words": [
             {
               "text": "geboren",
@@ -1207,9 +1225,9 @@
           ]
         },
         {
-          "id": "c3p12s1",
-          "text": "„Neunzehnhundertvierundsiebzig war ich vierundzwanzig Jahre alt.“",
-          "translation": "\"In 1974 I was twenty-four years old.\"",
+          "id": "c3p14s1",
+          "text": "Neunzehnhundertvierundsiebzig war ich vierundzwanzig Jahre alt.",
+          "translation": "In 1974 I was twenty-four years old.",
           "words": [
             {
               "text": "Neunzehnhundertvierundsiebzig",
@@ -1233,9 +1251,9 @@
           "expressions": []
         },
         {
-          "id": "c3p12s2",
-          "text": "„Ich habe Fahrräder repariert, und Erika hat im Café Elbblick gesungen.“",
-          "translation": "\"I repaired bicycles, and Erika sang at the Café Elbblick.\"",
+          "id": "c3p14s2",
+          "text": "Ich habe Fahrräder repariert, und Erika hat im Café Elbblick gesungen.",
+          "translation": "I repaired bicycles, and Erika sang at the Café Elbblick.",
           "words": [
             {
               "text": "Fahrräder",
@@ -1259,9 +1277,9 @@
           "expressions": []
         },
         {
-          "id": "c3p12s3",
-          "text": "„Jeden Samstag war ich da, an dem Tisch am Fenster.“",
-          "translation": "\"I was there every Saturday, at the table by the window.\"",
+          "id": "c3p14s3",
+          "text": "Jeden Samstag war ich da, an dem Tisch am Fenster.",
+          "translation": "I was there every Saturday, at the table by the window.",
           "words": [
             {
               "text": "Jeden",
@@ -1297,9 +1315,9 @@
           "expressions": []
         },
         {
-          "id": "c3p12s4",
-          "text": "„Wir wollten heiraten.“",
-          "translation": "\"We wanted to get married.\"",
+          "id": "c3p14s4",
+          "text": "Wir wollten heiraten.“",
+          "translation": "We wanted to get married.\"",
           "words": [
             {
               "text": "wollten",
@@ -1319,13 +1337,13 @@
       ]
     },
     {
-      "id": "c3p13",
+      "id": "c3p15",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p13s0",
-          "text": "„Aber Sie wissen, das hier war damals die DDR.“",
-          "translation": "\"But you know, back then this was the GDR.\"",
+          "id": "c3p15s0",
+          "text": "„Aber Sie wissen, das hier war damals die DDR“, sagt er.",
+          "translation": "\"But you know, back then this was the GDR,\" he says.",
           "words": [
             {
               "text": "wissen",
@@ -1344,6 +1362,12 @@
               "lemma": "damals",
               "pos": "adv",
               "meaning": "back then, at that time"
+            },
+            {
+              "text": "sagt",
+              "lemma": "sagen",
+              "pos": "verb",
+              "meaning": "says"
             }
           ],
           "expressions": [
@@ -1354,9 +1378,9 @@
           ]
         },
         {
-          "id": "c3p13s1",
-          "text": "„Man durfte nicht alles sagen, und man durfte nicht einfach in den Westen reisen.“",
-          "translation": "\"You weren't allowed to say everything, and you couldn't just travel to the West.\"",
+          "id": "c3p15s1",
+          "text": "„Man durfte nicht alles sagen, und man durfte nicht einfach in den Westen reisen.",
+          "translation": "\"You weren't allowed to say everything, and you couldn't just travel to the West.",
           "words": [
             {
               "text": "durfte",
@@ -1395,9 +1419,9 @@
           ]
         },
         {
-          "id": "c3p13s2",
-          "text": "„Ich habe bei der Arbeit einen Witz über die Regierung erzählt.“",
-          "translation": "\"At work I told a joke about the government.\"",
+          "id": "c3p15s2",
+          "text": "Ich habe bei der Arbeit einen Witz über die Regierung erzählt.",
+          "translation": "At work I told a joke about the government.",
           "words": [
             {
               "text": "Arbeit",
@@ -1432,9 +1456,9 @@
           ]
         },
         {
-          "id": "c3p13s3",
-          "text": "„Nur einen Witz.“",
-          "translation": "\"Just a joke.\"",
+          "id": "c3p15s3",
+          "text": "Nur einen Witz.",
+          "translation": "Just a joke.",
           "words": [
             {
               "text": "Witz",
@@ -1446,9 +1470,9 @@
           "expressions": []
         },
         {
-          "id": "c3p13s4",
-          "text": "„Eine Woche später hat mich die Stasi besucht.“",
-          "translation": "\"A week later, the Stasi came to see me.\"",
+          "id": "c3p15s4",
+          "text": "Eine Woche später hat mich die Stasi besucht.",
+          "translation": "A week later, the Stasi came to see me.",
           "words": [
             {
               "text": "Woche",
@@ -1477,9 +1501,9 @@
           ]
         },
         {
-          "id": "c3p13s5",
-          "text": "„Ich hatte Angst, große Angst.“",
-          "translation": "\"I was afraid, very afraid.\"",
+          "id": "c3p15s5",
+          "text": "Ich hatte Angst, große Angst.“",
+          "translation": "I was afraid, very afraid.\"",
           "words": [
             {
               "text": "hatte",
@@ -1504,13 +1528,13 @@
       ]
     },
     {
-      "id": "c3p14",
+      "id": "c3p16",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p14s0",
-          "text": "„Ein Freund hatte einen Plan: ein Auto, ein Versteck und eine Nacht.“",
-          "translation": "\"A friend had a plan: a car, a hiding place and one night.\"",
+          "id": "c3p16s0",
+          "text": "„Ein Freund hatte einen Plan“, erzählt er weiter. „Ein Auto, ein Versteck und eine Nacht.",
+          "translation": "\"A friend had a plan,\" he goes on. \"A car, a hiding place and one night.",
           "words": [
             {
               "text": "Freund",
@@ -1547,14 +1571,20 @@
               "lemma": "Nacht",
               "pos": "noun (f)",
               "meaning": "night"
+            },
+            {
+              "text": "erzählt",
+              "lemma": "erzählen",
+              "pos": "verb",
+              "meaning": "tells (erzählt weiter: goes on telling)"
             }
           ],
           "expressions": []
         },
         {
-          "id": "c3p14s1",
-          "text": "„Ich bin in den Westen geflohen, im Kofferraum von einem Auto.“",
-          "translation": "\"I escaped to the West, in the boot of a car.\"",
+          "id": "c3p16s1",
+          "text": "Ich bin in den Westen geflohen, im Kofferraum von einem Auto.",
+          "translation": "I escaped to the West, in the boot of a car.",
           "words": [
             {
               "text": "Westen",
@@ -1583,9 +1613,9 @@
           ]
         },
         {
-          "id": "c3p14s2",
-          "text": "„Ich konnte Erika nichts sagen.“",
-          "translation": "\"I couldn't tell Erika anything.\"",
+          "id": "c3p16s2",
+          "text": "Ich konnte Erika nichts sagen.",
+          "translation": "I couldn't tell Erika anything.",
           "words": [
             {
               "text": "konnte",
@@ -1603,9 +1633,9 @@
           "expressions": []
         },
         {
-          "id": "c3p14s3",
-          "text": "„Wenn jemand etwas von so einem Plan weiß, ist er auch in Gefahr.“",
-          "translation": "\"If someone knows anything about a plan like that, they're in danger too.\"",
+          "id": "c3p16s3",
+          "text": "Wenn jemand etwas von so einem Plan weiß, ist er auch in Gefahr.",
+          "translation": "If someone knows anything about a plan like that, they're in danger too.",
           "words": [
             {
               "text": "Wenn",
@@ -1650,9 +1680,9 @@
           ]
         },
         {
-          "id": "c3p14s4",
-          "text": "„So war das damals.“",
-          "translation": "\"That's how it was back then.\"",
+          "id": "c3p16s4",
+          "text": "So war das damals.",
+          "translation": "That's how it was back then.",
           "words": [
             {
               "text": "war",
@@ -1675,9 +1705,9 @@
           ]
         },
         {
-          "id": "c3p14s5",
-          "text": "„Ich habe nur gesagt: Bis Samstag, Erika.“",
-          "translation": "\"All I said was: See you Saturday, Erika.\"",
+          "id": "c3p16s5",
+          "text": "Ich habe nur gesagt: Bis Samstag, Erika.",
+          "translation": "All I said was: See you Saturday, Erika.",
           "words": [
             {
               "text": "nur",
@@ -1700,9 +1730,9 @@
           ]
         },
         {
-          "id": "c3p14s6",
-          "text": "„Am Samstag hat sie im Café gesungen, und ich war schon weg.“",
-          "translation": "\"On Saturday she sang at the café, and I was already gone.\"",
+          "id": "c3p16s6",
+          "text": "Am Samstag hat sie im Café gesungen, und ich war schon weg.“",
+          "translation": "On Saturday she sang at the café, and I was already gone.\"",
           "words": [
             {
               "text": "Samstag",
@@ -1746,11 +1776,11 @@
       ]
     },
     {
-      "id": "c3p15",
+      "id": "c3p17",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p15s0",
+          "id": "c3p17s0",
           "text": "„Und die Briefe?“, fragt Lea.",
           "translation": "\"And the letters?\" asks Lea.",
           "words": [
@@ -1772,13 +1802,13 @@
       ]
     },
     {
-      "id": "c3p16",
+      "id": "c3p18",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p16s0",
-          "text": "„Die Stasi hat viele Briefe aus dem Westen gelesen.“",
-          "translation": "\"The Stasi read a lot of the letters from the West.\"",
+          "id": "c3p18s0",
+          "text": "„Die Stasi hat viele Briefe aus dem Westen gelesen.",
+          "translation": "\"The Stasi read a lot of the letters from the West.",
           "words": [
             {
               "text": "Briefe",
@@ -1802,9 +1832,9 @@
           "expressions": []
         },
         {
-          "id": "c3p16s1",
-          "text": "„Ein Brief von mir war für Erika gefährlich.“",
-          "translation": "\"A letter from me was dangerous for Erika.\"",
+          "id": "c3p18s1",
+          "text": "Ein Brief von mir war für Erika gefährlich.",
+          "translation": "A letter from me was dangerous for Erika.",
           "words": [
             {
               "text": "Brief",
@@ -1828,9 +1858,9 @@
           "expressions": []
         },
         {
-          "id": "c3p16s2",
-          "text": "„Also habe ich ihr geschrieben, sechs Jahre lang, aber ich habe die Briefe nie abgeschickt.“",
-          "translation": "\"So I wrote to her for six years, but I never sent the letters.\"",
+          "id": "c3p18s2",
+          "text": "Also habe ich ihr geschrieben, sechs Jahre lang, aber ich habe die Briefe nie abgeschickt.",
+          "translation": "So I wrote to her for six years, but I never sent the letters.",
           "words": [
             {
               "text": "Also",
@@ -1872,9 +1902,9 @@
           "expressions": []
         },
         {
-          "id": "c3p16s3",
-          "text": "„Später habe ich in Köln geheiratet.“",
-          "translation": "\"Later I got married in Cologne.\"",
+          "id": "c3p18s3",
+          "text": "Später habe ich in Köln geheiratet.",
+          "translation": "Later I got married in Cologne.",
           "words": [
             {
               "text": "Später",
@@ -1892,9 +1922,9 @@
           "expressions": []
         },
         {
-          "id": "c3p16s4",
-          "text": "„Ingrid war eine gute Frau.“",
-          "translation": "\"Ingrid was a good woman.\"",
+          "id": "c3p18s4",
+          "text": "Ingrid war eine gute Frau.",
+          "translation": "Ingrid was a good woman.",
           "words": [
             {
               "text": "war",
@@ -1918,9 +1948,9 @@
           "expressions": []
         },
         {
-          "id": "c3p16s5",
-          "text": "„Neunzehnhundertneunundachtzig ist die Mauer gefallen.“",
-          "translation": "\"In 1989 the Wall came down.\"",
+          "id": "c3p18s5",
+          "text": "Neunzehnhundertneunundachtzig ist die Mauer gefallen.",
+          "translation": "In 1989 the Wall came down.",
           "words": [
             {
               "text": "Neunzehnhundertneunundachtzig",
@@ -1949,9 +1979,9 @@
           ]
         },
         {
-          "id": "c3p16s6",
-          "text": "„Da war ich verheiratet und hatte eine Tochter.“",
-          "translation": "\"By then I was married and had a daughter.\"",
+          "id": "c3p18s6",
+          "text": "Da war ich verheiratet und hatte eine Tochter.",
+          "translation": "By then I was married and had a daughter.",
           "words": [
             {
               "text": "war",
@@ -1992,9 +2022,9 @@
           ]
         },
         {
-          "id": "c3p16s7",
-          "text": "„Ich habe mich geschämt.“",
-          "translation": "\"I was ashamed.\"",
+          "id": "c3p18s7",
+          "text": "Ich habe mich geschämt.",
+          "translation": "I was ashamed.",
           "words": [
             {
               "text": "geschämt",
@@ -2011,9 +2041,9 @@
           ]
         },
         {
-          "id": "c3p16s8",
-          "text": "„Und ich bin nicht gekommen.“",
-          "translation": "\"And I didn't come.\"",
+          "id": "c3p18s8",
+          "text": "Und ich bin nicht gekommen.“",
+          "translation": "And I didn't come.\"",
           "words": [
             {
               "text": "gekommen",
@@ -2027,11 +2057,11 @@
       ]
     },
     {
-      "id": "c3p17",
+      "id": "c3p19",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p17s0",
+          "id": "c3p19s0",
           "text": "Lea sagt lange nichts.",
           "translation": "For a long time Lea says nothing.",
           "words": [
@@ -2051,7 +2081,7 @@
           "expressions": []
         },
         {
-          "id": "c3p17s1",
+          "id": "c3p19s1",
           "text": "Dann fragt sie: „Und warum jetzt?“",
           "translation": "Then she asks, \"And why now?\"",
           "words": [
@@ -2079,13 +2109,13 @@
       ]
     },
     {
-      "id": "c3p18",
+      "id": "c3p20",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p18s0",
-          "text": "„Ingrid ist vor zwei Jahren gestorben.“",
-          "translation": "\"Ingrid died two years ago.\"",
+          "id": "c3p20s0",
+          "text": "„Ingrid ist vor zwei Jahren gestorben.",
+          "translation": "\"Ingrid died two years ago.",
           "words": [
             {
               "text": "gestorben",
@@ -2102,9 +2132,9 @@
           ]
         },
         {
-          "id": "c3p18s1",
-          "text": "„Und mein Arzt sagt, mein Herz ist müde.“",
-          "translation": "\"And my doctor says my heart is tired.\"",
+          "id": "c3p20s1",
+          "text": "Und mein Arzt sagt, mein Herz ist müde.",
+          "translation": "And my doctor says my heart is tired.",
           "words": [
             {
               "text": "Arzt",
@@ -2128,9 +2158,9 @@
           "expressions": []
         },
         {
-          "id": "c3p18s2",
-          "text": "„Ich will Erika einmal sagen, dass es mir leidtut.“",
-          "translation": "\"I want to tell Erika I'm sorry, just once.\"",
+          "id": "c3p20s2",
+          "text": "Ich will Erika einmal sagen, dass es mir leidtut.",
+          "translation": "I want to tell Erika I'm sorry, just once.",
           "words": [
             {
               "text": "will",
@@ -2159,9 +2189,9 @@
           ]
         },
         {
-          "id": "c3p18s3",
-          "text": "„Bevor es zu spät ist.“",
-          "translation": "\"Before it's too late.\"",
+          "id": "c3p20s3",
+          "text": "Bevor es zu spät ist.“",
+          "translation": "Before it's too late.\"",
           "words": [
             {
               "text": "Bevor",
@@ -2186,11 +2216,11 @@
       ]
     },
     {
-      "id": "c3p19",
+      "id": "c3p21",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p19s0",
+          "id": "c3p21s0",
           "text": "„Und warum sitzen Sie dann hier am Brunnen?“",
           "translation": "\"Then why are you sitting here by the fountain?\"",
           "words": [
@@ -2218,11 +2248,11 @@
       ]
     },
     {
-      "id": "c3p20",
+      "id": "c3p22",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p20s0",
+          "id": "c3p22s0",
           "text": "Herr Wagner zeigt über den Platz.",
           "translation": "Mr Wagner points across the square.",
           "words": [
@@ -2248,7 +2278,7 @@
           "expressions": []
         },
         {
-          "id": "c3p20s1",
+          "id": "c3p22s1",
           "text": "Dort ist ein schönes gelbes Haus mit vielen Blumen.",
           "translation": "Over there is a beautiful yellow house with lots of flowers.",
           "words": [
@@ -2286,7 +2316,7 @@
           "expressions": []
         },
         {
-          "id": "c3p20s2",
+          "id": "c3p22s2",
           "text": "Über der Tür steht: „Pension Erika“.",
           "translation": "Above the door it says \"Pension Erika\".",
           "words": [
@@ -2312,7 +2342,7 @@
           "expressions": []
         },
         {
-          "id": "c3p20s3",
+          "id": "c3p22s3",
           "text": "„Seit gestern Abend sitze ich hier“, sagt er.",
           "translation": "\"I've been sitting here since last night,\" he says.",
           "words": [
@@ -2343,9 +2373,9 @@
           ]
         },
         {
-          "id": "c3p20s4",
-          "text": "„Ich kann nicht über den Platz gehen, ich kann es einfach nicht.“",
-          "translation": "\"I can't walk across the square, I just can't.\"",
+          "id": "c3p22s4",
+          "text": "„Ich kann nicht über den Platz gehen, ich kann es einfach nicht.",
+          "translation": "\"I can't walk across the square, I just can't.",
           "words": [
             {
               "text": "kann",
@@ -2375,9 +2405,9 @@
           "expressions": []
         },
         {
-          "id": "c3p20s5",
-          "text": "„Sie hasst mich, und sie hat recht.“",
-          "translation": "\"She hates me, and she's right.\"",
+          "id": "c3p22s5",
+          "text": "Sie hasst mich, und sie hat recht.",
+          "translation": "She hates me, and she's right.",
           "words": [
             {
               "text": "hasst",
@@ -2394,9 +2424,9 @@
           ]
         },
         {
-          "id": "c3p20s6",
-          "text": "„Bitte gehen Sie nicht zu ihr, Frau Schubert.“",
-          "translation": "\"Please don't go to her, Ms Schubert.\"",
+          "id": "c3p22s6",
+          "text": "Bitte gehen Sie nicht zu ihr, Frau Schubert.“",
+          "translation": "Please don't go to her, Ms Schubert.\"",
           "words": [
             {
               "text": "Bitte",
@@ -2416,11 +2446,11 @@
       ]
     },
     {
-      "id": "c3p21",
+      "id": "c3p23",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p21s0",
+          "id": "c3p23s0",
           "text": "Er gibt ihr die Kiste mit den Briefen.",
           "translation": "He gives her the box of letters.",
           "words": [
@@ -2446,9 +2476,9 @@
           "expressions": []
         },
         {
-          "id": "c3p21s1",
-          "text": "„Nehmen Sie die Briefe und werfen Sie sie in die Elbe.“",
-          "translation": "\"Take the letters and throw them in the Elbe.\"",
+          "id": "c3p23s1",
+          "text": "„Nehmen Sie die Briefe und werfen Sie sie in die Elbe.",
+          "translation": "\"Take the letters and throw them in the Elbe.",
           "words": [
             {
               "text": "Nehmen",
@@ -2472,9 +2502,9 @@
           "expressions": []
         },
         {
-          "id": "c3p21s2",
-          "text": "„Ich kann das nicht.“",
-          "translation": "\"I can't do it.\"",
+          "id": "c3p23s2",
+          "text": "Ich kann das nicht.“",
+          "translation": "I can't do it.\"",
           "words": [
             {
               "text": "kann",
@@ -2488,11 +2518,11 @@
       ]
     },
     {
-      "id": "c3p22",
+      "id": "c3p24",
       "kind": "text",
       "sentences": [
         {
-          "id": "c3p22s0",
+          "id": "c3p24s0",
           "text": "Lea nimmt die Kiste.",
           "translation": "Lea takes the box.",
           "words": [
@@ -2512,7 +2542,7 @@
           "expressions": []
         },
         {
-          "id": "c3p22s1",
+          "id": "c3p24s1",
           "text": "Sie denkt an Tim: Das ist nicht dein Problem.",
           "translation": "She thinks of Tim: This isn't your problem.",
           "words": [
@@ -2537,7 +2567,7 @@
           ]
         },
         {
-          "id": "c3p22s2",
+          "id": "c3p24s2",
           "text": "Vielleicht hat er recht.",
           "translation": "Maybe he's right.",
           "words": [
@@ -2556,7 +2586,7 @@
           ]
         },
         {
-          "id": "c3p22s3",
+          "id": "c3p24s3",
           "text": "Sie steckt das Foto in ihre Tasche und steht auf.",
           "translation": "She puts the photo in her bag and stands up.",
           "words": [
@@ -2594,7 +2624,7 @@
           "expressions": []
         },
         {
-          "id": "c3p22s4",
+          "id": "c3p24s4",
           "text": "Herr Wagner bleibt auf seiner Bank am Brunnen.",
           "translation": "Mr Wagner stays on his bench by the fountain.",
           "words": [
@@ -2620,7 +2650,7 @@
           "expressions": []
         },
         {
-          "id": "c3p22s5",
+          "id": "c3p24s5",
           "text": "Lea geht allein über den Platz, zu dem gelben Haus.",
           "translation": "Lea walks alone across the square, to the yellow house.",
           "words": [
@@ -2658,7 +2688,7 @@
           "expressions": []
         },
         {
-          "id": "c3p22s6",
+          "id": "c3p24s6",
           "text": "Die Glocke vom Rathaus schlägt drei.",
           "translation": "The town hall bell strikes three.",
           "words": [
@@ -2684,7 +2714,7 @@
           "expressions": []
         },
         {
-          "id": "c3p22s7",
+          "id": "c3p24s7",
           "text": "Sie geht nicht zur Elbe.",
           "translation": "She doesn't go to the Elbe.",
           "words": [
