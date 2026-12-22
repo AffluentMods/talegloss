@@ -86,4 +86,82 @@
     </plurals>
     <string name="learn_practice_hint">You can still practise ahead</string>
     <string name="learn_practise">Practise</string>
+
+    <!-- Lesson and review -->
+    <string name="learn_steps">%1$d of %2$d exercises done</string>
+    <plurals name="learn_new_words">
+        <item quantity="one">%1$d new word</item>
+        <item quantity="other">%1$d new words</item>
+    </plurals>
+    <string name="learn_tap_to_hear">Tap one to hear it</string>
+    <plurals name="learn_start_count">
+        <item quantity="one">Start, %1$d exercise</item>
+        <item quantity="other">Start, %1$d exercises</item>
+    </plurals>
+    <string name="learn_done_title">Lesson done</string>
+    <string name="learn_done_right">%1$d of %2$d right</string>
+    <plurals name="learn_done_points">
+        <item quantity="one">%1$s, %2$d point</item>
+        <item quantity="other">%1$s, %2$d points</item>
+    </plurals>
+    <string name="learn_added_to_reviews">Added to your reviews</string>
+    <string name="learn_next_lesson">Next: %1$s</string>
+    <string name="learn_verdict_right">Right.</string>
+    <string name="learn_verdict_wrong">Not quite.</string>
+    <plurals name="learn_pairs_left">
+        <item quantity="one">%1$d pair left</item>
+        <item quantity="other">%1$d pairs left</item>
+    </plurals>
+    <string name="learn_from_book">From %1$s</string>
+    <string name="learn_what_means">What does %1$s mean here?</string>
+    <string name="learn_hear_it">Hear it</string>
+    <string name="learn_done">Done</string>
+    <string name="soon_minutes">%1$d min</string>
+    <plurals name="soon_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="soon_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="soon_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="soon_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+
+    <!-- Saying it aloud -->
+    <string name="practice_title">Say it aloud</string>
+    <string name="practice_intro">Listen, then read it aloud. Your PC compares the sounds.</string>
+    <string name="practice_slowly">Slowly</string>
+    <string name="practice_tap">Tap and read it aloud</string>
+    <string name="practice_score">%1$d%% clear</string>
+
+    <!-- First run -->
+    <string name="auth_demo_sentence" translatable="false">Valeria abrió la maleta.</string>
+    <string name="auth_demo_word_1" translatable="false">abrió</string>
+    <string name="auth_demo_word_2" translatable="false">maleta</string>
+    <string name="auth_demo_meaning_1">opened</string>
+    <string name="auth_demo_meaning_2">suitcase</string>
+    <string name="auth_promise_short">Stories you can read, with the meaning one tap away.</string>
+    <string name="auth_login_where">Your books and words are where you left them.</string>
+    <string name="auth_use_certificate">Use a client certificate</string>
+    <string name="auth_clear_certificate">Remove the certificate</string>
+    <string name="auth_choose_languages">Choose languages</string>
+    <string name="auth_setup_code_where">It is printed in the server log. Dashes are optional.</string>
+    <string name="auth_languages_how">Pick one or more, then set your level. You can change this later.</string>
+
+    <!-- Look up -->
+    <string name="lookup_placeholder">A word or a sentence, in %1$s or English</string>
+    <string name="lookup_clear_recent">Clear</string>
+    <string name="lookup_copy">Copy the translation</string>
+    <string name="lookup_save">Save</string>
+    <string name="lookup_another_way">Another way to say it</string>
+    <string name="lookup_more">Words, examples and regions</string>
+    <string name="lookup_less">Show less</string>
+    <string name="lookup_words">Words</string>
 </resources>

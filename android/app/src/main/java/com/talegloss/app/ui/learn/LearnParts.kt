@@ -1,21 +1,24 @@
 package com.talegloss.app.ui.learn
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -74,7 +77,7 @@ internal fun SendKey(onClick: () -> Unit, enabled: Boolean, modifier: Modifier =
 }
 
 /**
- * A word as a small chunky tile, for building sentences and tapping new words. [ghost] keeps the
+ * A word as a small tile, for building sentences and tapping new words. [ghost] keeps the
  * space of a tile that has been used, so the others don't jump around.
  */
 @Composable
@@ -87,21 +90,14 @@ internal fun WordTile(
     style: TextStyle = MaterialTheme.typography.titleMedium,
 ) {
     val candy = LocalCandy.current
-    val scheme = MaterialTheme.colorScheme
-    Chunky(
-        face = if (ghost) scheme.surfaceContainerHigh else candy.card,
-        edge = if (ghost) scheme.surfaceContainerHigh else candy.lineEdge,
-        border = if (ghost) null else candy.line,
-        onClick = if (ghost) null else onClick,
-        enabled = enabled && !ghost,
-        radius = 14.dp,
-        lip = 3.dp,
-        modifier = modifier,
-    ) {
-        CompositionLocalProvider(LocalContentColor provides if (ghost) Color.Transparent else scheme.onSurface) {
-            ProvideTextStyle(style) {
-                Box(Modifier.padding(horizontal = 14.dp, vertical = 9.dp)) { Text(text) }
-            }
-        }
+    val shape = RoundedCornerShape(14.dp)
+    val ink = if (ghost) Color.Transparent else MaterialTheme.colorScheme.onSurface
+    val body: @Composable () -> Unit = {
+        Box(Modifier.heightIn(min = 46.dp).padding(horizontal = 15.dp, vertical = 8.dp), contentAlignment = Alignment.Center) { Text(text, style = style) }
+    }
+    if (ghost || onClick == null) {
+        Surface(shape = shape, color = if (ghost) candy.fill else candy.card, contentColor = ink, modifier = if (ghost) modifier.clearAndSetSemantics {} else modifier, content = body)
+    } else {
+        Surface(onClick = onClick, enabled = enabled, shape = shape, color = candy.card, contentColor = ink, border = BorderStroke(1.dp, candy.lineEdge), modifier = modifier, content = body)
     }
 }

@@ -74,7 +74,12 @@ data class ExerciseDto(
     val accepted: List<String> = emptyList(),
     val pairs: List<PairDto> = emptyList(),
     val explanation: String = "",
+    /** Why each wrong option is wrong; older lessons have none. */
+    @SerialName("wrong_option_reasons") val wrongOptionReasons: List<OptionReasonDto> = emptyList(),
 )
+
+@Serializable
+data class OptionReasonDto(val option: String, val reason: String)
 
 @Serializable
 data class LessonContentDto(

@@ -6,28 +6,35 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.SlowMotionVideo
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.talegloss.app.ui.components.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -36,16 +43,27 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import androidx.compose.ui.res.stringResource
 import com.talegloss.app.R
 import com.talegloss.app.audio.Recorder
 import com.talegloss.app.audio.Speaker
 import com.talegloss.app.data.LearningRepository
 import com.talegloss.app.data.UserFacingException
 import com.talegloss.app.data.api.AssessmentResultDto
+import com.talegloss.app.data.api.WordScoreDto
 import com.talegloss.app.ui.PracticeRoute
+import com.talegloss.app.ui.components.Art
+import com.talegloss.app.ui.components.BackHeader
+import com.talegloss.app.ui.components.ErrorNote
+import com.talegloss.app.ui.components.FilledTonalButton
+import com.talegloss.app.ui.components.GlossMark
+import com.talegloss.app.ui.components.GlossText
+import com.talegloss.app.ui.components.Tile
+import com.talegloss.app.ui.theme.LocalCandy
+import com.talegloss.app.ui.theme.LocalLanguage
+import com.talegloss.app.ui.theme.TaleType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -150,39 +168,41 @@ fun PracticeScreen(onBack: () -> Unit, vm: PracticeViewModel = hiltViewModel()) 
     }
 
     Column(Modifier.fillMaxSize()) {
-        val look = com.talegloss.app.ui.theme.LocalLanguage.current
-        val dark = com.talegloss.app.ui.theme.LocalDark.current
-        val sayStyle = com.talegloss.app.ui.theme.TaleType.studyLarge.copy(localeList = look.locale)
-        val candy = com.talegloss.app.ui.theme.LocalCandy.current
-        com.talegloss.app.ui.components.BackHeader(stringResource(R.string.learn_practice_title), onBack)
+        val look = LocalLanguage.current
+        val candy = LocalCandy.current
+        val soft = MaterialTheme.colorScheme.onSurfaceVariant
+        val sayStyle = TaleType.studyLarge.copy(localeList = look.locale)
+        BackHeader(stringResource(R.string.practice_title), onBack)
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                stringResource(R.string.learn_practice_intro),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             val result = s.result
             if (result == null) {
-                Text(s.text, style = sayStyle)
+                Text(stringResource(R.string.practice_intro), style = MaterialTheme.typography.bodyMedium, color = soft)
+                Text(s.text, style = sayStyle, modifier = Modifier.padding(top = 12.dp))
             } else {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    result.words.forEach { w ->
-                        val score = w.score
-                        val colour = when {
-                            score == null -> MaterialTheme.colorScheme.onSurface
-                            score >= 0.85 -> if (dark) com.talegloss.app.ui.theme.WordState.KnownDark else com.talegloss.app.ui.theme.WordState.KnownLight
-                            score >= 0.6 -> if (dark) com.talegloss.app.ui.theme.WordState.LearningDark else com.talegloss.app.ui.theme.WordState.LearningLight
-                            else -> MaterialTheme.colorScheme.error
-                        }
-                        Text(w.word, style = sayStyle, color = colour)
-                    }
-                }
-                // Colour alone shouldn't carry the result: name the words that need work.
                 val weak = result.words.filter { (it.score ?: 1.0) < 0.6 }.map { it.word }
                 val close = result.words.filter { (it.score ?: 1.0) in 0.6..0.849 }.map { it.word }
+                val tips = result.coaching?.tips.orEmpty().associateBy { Answers.normalize(it.word) }
+                // The sentence marked up like a page: words to work on are highlighted, the coach's fix under them.
+                val marked = markWords(result.words) { w ->
+                    when {
+                        (w.score ?: 1.0) < 0.6 -> GlossMark(IntRange.EMPTY, tips[Answers.normalize(w.word)]?.issue?.takeIf { it.length <= 24 }.orEmpty(), wash = candy.wrongTint, ink = candy.onWrongTint)
+                        (w.score ?: 1.0) < 0.85 -> GlossMark(IntRange.EMPTY, "")
+                        else -> null
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val good = result.score >= 0.85
+                    Art(if (good) "mascot_cheer" else "mascot_listen", Modifier.size(84.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.practice_score, (result.score * 100).roundToInt()), style = MaterialTheme.typography.headlineSmall)
+                        result.coaching?.summary?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = soft) }
+                    }
+                }
+                GlossText(AnnotatedString(marked.first), marked.second, style = sayStyle)
+                // Colour alone shouldn't carry the result: name the words that need work.
                 Text(
                     when {
                         weak.isEmpty() && close.isEmpty() -> stringResource(R.string.learn_practice_all_right)
@@ -192,69 +212,68 @@ fun PracticeScreen(onBack: () -> Unit, vm: PracticeViewModel = hiltViewModel()) 
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Text(
-                    stringResource(R.string.learn_practice_legend),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                com.talegloss.app.ui.components.FilledTonalButton(onClick = { vm.listen() }) { Text(stringResource(R.string.learn_practice_listen)) }
-                OutlinedButton(onClick = { vm.listen(slow = true) }) { Text(stringResource(R.string.learn_practice_listen_slowly)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FilledTonalButton(onClick = { vm.listen() }, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text(stringResource(R.string.common_listen), modifier = Modifier.padding(start = 8.dp))
+                }
+                FilledTonalButton(onClick = { vm.listen(slow = true) }, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Outlined.SlowMotionVideo, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text(stringResource(R.string.practice_slowly), modifier = Modifier.padding(start = 8.dp))
+                }
             }
             if (s.stage == PracticeStage.Done) {
-                OutlinedButton(onClick = vm::playMine) { Text(stringResource(R.string.learn_practice_play_mine)) }
-            }
-            com.talegloss.app.ui.components.ErrorNote(s.error)
-            if (s.stage == PracticeStage.Assessing) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                    Text(s.status.ifBlank { stringResource(R.string.learn_practice_listening) }, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FilledTonalButton(onClick = vm::playMine, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Outlined.Person, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text(stringResource(R.string.learn_practice_play_mine), modifier = Modifier.padding(start = 8.dp))
                 }
             }
+            ErrorNote(s.error)
             result?.let { r ->
-                Text(stringResource(R.string.learn_practice_score, (r.score * 100).toInt()), style = MaterialTheme.typography.headlineSmall)
-                r.coaching?.let { c ->
-                    Text(c.summary, style = MaterialTheme.typography.bodyLarge)
-                    c.tips.forEach { tip ->
-                        com.talegloss.app.ui.components.Tile(onClick = null, modifier = Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(tip.word, style = com.talegloss.app.ui.theme.TaleType.study.copy(localeList = look.locale))
-                                Text(tip.issue, style = MaterialTheme.typography.bodyMedium)
-                                Text(stringResource(R.string.learn_practice_try_this, tip.howToFix), style = MaterialTheme.typography.bodyMedium, color = candy.accentText)
-                            }
+                r.coaching?.tips?.forEach { tip ->
+                    Tile(onClick = null, modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(tip.word, style = TaleType.study.copy(localeList = look.locale))
+                            Text(tip.issue, style = MaterialTheme.typography.bodyMedium, color = soft)
+                            Text(tip.howToFix, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
-                    if (c.uncertainNote.isNotBlank()) Text(c.uncertainNote, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (r.transcript.isNotBlank()) {
-                    Text(stringResource(R.string.learn_practice_heard, r.transcript), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                r.coaching?.uncertainNote?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = soft) }
+                if (r.transcript.isNotBlank()) Text(stringResource(R.string.learn_practice_heard, r.transcript), style = MaterialTheme.typography.bodyMedium, color = soft)
             }
+            Spacer(Modifier.height(8.dp))
         }
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            when (s.stage) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            val label = when (s.stage) {
                 PracticeStage.Recording -> {
-                    RoundKey(
-                        Icons.Filled.Stop,
-                        stringResource(R.string.learn_practice_stop),
-                        onClick = vm::stopAndAssess,
-                        face = candy.wrong,
-                        edge = candy.wrongEdge,
-                        tint = onCandy(),
-                    )
-                    Text(stringResource(R.string.learn_practice_recording), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
+                    RoundKey(Icons.Filled.Stop, stringResource(R.string.learn_practice_stop), onClick = vm::stopAndAssess, face = candy.wrong, edge = candy.wrongEdge, tint = onCandy())
+                    stringResource(R.string.learn_practice_recording)
                 }
-                PracticeStage.Assessing -> Unit
+                PracticeStage.Assessing -> {
+                    CircularProgressIndicator(Modifier.padding(26.dp).size(42.dp))
+                    s.status.ifBlank { stringResource(R.string.learn_practice_listening) }
+                }
                 else -> {
-                    RoundKey(Icons.Filled.Mic, stringResource(R.string.learn_practice_record), onClick = ::record)
-                    Text(
-                        stringResource(if (s.stage == PracticeStage.Done) R.string.learn_practice_record_again else R.string.learn_practice_tap_to_record),
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(top = 10.dp),
-                    )
+                    RoundKey(Icons.Outlined.Mic, stringResource(R.string.learn_practice_record), onClick = ::record)
+                    stringResource(if (s.stage == PracticeStage.Done) R.string.learn_practice_record_again else R.string.practice_tap)
                 }
             }
+            Text(label, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
         }
     }
+}
+
+/** The assessed words joined back into a line of text, with a mark placed on each one [mark] picks. */
+internal fun markWords(words: List<WordScoreDto>, mark: (WordScoreDto) -> GlossMark?): Pair<String, List<GlossMark>> {
+    val text = StringBuilder()
+    val marks = mutableListOf<GlossMark>()
+    words.forEach { w ->
+        if (text.isNotEmpty()) text.append(' ')
+        val from = text.length
+        text.append(w.word)
+        if (w.word.isNotEmpty()) mark(w)?.let { marks += it.copy(range = from until text.length) }
+    }
+    return text.toString() to marks
 }

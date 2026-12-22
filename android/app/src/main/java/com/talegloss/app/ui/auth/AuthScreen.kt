@@ -1,24 +1,29 @@
 package com.talegloss.app.ui.auth
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -37,243 +42,254 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.datastore.preferences.core.edit
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talegloss.app.R
+import com.talegloss.app.data.api.LanguageInfoDto
 import com.talegloss.app.data.api.chooseClientCertificate
 import com.talegloss.app.data.api.findActivity
 import com.talegloss.app.ui.components.Art
+import com.talegloss.app.ui.components.BackHeader
 import com.talegloss.app.ui.components.Button
+import com.talegloss.app.ui.components.CEFR
+import com.talegloss.app.ui.components.Dock
 import com.talegloss.app.ui.components.ErrorNote
-import com.talegloss.app.ui.components.LanguageSwatch
+import com.talegloss.app.ui.components.GlossMark
+import com.talegloss.app.ui.components.GlossText
+import com.talegloss.app.ui.components.LanguageOption
 import com.talegloss.app.ui.components.OutlinedDot
-import com.talegloss.app.ui.components.PopIn
-import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.components.dismissKeyboardOnTap
+import com.talegloss.app.ui.components.findSpan
 import com.talegloss.app.ui.theme.Languages
 import com.talegloss.app.ui.theme.LocalCandy
-import com.talegloss.app.ui.theme.LocalDark
+import com.talegloss.app.ui.theme.TaleGlossTheme
 import com.talegloss.app.ui.theme.TaleType
 
 @Composable
 fun AuthScreen(vm: AuthViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
-    val candy = LocalCandy.current
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .dismissKeyboardOnTap()
-            .safeDrawingPadding()
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 32.dp),
-    ) {
-        Wordmark()
-        Spacer(Modifier.height(28.dp))
-        AnimatedContent(s.step, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "auth") { step ->
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                when (step) {
-                    AuthStep.Server -> ServerStep(s, vm)
-                    AuthStep.Setup, AuthStep.Login -> AccountStep(s, vm, setup = step == AuthStep.Setup)
-                    AuthStep.Languages -> LanguagesStep(s, vm)
-                }
-                ErrorNote(s.error)
-                Button(
-                    onClick = { if (step == AuthStep.Server) vm.connect() else vm.submit() },
-                    enabled = !s.busy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-                ) {
-                    if (s.busy) {
-                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = candy.accentText)
-                    } else {
-                        Text(
-                            stringResource(
-                                when (step) {
-                                    AuthStep.Server -> R.string.auth_connect_to_server
-                                    AuthStep.Setup -> R.string.auth_continue
-                                    AuthStep.Languages -> R.string.auth_create_my_account
-                                    AuthStep.Login -> R.string.auth_sign_in
-                                },
-                            ),
-                        )
-                    }
-                }
-                if (step == AuthStep.Server) {
-                    val context = LocalContext.current
-                    Row(
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        TextButton(
-                            onClick = {
-                                context.findActivity()?.let { activity ->
-                                    chooseClientCertificate(activity, s.clientCertAlias, s.serverUrl, vm::setClientCertAlias)
-                                }
-                            },
-                            enabled = !s.busy,
-                        ) {
-                            Text(
-                                s.clientCertAlias?.let { stringResource(R.string.cert_selected_label, it) }
-                                    ?: stringResource(R.string.cert_use_optional),
-                                color = candy.accentText,
-                            )
-                        }
-                        if (s.clientCertAlias != null) {
-                            TextButton(onClick = { vm.setClientCertAlias(null) }, enabled = !s.busy) {
-                                Text(stringResource(R.string.cert_clear), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                } else {
-                    TextButton(onClick = vm::back, enabled = !s.busy, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                        Text(
-                            stringResource(if (step == AuthStep.Languages) R.string.auth_back_to_account else R.string.auth_change_server),
-                            color = candy.accentText,
-                        )
-                    }
-                }
-            }
+    BackHandler(enabled = s.step != AuthStep.Server && !s.busy) { vm.back() }
+    AnimatedContent(s.step, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "auth") { step ->
+        when (step) {
+            AuthStep.Server -> Banner(tall = true, top = { Promise() }) { ServerStep(s, vm) }
+            AuthStep.Login -> Banner(tall = false, top = { WelcomeBack() }) { LoginStep(s, vm) }
+            AuthStep.Setup -> SetupStep(s, vm)
+            AuthStep.Languages -> LanguagesStep(s, vm)
         }
     }
 }
 
-/** The brand moment: the name, a promise, and the languages it speaks in their own scripts and colours. */
-@OptIn(ExperimentalLayoutApi::class)
+/** A coloured panel with the mascot at the top, and the form under it. */
 @Composable
-private fun Wordmark() {
-    val dark = LocalDark.current
-    PopIn { Art("mascot_wave", Modifier.size(168.dp)) }
-    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displayMedium, color = LocalCandy.current.accentText)
-    Text(
-        stringResource(R.string.auth_promise),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 8.dp),
-    )
-    FlowRow(
-        Modifier.padding(top = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Languages.all.distinctBy { it.short.substringBefore(' ') }.forEach { l ->
-            Text(
-                buildAnnotatedString {
-                    withStyle(SpanStyle(color = if (dark) l.dark else l.light)) { append(l.nativeName.substringBefore(" (")) }
-                },
-                style = TaleType.bookTitleSmall.copy(localeList = l.locale),
-            )
-        }
+private fun Banner(tall: Boolean, top: @Composable BoxScope.() -> Unit, form: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize().dismissKeyboardOnTap().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding()) {
+        Box(Modifier.fillMaxWidth().background(LocalCandy.current.accentTint).statusBarsPadding().heightIn(min = if (tall) 296.dp else 220.dp)) { top() }
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = form)
+    }
+}
+
+/** What the app does, shown by doing it: a sentence with two of its words glossed. */
+@Composable
+private fun BoxScope.Promise() {
+    val sentence = stringResource(R.string.auth_demo_sentence)
+    val marks = listOf(
+        stringResource(R.string.auth_demo_word_1) to stringResource(R.string.auth_demo_meaning_1),
+        stringResource(R.string.auth_demo_word_2) to stringResource(R.string.auth_demo_meaning_2),
+    ).mapNotNull { (word, meaning) -> findSpan(sentence, word)?.let { GlossMark(it, meaning) } }
+    Art("mascot_wave", Modifier.align(Alignment.BottomEnd).size(184.dp).offset(x = 4.dp, y = 10.dp))
+    Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 18.dp)) {
+        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displayMedium, color = LocalCandy.current.accentText, modifier = Modifier.semantics { heading() })
+        GlossText(
+            AnnotatedString(sentence),
+            marks,
+            Modifier.padding(top = 12.dp),
+            style = TaleType.studyLarge.copy(fontSize = 26.sp, lineHeight = 36.sp, localeList = LocaleList("es-MX")),
+        )
+        Text(stringResource(R.string.auth_promise_short), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 18.dp).fillMaxWidth(0.46f))
     }
 }
 
 @Composable
-private fun ServerStep(s: AuthState, vm: AuthViewModel) {
-    Text(stringResource(R.string.auth_server_title), style = MaterialTheme.typography.headlineSmall)
-    Text(
-        stringResource(R.string.auth_server_body),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    OutlinedTextField(
-        value = s.serverUrl,
-        onValueChange = { v -> vm.edit { copy(serverUrl = v) } },
-        label = { Text(stringResource(R.string.auth_server_label)) },
-        placeholder = { Text(stringResource(R.string.auth_server_placeholder)) },
-        singleLine = true,
-        shape = MaterialTheme.shapes.medium,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
-        keyboardActions = KeyboardActions(onGo = { vm.connect() }),
-        modifier = Modifier.fillMaxWidth(),
-    )
+private fun BoxScope.WelcomeBack() {
+    Art("mascot_sleep", Modifier.align(Alignment.BottomEnd).padding(end = 8.dp).size(168.dp))
+    Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 32.dp, bottom = 20.dp)) {
+        Text(stringResource(R.string.auth_login_title), style = MaterialTheme.typography.displaySmall, color = LocalCandy.current.accentText, modifier = Modifier.semantics { heading() })
+        Text(stringResource(R.string.auth_login_where), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp).fillMaxWidth(0.52f))
+    }
 }
 
+/** A text field with its name above it and an optional hint below. */
 @Composable
-private fun AccountStep(s: AuthState, vm: AuthViewModel, setup: Boolean) {
-    Text(
-        stringResource(if (setup) R.string.auth_setup_title else R.string.auth_login_title),
-        style = MaterialTheme.typography.headlineSmall,
-    )
-    Text(
-        stringResource(if (setup) R.string.auth_setup_body else R.string.auth_login_body),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    if (setup) {
+private fun Field(
+    label: String,
+    value: String,
+    onValue: (String) -> Unit,
+    keyboard: KeyboardOptions,
+    hint: String? = null,
+    placeholder: String? = null,
+    onDone: (() -> Unit)? = null,
+) {
+    Labelled(label, hint) {
         OutlinedTextField(
-            value = s.displayName,
-            onValueChange = { v -> vm.edit { copy(displayName = v) } },
-            label = { Text(stringResource(R.string.auth_display_name)) },
+            value = value,
+            onValueChange = onValue,
+            placeholder = placeholder?.let { { Text(it) } },
             singleLine = true,
-            shape = MaterialTheme.shapes.medium,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            modifier = Modifier.fillMaxWidth(),
+            shape = FieldShape,
+            keyboardOptions = keyboard,
+            keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }, onGo = { onDone() }) else KeyboardActions.Default,
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )
     }
-    OutlinedTextField(
-        value = s.username,
-        onValueChange = { v -> vm.edit { copy(username = v) } },
-        label = { Text(stringResource(R.string.auth_username)) },
-        singleLine = true,
-        shape = MaterialTheme.shapes.medium,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-        modifier = Modifier.fillMaxWidth(),
-    )
+}
+
+private val FieldShape = RoundedCornerShape(18.dp)
+
+@Composable
+private fun Labelled(label: String, hint: String?, field: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.clearAndSetSemantics {})
+        field()
+        if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun Password(s: AuthState, vm: AuthViewModel, hint: String?, last: Boolean) {
+    val label = stringResource(R.string.auth_password)
     val password = rememberTextFieldState(s.password)
     LaunchedEffect(password) {
-        snapshotFlow { password.text.toString() }.collect { v ->
-            if (v != vm.state.value.password) vm.edit { copy(password = v) }
-        }
+        // Only real typing counts as an edit: reporting the restored text would clear a server error.
+        snapshotFlow { password.text.toString() }.collect { v -> if (v != vm.state.value.password) vm.edit { copy(password = v) } }
     }
-    OutlinedSecureTextField(
-        state = password,
-        label = { Text(stringResource(R.string.auth_password)) },
-        supportingText = if (setup) ({ Text(stringResource(R.string.auth_password_hint)) }) else null,
-        shape = MaterialTheme.shapes.medium,
-        keyboardOptions = KeyboardOptions(imeAction = if (setup) ImeAction.Next else ImeAction.Done),
-        onKeyboardAction = { if (!setup) vm.submit() },
-        modifier = Modifier.fillMaxWidth(),
-    )
-    if (setup) {
-        OutlinedTextField(
-            value = s.setupCode,
-            onValueChange = { v -> vm.edit { copy(setupCode = v) } },
-            label = { Text(stringResource(R.string.auth_setup_code)) },
-            supportingText = { Text(stringResource(R.string.auth_setup_code_hint)) },
-            singleLine = true,
-            shape = MaterialTheme.shapes.medium,
-            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { vm.submit() }),
-            modifier = Modifier.fillMaxWidth(),
+    Labelled(label, hint) {
+        OutlinedSecureTextField(
+            state = password,
+            shape = FieldShape,
+            keyboardOptions = KeyboardOptions(imeAction = if (last) ImeAction.Done else ImeAction.Next),
+            onKeyboardAction = { next -> if (last) vm.submit() else next() },
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )
+    }
+}
+
+@Composable
+private fun MainButton(text: String, busy: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    Button(onClick = onClick, enabled = enabled && !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) {
+        if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(text)
+    }
+}
+
+@Composable
+private fun ColumnScope.QuietButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(text, color = LocalCandy.current.accentText) }
+}
+
+@Composable
+private fun ColumnScope.ServerStep(s: AuthState, vm: AuthViewModel) {
+    Column {
+        Text(stringResource(R.string.auth_server_title), style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.auth_server_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Field(
+        stringResource(R.string.auth_server_label),
+        s.serverUrl,
+        { v -> vm.edit { copy(serverUrl = v) } },
+        KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+        placeholder = stringResource(R.string.auth_server_placeholder),
+        onDone = vm::connect,
+    )
+    ErrorNote(s.error)
+    MainButton(stringResource(R.string.auth_connect_to_server), s.busy, onClick = vm::connect)
+    val context = LocalContext.current
+    QuietButton(s.clientCertAlias?.let { stringResource(R.string.cert_selected_label, it) } ?: stringResource(R.string.auth_use_certificate), !s.busy) {
+        context.findActivity()?.let { activity -> chooseClientCertificate(activity, s.clientCertAlias, s.serverUrl, vm::setClientCertAlias) }
+    }
+    if (s.clientCertAlias != null) QuietButton(stringResource(R.string.auth_clear_certificate), !s.busy) { vm.setClientCertAlias(null) }
+}
+
+@Composable
+private fun ColumnScope.LoginStep(s: AuthState, vm: AuthViewModel) {
+    Field(
+        stringResource(R.string.auth_username),
+        s.username,
+        { v -> vm.edit { copy(username = v) } },
+        KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Next),
+    )
+    Password(s, vm, hint = null, last = true)
+    ErrorNote(s.error)
+    MainButton(stringResource(R.string.auth_sign_in), s.busy, onClick = vm::submit)
+    QuietButton(stringResource(R.string.auth_change_server), !s.busy, vm::back)
+}
+
+@Composable
+private fun SetupStep(s: AuthState, vm: AuthViewModel) {
+    Column(Modifier.fillMaxSize().dismissKeyboardOnTap().statusBarsPadding().imePadding().navigationBarsPadding()) {
+        BackHeader(stringResource(R.string.auth_setup_title), vm::back)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(R.string.auth_setup_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            ErrorNote(s.error)
+            Field(stringResource(R.string.auth_display_name), s.displayName, { v -> vm.edit { copy(displayName = v) } }, KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next))
+            Field(
+                stringResource(R.string.auth_username),
+                s.username,
+                { v -> vm.edit { copy(username = v) } },
+                KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Next),
+            )
+            Password(s, vm, hint = stringResource(R.string.auth_password_hint), last = false)
+            Field(
+                stringResource(R.string.auth_setup_code),
+                s.setupCode,
+                { v -> vm.edit { copy(setupCode = v) } },
+                KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                hint = stringResource(R.string.auth_setup_code_where),
+                onDone = vm::submit,
+            )
+            Spacer(Modifier.height(8.dp))
+        }
+        Dock { MainButton(stringResource(R.string.auth_choose_languages), s.busy, onClick = vm::submit) }
     }
 }
 
 @Composable
 private fun LanguagesStep(s: AuthState, vm: AuthViewModel) {
-    Text(stringResource(R.string.auth_languages_title), style = MaterialTheme.typography.headlineSmall)
-    Text(
-        stringResource(R.string.auth_languages_body),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Languages.all.forEach { l ->
-            val picked = l.code in s.languages
-            Tile(onClick = { vm.toggleLanguage(l.code) }, selected = picked, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    LanguageSwatch(l.code)
-                    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                        Text(l.nativeName, style = MaterialTheme.typography.titleMedium.copy(localeList = l.locale))
-                        Text(l.englishName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    OutlinedDot(picked)
+    // The app takes on the first language's colour as soon as it is picked.
+    TaleGlossTheme(language = s.languages.firstOrNull()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            BackHeader(stringResource(R.string.auth_languages_title), vm::back)
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+                Text(
+                    stringResource(R.string.auth_languages_how),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                )
+                Languages.all.forEach { l ->
+                    LanguageOption(
+                        LanguageInfoDto(l.code, l.englishName, l.nativeName, CEFR, hasNarration = true),
+                        level = if (l.code in s.languages) s.levels[l.code] ?: "A1" else null,
+                        onPick = { vm.toggleLanguage(l.code) },
+                        onLevel = { vm.setLevel(l.code, it) },
+                        mark = { OutlinedDot(false) },
+                    )
                 }
+                Spacer(Modifier.height(12.dp))
+            }
+            Dock(line = true) {
+                ErrorNote(s.error, Modifier.padding(bottom = 10.dp))
+                MainButton(stringResource(R.string.auth_create_my_account), s.busy, enabled = s.languages.isNotEmpty(), onClick = vm::submit)
             }
         }
     }

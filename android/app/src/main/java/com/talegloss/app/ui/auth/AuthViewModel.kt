@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.talegloss.app.data.AccountRepository
 import com.talegloss.app.data.UserFacingException
+import com.talegloss.app.ui.theme.Languages
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,8 @@ data class AuthState(
     val setupCode: String = "",
     /** Languages to learn, in the order picked; the first becomes the current one. */
     val languages: List<String> = emptyList(),
+    /** The starting level of each picked language. */
+    val levels: Map<String, String> = emptyMap(),
     val busy: Boolean = false,
     val error: String? = null,
 )
@@ -76,6 +79,8 @@ class AuthViewModel @Inject constructor(private val repo: AccountRepository) : V
         it.copy(languages = if (code in it.languages) it.languages - code else it.languages + code, error = null)
     }
 
+    fun setLevel(code: String, level: String) = _state.update { it.copy(levels = it.levels + (code to level), error = null) }
+
     fun connect() = run {
         val needsSetup = repo.connect(_state.value.serverUrl)
         _state.update { it.copy(step = if (needsSetup) AuthStep.Setup else AuthStep.Login) }
@@ -94,7 +99,7 @@ class AuthViewModel @Inject constructor(private val repo: AccountRepository) : V
             AuthStep.Languages -> {
                 if (s.languages.isEmpty()) throw UserFacingException("Pick at least one language to learn.")
                 try {
-                    repo.setup(s.username.trim(), s.displayName.trim().ifEmpty { s.username.trim() }, s.password, s.languages, s.levels.filterKeys { it in s.languages }, s.setupCode)
+                    repo.setup(s.username.trim(), s.displayName.trim().ifEmpty { s.username.trim() }, s.password, s.languages, s.languages.associateWith { s.levels[it] ?: "A1" }, s.setupCode)
                 } catch (e: UserFacingException) {
                     // A wrong code is fixed on the account step, so go back there with the message.
                     if ((e.cause as? HttpException)?.code() == 403) _state.update { it.copy(step = AuthStep.Setup) }

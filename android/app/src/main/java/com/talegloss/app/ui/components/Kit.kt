@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -282,5 +283,14 @@ fun OverflowMenu(options: List<Pair<String, () -> Unit>>, modifier: Modifier = M
                 DropdownMenuItem(text = { Text(label, style = MaterialTheme.typography.titleSmall) }, onClick = { open = false; run() })
             }
         }
+    }
+}
+
+/** The top of a lesson or a review: a way out, and how far along it is. */
+@Composable
+fun CloseHeader(onClose: () -> Unit, description: String, content: @Composable RowScope.() -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onClose, modifier = Modifier.padding(end = 6.dp)) { Icon(Icons.Filled.Close, contentDescription = description) }
+        content()
     }
 }
