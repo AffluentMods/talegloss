@@ -44,6 +44,13 @@ class Pair(BaseModel):
     english: str
 
 
+class WrongOptionReason(BaseModel):
+    option: str = Field(description="Exact text of a wrong option")
+    reason: str = Field(
+        description="One short English sentence explaining why this option is wrong"
+    )
+
+
 class Exercise(BaseModel):
     type: ExerciseType
     instruction: str = Field(
@@ -65,6 +72,10 @@ class Exercise(BaseModel):
     )
     accepted: list[str] = Field(
         description="Other fully correct answers (natural alternatives); may be empty"
+    )
+    wrong_option_reasons: list[WrongOptionReason] = Field(
+        default_factory=list,
+        description="For choose_translation and fill_gap, explain each wrong option. Empty otherwise.",
     )
     pairs: list[Pair] = Field(description="match_pairs only: 5 pairs; empty otherwise")
     explanation: str = Field(description="One sentence shown after answering: why this is right")
@@ -118,5 +129,5 @@ def lesson_prompt(unit: UnitPlan, lesson: LessonPlan, previous_vocab: list[str])
         "Rules for exercises: choose_translation shows the target sentence and 4 English options; "
         "build_sentence gives English and target-language tiles; type_translation gives English and expects "
         "the target sentence; listen_type has the learner hear the target sentence and type it; fill_gap "
-        "uses ___ in the target sentence; match_pairs has 5 word pairs. Answers must be unambiguous."
+        "uses ___ in the target sentence; match_pairs has 5 word pairs. Answers must be unambiguous in the supplied context. For choose_translation and fill_gap, give one short reason per wrong option using its exact text."
     )

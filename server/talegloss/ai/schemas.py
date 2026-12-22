@@ -108,8 +108,10 @@ class QuickTranslation(BaseModel):
 
 
 class Correction(BaseModel):
-    original: str
-    corrected: str
+    original: str = Field(description="Exact contiguous span copied verbatim from the learner text")
+    corrected: str = Field(
+        description="Replacement for that span, preserving the learner's intended meaning"
+    )
     explanation: str
     meaning: str = Field(
         default="",
@@ -124,7 +126,7 @@ class TutorReply(BaseModel):
         description="Mistakes in the learner's last message, filtered by the correction mode"
     )
     new_vocabulary: list[VocabItem] = Field(
-        description="Words in the reply the learner may not know; up to 5"
+        description="Up to two new words or phrases. Copy text exactly from the reply and give its English meaning in context."
     )
     suggested_title: str = Field(description="A short title for this conversation (under 6 words)")
     learner_facts: list[str] = Field(
@@ -192,6 +194,10 @@ class WritingCheck(BaseModel):
 class QuizQuestion(BaseModel):
     question: str
     answer: str
+    choices: list[str] = Field(
+        default_factory=list,
+        description="Two to four distinct answer choices including the exact answer, or empty for free response",
+    )
 
 
 class SheetSection(BaseModel):

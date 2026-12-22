@@ -206,14 +206,23 @@ async def send(
             conversation_id=conv.id, role="user", content=body.content.strip(), created_at=now
         )
     )
-    corrections = [] if conv.correction_mode == "none" else reply.corrections
+    corrections = [
+        c
+        for c in reply.corrections
+        if conv.correction_mode != "none"
+        and (conv.correction_mode != "important" or c.importance == "important")
+        and c.original.strip()
+        and c.original in body.content.strip()
+        and c.original != c.corrected
+    ]
+    vocabulary = [v for v in reply.new_vocabulary if v.text.strip() and v.text in reply.reply][:2]
     added = await memory.learn_from_turn(
         session,
         user.id,
         ctx.language.code,
         said=body.content.strip(),
         corrections=corrections,
-        vocabulary=reply.new_vocabulary,
+        vocabulary=vocabulary,
         facts=reply.learner_facts,
         source="tutor",
         source_ref=str(conv.id),
@@ -224,7 +233,7 @@ async def send(
         content=reply.reply,
         extra={
             "corrections": [c.model_dump() for c in corrections],
-            "new_vocabulary": [v.model_dump() for v in reply.new_vocabulary],
+            "new_vocabulary": [v.model_dump() for v in vocabulary],
             "cards_added": added,
         },
         created_at=now + timedelta(milliseconds=1),  # always sorts after the question
