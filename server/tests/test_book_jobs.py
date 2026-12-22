@@ -25,7 +25,7 @@ from talegloss.jobs import queue
 from talegloss.jobs.handlers import HANDLERS
 from talegloss.jobs.runner import run_one
 from tests import test_generate
-from tests.conftest import ParsedStream
+from tests.conftest import POSTGRES_URL, ParsedStream
 from tests.test_books import CSV, make_epub
 from tests.test_generate import draft, run_all, story, text_of  # noqa: F401  (fixture)
 from tests.test_illustrate import png, worker_headers
@@ -755,3 +755,42 @@ def test_the_end_of_an_unfinished_book_is_not_the_end(story):
     body = {"chapter_index": 0, "percent": 1.0}
     r = story.client.put(f"/api/books/{book_id}/progress", json=body, headers=story.h)
     assert r.json()["finished"] is False
+
+
+@pytest.mark.skipif(not POSTGRES_URL, reason="SQLite has no row locks")
+def test_two_writers_of_one_book_wait_for_each_other(story):
+    """The PC delivers pictures while the reader cancels and the worker writes, all at once."""
+    from talegloss.books.state import cancel_book, lock_book
+    from talegloss.jobs.outcome import ended_badly, lock_job
+
+    book_id = uuid.UUID(write_book(story, illustrate=True))
+    for _ in range(2):
+        asyncio.run(run_one(story.ctx))
+    asyncio.run(run_one(story.ctx, kinds=["book.illustrations"]))
+    waiting = [j.id for j in jobs(story.ctx) if j.status == "queued"]
+
+    async def add(name):
+        async with story.ctx.sessionmaker() as s:
+            book = await lock_book(s, book_id)
+            await asyncio.sleep(0.01)
+            refs = {**book.meta.get("references", {}), name: "key"}
+            book.meta = {**book.meta, "references": refs}
+            await s.commit()
+
+    async def end(job_id):
+        async with story.ctx.sessionmaker() as s:
+            job = await lock_job(s, job_id)
+            await queue.fail(s, job, "x", retry=False)
+            await ended_badly(s, job)
+            await s.commit()
+
+    async def cancel():
+        async with story.ctx.sessionmaker() as s:
+            await cancel_book(s, await lock_book(s, book_id))
+            await s.commit()
+
+    async def everyone():
+        await asyncio.gather(*(add(f"n{i}") for i in range(10)), *map(end, waiting), cancel())
+
+    asyncio.run(everyone())
+    assert set(meta_of(story, str(book_id))["references"]) >= {f"n{i}" for i in range(10)}
