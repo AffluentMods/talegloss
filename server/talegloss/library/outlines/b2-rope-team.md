@@ -151,7 +151,7 @@ show in what they say and avoid, not in pronouns.
 - The guide must decide what to tell the others, and whether she herself is in danger from
   someone who has more to hide than the teacher did.
 - She asks the keeper the question at last: what did he see from the hut that day?
-- **End:** the keeper: "I saw where he put the anchor. I was twenty-four. Nobody asked me."
+- **End:** the keeper: "I saw where he put the anchor. Nobody asked me."
 
 ### 7. El anclaje / Die Sicherung (about 1,600 words)
 
