@@ -10,10 +10,22 @@
           "translation": "\"I am not allowed to give you advice,\" said Dr Feldkamp.",
           "words": [
             {
+              "text": "darf",
+              "lemma": "dürfen",
+              "pos": "verb",
+              "meaning": "is allowed to, may"
+            },
+            {
               "text": "Rat",
               "lemma": "Rat",
               "pos": "noun (m)",
               "meaning": "advice"
+            },
+            {
+              "text": "geben",
+              "lemma": "geben",
+              "pos": "verb",
+              "meaning": "give"
             }
           ],
           "expressions": []
@@ -23,6 +35,12 @@
           "text": "„Ich darf aber vorlesen.“",
           "translation": "\"I am, however, allowed to read aloud.\"",
           "words": [
+            {
+              "text": "darf",
+              "lemma": "dürfen",
+              "pos": "verb",
+              "meaning": "is allowed to, may"
+            },
             {
               "text": "vorlesen",
               "lemma": "vorlesen",
@@ -38,10 +56,28 @@
           "translation": "He drew Mum's will out of his jacket, although he had long known it by heart.",
           "words": [
             {
+              "text": "zog",
+              "lemma": "ziehen",
+              "pos": "verb",
+              "meaning": "pulled, drew"
+            },
+            {
               "text": "Testament",
               "lemma": "Testament",
               "pos": "noun (n)",
               "meaning": "will"
+            },
+            {
+              "text": "Jacke",
+              "lemma": "Jacke",
+              "pos": "noun (f)",
+              "meaning": "jacket"
+            },
+            {
+              "text": "obwohl",
+              "lemma": "obwohl",
+              "pos": "conj",
+              "meaning": "although"
             },
             {
               "text": "längst",
@@ -64,10 +100,28 @@
           "translation": "\"'On the thirtieth day at least two hundred and twelve portions must go over the counter.'\"",
           "words": [
             {
+              "text": "dreißigsten",
+              "lemma": "dreißigst",
+              "pos": "adj",
+              "meaning": "thirtieth"
+            },
+            {
               "text": "mindestens",
               "lemma": "mindestens",
               "pos": "adv",
               "meaning": "at least"
+            },
+            {
+              "text": "zweihundertzwölf",
+              "lemma": "zweihundertzwölf",
+              "pos": "num",
+              "meaning": "two hundred and twelve"
+            },
+            {
+              "text": "Portionen",
+              "lemma": "Portion",
+              "pos": "noun (f)",
+              "meaning": "portions"
             },
             {
               "text": "Theke",
@@ -91,6 +145,30 @@
           "translation": "\"'Portions,'\" he repeated, looking up at the ceiling.",
           "words": [
             {
+              "text": "Portionen",
+              "lemma": "Portion",
+              "pos": "noun (f)",
+              "meaning": "portions"
+            },
+            {
+              "text": "wiederholte",
+              "lemma": "wiederholen",
+              "pos": "verb",
+              "meaning": "repeated"
+            },
+            {
+              "text": "sah",
+              "lemma": "sehen",
+              "pos": "verb",
+              "meaning": "looked"
+            },
+            {
+              "text": "dabei",
+              "lemma": "dabei",
+              "pos": "adv",
+              "meaning": "while doing so"
+            },
+            {
               "text": "Decke",
               "lemma": "Decke",
               "pos": "noun (f)",
@@ -109,7 +187,14 @@
           "id": "c7p1s0",
           "text": "„Ja, danke, das wissen wir“, sagte Sabine vom Boden aus.",
           "translation": "\"Yes, thank you, we know that,\" said Sabine from the floor.",
-          "words": [],
+          "words": [
+            {
+              "text": "Boden",
+              "lemma": "Boden",
+              "pos": "noun (m)",
+              "meaning": "floor"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -128,6 +213,18 @@
               "lemma": "seufzen",
               "pos": "verb",
               "meaning": "sighed"
+            },
+            {
+              "text": "Lehrer",
+              "lemma": "Lehrer",
+              "pos": "noun (m)",
+              "meaning": "teacher"
+            },
+            {
+              "text": "Freitagnachmittag",
+              "lemma": "Freitagnachmittag",
+              "pos": "noun (m)",
+              "meaning": "Friday afternoon"
             }
           ],
           "expressions": []
@@ -144,6 +241,18 @@
           "translation": "At that moment they heard footsteps.",
           "words": [
             {
+              "text": "Moment",
+              "lemma": "Moment",
+              "pos": "noun (m)",
+              "meaning": "moment"
+            },
+            {
+              "text": "hörten",
+              "lemma": "hören",
+              "pos": "verb",
+              "meaning": "heard"
+            },
+            {
               "text": "Schritte",
               "lemma": "Schritt",
               "pos": "noun (m)",
@@ -156,7 +265,50 @@
           "id": "c7p3s1",
           "text": "Uschi kam über die Straße, in ihrer besten Bluse, und trug drei saubere weiße Teller vor sich her.",
           "translation": "Uschi was coming across the street in her best blouse, carrying three clean white plates in front of her.",
-          "words": [],
+          "words": [
+            {
+              "text": "Straße",
+              "lemma": "Straße",
+              "pos": "noun (f)",
+              "meaning": "street"
+            },
+            {
+              "text": "besten",
+              "lemma": "gut",
+              "pos": "adj",
+              "meaning": "best"
+            },
+            {
+              "text": "Bluse",
+              "lemma": "Bluse",
+              "pos": "noun (f)",
+              "meaning": "blouse"
+            },
+            {
+              "text": "trug",
+              "lemma": "tragen",
+              "pos": "verb",
+              "meaning": "carried"
+            },
+            {
+              "text": "saubere",
+              "lemma": "sauber",
+              "pos": "adj",
+              "meaning": "clean"
+            },
+            {
+              "text": "weiße",
+              "lemma": "weiß",
+              "pos": "adj",
+              "meaning": "white"
+            },
+            {
+              "text": "Teller",
+              "lemma": "Teller",
+              "pos": "noun (m)",
+              "meaning": "plates (here plural)"
+            }
+          ],
           "expressions": []
         },
         {
@@ -165,10 +317,52 @@
           "translation": "She put the plates on the counter, one beside the other, and laid a twenty next to them.",
           "words": [
             {
+              "text": "stellte",
+              "lemma": "stellen",
+              "pos": "verb",
+              "meaning": "put"
+            },
+            {
+              "text": "Teller",
+              "lemma": "Teller",
+              "pos": "noun (m)",
+              "meaning": "plates (here plural)"
+            },
+            {
+              "text": "Theke",
+              "lemma": "Theke",
+              "pos": "noun (f)",
+              "meaning": "counter"
+            },
+            {
+              "text": "neben",
+              "lemma": "neben",
+              "pos": "prep",
+              "meaning": "beside, next to"
+            },
+            {
+              "text": "anderen",
+              "lemma": "andere",
+              "pos": "pron",
+              "meaning": "other (one beside the other)"
+            },
+            {
+              "text": "legte",
+              "lemma": "legen",
+              "pos": "verb",
+              "meaning": "put, laid"
+            },
+            {
               "text": "Zwanziger",
               "lemma": "Zwanziger",
               "pos": "noun (m)",
               "meaning": "twenty-euro note"
+            },
+            {
+              "text": "dazu",
+              "lemma": "dazu",
+              "pos": "adv",
+              "meaning": "as well, with it"
             }
           ],
           "expressions": []
@@ -183,6 +377,12 @@
               "lemma": "Mahlzeit",
               "pos": "noun (f)",
               "meaning": "here: a casual greeting around food"
+            },
+            {
+              "text": "Portionen",
+              "lemma": "Portion",
+              "pos": "noun (f)",
+              "meaning": "portions"
             }
           ],
           "expressions": []
@@ -195,13 +395,32 @@
       "sentences": [
         {
           "id": "c7p4s0",
-          "text": "„Die Soße ist alle, Uschi“, sagte Melli müde.",
+          "text": "„Die Soße is alle, Uschi“, sagte Melli müde.",
           "translation": "\"The sauce is finished, Uschi,\" said Melli wearily.",
-          "words": [],
+          "words": [
+            {
+              "text": "Soße",
+              "lemma": "Soße",
+              "pos": "noun (f)",
+              "meaning": "sauce"
+            },
+            {
+              "text": "is",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "is (Ruhr dialect for: ist)"
+            },
+            {
+              "text": "müde",
+              "lemma": "müde",
+              "pos": "adj",
+              "meaning": "tired"
+            }
+          ],
           "expressions": [
             {
-              "text": "ist alle",
-              "meaning": "is all gone, finished"
+              "text": "is alle",
+              "meaning": "is all gone, finished (alle sein, casual)"
             }
           ]
         }
@@ -213,13 +432,38 @@
       "sentences": [
         {
           "id": "c7p5s0",
-          "text": "„Hab ich Soße gesagt? Ich hab gesagt, drei Portionen. Egal, was.“",
+          "text": "„Hab ich Soße gesagt? Ich hab gesagt, drei Portionen. Egal, wat.“",
           "translation": "\"Did I say sauce? I said three portions. Of anything at all.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Soße",
+              "lemma": "Soße",
+              "pos": "noun (f)",
+              "meaning": "sauce"
+            },
+            {
+              "text": "Portionen",
+              "lemma": "Portion",
+              "pos": "noun (f)",
+              "meaning": "portions"
+            },
+            {
+              "text": "Egal",
+              "lemma": "egal",
+              "pos": "adj",
+              "meaning": "no matter, all the same"
+            },
+            {
+              "text": "wat",
+              "lemma": "was",
+              "pos": "pron",
+              "meaning": "what (Ruhr dialect for: was)"
+            }
+          ],
           "expressions": [
             {
-              "text": "Egal, was",
-              "meaning": "no matter what, anything"
+              "text": "Egal, wat",
+              "meaning": "no matter what, anything (Ruhr dialect for: egal, was)"
             }
           ]
         },
@@ -229,10 +473,22 @@
           "translation": "She pointed at the will with her chin.",
           "words": [
             {
+              "text": "zeigte",
+              "lemma": "zeigen",
+              "pos": "verb",
+              "meaning": "pointed"
+            },
+            {
               "text": "Kinn",
               "lemma": "Kinn",
               "pos": "noun (n)",
               "meaning": "chin"
+            },
+            {
+              "text": "Testament",
+              "lemma": "Testament",
+              "pos": "noun (n)",
+              "meaning": "will"
             }
           ],
           "expressions": []
@@ -243,16 +499,28 @@
           "translation": "\"Because it doesn't say which dish.\"",
           "words": [
             {
-              "text": "Gericht",
-              "lemma": "Gericht",
-              "pos": "noun (n)",
-              "meaning": "dish"
+              "text": "steht",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "is written, it says"
             },
             {
               "text": "nämlich",
               "lemma": "nämlich",
               "pos": "adv",
               "meaning": "you see, because (explains)"
+            },
+            {
+              "text": "welches",
+              "lemma": "welcher",
+              "pos": "det",
+              "meaning": "which"
+            },
+            {
+              "text": "Gericht",
+              "lemma": "Gericht",
+              "pos": "noun (n)",
+              "meaning": "dish"
             }
           ],
           "expressions": []
@@ -267,21 +535,54 @@
           "id": "c7p6s0",
           "text": "Man hörte die Uhr ticken.",
           "translation": "You could hear the clock ticking.",
-          "words": [],
+          "words": [
+            {
+              "text": "hörte",
+              "lemma": "hören",
+              "pos": "verb",
+              "meaning": "heard"
+            },
+            {
+              "text": "ticken",
+              "lemma": "ticken",
+              "pos": "verb",
+              "meaning": "tick"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c7p6s1",
           "text": "Sabine stand langsam auf.",
           "translation": "Slowly, Sabine stood up.",
-          "words": [],
+          "words": [
+            {
+              "text": "stand",
+              "lemma": "aufstehen",
+              "pos": "verb",
+              "meaning": "stood up (stand ... auf)"
+            },
+            {
+              "text": "langsam",
+              "lemma": "langsam",
+              "pos": "adv",
+              "meaning": "slowly"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c7p6s2",
           "text": "„Das war ich“, sagte sie. „Am ersten Tag. Ich habe gesagt, wir zählen nur Currywurst.",
           "translation": "\"That was me,\" she said. \"On day one. I said we'd only count currywurst.",
-          "words": [],
+          "words": [
+            {
+              "text": "zählen",
+              "lemma": "zählen",
+              "pos": "verb",
+              "meaning": "count"
+            }
+          ],
           "expressions": []
         },
         {
@@ -289,6 +590,18 @@
           "text": "Das steht da gar nicht. Das habe ich mir ausgedacht!“",
           "translation": "It doesn't say that at all. I made it up!\"",
           "words": [
+            {
+              "text": "steht",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "is written, it says"
+            },
+            {
+              "text": "gar",
+              "lemma": "gar",
+              "pos": "adv",
+              "meaning": "at all (gar nicht: not at all)"
+            },
             {
               "text": "ausgedacht",
               "lemma": "ausdenken",
@@ -310,10 +623,28 @@
           "translation": "\"I've been wondering about it for thirty days,\" said Feldkamp. \"But nobody asked me.\"",
           "words": [
             {
+              "text": "lang",
+              "lemma": "lang",
+              "pos": "adv",
+              "meaning": "for, long (dreißig Tage lang: for thirty days)"
+            },
+            {
               "text": "gewundert",
               "lemma": "wundern",
               "pos": "verb",
               "meaning": "wondered, been surprised (sich wundern)"
+            },
+            {
+              "text": "niemand",
+              "lemma": "niemand",
+              "pos": "pron",
+              "meaning": "nobody"
+            },
+            {
+              "text": "gefragt",
+              "lemma": "fragen",
+              "pos": "verb",
+              "meaning": "asked"
             }
           ],
           "expressions": []
@@ -328,7 +659,20 @@
           "id": "c7p8s0",
           "text": "„Wie spät?“, rief Melli.",
           "translation": "\"What's the time?\" shouted Melli.",
-          "words": [],
+          "words": [
+            {
+              "text": "spät",
+              "lemma": "spät",
+              "pos": "adv",
+              "meaning": "late (Wie spät ist es?: What time is it?)"
+            },
+            {
+              "text": "rief",
+              "lemma": "rufen",
+              "pos": "verb",
+              "meaning": "called, shouted"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -341,7 +685,14 @@
           "id": "c7p9s0",
           "text": "„Neunzehn Uhr siebenundfünfzig.“",
           "translation": "\"Seven fifty-seven p.m.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "siebenundfünfzig",
+              "lemma": "siebenundfünfzig",
+              "pos": "num",
+              "meaning": "fifty-seven"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -352,9 +703,40 @@
       "sentences": [
         {
           "id": "c7p10s0",
-          "text": "Danach redete keiner mehr, denn sie brauchten keine Wörter.",
+          "text": "Danach redete keiner mehr, denn sie brauchten keine Worte.",
           "translation": "After that nobody talked, because they didn't need words.",
-          "words": [],
+          "words": [
+            {
+              "text": "Danach",
+              "lemma": "danach",
+              "pos": "adv",
+              "meaning": "after that, afterwards"
+            },
+            {
+              "text": "redete",
+              "lemma": "reden",
+              "pos": "verb",
+              "meaning": "talked"
+            },
+            {
+              "text": "keiner",
+              "lemma": "keiner",
+              "pos": "pron",
+              "meaning": "nobody"
+            },
+            {
+              "text": "brauchten",
+              "lemma": "brauchen",
+              "pos": "verb",
+              "meaning": "needed"
+            },
+            {
+              "text": "Worte",
+              "lemma": "Wort",
+              "pos": "noun (n)",
+              "meaning": "words (Worte: connected speech; Wörter: single words)"
+            }
+          ],
           "expressions": []
         },
         {
@@ -363,22 +745,70 @@
           "translation": "Dennis threw the last of the chips into the hot fat, Sabine wiped the plates, which were already clean, and Melli counted the seconds.",
           "words": [
             {
-              "text": "Fett",
-              "lemma": "Fett",
-              "pos": "noun (n)",
-              "meaning": "frying fat"
-            },
-            {
               "text": "warf",
               "lemma": "werfen",
               "pos": "verb",
               "meaning": "threw"
             },
             {
+              "text": "letzten",
+              "lemma": "letzt",
+              "pos": "adj",
+              "meaning": "last"
+            },
+            {
+              "text": "Pommes",
+              "lemma": "Pommes",
+              "pos": "noun (pl)",
+              "meaning": "chips, French fries"
+            },
+            {
+              "text": "heiße",
+              "lemma": "heiß",
+              "pos": "adj",
+              "meaning": "hot"
+            },
+            {
+              "text": "Fett",
+              "lemma": "Fett",
+              "pos": "noun (n)",
+              "meaning": "frying fat"
+            },
+            {
+              "text": "ab",
+              "lemma": "abwischen",
+              "pos": "part",
+              "meaning": "off (part of abwischen)"
+            },
+            {
               "text": "wischte",
               "lemma": "abwischen",
               "pos": "verb",
               "meaning": "wiped (wischte ... ab)"
+            },
+            {
+              "text": "Teller",
+              "lemma": "Teller",
+              "pos": "noun (m)",
+              "meaning": "plates (here plural)"
+            },
+            {
+              "text": "sauber",
+              "lemma": "sauber",
+              "pos": "adj",
+              "meaning": "clean"
+            },
+            {
+              "text": "zählte",
+              "lemma": "zählen",
+              "pos": "verb",
+              "meaning": "counted"
+            },
+            {
+              "text": "Sekunden",
+              "lemma": "Sekunde",
+              "pos": "noun (f)",
+              "meaning": "seconds"
             }
           ],
           "expressions": []
@@ -389,10 +819,52 @@
           "translation": "Then Dennis opened the cupboard and, with great dignity, took out a bottle of supermarket ketchup.",
           "words": [
             {
+              "text": "machte",
+              "lemma": "aufmachen",
+              "pos": "verb",
+              "meaning": "opened (machte ... auf)"
+            },
+            {
+              "text": "Schrank",
+              "lemma": "Schrank",
+              "pos": "noun (m)",
+              "meaning": "cupboard"
+            },
+            {
+              "text": "nahm",
+              "lemma": "herausnehmen",
+              "pos": "verb",
+              "meaning": "took out (nahm ... heraus)"
+            },
+            {
+              "text": "großer",
+              "lemma": "groß",
+              "pos": "adj",
+              "meaning": "big, great"
+            },
+            {
               "text": "Würde",
               "lemma": "Würde",
               "pos": "noun (f)",
               "meaning": "dignity"
+            },
+            {
+              "text": "Flasche",
+              "lemma": "Flasche",
+              "pos": "noun (f)",
+              "meaning": "bottle"
+            },
+            {
+              "text": "Supermarkt-Ketchup",
+              "lemma": "Supermarkt-ketchup",
+              "pos": "noun (m)",
+              "meaning": "supermarket ketchup"
+            },
+            {
+              "text": "heraus",
+              "lemma": "herausnehmen",
+              "pos": "part",
+              "meaning": "out (nahm ... heraus)"
             }
           ],
           "expressions": []
@@ -401,7 +873,32 @@
           "id": "c7p10s3",
           "text": "„Dreimal Pommes rot“, sagte er. „Guten Appetit.“",
           "translation": "\"Three chips with ketchup,\" he said. \"Enjoy.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Dreimal",
+              "lemma": "dreimal",
+              "pos": "adv",
+              "meaning": "three times"
+            },
+            {
+              "text": "Pommes",
+              "lemma": "Pommes",
+              "pos": "noun (pl)",
+              "meaning": "chips, French fries"
+            },
+            {
+              "text": "rot",
+              "lemma": "rot",
+              "pos": "adj",
+              "meaning": "red"
+            },
+            {
+              "text": "Appetit",
+              "lemma": "Appetit",
+              "pos": "noun (m)",
+              "meaning": "appetite (Guten Appetit: enjoy your meal)"
+            }
+          ],
           "expressions": [
             {
               "text": "Pommes rot",
@@ -419,7 +916,14 @@
           "id": "c7p11s0",
           "text": "Klick, machte Dr. Feldkamp.",
           "translation": "Click, went Dr Feldkamp.",
-          "words": [],
+          "words": [
+            {
+              "text": "machte",
+              "lemma": "machen",
+              "pos": "verb",
+              "meaning": "made, went"
+            }
+          ],
           "expressions": []
         },
         {
@@ -435,10 +939,46 @@
           "translation": "Before the last one he made the longest pause of his career, and nobody held it against him.",
           "words": [
             {
+              "text": "letzten",
+              "lemma": "letzt",
+              "pos": "adj",
+              "meaning": "last"
+            },
+            {
+              "text": "machte",
+              "lemma": "machen",
+              "pos": "verb",
+              "meaning": "made, went"
+            },
+            {
+              "text": "längste",
+              "lemma": "lang",
+              "pos": "adj",
+              "meaning": "longest"
+            },
+            {
               "text": "Karriere",
               "lemma": "Karriere",
               "pos": "noun (f)",
               "meaning": "career"
+            },
+            {
+              "text": "niemand",
+              "lemma": "niemand",
+              "pos": "pron",
+              "meaning": "nobody"
+            },
+            {
+              "text": "nahm",
+              "lemma": "übelnehmen",
+              "pos": "verb",
+              "meaning": "held against (nahm es ihm übel)"
+            },
+            {
+              "text": "übel",
+              "lemma": "übelnehmen",
+              "pos": "part",
+              "meaning": "part of übelnehmen (to hold something against someone)"
             }
           ],
           "expressions": [
@@ -473,16 +1013,34 @@
               "meaning": "church bell"
             },
             {
+              "text": "schlug",
+              "lemma": "schlagen",
+              "pos": "verb",
+              "meaning": "struck"
+            },
+            {
               "text": "schrie",
               "lemma": "schreien",
               "pos": "verb",
               "meaning": "screamed"
             },
             {
-              "text": "schlug",
-              "lemma": "schlagen",
+              "text": "laut",
+              "lemma": "laut",
+              "pos": "adv",
+              "meaning": "loudly, out loud"
+            },
+            {
+              "text": "Fenster",
+              "lemma": "Fenster",
+              "pos": "noun (n)",
+              "meaning": "window"
+            },
+            {
+              "text": "aufging",
+              "lemma": "aufgehen",
               "pos": "verb",
-              "meaning": "struck"
+              "meaning": "opened"
             }
           ],
           "expressions": []
@@ -497,6 +1055,24 @@
               "lemma": "umarmen",
               "pos": "verb",
               "meaning": "hugged"
+            },
+            {
+              "text": "wusste",
+              "lemma": "wissen",
+              "pos": "verb",
+              "meaning": "knew"
+            },
+            {
+              "text": "wohin",
+              "lemma": "wohin",
+              "pos": "adv",
+              "meaning": "where (to)"
+            },
+            {
+              "text": "Händen",
+              "lemma": "Hand",
+              "pos": "noun (f)",
+              "meaning": "hands"
             }
           ],
           "expressions": [
@@ -524,6 +1100,18 @@
               "meaning": "stall, snack stand"
             },
             {
+              "text": "wäre",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "would have (Konjunktiv II, with gewesen)"
+            },
+            {
+              "text": "gewesen",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "been"
+            },
+            {
               "text": "schließlich",
               "lemma": "schließlich",
               "pos": "adv",
@@ -549,6 +1137,12 @@
           "translation": "\"And then what? Then I'd have nobody left to argue with.\"",
           "words": [
             {
+              "text": "niemanden",
+              "lemma": "niemand",
+              "pos": "pron",
+              "meaning": "nobody"
+            },
+            {
               "text": "Streiten",
               "lemma": "Streiten",
               "pos": "noun (n)",
@@ -563,10 +1157,34 @@
           "translation": "Uschi ate a chip and pulled a face. \"Too fat.\"",
           "words": [
             {
+              "text": "aß",
+              "lemma": "essen",
+              "pos": "verb",
+              "meaning": "ate"
+            },
+            {
+              "text": "Pommes",
+              "lemma": "Pommes",
+              "pos": "noun (pl)",
+              "meaning": "chips, French fries"
+            },
+            {
               "text": "verzog",
               "lemma": "verziehen",
               "pos": "verb",
               "meaning": "here: pulled (das Gesicht verziehen: to pull a face)"
+            },
+            {
+              "text": "Gesicht",
+              "lemma": "Gesicht",
+              "pos": "noun (n)",
+              "meaning": "face"
+            },
+            {
+              "text": "dick",
+              "lemma": "dick",
+              "pos": "adj",
+              "meaning": "thick, fat"
             }
           ],
           "expressions": []
@@ -583,10 +1201,34 @@
           "translation": "Then she reached into her blouse and pulled out an envelope that had already gone quite soft at the corners.",
           "words": [
             {
+              "text": "griff",
+              "lemma": "greifen",
+              "pos": "verb",
+              "meaning": "reached"
+            },
+            {
+              "text": "Bluse",
+              "lemma": "Bluse",
+              "pos": "noun (f)",
+              "meaning": "blouse"
+            },
+            {
+              "text": "zog",
+              "lemma": "herausziehen",
+              "pos": "verb",
+              "meaning": "pulled out (zog ... heraus)"
+            },
+            {
               "text": "Umschlag",
               "lemma": "Umschlag",
               "pos": "noun (m)",
               "meaning": "envelope"
+            },
+            {
+              "text": "heraus",
+              "lemma": "herausziehen",
+              "pos": "part",
+              "meaning": "out (zog ... heraus)"
             },
             {
               "text": "Ecken",
@@ -595,10 +1237,16 @@
               "meaning": "corners"
             },
             {
-              "text": "griff",
-              "lemma": "greifen",
-              "pos": "verb",
-              "meaning": "reached"
+              "text": "ganz",
+              "lemma": "ganz",
+              "pos": "adv",
+              "meaning": "quite, very"
+            },
+            {
+              "text": "weich",
+              "lemma": "weich",
+              "pos": "adj",
+              "meaning": "soft"
             }
           ],
           "expressions": []
@@ -613,6 +1261,24 @@
               "lemma": "herumtragen",
               "pos": "verb",
               "meaning": "carry around (trage ... herum)"
+            },
+            {
+              "text": "seit",
+              "lemma": "seit",
+              "pos": "prep",
+              "meaning": "for, since (from then until now)"
+            },
+            {
+              "text": "Monaten",
+              "lemma": "Monat",
+              "pos": "noun (m)",
+              "meaning": "months"
+            },
+            {
+              "text": "herum",
+              "lemma": "herumtragen",
+              "pos": "part",
+              "meaning": "around (trage ... herum)"
             }
           ],
           "expressions": []
@@ -623,10 +1289,28 @@
           "translation": "I haven't read it, but I passed her the tissues while she was writing it.\"",
           "words": [
             {
+              "text": "gelesen",
+              "lemma": "lesen",
+              "pos": "verb",
+              "meaning": "read"
+            },
+            {
+              "text": "Schreiben",
+              "lemma": "Schreiben",
+              "pos": "noun (n)",
+              "meaning": "writing"
+            },
+            {
               "text": "Taschentücher",
               "lemma": "Taschentuch",
               "pos": "noun (n)",
               "meaning": "tissues, handkerchiefs"
+            },
+            {
+              "text": "gegeben",
+              "lemma": "geben",
+              "pos": "verb",
+              "meaning": "given"
             }
           ],
           "expressions": []
@@ -636,6 +1320,24 @@
           "text": "Sie nahm ihre drei Teller, und Feldkamp trug ihr das Besteck hinterher.",
           "translation": "She took her three plates, and Feldkamp followed her with the cutlery.",
           "words": [
+            {
+              "text": "nahm",
+              "lemma": "nehmen",
+              "pos": "verb",
+              "meaning": "took"
+            },
+            {
+              "text": "Teller",
+              "lemma": "Teller",
+              "pos": "noun (m)",
+              "meaning": "plates (here plural)"
+            },
+            {
+              "text": "trug",
+              "lemma": "hinterhertragen",
+              "pos": "verb",
+              "meaning": "carried after her (trug ... hinterher)"
+            },
             {
               "text": "Besteck",
               "lemma": "Besteck",
@@ -669,10 +1371,28 @@
               "meaning": "siblings"
             },
             {
+              "text": "ließen",
+              "lemma": "herunterlassen",
+              "pos": "verb",
+              "meaning": "let down (ließen ... herunter)"
+            },
+            {
               "text": "Rollladen",
               "lemma": "Rollladen",
               "pos": "noun (m)",
               "meaning": "roller shutter"
+            },
+            {
+              "text": "herunter",
+              "lemma": "herunterlassen",
+              "pos": "part",
+              "meaning": "down (part of herunterlassen)"
+            },
+            {
+              "text": "setzten",
+              "lemma": "setzen",
+              "pos": "verb",
+              "meaning": "sat down (sich setzen)"
             },
             {
               "text": "Kartoffelsäcke",
@@ -687,7 +1407,32 @@
           "id": "c7p16s1",
           "text": "Sabine öffnete den Brief und begann zu lesen.",
           "translation": "Sabine opened the letter and began to read.",
-          "words": [],
+          "words": [
+            {
+              "text": "öffnete",
+              "lemma": "öffnen",
+              "pos": "verb",
+              "meaning": "opened"
+            },
+            {
+              "text": "Brief",
+              "lemma": "Brief",
+              "pos": "noun (m)",
+              "meaning": "letter"
+            },
+            {
+              "text": "begann",
+              "lemma": "beginnen",
+              "pos": "verb",
+              "meaning": "began"
+            },
+            {
+              "text": "lesen",
+              "lemma": "lesen",
+              "pos": "verb",
+              "meaning": "read"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -716,10 +1461,46 @@
           "translation": "If you're reading this together, then it worked, and I would so have loved to be there.",
           "words": [
             {
+              "text": "zusammen",
+              "lemma": "zusammen",
+              "pos": "adv",
+              "meaning": "together"
+            },
+            {
+              "text": "lest",
+              "lemma": "lesen",
+              "pos": "verb",
+              "meaning": "are reading"
+            },
+            {
               "text": "geklappt",
               "lemma": "klappen",
               "pos": "verb",
               "meaning": "worked, worked out"
+            },
+            {
+              "text": "wäre",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "would have (Konjunktiv II, with gewesen)"
+            },
+            {
+              "text": "gern",
+              "lemma": "gern",
+              "pos": "adv",
+              "meaning": "gladly (etwas gern tun: to like doing something)"
+            },
+            {
+              "text": "dabei",
+              "lemma": "dabei",
+              "pos": "adv",
+              "meaning": "there (dabei sein: to be there)"
+            },
+            {
+              "text": "gewesen",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "been"
             }
           ],
           "expressions": [
@@ -735,10 +1516,40 @@
           "translation": "I'm sure you've searched the whole kitchen for the recipe. There isn't one.",
           "words": [
             {
+              "text": "bestimmt",
+              "lemma": "bestimmt",
+              "pos": "adv",
+              "meaning": "surely, certainly"
+            },
+            {
+              "text": "ganze",
+              "lemma": "ganz",
+              "pos": "adj",
+              "meaning": "whole"
+            },
+            {
+              "text": "Küche",
+              "lemma": "Küche",
+              "pos": "noun (f)",
+              "meaning": "kitchen"
+            },
+            {
+              "text": "Rezept",
+              "lemma": "Rezept",
+              "pos": "noun (n)",
+              "meaning": "recipe"
+            },
+            {
               "text": "abgesucht",
               "lemma": "absuchen",
               "pos": "verb",
               "meaning": "searched (from top to bottom)"
+            },
+            {
+              "text": "keins",
+              "lemma": "keiner",
+              "pos": "pron",
+              "meaning": "none, not one"
             }
           ],
           "expressions": []
@@ -753,6 +1564,48 @@
               "lemma": "merken",
               "pos": "verb",
               "meaning": "noticed, realised"
+            },
+            {
+              "text": "jeder",
+              "lemma": "jeder",
+              "pos": "pron",
+              "meaning": "everyone, each one"
+            },
+            {
+              "text": "Stück",
+              "lemma": "Stück",
+              "pos": "noun (n)",
+              "meaning": "piece"
+            },
+            {
+              "text": "davon",
+              "lemma": "davon",
+              "pos": "adv",
+              "meaning": "of it"
+            },
+            {
+              "text": "Kopf",
+              "lemma": "Kopf",
+              "pos": "noun (m)",
+              "meaning": "head"
+            },
+            {
+              "text": "gedacht",
+              "lemma": "denken",
+              "pos": "verb",
+              "meaning": "thought"
+            },
+            {
+              "text": "besser",
+              "lemma": "gut",
+              "pos": "adv",
+              "meaning": "better"
+            },
+            {
+              "text": "Papier",
+              "lemma": "Papier",
+              "pos": "noun (n)",
+              "meaning": "paper"
             }
           ],
           "expressions": []
@@ -762,6 +1615,24 @@
           "text": "Papier verliert man, und beim Kochen wird es fettig.",
           "translation": "Paper gets lost, and it gets greasy when you cook.",
           "words": [
+            {
+              "text": "Papier",
+              "lemma": "Papier",
+              "pos": "noun (n)",
+              "meaning": "paper"
+            },
+            {
+              "text": "verliert",
+              "lemma": "verlieren",
+              "pos": "verb",
+              "meaning": "loses"
+            },
+            {
+              "text": "Kochen",
+              "lemma": "Kochen",
+              "pos": "noun (n)",
+              "meaning": "cooking"
+            },
             {
               "text": "fettig",
               "lemma": "fettig",
@@ -775,7 +1646,14 @@
           "id": "c7p17s5",
           "text": "Euch drei wollte ich nicht verlieren.“",
           "translation": "You three I didn't want to lose.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "verlieren",
+              "lemma": "verlieren",
+              "pos": "verb",
+              "meaning": "lose"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -788,7 +1666,38 @@
           "id": "c7p18s0",
           "text": "„Bine, du hast gedacht, du lernst Englisch, aber du hast beides gelernt.",
           "translation": "\"Bine, you thought you were learning English, but you learnt both.",
-          "words": [],
+          "words": [
+            {
+              "text": "gedacht",
+              "lemma": "denken",
+              "pos": "verb",
+              "meaning": "thought"
+            },
+            {
+              "text": "lernst",
+              "lemma": "lernen",
+              "pos": "verb",
+              "meaning": "are learning"
+            },
+            {
+              "text": "Englisch",
+              "lemma": "Englisch",
+              "pos": "noun (n)",
+              "meaning": "English"
+            },
+            {
+              "text": "beides",
+              "lemma": "beides",
+              "pos": "pron",
+              "meaning": "both (things)"
+            },
+            {
+              "text": "gelernt",
+              "lemma": "lernen",
+              "pos": "verb",
+              "meaning": "learnt"
+            }
+          ],
           "expressions": []
         },
         {
@@ -803,6 +1712,18 @@
               "meaning": "moved out"
             },
             {
+              "text": "wegen",
+              "lemma": "wegen",
+              "pos": "prep",
+              "meaning": "because of"
+            },
+            {
+              "text": "Jacke",
+              "lemma": "Jacke",
+              "pos": "noun (f)",
+              "meaning": "jacket"
+            },
+            {
               "text": "geschimpft",
               "lemma": "schimpfen",
               "pos": "verb",
@@ -815,7 +1736,44 @@
           "id": "c7p18s2",
           "text": "Dann habe ich am Fenster gestanden, bis der Bus weg war, und noch eine Stunde länger.",
           "translation": "Then I stood at the window until the bus had gone, and for another hour after that.",
-          "words": [],
+          "words": [
+            {
+              "text": "Fenster",
+              "lemma": "Fenster",
+              "pos": "noun (n)",
+              "meaning": "window"
+            },
+            {
+              "text": "gestanden",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "stood"
+            },
+            {
+              "text": "Bus",
+              "lemma": "Bus",
+              "pos": "noun (m)",
+              "meaning": "bus"
+            },
+            {
+              "text": "weg",
+              "lemma": "weg",
+              "pos": "adv",
+              "meaning": "away, gone"
+            },
+            {
+              "text": "Stunde",
+              "lemma": "Stunde",
+              "pos": "noun (f)",
+              "meaning": "hour"
+            },
+            {
+              "text": "länger",
+              "lemma": "lange",
+              "pos": "adv",
+              "meaning": "longer"
+            }
+          ],
           "expressions": []
         },
         {
@@ -824,16 +1782,28 @@
           "translation": "I wasn't cross. I was proud, and I didn't know how to say it.\"",
           "words": [
             {
+              "text": "böse",
+              "lemma": "böse",
+              "pos": "adj",
+              "meaning": "cross, angry"
+            },
+            {
               "text": "stolz",
               "lemma": "stolz",
               "pos": "adj",
               "meaning": "proud"
             },
             {
-              "text": "böse",
-              "lemma": "böse",
-              "pos": "adj",
-              "meaning": "cross, angry"
+              "text": "wusste",
+              "lemma": "wissen",
+              "pos": "verb",
+              "meaning": "knew"
+            },
+            {
+              "text": "sagt",
+              "lemma": "sagen",
+              "pos": "verb",
+              "meaning": "says"
             }
           ],
           "expressions": []
@@ -850,16 +1820,34 @@
           "translation": "Sabine held out the sheet to the others, because she could no longer see the letters.",
           "words": [
             {
+              "text": "hielt",
+              "lemma": "hinhalten",
+              "pos": "verb",
+              "meaning": "held out (hielt ... hin)"
+            },
+            {
+              "text": "anderen",
+              "lemma": "andere",
+              "pos": "pron",
+              "meaning": "the others"
+            },
+            {
+              "text": "Papier",
+              "lemma": "Papier",
+              "pos": "noun (n)",
+              "meaning": "paper"
+            },
+            {
               "text": "Buchstaben",
               "lemma": "Buchstabe",
               "pos": "noun (m)",
               "meaning": "letters (of the alphabet)"
             },
             {
-              "text": "hielt",
-              "lemma": "hinhalten",
+              "text": "sehen",
+              "lemma": "sehen",
               "pos": "verb",
-              "meaning": "held out (hielt ... hin)"
+              "meaning": "see"
             }
           ],
           "expressions": []
@@ -868,7 +1856,20 @@
           "id": "c7p19s1",
           "text": "Melli las weiter.",
           "translation": "Melli read on.",
-          "words": [],
+          "words": [
+            {
+              "text": "las",
+              "lemma": "weiterlesen",
+              "pos": "verb",
+              "meaning": "read on (las ... weiter)"
+            },
+            {
+              "text": "weiter",
+              "lemma": "weiterlesen",
+              "pos": "part",
+              "meaning": "on (las ... weiter)"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -881,14 +1882,70 @@
           "id": "c7p20s0",
           "text": "„Melli, du denkst, dass ich dich immer nur geschickt habe.",
           "translation": "\"Melli, you think all I ever did was send you places.",
-          "words": [],
+          "words": [
+            {
+              "text": "denkst",
+              "lemma": "denken",
+              "pos": "verb",
+              "meaning": "think"
+            },
+            {
+              "text": "geschickt",
+              "lemma": "schicken",
+              "pos": "verb",
+              "meaning": "sent"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c7p20s1",
-          "text": "Das stimmt, und zwar, weil du die Einzige warst, die mit dem Richtigen zurückkam.",
+          "text": "Das stimmt, und zwar deshalb, weil du die Einzige warst, die mit dem Richtigen zurückkam.",
           "translation": "That's true, and it's because you were the only one who came back with the right thing.",
-          "words": [],
+          "words": [
+            {
+              "text": "stimmt",
+              "lemma": "stimmen",
+              "pos": "verb",
+              "meaning": "is right"
+            },
+            {
+              "text": "zwar",
+              "lemma": "zwar",
+              "pos": "adv",
+              "meaning": "indeed (und zwar: namely, in fact)"
+            },
+            {
+              "text": "deshalb",
+              "lemma": "deshalb",
+              "pos": "adv",
+              "meaning": "for that reason"
+            },
+            {
+              "text": "Einzige",
+              "lemma": "Einzige",
+              "pos": "pron",
+              "meaning": "only one"
+            },
+            {
+              "text": "warst",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "were"
+            },
+            {
+              "text": "Richtigen",
+              "lemma": "Richtige",
+              "pos": "noun (n)",
+              "meaning": "the right thing"
+            },
+            {
+              "text": "zurückkam",
+              "lemma": "zurückkommen",
+              "pos": "verb",
+              "meaning": "came back"
+            }
+          ],
           "expressions": [
             {
               "text": "und zwar",
@@ -900,7 +1957,32 @@
           "id": "c7p20s2",
           "text": "Ich habe nie gefragt, ob du bleiben willst.",
           "translation": "I never asked whether you wanted to stay.",
-          "words": [],
+          "words": [
+            {
+              "text": "nie",
+              "lemma": "nie",
+              "pos": "adv",
+              "meaning": "never"
+            },
+            {
+              "text": "gefragt",
+              "lemma": "fragen",
+              "pos": "verb",
+              "meaning": "asked"
+            },
+            {
+              "text": "bleiben",
+              "lemma": "bleiben",
+              "pos": "verb",
+              "meaning": "stay"
+            },
+            {
+              "text": "willst",
+              "lemma": "wollen",
+              "pos": "verb",
+              "meaning": "want"
+            }
+          ],
           "expressions": []
         },
         {
@@ -913,6 +1995,12 @@
               "lemma": "beten",
               "pos": "verb",
               "meaning": "prayed"
+            },
+            {
+              "text": "gehst",
+              "lemma": "gehen",
+              "pos": "verb",
+              "meaning": "go, leave"
             },
             {
               "text": "feige",
@@ -929,10 +2017,34 @@
           "translation": "Thirty-four years of the stall, and you carried half of them.",
           "words": [
             {
+              "text": "Vierunddreißig",
+              "lemma": "vierunddreißig",
+              "pos": "num",
+              "meaning": "thirty-four"
+            },
+            {
+              "text": "Bude",
+              "lemma": "Bude",
+              "pos": "noun (f)",
+              "meaning": "stall, snack stand"
+            },
+            {
               "text": "Hälfte",
               "lemma": "Hälfte",
               "pos": "noun (f)",
               "meaning": "half"
+            },
+            {
+              "text": "davon",
+              "lemma": "davon",
+              "pos": "adv",
+              "meaning": "of it"
+            },
+            {
+              "text": "getragen",
+              "lemma": "tragen",
+              "pos": "verb",
+              "meaning": "carried"
             }
           ],
           "expressions": []
@@ -941,7 +2053,32 @@
           "id": "c7p20s5",
           "text": "Danke, mein Mädchen. Und deine Pommes sind genau richtig.“",
           "translation": "Thank you, my girl. And your chips are just right.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Mädchen",
+              "lemma": "Mädchen",
+              "pos": "noun (n)",
+              "meaning": "girl"
+            },
+            {
+              "text": "Pommes",
+              "lemma": "Pommes",
+              "pos": "noun (pl)",
+              "meaning": "chips, French fries"
+            },
+            {
+              "text": "genau",
+              "lemma": "genau",
+              "pos": "adv",
+              "meaning": "exactly"
+            },
+            {
+              "text": "richtig",
+              "lemma": "richtig",
+              "pos": "adj",
+              "meaning": "right"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -956,10 +2093,28 @@
           "translation": "Melli laughed and cried at the same time, and Dennis gently took the page out of her hand.",
           "words": [
             {
+              "text": "lachte",
+              "lemma": "lachen",
+              "pos": "verb",
+              "meaning": "laughed"
+            },
+            {
+              "text": "weinte",
+              "lemma": "weinen",
+              "pos": "verb",
+              "meaning": "cried"
+            },
+            {
               "text": "gleichzeitig",
               "lemma": "gleichzeitig",
               "pos": "adv",
               "meaning": "at the same time"
+            },
+            {
+              "text": "nahm",
+              "lemma": "nehmen",
+              "pos": "verb",
+              "meaning": "took"
             },
             {
               "text": "vorsichtig",
@@ -972,6 +2127,12 @@
               "lemma": "Blatt",
               "pos": "noun (n)",
               "meaning": "sheet, page"
+            },
+            {
+              "text": "Hand",
+              "lemma": "Hand",
+              "pos": "noun (f)",
+              "meaning": "hand"
             }
           ],
           "expressions": []
@@ -994,6 +2155,12 @@
               "meaning": "favourite, darling"
             },
             {
+              "text": "warst",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "were"
+            },
+            {
               "text": "Quatsch",
               "lemma": "Quatsch",
               "pos": "noun (m)",
@@ -1006,7 +2173,62 @@
           "id": "c7p22s1",
           "text": "Du warst nur der Einzige, der noch da saß, wenn ich zu müde zum Schreien war, und darum kennst du mich leiser als die anderen.",
           "translation": "You were just the only one still sitting there when I was too tired to shout, and that's why you know me quieter than the others do.",
-          "words": [],
+          "words": [
+            {
+              "text": "warst",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "were"
+            },
+            {
+              "text": "Einzige",
+              "lemma": "Einzige",
+              "pos": "pron",
+              "meaning": "only one"
+            },
+            {
+              "text": "saß",
+              "lemma": "sitzen",
+              "pos": "verb",
+              "meaning": "sat"
+            },
+            {
+              "text": "müde",
+              "lemma": "müde",
+              "pos": "adj",
+              "meaning": "tired"
+            },
+            {
+              "text": "Schreien",
+              "lemma": "Schreien",
+              "pos": "noun (n)",
+              "meaning": "shouting"
+            },
+            {
+              "text": "darum",
+              "lemma": "darum",
+              "pos": "adv",
+              "meaning": "that's why"
+            },
+            {
+              "text": "kennst",
+              "lemma": "kennen",
+              "pos": "verb",
+              "meaning": "know"
+            },
+            {
+              "text": "leiser",
+              "lemma": "leise",
+              "pos": "adj",
+              "meaning": "quieter"
+            },
+            {
+              "text": "anderen",
+              "lemma": "andere",
+              "pos": "pron",
+              "meaning": "the others"
+            }
+          ],
           "expressions": []
         },
         {
@@ -1019,6 +2241,18 @@
               "lemma": "einzeln",
               "pos": "adj",
               "meaning": "single"
+            },
+            {
+              "text": "Konzert",
+              "lemma": "Konzert",
+              "pos": "noun (n)",
+              "meaning": "concert"
+            },
+            {
+              "text": "Bett",
+              "lemma": "Bett",
+              "pos": "noun (n)",
+              "meaning": "bed"
             }
           ],
           "expressions": []
@@ -1029,22 +2263,46 @@
           "translation": "And for heaven's sake tell your sisters about the bill before they find out for themselves.\"",
           "words": [
             {
-              "text": "Rechnung",
-              "lemma": "Rechnung",
-              "pos": "noun (f)",
-              "meaning": "bill"
+              "text": "erzähl",
+              "lemma": "erzählen",
+              "pos": "verb",
+              "meaning": "tell!"
             },
             {
-              "text": "herausfinden",
-              "lemma": "herausfinden",
-              "pos": "verb",
-              "meaning": "find out"
+              "text": "Schwestern",
+              "lemma": "Schwester",
+              "pos": "noun (f)",
+              "meaning": "sisters"
             },
             {
               "text": "endlich",
               "lemma": "endlich",
               "pos": "adv",
               "meaning": "finally, at last"
+            },
+            {
+              "text": "Rechnung",
+              "lemma": "Rechnung",
+              "pos": "noun (f)",
+              "meaning": "bill"
+            },
+            {
+              "text": "bevor",
+              "lemma": "bevor",
+              "pos": "conj",
+              "meaning": "before"
+            },
+            {
+              "text": "selbst",
+              "lemma": "selbst",
+              "pos": "adv",
+              "meaning": "themselves"
+            },
+            {
+              "text": "herausfinden",
+              "lemma": "herausfinden",
+              "pos": "verb",
+              "meaning": "find out"
             }
           ],
           "expressions": []
@@ -1059,7 +2317,38 @@
           "id": "c7p23s0",
           "text": "„Zu spät, Mama“, sagte Dennis und las mit dünner Stimme weiter.",
           "translation": "\"Too late, Mum,\" said Dennis, and read on in a thin voice.",
-          "words": [],
+          "words": [
+            {
+              "text": "spät",
+              "lemma": "spät",
+              "pos": "adv",
+              "meaning": "late"
+            },
+            {
+              "text": "las",
+              "lemma": "weiterlesen",
+              "pos": "verb",
+              "meaning": "read on (las ... weiter)"
+            },
+            {
+              "text": "dünner",
+              "lemma": "dünn",
+              "pos": "adj",
+              "meaning": "thin"
+            },
+            {
+              "text": "Stimme",
+              "lemma": "Stimme",
+              "pos": "noun (f)",
+              "meaning": "voice"
+            },
+            {
+              "text": "weiter",
+              "lemma": "weiterlesen",
+              "pos": "part",
+              "meaning": "on (las ... weiter)"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -1070,8 +2359,8 @@
       "sentences": [
         {
           "id": "c7p24s0",
-          "text": "„Das Rübenkraut habe ich bei Uschi gelassen, damit ihr mit ihr reden müsst.",
-          "translation": "\"I left the Rübenkraut with Uschi so that you'd have to talk to her.",
+          "text": "„Vom Rübenkraut weiß nur Uschi, damit ihr mit ihr reden müsst.",
+          "translation": "\"Only Uschi knows about the Rübenkraut, so that you have to talk to her.",
           "words": [
             {
               "text": "Rübenkraut",
@@ -1080,10 +2369,22 @@
               "meaning": "thick, dark sugar beet syrup"
             },
             {
+              "text": "weiß",
+              "lemma": "wissen",
+              "pos": "verb",
+              "meaning": "know, knows"
+            },
+            {
               "text": "damit",
               "lemma": "damit",
               "pos": "conj",
               "meaning": "so that"
+            },
+            {
+              "text": "reden",
+              "lemma": "reden",
+              "pos": "verb",
+              "meaning": "talk"
             }
           ],
           "expressions": []
@@ -1093,6 +2394,36 @@
           "text": "Sie ist sonntagabends jetzt allein. Sie spielt gern Karten, und sie betrügt.",
           "translation": "She's alone on Sunday evenings now. She likes to play cards, and she cheats.",
           "words": [
+            {
+              "text": "sonntagabends",
+              "lemma": "sonntagabends",
+              "pos": "adv",
+              "meaning": "on Sunday evenings"
+            },
+            {
+              "text": "allein",
+              "lemma": "allein",
+              "pos": "adj",
+              "meaning": "alone"
+            },
+            {
+              "text": "spielt",
+              "lemma": "spielen",
+              "pos": "verb",
+              "meaning": "plays"
+            },
+            {
+              "text": "gern",
+              "lemma": "gern",
+              "pos": "adv",
+              "meaning": "gladly (etwas gern tun: to like doing something)"
+            },
+            {
+              "text": "Karten",
+              "lemma": "Karte",
+              "pos": "noun (f)",
+              "meaning": "cards"
+            },
             {
               "text": "betrügt",
               "lemma": "betrügen",
@@ -1108,16 +2439,40 @@
           "translation": "By the way, it was never about the stall. Sell it if you like.",
           "words": [
             {
-              "text": "übrigens",
-              "lemma": "übrigens",
-              "pos": "adv",
-              "meaning": "by the way"
+              "text": "Bude",
+              "lemma": "Bude",
+              "pos": "noun (f)",
+              "meaning": "stall, snack stand"
             },
             {
               "text": "ging",
               "lemma": "gehen",
               "pos": "verb",
               "meaning": "here: was about (es geht um: it is about)"
+            },
+            {
+              "text": "übrigens",
+              "lemma": "übrigens",
+              "pos": "adv",
+              "meaning": "by the way"
+            },
+            {
+              "text": "nie",
+              "lemma": "nie",
+              "pos": "adv",
+              "meaning": "never"
+            },
+            {
+              "text": "Verkauft",
+              "lemma": "verkaufen",
+              "pos": "verb",
+              "meaning": "sell! (telling several people)"
+            },
+            {
+              "text": "wollt",
+              "lemma": "wollen",
+              "pos": "verb",
+              "meaning": "want"
             }
           ],
           "expressions": []
@@ -1126,7 +2481,50 @@
           "id": "c7p24s3",
           "text": "Ich wollte nur, dass ihr dreißig Tage lang in einem Raum steht, der so klein ist, dass keiner dem anderen aus dem Weg gehen kann.",
           "translation": "I just wanted you to spend thirty days standing in a room so small that none of you can avoid the others.",
-          "words": [],
+          "words": [
+            {
+              "text": "lang",
+              "lemma": "lang",
+              "pos": "adv",
+              "meaning": "for, long (dreißig Tage lang: for thirty days)"
+            },
+            {
+              "text": "Raum",
+              "lemma": "Raum",
+              "pos": "noun (m)",
+              "meaning": "room, space"
+            },
+            {
+              "text": "steht",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "stands, is"
+            },
+            {
+              "text": "klein",
+              "lemma": "klein",
+              "pos": "adj",
+              "meaning": "small, low"
+            },
+            {
+              "text": "keiner",
+              "lemma": "keiner",
+              "pos": "pron",
+              "meaning": "none, not one"
+            },
+            {
+              "text": "anderen",
+              "lemma": "andere",
+              "pos": "pron",
+              "meaning": "the other one, each other"
+            },
+            {
+              "text": "Weg",
+              "lemma": "Weg",
+              "pos": "noun (m)",
+              "meaning": "way, path (aus dem Weg gehen: to avoid)"
+            }
+          ],
           "expressions": [
             {
               "text": "aus dem Weg gehen",
@@ -1147,10 +2545,46 @@
           "translation": "PS: Dennis, you didn't lose that bicycle in 2009. I sold it, because the deep fryer was broken. Sorry.\"",
           "words": [
             {
+              "text": "Fahrrad",
+              "lemma": "Fahrrad",
+              "pos": "noun (n)",
+              "meaning": "bicycle"
+            },
+            {
+              "text": "verloren",
+              "lemma": "verlieren",
+              "pos": "verb",
+              "meaning": "lost"
+            },
+            {
+              "text": "verkauft",
+              "lemma": "verkaufen",
+              "pos": "verb",
+              "meaning": "sold"
+            },
+            {
               "text": "Fritteuse",
               "lemma": "Fritteuse",
               "pos": "noun (f)",
               "meaning": "deep fryer"
+            },
+            {
+              "text": "kaputt",
+              "lemma": "kaputt",
+              "pos": "adj",
+              "meaning": "broken"
+            },
+            {
+              "text": "Tut",
+              "lemma": "leidtun",
+              "pos": "verb",
+              "meaning": "part of leidtun (es tut mir leid: I'm sorry)"
+            },
+            {
+              "text": "leid",
+              "lemma": "leidtun",
+              "pos": "part",
+              "meaning": "sorry (part of leidtun)"
             }
           ],
           "expressions": []
@@ -1165,7 +2599,20 @@
           "id": "c7p25s0",
           "text": "Es war sehr lange still.",
           "translation": "It was quiet for a very long time.",
-          "words": [],
+          "words": [
+            {
+              "text": "lange",
+              "lemma": "lange",
+              "pos": "adv",
+              "meaning": "for a long time"
+            },
+            {
+              "text": "still",
+              "lemma": "still",
+              "pos": "adj",
+              "meaning": "quiet"
+            }
+          ],
           "expressions": []
         },
         {
@@ -1173,6 +2620,18 @@
           "text": "„Fünfzehn Jahre“, sagte Dennis dann. „Fünfzehn Jahre lang habt ihr mir dieses Fahrrad vorgeworfen!“",
           "translation": "\"Fifteen years,\" said Dennis then. \"For fifteen years you've been blaming me for that bicycle!\"",
           "words": [
+            {
+              "text": "lang",
+              "lemma": "lang",
+              "pos": "adv",
+              "meaning": "for, long (dreißig Tage lang: for thirty days)"
+            },
+            {
+              "text": "Fahrrad",
+              "lemma": "Fahrrad",
+              "pos": "noun (n)",
+              "meaning": "bicycle"
+            },
             {
               "text": "vorgeworfen",
               "lemma": "vorwerfen",
@@ -1194,10 +2653,34 @@
           "translation": "When they had finished laughing, Melli got up and went over to the hook by the stove.",
           "words": [
             {
+              "text": "fertig",
+              "lemma": "fertig",
+              "pos": "adj",
+              "meaning": "finished, done"
+            },
+            {
+              "text": "gelacht",
+              "lemma": "lachen",
+              "pos": "verb",
+              "meaning": "laughed"
+            },
+            {
+              "text": "stand",
+              "lemma": "aufstehen",
+              "pos": "verb",
+              "meaning": "stood up (stand ... auf)"
+            },
+            {
               "text": "Haken",
               "lemma": "Haken",
               "pos": "noun (m)",
               "meaning": "hook"
+            },
+            {
+              "text": "neben",
+              "lemma": "neben",
+              "pos": "prep",
+              "meaning": "beside, next to"
             },
             {
               "text": "Herd",
@@ -1214,16 +2697,40 @@
           "translation": "She took down the blue apron and tied it on, and nobody said \"Don't\".",
           "words": [
             {
+              "text": "nahm",
+              "lemma": "herunternehmen",
+              "pos": "verb",
+              "meaning": "took down (nahm ... herunter)"
+            },
+            {
+              "text": "blaue",
+              "lemma": "blau",
+              "pos": "adj",
+              "meaning": "blue"
+            },
+            {
               "text": "Schürze",
               "lemma": "Schürze",
               "pos": "noun (f)",
               "meaning": "apron"
             },
             {
+              "text": "herunter",
+              "lemma": "herunternehmen",
+              "pos": "part",
+              "meaning": "down (nahm ... herunter)"
+            },
+            {
               "text": "band",
               "lemma": "umbinden",
               "pos": "verb",
               "meaning": "tied on (band sich ... um)"
+            },
+            {
+              "text": "keiner",
+              "lemma": "keiner",
+              "pos": "pron",
+              "meaning": "nobody"
             }
           ],
           "expressions": []
@@ -1234,10 +2741,46 @@
           "translation": "\"I'm not selling,\" she said. \"I'm handing in my notice at the bakery and everywhere else, and I'm doing this. I'm not asking, I'm just telling you.\"",
           "words": [
             {
+              "text": "verkaufe",
+              "lemma": "verkaufen",
+              "pos": "verb",
+              "meaning": "am selling"
+            },
+            {
               "text": "kündige",
               "lemma": "kündigen",
               "pos": "verb",
               "meaning": "hand in my notice, quit"
+            },
+            {
+              "text": "Bäckerei",
+              "lemma": "Bäckerei",
+              "pos": "noun (f)",
+              "meaning": "bakery"
+            },
+            {
+              "text": "überall",
+              "lemma": "überall",
+              "pos": "adv",
+              "meaning": "everywhere"
+            },
+            {
+              "text": "sonst",
+              "lemma": "sonst",
+              "pos": "adv",
+              "meaning": "else"
+            },
+            {
+              "text": "mache",
+              "lemma": "machen",
+              "pos": "verb",
+              "meaning": "do, am doing"
+            },
+            {
+              "text": "frage",
+              "lemma": "fragen",
+              "pos": "verb",
+              "meaning": "am asking"
             }
           ],
           "expressions": [
@@ -1257,7 +2800,20 @@
           "id": "c7p27s0",
           "text": "„Ich mache die Bücher von Düsseldorf aus“, sagte Sabine.",
           "translation": "\"I'll do the books from Düsseldorf,\" said Sabine.",
-          "words": [],
+          "words": [
+            {
+              "text": "mache",
+              "lemma": "machen",
+              "pos": "verb",
+              "meaning": "do, am doing"
+            },
+            {
+              "text": "Bücher",
+              "lemma": "Buch",
+              "pos": "noun (n)",
+              "meaning": "books, accounts"
+            }
+          ],
           "expressions": [
             {
               "text": "die Bücher",
@@ -1271,10 +2827,52 @@
           "translation": "\"And on the first Monday of every month I'll come and collect the tin from Mr Pohlmann. The man needs somebody to complain about his prices.\"",
           "words": [
             {
+              "text": "Montag",
+              "lemma": "Montag",
+              "pos": "noun (m)",
+              "meaning": "Monday"
+            },
+            {
+              "text": "Monat",
+              "lemma": "Monat",
+              "pos": "noun (m)",
+              "meaning": "month"
+            },
+            {
+              "text": "komme",
+              "lemma": "kommen",
+              "pos": "verb",
+              "meaning": "come"
+            },
+            {
+              "text": "hole",
+              "lemma": "holen",
+              "pos": "verb",
+              "meaning": "fetch, get"
+            },
+            {
               "text": "Dose",
               "lemma": "Dose",
               "pos": "noun (f)",
               "meaning": "tin"
+            },
+            {
+              "text": "braucht",
+              "lemma": "brauchen",
+              "pos": "verb",
+              "meaning": "needs"
+            },
+            {
+              "text": "jemanden",
+              "lemma": "jemand",
+              "pos": "pron",
+              "meaning": "someone"
+            },
+            {
+              "text": "Preise",
+              "lemma": "Preis",
+              "pos": "noun (m)",
+              "meaning": "prices"
             },
             {
               "text": "schimpft",
@@ -1297,10 +2895,40 @@
           "translation": "\"And I'll play at the wobbly table on Fridays,\" said Dennis. \"And on Sundays we'll play cards with the enemy.\"",
           "words": [
             {
+              "text": "spiele",
+              "lemma": "spielen",
+              "pos": "verb",
+              "meaning": "play"
+            },
+            {
               "text": "wackligen",
               "lemma": "wacklig",
               "pos": "adj",
               "meaning": "wobbly"
+            },
+            {
+              "text": "Tisch",
+              "lemma": "Tisch",
+              "pos": "noun (m)",
+              "meaning": "table"
+            },
+            {
+              "text": "sonntags",
+              "lemma": "sonntags",
+              "pos": "adv",
+              "meaning": "on Sundays"
+            },
+            {
+              "text": "spielen",
+              "lemma": "spielen",
+              "pos": "verb",
+              "meaning": "play"
+            },
+            {
+              "text": "Karten",
+              "lemma": "Karte",
+              "pos": "noun (f)",
+              "meaning": "cards"
             },
             {
               "text": "Feind",
@@ -1323,6 +2951,42 @@
           "translation": "Melli put her hands in the apron pockets, as Mum always used to do, and suddenly she went quite stiff.",
           "words": [
             {
+              "text": "steckte",
+              "lemma": "stecken",
+              "pos": "verb",
+              "meaning": "put, stuck"
+            },
+            {
+              "text": "Hände",
+              "lemma": "Hand",
+              "pos": "noun (f)",
+              "meaning": "hands"
+            },
+            {
+              "text": "Schürze",
+              "lemma": "Schürze",
+              "pos": "noun (f)",
+              "meaning": "apron"
+            },
+            {
+              "text": "getan",
+              "lemma": "tun",
+              "pos": "verb",
+              "meaning": "done"
+            },
+            {
+              "text": "plötzlich",
+              "lemma": "plötzlich",
+              "pos": "adv",
+              "meaning": "suddenly"
+            },
+            {
+              "text": "ganz",
+              "lemma": "ganz",
+              "pos": "adv",
+              "meaning": "quite, very"
+            },
+            {
               "text": "steif",
               "lemma": "steif",
               "pos": "adj",
@@ -1335,7 +2999,20 @@
           "id": "c7p29s1",
           "text": "„Da ist etwas drin“, sagte sie.",
           "translation": "\"There's something in here,\" she said.",
-          "words": [],
+          "words": [
+            {
+              "text": "etwas",
+              "lemma": "etwas",
+              "pos": "pron",
+              "meaning": "something, anything"
+            },
+            {
+              "text": "drin",
+              "lemma": "drin",
+              "pos": "adv",
+              "meaning": "in it (casual for: darin)"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -1354,6 +3031,18 @@
               "lemma": "Tasche",
               "pos": "noun (f)",
               "meaning": "pockets"
+            },
+            {
+              "text": "rief",
+              "lemma": "rufen",
+              "pos": "verb",
+              "meaning": "called, shouted"
+            },
+            {
+              "text": "Seit",
+              "lemma": "seit",
+              "pos": "prep",
+              "meaning": "since"
             }
           ],
           "expressions": []
@@ -1370,10 +3059,22 @@
           "translation": "It was a small piece of paper, folded once, with a grease stain on it.",
           "words": [
             {
+              "text": "kleiner",
+              "lemma": "klein",
+              "pos": "adj",
+              "meaning": "small"
+            },
+            {
               "text": "Zettel",
               "lemma": "Zettel",
               "pos": "noun (m)",
               "meaning": "piece of paper, note"
+            },
+            {
+              "text": "einmal",
+              "lemma": "einmal",
+              "pos": "adv",
+              "meaning": "once"
             },
             {
               "text": "gefaltet",
@@ -1395,6 +3096,24 @@
           "text": "Oben stand in Mamas großer, schiefer Schrift: „REZEPT“.",
           "translation": "At the top, in Mum's big, crooked handwriting, it said: \"RECIPE\".",
           "words": [
+            {
+              "text": "Oben",
+              "lemma": "oben",
+              "pos": "adv",
+              "meaning": "at the top"
+            },
+            {
+              "text": "stand",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "was written, it said"
+            },
+            {
+              "text": "großer",
+              "lemma": "groß",
+              "pos": "adj",
+              "meaning": "big, great"
+            },
             {
               "text": "schiefer",
               "lemma": "schief",
@@ -1420,7 +3139,26 @@
           "id": "c7p31s2",
           "text": "Und darunter: „Frag deine Geschwister.“",
           "translation": "And underneath: \"Ask your brother and sister.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "darunter",
+              "lemma": "darunter",
+              "pos": "adv",
+              "meaning": "underneath"
+            },
+            {
+              "text": "Frag",
+              "lemma": "fragen",
+              "pos": "verb",
+              "meaning": "ask!"
+            },
+            {
+              "text": "Geschwister",
+              "lemma": "Geschwister",
+              "pos": "noun (pl)",
+              "meaning": "brothers and sisters"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -1435,6 +3173,24 @@
           "translation": "On the first Friday in June it was warm, and the queue stretched as far as the baker's.",
           "words": [
             {
+              "text": "Freitag",
+              "lemma": "Freitag",
+              "pos": "noun (m)",
+              "meaning": "Friday"
+            },
+            {
+              "text": "Juni",
+              "lemma": "Juni",
+              "pos": "noun (m)",
+              "meaning": "June"
+            },
+            {
+              "text": "warm",
+              "lemma": "warm",
+              "pos": "adj",
+              "meaning": "warm, hot"
+            },
+            {
               "text": "Schlange",
               "lemma": "Schlange",
               "pos": "noun (f)",
@@ -1445,6 +3201,12 @@
               "lemma": "reichen",
               "pos": "verb",
               "meaning": "stretched, reached"
+            },
+            {
+              "text": "Bäcker",
+              "lemma": "Bäcker",
+              "pos": "noun (m)",
+              "meaning": "baker's"
             }
           ],
           "expressions": []
@@ -1455,10 +3217,34 @@
           "translation": "Sabine had come early, \"because of the traffic\", and was chopping onions in her silk blouse.",
           "words": [
             {
+              "text": "früh",
+              "lemma": "früh",
+              "pos": "adv",
+              "meaning": "early"
+            },
+            {
+              "text": "gekommen",
+              "lemma": "kommen",
+              "pos": "verb",
+              "meaning": "come"
+            },
+            {
+              "text": "wegen",
+              "lemma": "wegen",
+              "pos": "prep",
+              "meaning": "because of"
+            },
+            {
               "text": "Verkehrs",
               "lemma": "Verkehr",
               "pos": "noun (m)",
               "meaning": "traffic"
+            },
+            {
+              "text": "schnitt",
+              "lemma": "schneiden",
+              "pos": "verb",
+              "meaning": "cut, chopped"
             },
             {
               "text": "Seidenbluse",
@@ -1471,12 +3257,6 @@
               "lemma": "Zwiebel",
               "pos": "noun (f)",
               "meaning": "onions"
-            },
-            {
-              "text": "schnitt",
-              "lemma": "schneiden",
-              "pos": "verb",
-              "meaning": "cut, chopped"
             }
           ],
           "expressions": []
@@ -1487,10 +3267,34 @@
           "translation": "Dennis was playing outside for Manni, a wet dog and two students.",
           "words": [
             {
+              "text": "spielte",
+              "lemma": "spielen",
+              "pos": "verb",
+              "meaning": "was playing"
+            },
+            {
+              "text": "draußen",
+              "lemma": "draußen",
+              "pos": "adv",
+              "meaning": "outside"
+            },
+            {
               "text": "nassen",
               "lemma": "nass",
               "pos": "adj",
               "meaning": "wet"
+            },
+            {
+              "text": "Hund",
+              "lemma": "Hund",
+              "pos": "noun (m)",
+              "meaning": "dog"
+            },
+            {
+              "text": "Studenten",
+              "lemma": "Student",
+              "pos": "noun (m)",
+              "meaning": "students"
             }
           ],
           "expressions": []
@@ -1507,10 +3311,28 @@
               "meaning": "(chalk)board"
             },
             {
+              "text": "stand",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "was written, it said"
+            },
+            {
+              "text": "schmeckt",
+              "lemma": "schmecken",
+              "pos": "verb",
+              "meaning": "tastes (good)"
+            },
+            {
               "text": "Gegenüber",
               "lemma": "gegenüber",
               "pos": "adv",
               "meaning": "across the road"
+            },
+            {
+              "text": "offen",
+              "lemma": "offen",
+              "pos": "adj",
+              "meaning": "open"
             }
           ],
           "expressions": []
@@ -1520,6 +3342,24 @@
           "text": "Auf Uschis Tafel stand: „Endlich lügen die da drüben nicht mehr. Hier schmeckt es aber besser.“",
           "translation": "Uschi's board said: \"At last they've stopped lying over there. But it tastes better here.\"",
           "words": [
+            {
+              "text": "Tafel",
+              "lemma": "Tafel",
+              "pos": "noun (f)",
+              "meaning": "(chalk)board"
+            },
+            {
+              "text": "stand",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "was written, it said"
+            },
+            {
+              "text": "Endlich",
+              "lemma": "endlich",
+              "pos": "adv",
+              "meaning": "at last, finally"
+            },
             {
               "text": "lügen",
               "lemma": "lügen",
@@ -1531,6 +3371,18 @@
               "lemma": "drüben",
               "pos": "adv",
               "meaning": "over there"
+            },
+            {
+              "text": "schmeckt",
+              "lemma": "schmecken",
+              "pos": "verb",
+              "meaning": "tastes (good)"
+            },
+            {
+              "text": "besser",
+              "lemma": "gut",
+              "pos": "adv",
+              "meaning": "better"
             }
           ],
           "expressions": []
@@ -1547,10 +3399,58 @@
           "translation": "A young woman who had never been there before tasted the sauce, closed her eyes and only opened them again after a while.",
           "words": [
             {
+              "text": "junge",
+              "lemma": "jung",
+              "pos": "adj",
+              "meaning": "young"
+            },
+            {
+              "text": "nie",
+              "lemma": "nie",
+              "pos": "adv",
+              "meaning": "never"
+            },
+            {
+              "text": "gewesen",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "been"
+            },
+            {
               "text": "probierte",
               "lemma": "probieren",
               "pos": "verb",
               "meaning": "tried, tasted"
+            },
+            {
+              "text": "Soße",
+              "lemma": "Soße",
+              "pos": "noun (f)",
+              "meaning": "sauce"
+            },
+            {
+              "text": "schloss",
+              "lemma": "schließen",
+              "pos": "verb",
+              "meaning": "closed"
+            },
+            {
+              "text": "Augen",
+              "lemma": "Auge",
+              "pos": "noun (n)",
+              "meaning": "eyes"
+            },
+            {
+              "text": "machte",
+              "lemma": "aufmachen",
+              "pos": "verb",
+              "meaning": "opened (machte ... auf)"
+            },
+            {
+              "text": "erst",
+              "lemma": "erst",
+              "pos": "adv",
+              "meaning": "only, not until"
             },
             {
               "text": "Weile",
@@ -1571,6 +3471,42 @@
               "lemma": "komisch",
               "pos": "adj",
               "meaning": "funny, strange"
+            },
+            {
+              "text": "gerade",
+              "lemma": "gerade",
+              "pos": "adv",
+              "meaning": "just now, at the moment"
+            },
+            {
+              "text": "Oma",
+              "lemma": "Oma",
+              "pos": "noun (f)",
+              "meaning": "gran"
+            },
+            {
+              "text": "denken",
+              "lemma": "denken",
+              "pos": "verb",
+              "meaning": "think"
+            },
+            {
+              "text": "drin",
+              "lemma": "drin",
+              "pos": "adv",
+              "meaning": "in it (casual for: darin)"
+            },
+            {
+              "text": "Rezept",
+              "lemma": "Rezept",
+              "pos": "noun (n)",
+              "meaning": "recipe"
+            },
+            {
+              "text": "geben",
+              "lemma": "geben",
+              "pos": "verb",
+              "meaning": "give"
             }
           ],
           "expressions": []
@@ -1591,6 +3527,12 @@
               "lemma": "geheim",
               "pos": "adj",
               "meaning": "secret"
+            },
+            {
+              "text": "gleichzeitig",
+              "lemma": "gleichzeitig",
+              "pos": "adv",
+              "meaning": "at the same time"
             }
           ],
           "expressions": []
@@ -1600,6 +3542,24 @@
           "text": "Dann sahen sie sich an und mussten so lachen, dass Manni den Kopf schüttelte und seine Kappe festhielt.",
           "translation": "Then they looked at each other and laughed so hard that Manni shook his head and held on to his cap.",
           "words": [
+            {
+              "text": "sahen",
+              "lemma": "ansehen",
+              "pos": "verb",
+              "meaning": "looked at (sahen sich an: looked at each other)"
+            },
+            {
+              "text": "lachen",
+              "lemma": "lachen",
+              "pos": "verb",
+              "meaning": "laugh"
+            },
+            {
+              "text": "Kopf",
+              "lemma": "Kopf",
+              "pos": "noun (m)",
+              "meaning": "head"
+            },
             {
               "text": "schüttelte",
               "lemma": "schütteln",
@@ -1623,9 +3583,34 @@
         },
         {
           "id": "c7p34s2",
-          "text": "Es stimmte ja auch: Man brauchte drei Leute, um es zu kennen.",
-          "translation": "And it was true, after all: it took three people to know it.",
-          "words": [],
+          "text": "Es war ja wirklich ein Geheimnis, und man brauchte immer noch alle drei dafür.",
+          "translation": "It really was a secret, after all, and it still took all three of them.",
+          "words": [
+            {
+              "text": "wirklich",
+              "lemma": "wirklich",
+              "pos": "adv",
+              "meaning": "really"
+            },
+            {
+              "text": "Geheimnis",
+              "lemma": "Geheimnis",
+              "pos": "noun (n)",
+              "meaning": "secret"
+            },
+            {
+              "text": "brauchte",
+              "lemma": "brauchen",
+              "pos": "verb",
+              "meaning": "needed"
+            },
+            {
+              "text": "dafür",
+              "lemma": "dafür",
+              "pos": "adv",
+              "meaning": "for it"
+            }
+          ],
           "expressions": []
         }
       ]
