@@ -17,8 +17,9 @@ from talegloss.books.generation_prompts import illustration_prompt
 from talegloss.books.generation_schemas import BookPlan
 from talegloss.books.ingest import to_webp
 from talegloss.books.model import ChapterContent, Paragraph
+from talegloss.books.state import live_jobs, lock_book
 from talegloss.db.models import Book, Chapter, Job, StoryBible
-from talegloss.jobs.queue import enqueue
+from talegloss.jobs.queue import JobCancelled, enqueue
 from talegloss.providers.storage import Storage
 
 MAX_PER_CHAPTER = 8
@@ -66,94 +67,127 @@ def reference_prompt(plan: BookPlan, name: str) -> str:
     )
 
 
-async def plan_book_images(session: AsyncSession, book: Book, plan: BookPlan) -> int:
-    """Queues character references and the cover, once per book."""
-    if book.meta.get("images_planned"):
-        return 0
+def _image_id(payload: dict) -> tuple:
+    return tuple(payload.get(k) for k in ("purpose", "character", "chapter_index", "slot"))
+
+
+def _book_images(book: Book, plan: BookPlan) -> list[dict]:
+    """Character references and the cover."""
     main = [c.name for c in plan.characters][:4]
-    for name in main:
-        w, h = REF_SIZE
-        await enqueue(
-            session,
-            "image.generate",
-            {
-                "book_id": str(book.id),
-                "purpose": "reference",
-                "character": name,
-                "prompt": reference_prompt(plan, name),
-                "width": w,
-                "height": h,
-                "seed": seed_for(book.id, "ref", name),
-                "references": [],
-            },
-            user_id=book.user_id,
-            queue="gpu",
-            max_attempts=3,
-        )
-    w, h = COVER_SIZE
-    cover_scene = (
-        f"Book cover illustration for '{plan.title}': {plan.description} The main characters together in "
-        f"a key moment, in {plan.setting}."
-    )
-    await enqueue(
-        session,
-        "image.generate",
+    w, h = REF_SIZE
+    out = [
         {
-            "book_id": str(book.id),
-            "purpose": "cover",
-            "prompt": illustration_prompt(plan, cover_scene, main),
+            "purpose": "reference",
+            "character": name,
+            "prompt": reference_prompt(plan, name),
             "width": w,
             "height": h,
-            "seed": seed_for(book.id, "cover"),
-            "references": main,
-        },
-        user_id=book.user_id,
-        queue="gpu",
-        max_attempts=3,
-    )
-    book.meta = {**book.meta, "images_planned": True}
-    return len(main) + 1
+            "seed": seed_for(book.id, "ref", name),
+            "references": [],
+        }
+        for name in main
+        if name not in book.meta.get("references", {})
+    ]
+    if not book.cover_key:
+        w, h = COVER_SIZE
+        cover_scene = (
+            f"Book cover illustration for '{plan.title}': {plan.description} The main characters together in "
+            f"a key moment, in {plan.setting}."
+        )
+        out.append(
+            {
+                "purpose": "cover",
+                "prompt": illustration_prompt(plan, cover_scene, main),
+                "width": w,
+                "height": h,
+                "seed": seed_for(book.id, "cover"),
+                "references": main,
+            }
+        )
+    return out
 
 
-async def plan_chapter_images(session: AsyncSession, book: Book, index: int) -> int:
-    bible = await session.get(StoryBible, book.id)
-    chapter = await session.scalar(
-        select(Chapter).where(Chapter.book_id == book.id, Chapter.index == index)
-    )
-    if bible is None or chapter is None:
-        return 0
-    plan = BookPlan.model_validate(bible.plan)
-    queued = await plan_book_images(session, book, plan)
+def _scene_images(book: Book, plan: BookPlan, chapter: Chapter) -> list[dict]:
     content = ChapterContent.model_validate(chapter.content)
+    drawn = {p.id for p in content.paragraphs}
     text_count = sum(1 for p in content.paragraphs if p.kind == "text")
-    planned = (chapter.extra or {}).get("illustrations", [])[:MAX_PER_CHAPTER]
     w, h = SCENE_SIZE
-    for n, ill in enumerate(planned):
-        after = max(0, min(int(ill.get("after_paragraph", 0)), text_count - 1))
+    out = []
+    for n, ill in enumerate((chapter.extra or {}).get("illustrations", [])[:MAX_PER_CHAPTER]):
+        if f"c{chapter.index}i{n}" in drawn:
+            continue
         names = [
             c for c in ill.get("characters", []) if any(ch.name == c for ch in plan.characters)
         ]
-        await enqueue(
-            session,
-            "image.generate",
+        out.append(
             {
-                "book_id": str(book.id),
                 "purpose": "scene",
-                "chapter_index": index,
-                "after_paragraph": after,
+                "chapter_index": chapter.index,
+                "after_paragraph": max(0, min(int(ill.get("after_paragraph", 0)), text_count - 1)),
                 "slot": n,
                 "prompt": illustration_prompt(plan, ill.get("scene", ""), names),
                 "width": w,
                 "height": h,
-                "seed": seed_for(book.id, index, n),
+                "seed": seed_for(book.id, chapter.index, n),
                 "references": names,
-            },
+            }
+        )
+    return out
+
+
+async def _waiting(session: AsyncSession, book: Book) -> set[tuple]:
+    return {_image_id(j.payload) for j in await live_jobs(session, book.id, ("image.generate",))}
+
+
+async def plan_chapter_images(session: AsyncSession, book: Book, index: int, job: Job) -> int:
+    """Queues the pictures a chapter still needs, and with them any missing references and cover."""
+    book = await lock_book(session, book.id)
+    bible = await session.get(StoryBible, book.id) if book else None
+    chapter = book and await session.scalar(
+        select(Chapter).where(Chapter.book_id == book.id, Chapter.index == index)
+    )
+    if bible is None or chapter is None:
+        return 0
+    if await session.scalar(select(Job.cancel_requested).where(Job.id == job.id)):
+        raise JobCancelled
+    plan = BookPlan.model_validate(bible.plan)
+    waiting = await _waiting(session, book)
+    queued = 0
+    for payload in [*_book_images(book, plan), *_scene_images(book, plan, chapter)]:
+        if _image_id(payload) in waiting:
+            continue
+        await enqueue(
+            session,
+            "image.generate",
+            {"book_id": str(book.id), **payload},
             user_id=book.user_id,
             queue="gpu",
             max_attempts=3,
         )
         queued += 1
     return queued
+
+
+async def chapters_without_images(session: AsyncSession, book: Book) -> list[int]:
+    """Chapters that still need a picture nobody is drawing."""
+    bible = await session.get(StoryBible, book.id)
+    if bible is None or not bible.plan:
+        return []
+    plan = BookPlan.model_validate(bible.plan)
+    waiting = await _waiting(session, book)
+    chapters = list(
+        await session.scalars(
+            select(Chapter).where(Chapter.book_id == book.id).order_by(Chapter.index)
+        )
+    )
+
+    def missing(payloads: list[dict]) -> bool:
+        return any(_image_id(p) not in waiting for p in payloads)
+
+    out = [c.index for c in chapters if missing(_scene_images(book, plan, c))]
+    if chapters and not out and missing(_book_images(book, plan)):
+        out = [chapters[0].index]
+    return out
 
 
 def reference_keys(book: Book, names: list[str]) -> list[tuple[str, str]]:
@@ -164,12 +198,12 @@ def reference_keys(book: Book, names: list[str]) -> list[tuple[str, str]]:
 async def store_image(session: AsyncSession, storage: Storage, job: Job, data: bytes) -> str:
     """Saves a finished image and attaches it to the book. Returns the storage key."""
     p = job.payload
-    book = await session.get(Book, uuid.UUID(p["book_id"]))
-    if book is None:
-        raise ValueError("book deleted")
     webp = to_webp(data, 1600)
     if webp is None:
         raise ValueError("the image could not be decoded")
+    book = await lock_book(session, uuid.UUID(p["book_id"]))
+    if book is None:
+        raise ValueError("the book was deleted")
     purpose = p["purpose"]
     if purpose == "reference":
         key = f"books/{book.id}/refs/{slug(p['character'])}.webp"
@@ -186,9 +220,9 @@ async def store_image(session: AsyncSession, storage: Storage, job: Job, data: b
         key = f"books/{book.id}/images/c{p['chapter_index']}-{p['slot']}.webp"
         storage.put(key, webp)
         chapter = await session.scalar(
-            select(Chapter).where(
-                Chapter.book_id == book.id, Chapter.index == int(p["chapter_index"])
-            )
+            select(Chapter)
+            .where(Chapter.book_id == book.id, Chapter.index == int(p["chapter_index"]))
+            .execution_options(populate_existing=True)
         )
         if chapter is not None:
             content = ChapterContent.model_validate(chapter.content)

@@ -80,11 +80,12 @@ def test_dialogue_mode_gives_characters_their_own_voice_and_reuses_references(st
     assert by_voice["Lupita sale de casa."] == "narrator-lucia"
     assert any(v == "char-lupita" for v in by_voice.values())
 
-    # Narrating again passes the stored reference clips back, so voices stay identical.
-    c.post(f"/api/books/{book_id}/narrate", json={"mode": "dialogue"}, headers=h)
+    # Another narrator, same characters: the characters keep the voices they were given.
+    body = {"mode": "dialogue", "narrator": "mateo"}
+    c.post(f"/api/books/{book_id}/narrate", json=body, headers=h)
     run_all(story.ctx)
     j2 = c.post("/api/worker/claim", json={"kinds": ["tts.chapter"]}, headers=w).json()
-    assert all("reference" in v for v in j2["payload"]["voices"].values())
+    assert "reference" not in j2["payload"]["voices"]["narrator-mateo"]
     ref = c.get(j2["payload"]["voices"]["char-lupita"]["reference"], headers=w)
     assert ref.status_code == 200 and ref.content == b"RIFF fake wav"
 

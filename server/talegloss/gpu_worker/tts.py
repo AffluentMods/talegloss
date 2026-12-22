@@ -8,17 +8,22 @@ Each sentence is synthesised on its own and the clips are joined with pauses, so
 of every sentence in the final audio are known exactly.
 """
 
-import base64
+from __future__ import annotations
+
 import gc
 import io
 import logging
 import shutil
 import subprocess
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:  # a PC that only draws; `available` says no
+    np = None
 
 log = logging.getLogger("talegloss.gpu_worker.tts")
 
@@ -45,13 +50,17 @@ def available() -> bool:
         return False
 
 
+class NarrationStopped(RuntimeError):
+    """The narration was cancelled while it was being made."""
+
+
 @dataclass
 class ChapterAudio:
     data: bytes
     format: str
     duration: float
     segments: list[dict]
-    references: dict[str, str]  # voice key -> base64 WAV of newly designed reference clips
+    references: dict[str, bytes]  # voice key -> WAV of newly designed reference clips
 
 
 class Narrator:
@@ -94,13 +103,25 @@ class Narrator:
         )
         return np.asarray(wavs[0], dtype=np.float32), sr
 
-    def narrate(self, language: str, voices: dict, segments: list[dict], fetch) -> ChapterAudio:
-        """voices: key -> {instruct, reference?}; fetch(url) -> bytes for existing reference clips."""
+    def narrate(
+        self,
+        language: str,
+        voices: dict,
+        segments: list[dict],
+        fetch: Callable[[str], bytes],
+        stop: Callable[[], bool] = lambda: False,
+    ) -> ChapterAudio:
+        """voices: key -> {instruct, reference?}; fetch(url) -> bytes for existing reference clips.
+        `stop` is asked between steps; when it says yes this raises NarrationStopped."""
+        if not segments:
+            raise ValueError("this chapter has no text to read aloud")
         import soundfile as sf
 
         refs: dict[str, tuple[np.ndarray, int]] = {}
-        new_refs: dict[str, str] = {}
+        new_refs: dict[str, bytes] = {}
         for key, v in voices.items():
+            if stop():
+                raise NarrationStopped
             if v.get("reference"):
                 arr, sr = sf.read(io.BytesIO(fetch(v["reference"])), dtype="float32")
                 refs[key] = (arr if arr.ndim == 1 else arr.mean(axis=1), sr)
@@ -109,7 +130,7 @@ class Narrator:
                 refs[key] = (arr, sr)
                 buf = io.BytesIO()
                 sf.write(buf, arr, sr, format="WAV")
-                new_refs[key] = base64.b64encode(buf.getvalue()).decode()
+                new_refs[key] = buf.getvalue()
         if self._design is not None:  # free its memory before loading the clone model
             self._design = None
             gc.collect()
@@ -127,6 +148,8 @@ class Narrator:
         for key in voices:
             items = [s for s in segments if s["voice"] == key]
             for start in range(0, len(items), BATCH):
+                if stop():
+                    raise NarrationStopped
                 batch = items[start : start + BATCH]
                 wavs, sr = self._clone.generate_voice_clone(
                     text=[s["text"] for s in batch],

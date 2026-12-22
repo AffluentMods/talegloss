@@ -1,14 +1,51 @@
+"""Shared fixtures.
+
+Tests run on SQLite. Set TALEGLOSS_TEST_DATABASE_URL to an empty Postgres database (for example
+postgresql+asyncpg://user:password@127.0.0.1:5432/tests) to run them all there instead: that is
+what the server uses, and it is stricter about text, lengths and locks. Every test empties it.
+"""
+
 import asyncio
+import os
 from pathlib import Path
 
 import pytest
+import sqlalchemy.ext.asyncio as sa_asyncio
 from fastapi.testclient import TestClient
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy import event, text
+from sqlalchemy.engine import Engine
+from sqlalchemy.pool import NullPool
 
-from talegloss.config import Settings
-from talegloss.db import models  # noqa: F401
-from talegloss.db.session import Base
-from talegloss.main import create_app
+POSTGRES_URL = os.environ.get("TALEGLOSS_TEST_DATABASE_URL", "")
+
+if POSTGRES_URL:
+    _create_async_engine = sa_asyncio.create_async_engine
+
+    def create_async_engine(url, **kwargs):
+        """Without a pool: tests use one engine from several event loops, and an asyncpg
+        connection belongs to the loop that opened it."""
+        kwargs.pop("pool_pre_ping", None)
+        return _create_async_engine(url, poolclass=NullPool, **kwargs)
+
+    # Before anything imports it by name.
+    sa_asyncio.create_async_engine = create_async_engine
+else:
+    create_async_engine = sa_asyncio.create_async_engine
+
+
+@event.listens_for(Engine, "connect")
+def _sqlite_foreign_keys(connection, _record) -> None:
+    """SQLite ignores foreign keys unless asked; Postgres never does."""
+    if "sqlite" in type(connection).__module__ or "aiosqlite" in repr(type(connection)):
+        cursor = connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+
+from talegloss.config import Settings  # noqa: E402
+from talegloss.db import models  # noqa: E402, F401
+from talegloss.db.session import Base  # noqa: E402
+from talegloss.main import create_app  # noqa: E402
 
 SETUP_CODE = "abcd-1234-ef56"
 
@@ -16,7 +53,7 @@ SETUP_CODE = "abcd-1234-ef56"
 def make_settings(tmp_path: Path, **overrides) -> Settings:
     db = tmp_path / "test.db"
     values = {
-        "database_url": f"sqlite+aiosqlite:///{db.as_posix()}",
+        "database_url": POSTGRES_URL or f"sqlite+aiosqlite:///{db.as_posix()}",
         "storage_root": tmp_path / "data",
         "anthropic_api_key": None,
         "setup_code": SETUP_CODE,
@@ -30,6 +67,9 @@ def _create_tables(url: str) -> None:
         engine = create_async_engine(url)
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+            if POSTGRES_URL:
+                tables = ", ".join(t.name for t in Base.metadata.sorted_tables)
+                await conn.execute(text(f"TRUNCATE {tables} CASCADE"))
         await engine.dispose()
 
     asyncio.run(go())

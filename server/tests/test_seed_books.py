@@ -236,7 +236,7 @@ def test_update_replaces_text_and_keeps_the_readers_place(
     assert detail["progress"]["sentence_id"] == "c0p2s0"
     assert detail["bookmarks"][0]["sentence_id"] == "c0p3s0"
     assert detail["has_audio"] is False
-    assert detail["narration"] == {}
+    assert detail["narration"]["status"] == "none"
     assert not chapter["audio"]
     assert not storage.exists(key)
 
@@ -248,8 +248,10 @@ def test_update_waits_for_a_running_narration(story, edition_dir):
     [book] = story.client.get("/api/books", headers=story.h).json()
     story.client.post(f"/api/books/{book['id']}/narrate", json={}, headers=story.h)
     edition = _shelf_edition(edition_dir, [["Es schneit."]])
-    with pytest.raises(LibraryError, match="audiobook is being made"):
-        asyncio.run(seed_books(url, owner, [edition], update=True))
+    skipped: list[str] = []
+    counts = asyncio.run(seed_books(url, owner, [edition], update=True, skipped=skipped))
+    assert counts == (0, 0, 1)  # left alone, and the other books still get their update
+    assert "audiobook is being made" in skipped[0]
 
 
 def test_unknown_owner_leaves_shelf_empty(settings, client, owner, edition_dir):

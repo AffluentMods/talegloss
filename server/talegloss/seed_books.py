@@ -5,7 +5,10 @@ progress; only the bundled cover and the cast for the audiobook are refreshed wh
 
 With --update, books already on the shelf also get the current text. The reading position and
 bookmarks move to the same sentence in the new text. An audiobook is kept when the words are
-unchanged and removed when they are not, so that it can be made again.
+unchanged and removed when they are not, so that it can be made again. A book whose audiobook is
+being made right now is left for the next run and named in the output.
+
+Books the owner deleted from the shelf stay away unless --restore or --edition asks for them.
 """
 
 import argparse
@@ -13,6 +16,7 @@ import asyncio
 import hashlib
 import re
 import sys
+from collections.abc import Iterable
 from difflib import SequenceMatcher
 from pathlib import Path
 from uuid import NAMESPACE_URL, UUID, uuid5
@@ -23,25 +27,40 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from talegloss.books.model import ChapterContent
+from talegloss.books.state import (
+    NARRATING,
+    live_jobs,
+    lock_book,
+    removed_editions,
+    set_removed_editions,
+)
 from talegloss.db.models import Book, Bookmark, Chapter, ReadingProgress, User
 from talegloss.db.session import make_engine, make_sessionmaker
 from talegloss.providers.storage import LocalStorage, Storage
 from talegloss.validate_books import LIBRARY, Edition, LibraryError, load_edition, load_library
 
 
-async def _put_cover(db: AsyncSession, storage: Storage, book_id: UUID, edition: Edition) -> None:
+class BookBusy(RuntimeError):
+    """This book can't be updated right now; the others can."""
+
+
+async def _put_cover(
+    db: AsyncSession, storage: Storage, book_id: UUID, edition: Edition
+) -> list[str]:
+    """Returns the files that are no longer needed."""
     if edition.cover is None:
-        return
+        return []
     data = edition.cover.read_bytes()
     # The content is in the name, so a redrawn cover gets a new URL and no cache shows the old one.
     key = f"books/{book_id}/images/library-{hashlib.sha256(data).hexdigest()[:12]}.webp"
     book = await db.get(Book, book_id)
     if book is None or book.cover_key == key:
-        return
+        return []
     if book.cover_key and "/library-" not in book.cover_key:
-        return  # the owner's own cover wins
+        return []  # the owner's own cover wins
     storage.put(key, data)
-    book.cover_key = key
+    old, book.cover_key = book.cover_key, key
+    return [old] if old else []
 
 
 def _cast(edition: Edition) -> list[dict]:
@@ -56,6 +75,15 @@ def _spoken(text: str) -> str:
 def _sentences(content: dict) -> list[tuple[str, str]]:
     paragraphs = ChapterContent.model_validate(content).paragraphs
     return [(s.id, _spoken(s.text)) for p in paragraphs for s in p.sentences]
+
+
+def _texts(contents: Iterable[dict]) -> dict[str, str]:
+    return {
+        s.id: s.text
+        for content in contents
+        for p in ChapterContent.model_validate(content).paragraphs
+        for s in p.sentences
+    }
 
 
 def _new_ids(old: list[tuple[str, str]], new: list[tuple[str, str]]) -> dict[str, str]:
@@ -96,12 +124,12 @@ async def _update_text(
     )
     if unchanged:
         return False, []
-    if book.meta.get("narration", {}).get("status") in ("queued", "narrating"):
-        raise LibraryError(
-            f"{book.title}: its audiobook is being made. Run the update again when it is done."
-        )
+    if await live_jobs(db, book.id, NARRATING):
+        raise BookBusy(f"{book.title}: its audiobook is being made")
 
     ids: dict[int, dict[str, str]] = {}
+    old_text = _texts(c.content for c in chapters.values())
+    new_text = _texts(contents)
     same_words = len(chapters) == len(contents)
     for index, content in enumerate(contents):
         old = _sentences(chapters[index].content) if index in chapters else []
@@ -122,6 +150,7 @@ async def _update_text(
             await db.delete(chapter)
     if not same_words:
         # A half narrated book cannot be finished from the app, so the whole audiobook goes.
+        stale_audio += (book.meta.get("voices") or {}).values()
         book.meta = {k: v for k, v in book.meta.items() if k not in ("narration", "voices")}
         book.has_audio = False
 
@@ -136,10 +165,13 @@ async def _update_text(
 
     for model in (ReadingProgress, Bookmark):
         for place in await db.scalars(select(model).where(model.book_id == book.id)):
+            before = old_text.get(place.sentence_id, "")
             if place.chapter_index >= len(contents):
                 place.chapter_index, place.sentence_id = len(contents) - 1, ""
             else:
                 place.sentence_id = ids[place.chapter_index].get(place.sentence_id, "")
+            if model is Bookmark and place.excerpt and place.excerpt in before:
+                place.excerpt = new_text.get(place.sentence_id, before)[:500]
 
     book.title, book.author = manifest.title, manifest.author
     book.description = manifest.description
@@ -153,8 +185,15 @@ async def seed_books(
     editions: list[Edition],
     storage: Storage | None = None,
     update: bool = False,
+    restore: bool = False,
+    skipped: list[str] | None = None,
 ) -> tuple[int, int, int]:
-    """Returns how many books were added, updated and left as they were."""
+    """Returns how many books were added, updated and left as they were.
+
+    `skipped` collects a line for every book that was passed over and why. `restore` also brings
+    back books the owner deleted.
+    """
+    skipped = [] if skipped is None else skipped
     engine = make_engine(database_url)
     created = updated = 0
     stale: list[str] = []
@@ -164,8 +203,16 @@ async def seed_books(
             user_id = await db.scalar(select(User.id).where(User.username == username))
             if user_id is None:
                 raise LibraryError(f"Owner account {username!r} was not found")
+            removed = await removed_editions(db, user_id)
+            wanted = {f"{e.language}/{e.level}/{e.slug}" for e in editions}
+            if restore and removed & wanted:
+                await set_removed_editions(db, user_id, removed - wanted)
+                removed -= wanted
             for edition in editions:
                 key = f"{edition.language}/{edition.level}/{edition.slug}"
+                if key in removed:
+                    skipped.append(f"{edition.manifest.title}: deleted from the shelf")
+                    continue
                 book_id = uuid5(NAMESPACE_URL, f"talegloss:library/{user_id}/{key}")
                 word_counts = [
                     sum(len(s.text.split()) for p in chapter.paragraphs for s in p.sentences)
@@ -192,15 +239,19 @@ async def seed_books(
                     .returning(Book.id)
                 )
                 if await db.scalar(statement) is None:
-                    book = await db.get(Book, book_id)
+                    book = await lock_book(db, book_id)
                     if book is not None and update:
-                        changed, audio = await _update_text(db, book, edition, word_counts)
+                        try:
+                            changed, audio = await _update_text(db, book, edition, word_counts)
+                        except BookBusy as exc:
+                            skipped.append(str(exc))
+                            continue
                         updated += changed
                         stale += audio
                     if book is not None and book.meta.get("cast", []) != _cast(edition):
                         book.meta = {**book.meta, "cast": _cast(edition)}
                     if storage is not None:
-                        await _put_cover(db, storage, book_id, edition)
+                        stale += await _put_cover(db, storage, book_id, edition)
                     continue
                 created += 1
                 db.add_all(
@@ -216,7 +267,7 @@ async def seed_books(
                     )
                 )
                 if storage is not None:
-                    await _put_cover(db, storage, book_id, edition)
+                    stale += await _put_cover(db, storage, book_id, edition)
         # Only once the new text is safely stored.
         if storage is not None:
             for key in stale:
@@ -240,7 +291,11 @@ def main() -> int:
         action="store_true",
         help="Also give books already on the shelf the current text",
     )
+    parser.add_argument(
+        "--restore", action="store_true", help="Also bring back library books that were deleted"
+    )
     args = parser.parse_args()
+    skipped: list[str] = []
     try:
         editions = [load_edition(args.edition)] if args.edition else load_library(args.library)
         settings = get_settings()
@@ -251,11 +306,15 @@ def main() -> int:
                 editions,
                 LocalStorage(settings.storage_root),
                 update=args.update,
+                restore=args.restore or args.edition is not None,
+                skipped=skipped,
             )
         )
     except LibraryError as exc:
         print(exc, file=sys.stderr)
         return 1
+    for line in skipped:
+        print(f"Skipped {line}")
     print(f"Added {created} editions. Updated: {updated}. Left as they were: {unchanged}.")
     return 0
 
