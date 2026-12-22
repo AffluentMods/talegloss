@@ -101,6 +101,21 @@ class RatingOut(BaseModel):
     interval_days: float
 
 
+async def new_word_room(session: AsyncSession, user_id: uuid.UUID, now: datetime) -> int:
+    """How many new words may still be introduced: those started today use up the allowance."""
+    introduced = (
+        await session.scalar(
+            select(func.count(func.distinct(VocabularyReview.vocabulary_id))).where(
+                VocabularyReview.user_id == user_id,
+                VocabularyReview.reviewed_at >= now - timedelta(hours=24),
+                VocabularyReview.interval_days == 0,
+            )
+        )
+        or 0
+    )
+    return max(0, NEW_PER_DAY - introduced)
+
+
 @router.get("/review", response_model=ReviewQueue)
 async def review_queue(
     language: str | None = None,
@@ -121,19 +136,7 @@ async def review_queue(
     )
     due_total = await session.scalar(select(func.count()).select_from(due_q.subquery())) or 0
 
-    # New words introduced today count against the daily allowance.
-    start = now - timedelta(hours=24)
-    introduced = (
-        await session.scalar(
-            select(func.count(func.distinct(VocabularyReview.vocabulary_id))).where(
-                VocabularyReview.user_id == user.id,
-                VocabularyReview.reviewed_at >= start,
-                VocabularyReview.interval_days == 0,
-            )
-        )
-        or 0
-    )
-    new_room = max(0, NEW_PER_DAY - introduced)
+    new_room = await new_word_room(session, user.id, now)
     new_q = base.where(VocabularyItem.state == "new")
     new_total = await session.scalar(select(func.count()).select_from(new_q.subquery())) or 0
     fresh = list(
@@ -676,8 +679,12 @@ async def progress(
         today_xp=days[key].xp if key in days else 0,
         daily_goal=goal,
         streak_days=streak,
+        # What a review started now would hold: the words due and the new ones there is room for.
         reviews_due=sum(
             1 for w in words if w.state not in ("new", "known") and _as_utc(w.due_at) <= now
+        )
+        + min(
+            sum(1 for w in words if w.state == "new"), await new_word_room(session, user.id, now)
         ),
         words_total=len(words),
         words_known=sum(

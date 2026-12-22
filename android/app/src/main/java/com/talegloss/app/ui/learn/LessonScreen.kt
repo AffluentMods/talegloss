@@ -517,7 +517,7 @@ private fun Verdict(f: Feedback, modifier: Modifier = Modifier) {
     val message = when {
         f.mistakes != null -> if (f.mistakes == 0) stringResource(R.string.learn_match_all) else pluralStringResource(R.plurals.learn_match_mistakes, f.mistakes, f.mistakes)
         f.accentsOnly && f.answer != null -> stringResource(R.string.learn_feedback_accents, f.answer)
-        !f.correct && f.answer != null -> listOf(stringResource(R.string.learn_feedback_answer, f.answer), f.note.trim()).filter { it.isNotBlank() }.joinToString(" ")
+        !f.correct && f.answer != null -> listOf(stringResource(R.string.learn_feedback_answer, f.answer.trim().let { if (it.lastOrNull()?.isLetterOrDigit() == true) "$it." else it }), f.note.trim()).filter { it.isNotBlank() }.joinToString(" ")
         else -> f.note
     }
     val verdict = stringResource(if (f.correct) R.string.learn_verdict_right else R.string.learn_verdict_wrong)

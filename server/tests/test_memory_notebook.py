@@ -77,6 +77,11 @@ def test_journal_entry_check_tags_and_cards(ai_client, ai_owner, fake_claude):
         (m["kind"], m["text"]) for m in ai_client.get("/api/memory", headers=h).json()
     }
 
+    # The list shows the marks in place and what came of the check.
+    listed = ai_client.get("/api/notebook", headers=h).json()[0]
+    assert [c["corrected"] for c in listed["corrections"]] == ["fui"]
+    assert (listed["correction_count"], listed["card_count"]) == (1, 2)
+
     # Sorting: by tag, by search, and the tag list.
     assert len(ai_client.get("/api/notebook?tag=travel", headers=h).json()) == 1
     assert ai_client.get("/api/notebook?tag=food", headers=h).json() == []

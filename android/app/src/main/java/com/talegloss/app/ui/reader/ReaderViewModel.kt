@@ -120,6 +120,7 @@ class ReaderViewModel @Inject constructor(
     private var lastRequestedChapter: Int = -1
     /** The last chapter has been read to its end; scrolling back up in it doesn't undo that. */
     private var finished = false
+    private var visibleParagraph = 0
 
     init {
         // When a chapter's narration ends, continue with the next chapter.
@@ -199,6 +200,7 @@ class ReaderViewModel @Inject constructor(
     override fun onVisible(paragraphIndex: Int) {
         val ch = _state.value.chapter ?: return
         val book = _state.value.book ?: return
+        visibleParagraph = paragraphIndex
         val para = ch.content.paragraphs.getOrNull(paragraphIndex) ?: return
         val sid = para.sentences.firstOrNull()?.id ?: ""
         val total = book.chapterCount.coerceAtLeast(1)
@@ -240,7 +242,8 @@ class ReaderViewModel @Inject constructor(
         when {
             ps.itemId == itemId(ch.index) && ps.playing -> player.pause()
             ps.itemId == itemId(ch.index) && !ps.ended -> player.resume()
-            else -> playFrom(null)
+            // The first press starts at the text on screen, not at the top of the chapter.
+            else -> playFrom(ch.content.paragraphs.drop(visibleParagraph).firstNotNullOfOrNull { it.sentences.firstOrNull() }?.id.takeIf { !ps.ended })
         }
     }
 

@@ -81,6 +81,27 @@ def test_review_queue_and_rating(client, owner):
     assert len(p["last_7_days"]) == 7
 
 
+def test_every_review_count_matches_the_session(client, owner):
+    """New words count too: saving the first ones must offer a review, not "nothing to review"."""
+    h = bearer(owner)
+
+    def counts():
+        queue = client.get("/api/review?language=es-MX", headers=h).json()["cards"]
+        progress = client.get("/api/progress?language=es-MX", headers=h).json()["reviews_due"]
+        me = client.get("/api/me", headers=h).json()["languages"]
+        return len(queue), progress, next(p["due"] for p in me if p["language"] == "es-MX")
+
+    assert counts() == (0, 0, 0)
+    ids = [save(client, h, f"palabra{i}")["id"] for i in range(3)]
+    assert counts() == (3, 3, 3)
+    client.post(f"/api/review/{ids[0]}", json={"rating": 4}, headers=h)
+    assert counts() == (2, 2, 2)
+    for i in range(20):
+        save(client, h, f"otra{i}")
+    queue, progress, me = counts()
+    assert queue == progress == me <= 15
+
+
 def test_rating_someone_elses_word_is_404(client, owner):
     h = bearer(owner)
     import uuid

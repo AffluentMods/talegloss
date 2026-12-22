@@ -121,6 +121,8 @@ fun BookScreen(onBack: () -> Unit, onRead: (String, Int) -> Unit, onListen: (Str
                 item(key = "inset") { Spacer(Modifier.navigationBarsPadding().height(24.dp)) }
             }
         }
+        // Keeps the clock readable while the coloured top scrolls under it.
+        if (b != null && !scrolled) Spacer(Modifier.fillMaxWidth().background(candy.hero).statusBarsPadding())
         if (b != null && scrolled) {
             Surface(color = MaterialTheme.colorScheme.background) {
                 Column {

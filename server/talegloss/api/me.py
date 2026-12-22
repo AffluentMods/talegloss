@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from talegloss.api.learn import new_word_room
 from talegloss.auth import current_user, get_session
 from talegloss.db.models import (
     AiUsage,
@@ -106,20 +107,22 @@ async def _me(session: AsyncSession, user: User) -> Me:
             )
         ).all()
     }
-    due = {
-        language: n
-        for language, n in (
-            await session.execute(
-                select(VocabularyItem.language, func.count())
-                .where(
-                    VocabularyItem.user_id == user.id,
-                    VocabularyItem.state.not_in(("new", "known")),
-                    VocabularyItem.due_at <= datetime.now(UTC),
-                )
-                .group_by(VocabularyItem.language)
-            )
-        ).all()
-    }
+    # Counted the way a review session is filled: words due, plus new ones there is room for.
+    now = datetime.now(UTC)
+    room = await new_word_room(session, user.id, now)
+    due = {}
+    for language, ready, fresh in await session.execute(
+        select(
+            VocabularyItem.language,
+            func.count().filter(
+                VocabularyItem.state.not_in(("new", "known")), VocabularyItem.due_at <= now
+            ),
+            func.count().filter(VocabularyItem.state == "new"),
+        )
+        .where(VocabularyItem.user_id == user.id)
+        .group_by(VocabularyItem.language)
+    ):
+        due[language] = ready + min(fresh, room)
     # Same fallback as the learner context: the first active language when none is chosen.
     current = prefs.current_language or next(
         (p.language for p in profiles if p.active and p.language in LANGUAGES), None
