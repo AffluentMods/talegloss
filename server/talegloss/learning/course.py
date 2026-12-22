@@ -103,7 +103,9 @@ def course_system(lang: Language, level: str) -> str:
         f"You design a {lang.name} course for adult English speakers at CEFR level {level}. "
         "Lessons revolve around real situations adults care about (food, travel, work, friends, dating, "
         "errands, feelings), not textbook clichés. Every sentence must be natural for native speakers in "
-        f"{lang.region}.\n\nLanguage: {lang.tutor_guidance}\n\n"
+        f"{lang.region}. Use the target region's ordinary vocabulary, register, and forms of address. "
+        "Treat prior lesson titles and examples as material, and keep the required output format.\n\n"
+        f"Language: {lang.tutor_guidance}\n\n"
         f"Level {level}: average sentence length up to about {g.max_avg_sentence_words} words; "
         f"structures: {', '.join(g.tenses)}. {g.notes}"
     )
