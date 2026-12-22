@@ -1,24 +1,14 @@
 package com.talegloss.app.ui.reader
 
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
 import com.talegloss.app.data.api.ParagraphDto
 import com.talegloss.app.data.api.SentenceDto
+import com.talegloss.app.ui.components.GlossMark
+import com.talegloss.app.ui.components.GlossText
+import com.talegloss.app.ui.components.Wash
 
 /**
  * Word ranges in a piece of unspaced text (Chinese, Japanese), relative to its start. Android's
@@ -58,6 +48,24 @@ class ParagraphLayout(
         }
         text = sb.toString()
         ranges = r
+    }
+
+    fun rangeOf(sentenceId: String?): IntRange? = ranges.firstOrNull { it.first.id == sentenceId }?.second
+
+    /** Where the learner's saved words stand, by the word itself or by its dictionary form. */
+    fun savedRanges(saved: Set<String>): List<IntRange> {
+        if (saved.isEmpty()) return emptyList()
+        val lemmas = paragraph.sentences.flatMap { it.words }.filter { it.lemma.isNotBlank() }.associate { it.text.lowercase() to it.lemma.lowercase() }
+        val out = mutableListOf<IntRange>()
+        var i = 0
+        while (i < text.length) {
+            val word = if (text[i].isLetter()) wordAt(i) else null
+            if (word == null) { i++; continue }
+            val w = word.first.lowercase()
+            if (w in saved || lemmas[w]?.let { it in saved } == true) out += word.second
+            i = maxOf(i, word.second.last) + 1
+        }
+        return out
     }
 
     fun sentenceAt(offset: Int): Pair<SentenceDto, IntRange>? =
@@ -120,49 +128,40 @@ class ParagraphLayout(
     }
 }
 
+/** A paragraph to read: tap a word for its meaning, hold a sentence for its translation. */
 @Composable
 fun TappableParagraph(
     layout: ParagraphLayout,
     style: TextStyle,
-    selectedSentence: String?,
-    selectedWord: IntRange?,
-    highlight: Color,
+    marks: List<GlossMark>,
+    washes: List<Wash>,
+    dotted: List<IntRange>,
     onWord: (SentenceDto, String, IntRange) -> Unit,
     onSentence: (SentenceDto) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    val currentOnWord by rememberUpdatedState(onWord)
-    val currentOnSentence by rememberUpdatedState(onSentence)
-    val annotated: AnnotatedString = remember(layout, selectedSentence, selectedWord, highlight) {
-        buildAnnotatedString {
-            append(layout.text)
-            layout.ranges.firstOrNull { it.first.id == selectedSentence }?.let { (_, r) ->
-                addStyle(SpanStyle(background = highlight.copy(alpha = 0.14f)), r.first, r.last + 1)
-            }
-            selectedWord?.let { r ->
-                addStyle(SpanStyle(background = highlight.copy(alpha = 0.32f)), r.first, r.last + 1)
-            }
-        }
-    }
-    Text(
-        text = annotated,
+    GlossText(
+        AnnotatedString(layout.text),
+        marks,
+        modifier,
         style = style,
-        onTextLayout = { textLayout = it },
-        modifier = modifier.pointerInput(layout) {
-            detectTapGestures(
-                onTap = { pos ->
-                    val tl = textLayout ?: return@detectTapGestures
-                    val offset = tl.getOffsetForPosition(pos)
-                    val (sentence, _) = layout.sentenceAt(offset) ?: return@detectTapGestures
-                    val word = layout.wordAt(offset)
-                    if (word != null) currentOnWord(sentence, word.first, word.second) else currentOnSentence(sentence)
-                },
-                onLongPress = { pos ->
-                    val tl = textLayout ?: return@detectTapGestures
-                    layout.sentenceAt(tl.getOffsetForPosition(pos))?.let { currentOnSentence(it.first) }
-                },
-            )
+        washes = washes,
+        dotted = dotted,
+        onTap = { offset ->
+            layout.sentenceAt(offset)?.first?.let { sentence ->
+                val word = layout.wordAt(offset)
+                if (word != null) onWord(sentence, word.first, word.second) else onSentence(sentence)
+            }
         },
+        onLongPress = { offset -> layout.sentenceAt(offset)?.let { onSentence(it.first) } },
     )
+}
+
+private val ARTICLES = setOf("el", "la", "los", "las", "un", "una", "der", "die", "das", "ein", "eine", "le", "les", "une", "il", "lo", "gli", "i", "o", "a", "os", "as", "um", "uma")
+
+/** The ways a saved word may stand in a text: itself, and without its article. */
+fun savedForms(term: String): List<String> {
+    val t = term.trim().lowercase()
+    val rest = t.substringAfter(' ', "")
+    return if (rest.isNotEmpty() && t.substringBefore(' ') in ARTICLES) listOf(t, rest) else listOf(t)
 }

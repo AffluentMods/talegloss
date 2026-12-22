@@ -164,4 +164,77 @@
     <string name="lookup_more">Words, examples and regions</string>
     <string name="lookup_less">Show less</string>
     <string name="lookup_words">Words</string>
+
+    <!-- Library, book and writing a story -->
+    <string name="library_import">Import</string>
+    <string name="library_search">Title, author or subject</string>
+    <string name="library_chapter_at">chapter %1$d of %2$d</string>
+    <string name="library_narrated_short">narrated</string>
+    <plurals name="library_gutenberg_count">
+        <item quantity="one">%1$d %2$s book from Project Gutenberg, free to keep</item>
+        <item quantity="other">%1$d %2$s books from Project Gutenberg, free to keep</item>
+    </plurals>
+    <string name="shelf_writing">Being written</string>
+    <string name="shelf_reading">Also started</string>
+    <string name="shelf_your_level">At your level</string>
+    <string name="shelf_easier">Easier reading</string>
+    <string name="shelf_harder">Next, a little harder</string>
+    <string name="shelf_own">Added by you</string>
+    <string name="shelf_finished">Finished</string>
+    <string name="shelf_one_up">One step up</string>
+    <string name="shelf_two_up">Two steps up</string>
+    <string name="shelf_later">For later</string>
+    <string name="book_narrated_voices">Narrated, a voice per character</string>
+    <string name="book_read_more">Read more</string>
+    <string name="book_chapter_read">Read</string>
+    <string name="book_minutes">%1$d min</string>
+    <string name="book_minutes_left">%1$d min left</string>
+    <plurals name="book_bookmarks">
+        <item quantity="one">%1$d bookmark</item>
+        <item quantity="other">%1$d bookmarks</item>
+    </plurals>
+    <string name="create_about">What should it be about?</string>
+    <string name="create_about_hint">A night-shift baker finds a letter hidden in a bag of flour. Or leave it empty and be surprised.</string>
+    <string name="create_short_story_about">10 min read</string>
+    <string name="create_collection_about">Several stories, one theme</string>
+    <string name="create_novella_about">A few chapters</string>
+    <string name="create_novel_about">Many chapters</string>
+    <string name="create_collection">Or a collection of short stories</string>
+    <string name="create_collection_on">A collection of short stories</string>
+    <string name="create_chosen">Chosen</string>
+    <string name="create_chapters">Chapters</string>
+    <string name="create_stories">Stories</string>
+    <string name="create_pictures">Pictures</string>
+    <string name="create_pictures_hint">Drawn by your PC when it is on</string>
+
+    <!-- Reader -->
+    <string name="reader_how">Tap a word for its meaning. Touch and hold a sentence to translate it.</string>
+    <string name="reader_settings_sub">The page above changes as you do.</string>
+    <string name="reader_size_glyph">A</string>
+    <string name="reader_whole_sentence">Whole sentence</string>
+    <string name="reader_whole_paragraph">Translate the whole paragraph</string>
+    <string name="reader_slowly">Slowly</string>
+    <string name="reader_from_here">From here</string>
+    <string name="reader_chapter_done">Chapter %1$d done</string>
+    <string name="reader_book_done">You finished the book</string>
+    <string name="reader_the_end_sub">%1$s, from start to end.</string>
+    <string name="reader_words_from_it">Words worth keeping from it</string>
+    <string name="reader_term_save">Save %1$s</string>
+    <string name="reader_term_saved">%1$s is saved</string>
+    <string name="reader_next_of">Next, chapter %1$d of %2$d</string>
+    <string name="reader_read_next">Read “%1$s”</string>
+
+    <!-- Conversation -->
+    <string name="talk_finish">Finish</string>
+    <string name="talk_corrects_every">Every mistake corrected</string>
+    <string name="talk_corrects_important">Important mistakes corrected</string>
+    <string name="talk_corrects_on_request">Corrected when you ask</string>
+    <string name="talk_corrects_none">No corrections</string>
+    <string name="talk_normal_speed">Normal speed</string>
+    <string name="talk_back_to_target">Back to %1$s</string>
+    <string name="talk_back_to_mic">Talk instead of typing</string>
+    <string name="talk_voice_speed">The tutor\'s speed</string>
+    <string name="talk_by_text">Continue by text</string>
+    <string name="talk_by_text_sub">The same conversation, without the voice.</string>
+    <string name="talk_answer_hint">Answer in %1$s or ask in English</string>
 </resources>

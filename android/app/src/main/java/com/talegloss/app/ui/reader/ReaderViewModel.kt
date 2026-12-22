@@ -14,6 +14,7 @@ import com.talegloss.app.data.api.BookDetailDto
 import com.talegloss.app.data.api.ChapterDto
 import com.talegloss.app.data.api.ParagraphDto
 import com.talegloss.app.data.api.SentenceDto
+import com.talegloss.app.data.api.StudyVocabDto
 import com.talegloss.app.data.api.VocabInDto
 import com.talegloss.app.data.api.WordExplanationDto
 import com.talegloss.app.ui.ReaderRoute
@@ -92,6 +93,7 @@ interface ReaderActions {
     fun imageUrl(key: String): String?
     fun next()
     fun previous()
+    fun saveStudyWord(word: StudyVocabDto) = Unit
     fun retry() = Unit
 }
 
@@ -138,10 +140,19 @@ class ReaderViewModel @Inject constructor(
                 _state.update { it.copy(book = book, bookmarked = book.bookmarks.map { m -> m.sentenceId }.toSet()) }
                 val start = if (route.chapter >= 0) route.chapter else book.progress?.chapterIndex ?: 0
                 autoplayNext = route.listen
+                loadSavedWords(book.language)
                 loadChapter(start, resumeSentence = book.progress?.takeIf { it.chapterIndex == start }?.sentenceId)
             } catch (e: UserFacingException) {
                 _state.update { it.copy(error = e.message, loading = false) }
             }
+        }
+    }
+
+    /** The learner's own words get a dotted line in the text. Reading works without them. */
+    private fun loadSavedWords(language: String) = viewModelScope.launch {
+        runCatching { learning.vocabulary(language) }.onSuccess { words ->
+            val forms = words.flatMap { savedForms(it.term) + it.lemma.lowercase() }.filter { it.isNotBlank() }
+            _state.update { it.copy(savedWords = it.savedWords + forms) }
         }
     }
 
@@ -326,6 +337,29 @@ class ReaderViewModel @Inject constructor(
                 )
             } catch (ex: UserFacingException) {
                 _state.update { it.copy(savedWords = it.savedWords - key, message = "Couldn't save “${p.word}”. ${ex.message}") }
+            }
+        }
+    }
+
+    override fun saveStudyWord(word: StudyVocabDto) {
+        val forms = savedForms(word.term)
+        _state.update { it.copy(savedWords = it.savedWords + forms) }
+        viewModelScope.launch {
+            try {
+                learning.saveVocabulary(
+                    VocabInDto(
+                        language = language,
+                        term = word.term,
+                        meaning = word.meaning,
+                        notes = word.note,
+                        contextSentence = word.context,
+                        contextTranslation = word.contextTranslation,
+                        sourceType = "book",
+                        sourceRef = route.bookId,
+                    ),
+                )
+            } catch (ex: UserFacingException) {
+                _state.update { it.copy(savedWords = it.savedWords - forms.toSet(), message = "Couldn't save “${word.term}”. ${ex.message}") }
             }
         }
     }

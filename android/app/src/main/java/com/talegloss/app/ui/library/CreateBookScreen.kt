@@ -2,12 +2,11 @@ package com.talegloss.app.ui.library
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.res.stringResource
-import com.talegloss.app.R
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,46 +15,51 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import com.talegloss.app.ui.components.Button
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.talegloss.app.R
 import com.talegloss.app.data.AccountRepository
 import com.talegloss.app.data.BooksRepository
 import com.talegloss.app.data.UserFacingException
 import com.talegloss.app.data.api.GenerateRequestDto
 import com.talegloss.app.data.api.language
-import com.talegloss.app.ui.components.ChoiceChip
 import com.talegloss.app.ui.components.BackHeader
+import com.talegloss.app.ui.components.Button
 import com.talegloss.app.ui.components.CEFR
+import com.talegloss.app.ui.components.ChoiceChip
+import com.talegloss.app.ui.components.Dock
 import com.talegloss.app.ui.components.ErrorNote
+import com.talegloss.app.ui.components.ListRow
+import com.talegloss.app.ui.components.PickOne
+import com.talegloss.app.ui.components.SectionHeader
+import com.talegloss.app.ui.components.SettingSwitch
+import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.components.dismissKeyboardOnTap
 import com.talegloss.app.ui.components.levelHint
-import com.talegloss.app.ui.components.OutlinedDot
-import com.talegloss.app.ui.components.SectionHeader
-import com.talegloss.app.ui.theme.Languages
 import com.talegloss.app.ui.theme.LocalCandy
-import com.talegloss.app.ui.components.Chunky
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,10 +70,10 @@ import kotlinx.coroutines.launch
 private data class Format(val key: String, @StringRes val label: Int, @StringRes val about: Int, @StringRes val go: Int)
 
 private val FORMATS = listOf(
-    Format("short_story", R.string.library_format_short_story, R.string.library_format_short_story_about, R.string.library_create_go_short_story),
-    Format("collection", R.string.library_format_collection, R.string.library_format_collection_about, R.string.library_create_go_collection),
-    Format("novella", R.string.library_format_novella, R.string.library_format_novella_about, R.string.library_create_go_novella),
-    Format("novel", R.string.library_format_novel, R.string.library_format_novel_about, R.string.library_create_go_novel),
+    Format("short_story", R.string.library_format_short_story, R.string.create_short_story_about, R.string.library_create_go_short_story),
+    Format("collection", R.string.library_format_collection, R.string.create_collection_about, R.string.library_create_go_collection),
+    Format("novella", R.string.library_format_novella, R.string.create_novella_about, R.string.library_create_go_novella),
+    Format("novel", R.string.library_format_novel, R.string.create_novel_about, R.string.library_create_go_novel),
 )
 private val CHAPTER_RANGE = mapOf("collection" to 5..8, "novella" to 5..7, "novel" to 8..15)
 
@@ -152,122 +156,77 @@ class CreateBookViewModel @Inject constructor(
 }
 
 /** One length to pick: a chunky key that turns the language's tint when chosen, like ChoiceChip. */
+/** One length to pick. */
 @Composable
-private fun FormatOption(label: String, about: String, selected: Boolean, onClick: () -> Unit) {
-    val candy = LocalCandy.current
-    Chunky(
-        face = if (selected) candy.accentTint else candy.card,
-        edge = if (selected) candy.accent else candy.lineEdge,
-        border = if (selected) candy.accent else candy.line,
-        onClick = onClick,
-        radius = 18.dp,
-        contentAlignment = Alignment.TopStart,
-        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-            this.selected = selected
-            role = Role.RadioButton
-        },
-    ) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = if (selected) candy.accentText else MaterialTheme.colorScheme.onSurface,
-                )
-                Text(about, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            OutlinedDot(selected, Modifier.padding(start = 12.dp))
+private fun FormatCard(label: String, about: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Tile(onClick = onClick, selected = selected, modifier = modifier) {
+        Column(Modifier.fillMaxHeight().heightIn(min = 90.dp).padding(13.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Text(label, style = MaterialTheme.typography.titleSmall)
+            Text(about, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: CreateBookViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(s.createdId) { s.createdId?.let { vm.opened(); onCreated(it) } }
-    val look = Languages.look(s.language)
+    val side = PaddingValues(horizontal = 20.dp)
+    fun pick(f: Format) = vm.edit { copy(format = f.key, chapters = CHAPTER_RANGE[f.key]?.let { chapters.coerceIn(it) } ?: 1) }
 
     Column(Modifier.fillMaxSize().imePadding().dismissKeyboardOnTap()) {
         BackHeader(stringResource(R.string.library_write_story), onBack)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            Text(
-                stringResource(R.string.library_create_intro, look.englishName),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            SectionHeader(stringResource(R.string.library_create_level))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CEFR.forEach { l ->
-                    ChoiceChip(selected = s.level == l, onClick = { vm.edit { copy(level = l) } }, label = { Text(stringResource(R.string.lang_level_chip, l, levelHint(l))) })
-                }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+            Column(Modifier.padding(side)) {
+                Text(stringResource(R.string.create_about), style = MaterialTheme.typography.titleLarge)
+                OutlinedTextField(
+                    value = s.prompt,
+                    onValueChange = { v -> vm.edit { copy(prompt = v) } },
+                    placeholder = { Text(stringResource(R.string.create_about_hint)) },
+                    shape = RoundedCornerShape(18.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 104.dp),
+                )
+                SectionHeader(stringResource(R.string.library_create_genre))
             }
-
-            SectionHeader(stringResource(R.string.library_create_length))
-            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FORMATS.forEach { f ->
-                    FormatOption(stringResource(f.label), stringResource(f.about), selected = s.format == f.key) {
-                        vm.edit {
-                            val range = CHAPTER_RANGE[f.key]
-                            copy(format = f.key, chapters = range?.let { chapters.coerceIn(it) } ?: 1)
-                        }
+            LazyRow(contentPadding = side, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(GENRES) { (g, label) -> ChoiceChip(selected = s.genre == g, onClick = { vm.edit { copy(genre = g) } }, label = { Text(stringResource(label)) }) }
+            }
+            Column(Modifier.padding(side)) {
+                SectionHeader(stringResource(R.string.library_create_length))
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FORMATS.filter { it.key != "collection" }.forEach { f ->
+                        FormatCard(stringResource(f.label), stringResource(f.about), s.format == f.key, { pick(f) }, Modifier.weight(1f).fillMaxHeight())
                     }
                 }
-            }
-            CHAPTER_RANGE[s.format]?.let { range ->
-                Text(
-                    stringResource(if (s.format == "collection") R.string.library_create_how_many_stories else R.string.library_create_how_many_chapters),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+                val collection = FORMATS.first { it.key == "collection" }
+                val picked = s.format == "collection"
+                TextButton(onClick = { pick(if (picked) FORMATS.first() else collection) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                    if (picked) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.create_chosen), tint = LocalCandy.current.accentText, modifier = Modifier.padding(end = 6.dp).size(20.dp))
+                    Text(stringResource(if (picked) R.string.create_collection_on else R.string.create_collection), color = LocalCandy.current.accentText)
+                }
+                CHAPTER_RANGE[s.format]?.let { range ->
+                    val label = stringResource(if (picked) R.string.create_stories else R.string.create_chapters)
+                    ListRow(label, end = { PickOne("${s.chapters}", range.map { it to "$it" }, { n -> vm.edit { copy(chapters = n) } }, description = "$label: ${s.chapters}") })
+                }
+                val level = stringResource(R.string.library_create_level)
+                ListRow(
+                    level,
+                    sub = levelHint(s.level),
+                    end = { PickOne(s.level, CEFR.map { it to "$it, ${levelHint(it).replaceFirstChar { c -> c.lowercase() }}" }, { l -> vm.edit { copy(level = l) } }, description = "$level: ${s.level}") },
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    range.forEach { n -> ChoiceChip(selected = s.chapters == n, onClick = { vm.edit { copy(chapters = n) } }, label = { Text("$n") }) }
-                }
+                SettingSwitch(stringResource(R.string.create_pictures), s.illustrate, { v -> vm.edit { copy(illustrate = v) } }, sub = stringResource(R.string.create_pictures_hint))
             }
-
-            SectionHeader(stringResource(R.string.library_create_genre))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                GENRES.forEach { (g, label) ->
-                    ChoiceChip(selected = s.genre == g, onClick = { vm.edit { copy(genre = g) } }, label = { Text(stringResource(label)) })
-                }
-            }
-
-            SectionHeader(stringResource(R.string.library_create_idea))
-            OutlinedTextField(
-                value = s.prompt,
-                onValueChange = { v -> vm.edit { copy(prompt = v) } },
-                placeholder = { Text(stringResource(R.string.library_create_idea_hint)) },
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp),
-            )
-
-            Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.library_create_illustrate), style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        stringResource(R.string.library_create_illustrate_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(checked = s.illustrate, onCheckedChange = { v -> vm.edit { copy(illustrate = v) } })
-            }
+        }
+        Dock(Modifier.navigationBarsPadding(), line = true) {
+            ErrorNote(s.error, Modifier.padding(bottom = 10.dp))
             Text(
                 stringResource(if (s.format == "short_story") R.string.library_create_cost_short else R.string.library_create_cost_long),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 16.dp, bottom = 16.dp),
+                modifier = Modifier.padding(bottom = 10.dp),
             )
-            ErrorNote(s.error)
-        }
-        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-            Button(
-                onClick = vm::create,
-                enabled = !s.busy,
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp).heightIn(min = 54.dp),
-            ) {
-                if (s.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = androidx.compose.material3.LocalContentColor.current)
+            Button(onClick = vm::create, enabled = !s.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) {
+                if (s.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 else Text(stringResource(FORMATS.first { it.key == s.format }.go))
             }
         }

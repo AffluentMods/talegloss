@@ -124,7 +124,7 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
     var sheet by rememberSaveable { mutableStateOf(false) }
 
     val onTopLevel = current == null || TopLevel.entries.any { tab -> current.hasRoute(tab.route::class) }
-    val immersive = current?.hasRoute(ReaderRoute::class) == true
+    val immersive = current?.hasRoute(ReaderRoute::class) == true || current?.hasRoute(BookRoute::class) == true
 
     // Text shared from another app opens Look up, which picks it up. An open one is reused.
     LaunchedEffect(shared) {
@@ -176,7 +176,11 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                     )
                 }
                 composable<LibraryRoute> {
-                    LibraryScreen(onOpenBook = { nav.navigate(BookRoute(it)) }, onCreate = { nav.navigate(CreateBookRoute) })
+                    LibraryScreen(
+                        onOpenBook = { nav.navigate(BookRoute(it)) },
+                        onRead = { id, ch -> nav.navigate(ReaderRoute(id, ch)) },
+                        onCreate = { nav.navigate(CreateBookRoute) },
+                    )
                 }
                 composable<CreateBookRoute> {
                     CreateBookScreen(
@@ -186,7 +190,11 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                     )
                 }
                 composable<BookRoute> {
-                    BookScreen(onBack = { nav.popBackStack() }, onRead = { id, ch -> nav.navigate(ReaderRoute(id, ch)) })
+                    BookScreen(
+                        onBack = { nav.popBackStack() },
+                        onRead = { id, ch -> nav.navigate(ReaderRoute(id, ch)) },
+                        onListen = { id, ch -> nav.navigate(ReaderRoute(id, ch, listen = true)) },
+                    )
                 }
                 composable<ReaderRoute> {
                     ReaderScreen(onBack = { nav.popBackStack() }, onPractice = { text, lang -> nav.navigate(PracticeRoute(text, lang)) })

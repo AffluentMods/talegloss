@@ -17,6 +17,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
@@ -38,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.TaleType
@@ -50,6 +53,8 @@ data class GlossMark(
     /** The highlighter colour, or null for the language's own. */
     val wash: Color? = null,
     val ink: Color? = null,
+    /** A whole sentence's meaning: written across the full width under its last line, on as many lines as it needs. */
+    val wide: Boolean = false,
 )
 
 /** A highlighted stretch with nothing under it, such as the sentence being read aloud. */
@@ -87,6 +92,8 @@ fun GlossText(
     modifier: Modifier = Modifier,
     style: TextStyle = TaleType.study,
     washes: List<Wash> = emptyList(),
+    /** Words with a dotted line under them, such as the ones already saved. */
+    dotted: List<IntRange> = emptyList(),
     highlight: Color = LocalCandy.current.highlight,
     labelColor: Color = LocalCandy.current.accentText,
     onTap: ((Int) -> Unit)? = null,
@@ -121,7 +128,7 @@ fun GlossText(
             }
             .drawWithContent {
                 val t = geometry.text
-                if (t == null) drawContent() else drawGlossed(geometry, t, marks, washes, highlight)
+                if (t == null) drawContent() else drawGlossed(geometry, t, marks, washes, dotted, highlight, labelColor)
             },
     )
 }
@@ -157,19 +164,19 @@ private fun arrange(
             val b = t.getBoundingBox(m.range.last)
             val label = measurer.measure(
                 m.label,
-                TaleType.gloss,
+                if (m.wide) TaleType.gloss.copy(fontSize = 15.sp, lineHeight = 21.sp) else TaleType.gloss,
                 overflow = TextOverflow.Ellipsis,
-                softWrap = false,
-                maxLines = 1,
+                softWrap = m.wide,
+                maxLines = if (m.wide) Int.MAX_VALUE else 1,
                 constraints = Constraints(maxWidth = t.size.width.coerceAtLeast(1)),
                 density = t.layoutInput.density,
             )
             val w = label.size.width.toFloat()
             val centred = (minOf(a.left, b.left) + maxOf(a.right, b.right)) / 2 - w / 2
-            val x = max(centred, free).coerceIn(0f, max(0f, t.size.width - w))
+            val x = if (m.wide) 0f else max(centred, free).coerceIn(0f, max(0f, t.size.width - w))
             free = x + w + gap * 2
-            tallest = max(tallest, label.size.height.toFloat())
-            labels += Triple(label, Offset(x, top + moved), m.ink ?: labelColor)
+            tallest = max(tallest, label.size.height + if (m.wide) gap * 2 else 0f)
+            labels += Triple(label, Offset(x, top + moved + if (m.wide) gap else 0f), m.ink ?: labelColor)
         }
         moved += max(0f, top + tallest + gap - t.getLineBottom(line))
     }
@@ -183,7 +190,9 @@ private fun ContentDrawScope.drawGlossed(
     t: TextLayoutResult,
     marks: List<GlossMark>,
     washes: List<Wash>,
+    dotted: List<IntRange>,
     highlight: Color,
+    dots: Color,
 ) {
     val size = t.layoutInput.text.length
     val fontPx = t.layoutInput.style.fontSize.toPx()
@@ -206,6 +215,21 @@ private fun ContentDrawScope.drawGlossed(
                 cornerRadius = CornerRadius(5.dp.toPx()),
             )
         }
+    }
+    dotted.forEach { range ->
+        if (range.isEmpty() || range.first !in 0 until size || marks.any { it.range.first <= range.first && it.range.last >= range.last }) return@forEach
+        val line = t.getLineForOffset(range.first)
+        val a = t.getBoundingBox(range.first)
+        val b = t.getBoundingBox(minOf(range.last, t.getLineEnd(line, visibleEnd = true) - 1).coerceAtLeast(range.first))
+        val y = t.getLineBaseline(line) + g.shiftOf(line) + fontPx * 0.3f
+        drawLine(
+            dots,
+            Offset(minOf(a.left, b.left), y),
+            Offset(maxOf(a.right, b.right), y),
+            strokeWidth = 2.dp.toPx(),
+            cap = StrokeCap.Round,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 4.dp.toPx())),
+        )
     }
     washes.forEach { wash(it.range, it.color) }
     marks.forEach { wash(it.range, it.wash ?: highlight) }

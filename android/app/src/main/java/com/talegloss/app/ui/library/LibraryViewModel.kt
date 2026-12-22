@@ -8,17 +8,17 @@ import com.talegloss.app.data.BooksRepository
 import com.talegloss.app.data.UserFacingException
 import com.talegloss.app.data.api.BookDto
 import com.talegloss.app.data.api.CatalogItemDto
+import com.talegloss.app.data.api.language
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import com.talegloss.app.data.api.language
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -28,6 +28,7 @@ data class LibraryState(
     val refreshing: Boolean = false,
     val importing: Boolean = false,
     val language: String = "es-MX",
+    val level: String? = null,
     val query: String = "",
     val catalog: List<CatalogItemDto> = emptyList(),
     val catalogTotal: Int = 0,
@@ -51,9 +52,14 @@ class LibraryViewModel @Inject constructor(
     init {
         // Follow the learner's language: the shelf and the catalog show that language.
         viewModelScope.launch {
-            account.profile.filterNotNull().map { it.language }.distinctUntilChanged().collect { code ->
-                _state.update { it.copy(language = code, catalog = emptyList(), catalogSize = -1) }
-            }
+            account.profile.filterNotNull().map { me -> me.language to me.languages.firstOrNull { it.language == me.language }?.cefrLevel }
+                .distinctUntilChanged()
+                .collect { (code, level) ->
+                    _state.update {
+                        if (it.language == code) it.copy(level = level)
+                        else it.copy(language = code, level = level, catalog = emptyList(), catalogSize = -1)
+                    }
+                }
         }
     }
 

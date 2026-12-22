@@ -15,71 +15,72 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.automirrored.outlined.Chat
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
-import com.talegloss.app.data.api.ParagraphDto
-import com.talegloss.app.data.api.SentenceDto
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.PanTool
+import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -90,13 +91,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talegloss.app.R
 import com.talegloss.app.audio.LiveVoice
 import com.talegloss.app.audio.Speed
-import com.talegloss.app.ui.theme.LocalCandy
-import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.layout.imePadding
-import com.talegloss.app.ui.components.ChoiceChip
+import com.talegloss.app.ui.components.Art
+import com.talegloss.app.ui.components.Chunky
 import com.talegloss.app.ui.components.ErrorNote
+import com.talegloss.app.ui.components.FilledTonalButton
+import com.talegloss.app.ui.components.GlossMark
+import com.talegloss.app.ui.components.ListRow
+import com.talegloss.app.ui.components.Segments
+import com.talegloss.app.ui.components.SettingSwitch
+import com.talegloss.app.ui.components.WordDetails
+import com.talegloss.app.ui.components.WordSheet
+import com.talegloss.app.ui.theme.LanguageLook
 import com.talegloss.app.ui.theme.Languages
+import com.talegloss.app.ui.theme.LocalCandy
+import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.TaleType
+import com.talegloss.app.ui.theme.mix
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
@@ -177,7 +187,6 @@ interface LiveTalkActions {
  * target-language lines are spoken; their English translations and notes are only shown. Every
  * word can be tapped for its meaning.
  */
-@OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun LiveTalkContent(
     s: TalkState,
@@ -189,390 +198,271 @@ fun LiveTalkContent(
     onType: (String) -> Unit,
 ) {
     val look = Languages.look(s.language)
-    val candy = LocalCandy.current
-    val listening = s.phase == TalkPhase.Listening || s.phase == TalkPhase.Hearing
-    val showPartial = listening && partial.isNotBlank()
-    val waiting = s.phase == TalkPhase.Thinking && s.turns.lastOrNull()?.let { it.pieces.isEmpty() && it.tutor.isBlank() } == true
+    CompositionLocalProvider(LocalLanguage provides look) {
+        val listening = s.phase == TalkPhase.Listening || s.phase == TalkPhase.Hearing
+        val showPartial = listening && partial.isNotBlank()
+        val waiting = s.phase == TalkPhase.Thinking && s.turns.lastOrNull()?.let { it.pieces.isEmpty() && it.tutor.isBlank() } == true
+        var options by rememberSaveable { mutableStateOf(false) }
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding(),
+        ) {
+            TalkHeader(s) { vm.pause(); onEnd() }
+            ErrorNote(
+                s.error,
+                Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                onRetry = {
+                    vm.dismissError()
+                    if (s.conversationId == null) vm.retryInit() else onTap()
+                },
+            )
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (s.turns.isEmpty() && !showPartial) Welcome(look) else Conversation(s, partial.takeIf { showPartial }, waiting, vm)
+            }
+            // What happens next, in one short line.
+            AnimatedContent(
+                targetState = s.notice ?: stringResource(phaseText(s.phase, s.handsFree, s.interruptByTalking, s.askInEnglish)),
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "status",
+            ) { text ->
+                Text(
+                    text,
+                    style = MaterialTheme.typography.titleSmall,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+            if (s.typing) Composer(s, vm) else Controls(s, level, vm, onTap) { options = true }
+        }
+        if (options) TalkOptions(s, vm, onDismiss = { options = false }, onType = s.conversationId?.let { id -> { vm.pause(); onType(id) } })
+        s.lookup?.let { l -> LookupSheet(l, saved = l.word.lowercase() in s.saved, vm) }
+    }
+}
+
+/** The tutor (its pose shows what it is doing), the scene, and the way out. */
+@Composable
+private fun TalkHeader(s: TalkState, onFinish: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        val pose = when (s.phase) {
+            TalkPhase.Listening, TalkPhase.Hearing -> "mascot_listen"
+            TalkPhase.Speaking -> "mascot_talk"
+            TalkPhase.Thinking, TalkPhase.Starting -> "mascot_think"
+            TalkPhase.Ready -> "mascot_wave"
+        }
+        AnimatedContent(pose, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "pose") { p -> Art(p, Modifier.size(48.dp)) }
+        Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+            Text(stringResource(SCENARIOS.firstOrNull { it.key == s.scenario }?.label ?: R.string.learn_scenario_free), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(correctsText(s.correctionMode)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        FilledTonalButton(onClick = onFinish) { Text(stringResource(R.string.talk_finish)) }
+    }
+}
+
+internal fun correctsText(mode: String): Int = when (mode) {
+    "every" -> R.string.talk_corrects_every
+    "on_request" -> R.string.talk_corrects_on_request
+    "none" -> R.string.talk_corrects_none
+    else -> R.string.talk_corrects_important
+}
+
+@Composable
+private fun Welcome(look: LanguageLook) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Art("mascot_wave", Modifier.size(132.dp).padding(bottom = 10.dp))
+        Text(look.hello.ifBlank { stringResource(R.string.learn_say_hello) }, style = TaleType.studyLarge.copy(localeList = look.locale), textAlign = TextAlign.Center)
+        Text(
+            stringResource(R.string.learn_talk_empty, look.englishName),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}
+
+@Composable
+private fun Conversation(s: TalkState, partial: String?, waiting: Boolean, vm: LiveTalkActions) {
     val list = rememberLazyListState()
     // Newest at the bottom, like any chat; jump back down when something new arrives.
-    LaunchedEffect(s.turns.size, showPartial, waiting) { list.animateScrollToItem(0) }
+    LaunchedEffect(s.turns.size, partial != null, waiting) { list.animateScrollToItem(0) }
     val onWord: (String, String) -> Unit = { word, line -> vm.lookUp(word, line) }
-
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .imePadding(),
+    LazyColumn(
+        state = list,
+        reverseLayout = true,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.Top),
     ) {
-        // Header: the tutor (the mascot shows what it's doing), the situation, and the way out.
-        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            val pose = when (s.phase) {
-                TalkPhase.Listening, TalkPhase.Hearing -> "mascot_listen"
-                TalkPhase.Speaking -> "mascot_talk"
-                TalkPhase.Thinking, TalkPhase.Starting -> "mascot_think"
-                TalkPhase.Ready -> "mascot_wave"
+        // Reversed: the first item is the newest, at the bottom.
+        if (waiting) item(key = "typing") { TypingBubble() }
+        if (partial != null) item(key = "partial") { YouBubble(partial, emptyList(), faded = true) }
+        s.turns.indices.reversed().forEach { i ->
+            val t = s.turns[i]
+            if (t.pieces.isNotEmpty() || t.tutor.isNotBlank()) {
+                item(key = "t$i") { TutorReply(t, s.captions, onWord = onWord, onReplay = { vm.replay(it, false) }) }
             }
-            Box(Modifier.size(44.dp).clip(CircleShape).background(candy.accentTint), contentAlignment = Alignment.Center) {
-                AnimatedContent(pose, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "pose") { p ->
-                    com.talegloss.app.ui.components.Art(p, Modifier.size(40.dp))
-                }
-            }
-            Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                Text(
-                    stringResource(SCENARIOS.firstOrNull { it.key == s.scenario }?.label ?: R.string.learn_scenario_free),
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    look.englishName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            s.conversationId?.let { id ->
-                // Text-only chat (no voice); the composer below already takes typed lines.
-                IconButton(onClick = { vm.pause(); onType(id) }) {
-                    Icon(Icons.AutoMirrored.Outlined.Chat, stringResource(R.string.learn_talk_type_instead), tint = candy.accentText)
-                }
-            }
-            TextButton(onClick = { vm.pause(); onEnd() }) { Text(stringResource(R.string.learn_talk_end), color = MaterialTheme.colorScheme.error) }
-        }
-        ErrorNote(
-            s.error,
-            Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            onRetry = {
-                vm.dismissError()
-                if (s.conversationId == null) vm.retryInit() else onTap()
-            },
-        )
-
-        // The conversation.
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (s.turns.isEmpty() && !showPartial) {
-                Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    com.talegloss.app.ui.components.Art("mascot_wave", Modifier.size(120.dp).padding(bottom = 12.dp))
-                    Text(
-                        look.hello.ifBlank { stringResource(R.string.learn_say_hello) },
-                        style = TaleType.studyLarge.copy(localeList = look.locale),
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        stringResource(R.string.learn_talk_empty, look.englishName),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                }
-            } else {
-                LazyColumn(
-                    state = list,
-                    reverseLayout = true,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom),
-                ) {
-                    // Reversed: the first item is the newest, at the bottom.
-                    if (waiting) item(key = "typing") { TypingBubble() }
-                    if (showPartial) item(key = "partial") { YouBubble(partial, look.locale, faded = true, corrections = emptyList(), onWord = null) }
-                    s.turns.indices.reversed().forEach { i ->
-                        val t = s.turns[i]
-                        if (t.pieces.isNotEmpty() || t.tutor.isNotBlank()) {
-                            item(key = "t$i") { TutorBubble(t, look, s.captions, onWord = onWord, onReplay = { vm.replay(it, false) }) }
-                        }
-                        item(key = "u$i") { YouBubble(t.you, look.locale, faded = false, corrections = t.corrections, onWord = onWord) }
-                    }
-                }
-            }
-        }
-
-        // What happens next, in one short line.
-        AnimatedContent(
-            targetState = s.notice ?: stringResource(phaseText(s.phase, s.handsFree, s.interruptByTalking, s.askInEnglish)),
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
-            label = "status",
-        ) { text ->
-            Text(
-                text,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
-            )
-        }
-
-        // Quick settings, in one scrollable row.
-        var options by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Speed.entries.forEach { sp ->
-                ChoiceChip(selected = s.speed == sp, onClick = { vm.setSpeed(sp) }, label = { Text(stringResource(speedLabel(sp))) })
-            }
-            ChoiceChip(selected = s.askInEnglish, onClick = { vm.setAskInEnglish(!s.askInEnglish) }, label = { Text(stringResource(R.string.learn_talk_ask_english)) })
-            ChoiceChip(selected = s.muted, onClick = { vm.setMuted(!s.muted) }, label = { Text(stringResource(R.string.learn_talk_mic_off)) })
-            ChoiceChip(selected = false, onClick = { options = true }, label = { Text(stringResource(R.string.learn_talk_options)) })
-        }
-
-        // The composer: type a line, or tap the mic.
-        var line by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
-        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextField(
-                value = line,
-                onValueChange = { line = it },
-                placeholder = { Text(stringResource(R.string.learn_talk_type_hint), maxLines = 1) },
-                shape = RoundedCornerShape(26.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale),
-                maxLines = 4,
-                // Typing closes the mic, so it doesn't hear the keyboard; the reply is still spoken.
-                modifier = Modifier.weight(1f).onFocusChanged { if (it.isFocused != s.typing) vm.setTyping(it.isFocused) },
-            )
-            if (line.isNotBlank()) {
-                SendKey(
-                    onClick = { vm.sendTyped(line); line = "" },
-                    enabled = s.conversationId != null && s.phase != TalkPhase.Thinking && s.phase != TalkPhase.Starting,
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-            } else {
-                MicButton(s.phase, level, onTap = onTap, modifier = Modifier.padding(start = 8.dp))
-            }
-        }
-
-        if (options) {
-            androidx.compose.material3.ModalBottomSheet(
-                onDismissRequest = { options = false },
-                sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            ) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .navigationBarsPadding()
-                        .padding(horizontal = 24.dp)
-                        .padding(bottom = 28.dp),
-                ) {
-                    Text(stringResource(R.string.learn_talk_options_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 8.dp))
-                    OptionRow(stringResource(R.string.learn_talk_opt_talk_over), stringResource(R.string.learn_talk_opt_talk_over_detail), s.interruptByTalking, vm::setInterruptByTalking)
-                    OptionRow(stringResource(R.string.learn_talk_opt_more_time), stringResource(R.string.learn_talk_opt_more_time_detail), s.extraTime, vm::setExtraTime)
-                    OptionRow(stringResource(R.string.learn_talk_opt_hands_free), stringResource(R.string.learn_talk_opt_hands_free_detail), s.handsFree, vm::setHandsFree)
-                    OptionRow(stringResource(R.string.learn_talk_opt_captions), stringResource(R.string.learn_talk_opt_captions_detail, look.englishName), s.captions, vm::setCaptions)
-                }
-            }
-        }
-    }
-
-    s.lookup?.let { l -> LookupSheet(l, look, saved = l.word.lowercase() in s.saved, vm) }
-}
-
-private val YouShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 22.dp, bottomEnd = 6.dp)
-private val TutorShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 6.dp, bottomEnd = 22.dp)
-
-/** Text where every word can be tapped (Japanese and Chinese split with the dictionary breaker). */
-@Composable
-private fun TappableLine(text: String, style: TextStyle, onWord: (String) -> Unit, modifier: Modifier = Modifier) {
-    val layout = remember(text) {
-        com.talegloss.app.ui.reader.ParagraphLayout(ParagraphDto(id = "line", sentences = listOf(SentenceDto(id = "line", text = text))))
-    }
-    com.talegloss.app.ui.reader.TappableParagraph(
-        layout = layout,
-        style = style,
-        selectedSentence = null,
-        selectedWord = null,
-        highlight = LocalCandy.current.accent,
-        onWord = { _, word, _ -> onWord(word) },
-        onSentence = {},
-        modifier = modifier,
-    )
-}
-
-@Composable
-private fun YouBubble(
-    text: String,
-    locale: androidx.compose.ui.text.intl.LocaleList,
-    faded: Boolean,
-    corrections: List<com.talegloss.app.data.api.CorrectionDto>,
-    onWord: ((String, String) -> Unit)?,
-) {
-    val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().padding(start = 48.dp), horizontalAlignment = Alignment.End) {
-        Surface(shape = YouShape, color = if (faded) colors.primary.copy(alpha = 0.45f) else colors.primary, contentColor = colors.onPrimary) {
-            val style = MaterialTheme.typography.bodyLarge.copy(localeList = locale, color = colors.onPrimary)
-            val pad = Modifier.padding(horizontal = 16.dp, vertical = 11.dp)
-            if (onWord == null) Text(text, style = style, modifier = pad)
-            else TappableLine(text, style, onWord = { onWord(it, text) }, modifier = pad)
-        }
-        corrections.forEach { c ->
-            Column(
-                Modifier.padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(colors.tertiaryContainer).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(stringResource(R.string.learn_correction), style = MaterialTheme.typography.labelMedium, color = colors.onTertiaryContainer)
-                Text(
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough, color = colors.onSurfaceVariant)) { append(c.original) }
-                        append("  ")
-                        withStyle(SpanStyle(color = colors.onTertiaryContainer)) { append(c.corrected) }
-                    },
-                    style = MaterialTheme.typography.bodyLarge.copy(localeList = locale),
-                )
-                Text(c.explanation, style = MaterialTheme.typography.bodySmall, color = colors.onSurface)
-            }
+            item(key = "u$i") { YouBubble(t.you, t.corrections, onWord = onWord) }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TutorBubble(
-    t: TalkTurn,
-    look: com.talegloss.app.ui.theme.LanguageLook,
-    captions: Boolean,
-    onWord: (String, String) -> Unit,
-    onReplay: (String) -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    val candy = LocalCandy.current
-    Column(Modifier.fillMaxWidth().padding(end = 36.dp), horizontalAlignment = Alignment.Start) {
-        Surface(shape = TutorShape, color = colors.surfaceContainerHigh, contentColor = colors.onSurface) {
-            Column(Modifier.padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (t.pieces.isEmpty()) {
-                    Text(t.tutor, style = MaterialTheme.typography.bodyLarge.copy(localeList = look.locale), modifier = Modifier.padding(end = 10.dp, top = 2.dp))
-                }
-                t.pieces.forEachIndexed { i, p ->
-                    key(i) {
-                        when (p.kind) {
-                            PieceKind.Target -> {
-                                var shown by remember { mutableStateOf(false) }
-                                Row(Modifier.padding(top = if (i == 0) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    if (captions || shown) {
-                                        TappableLine(
-                                            p.text,
-                                            TaleType.study.copy(localeList = look.locale, color = colors.onSurface),
-                                            onWord = { onWord(it, p.text) },
-                                            modifier = Modifier.weight(1f, fill = false),
-                                        )
-                                    } else {
-                                        Text(
-                                            stringResource(R.string.learn_talk_tap_to_show),
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            color = candy.accentText,
-                                            modifier = Modifier.weight(1f, fill = false).clip(RoundedCornerShape(8.dp)).clickable { shown = true }.padding(vertical = 4.dp),
-                                        )
-                                    }
-                                    IconButton(onClick = { onReplay(p.text) }, modifier = Modifier.size(36.dp)) {
-                                        Icon(Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.learn_talk_say_again), modifier = Modifier.size(18.dp), tint = candy.accentText)
-                                    }
+private fun TutorReply(t: TalkTurn, captions: Boolean, onWord: (String, String) -> Unit, onReplay: (String) -> Unit) {
+    val soft = MaterialTheme.colorScheme.onSurfaceVariant
+    val style = TaleType.study.copy(localeList = LocalLanguage.current.locale)
+    Column(Modifier.fillMaxWidth().padding(end = 40.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (t.pieces.isEmpty()) TutorSide { TappableLine(AnnotatedString(t.tutor), style, onWord = { onWord(it, t.tutor) }, marks = glossesIn(t.tutor, t.vocabulary)) }
+        replyParts(t.pieces).forEachIndexed { n, part ->
+            key(n) {
+                TutorSide(tinted = part.trying) {
+                    part.pieces.forEachIndexed { i, p ->
+                        key(i) {
+                            when (p.kind) {
+                                PieceKind.Target -> SpokenLine(p.text, style, captions, glossesIn(p.text, t.vocabulary), { onWord(it, p.text) }) { onReplay(p.text) }
+                                PieceKind.Translation -> Text(p.text, style = MaterialTheme.typography.bodySmall, color = soft)
+                                PieceKind.Note -> if (part.trying && i == 0) {
+                                    Text(p.text.trimEnd(':', ' '), style = MaterialTheme.typography.labelMedium, color = LocalCandy.current.accentText)
+                                } else {
+                                    Text(p.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = if (i == 0) 0.dp else 6.dp))
                                 }
                             }
-                            PieceKind.Translation -> Text(
-                                p.text,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.onSurfaceVariant,
-                                modifier = Modifier.padding(end = 10.dp),
-                            )
-                            PieceKind.Note -> Text(
-                                p.text,
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(top = 6.dp, end = 10.dp),
-                            )
                         }
                     }
                 }
-                if (t.interrupted) {
-                    Text(stringResource(R.string.learn_talk_interrupted), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
-                }
             }
         }
-        if (t.vocabulary.isNotEmpty()) {
-            val firstLine = t.pieces.firstOrNull { it.kind == PieceKind.Target }?.text ?: t.tutor
-            FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                t.vocabulary.forEach { w ->
-                    WordTile("${w.text} · ${w.meaning}", onClick = { onWord(w.text, firstLine) }, style = MaterialTheme.typography.labelLarge.copy(localeList = look.locale))
-                }
-            }
-        }
-        if (t.cardsAdded.isNotEmpty()) {
+        if (t.interrupted) Text(stringResource(R.string.learn_talk_interrupted), style = MaterialTheme.typography.bodySmall, color = soft)
+        if (t.cardsAdded.isNotEmpty()) CardsAdded(t.cardsAdded)
+    }
+}
+
+/** A line the tutor said out loud. With captions off it stays hidden until tapped. */
+@Composable
+private fun SpokenLine(text: String, style: TextStyle, captions: Boolean, marks: List<GlossMark>, onWord: (String) -> Unit, onReplay: () -> Unit) {
+    val candy = LocalCandy.current
+    var shown by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (captions || shown) {
+            TappableLine(AnnotatedString(text), style, onWord, Modifier.weight(1f, fill = false), marks)
+        } else {
             Text(
-                stringResource(R.string.learn_added_to_flashcards, t.cardsAdded.joinToString(", ")),
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(top = 6.dp),
+                stringResource(R.string.learn_talk_tap_to_show),
+                style = MaterialTheme.typography.bodyLarge,
+                color = candy.accentText,
+                modifier = Modifier.weight(1f, fill = false).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { shown = true }.padding(vertical = 8.dp),
             )
+        }
+        IconButton(onClick = onReplay, modifier = Modifier.offset(x = 10.dp).size(40.dp)) {
+            Icon(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.learn_talk_say_again), modifier = Modifier.size(20.dp), tint = candy.accentText)
         }
     }
 }
 
-/** Three dots while the tutor writes, like any messaging app. */
+/** The mic in the middle, with typing and a slower voice on either side. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TypingBubble() {
-    val pulse = rememberInfiniteTransition(label = "dots")
-    val phase by pulse.animateFloat(0f, 3f, infiniteRepeatable(tween(900)), label = "phase")
-    val dot = MaterialTheme.colorScheme.onSurfaceVariant
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
-        Surface(shape = TutorShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                repeat(3) { i ->
-                    val on = phase.toInt() == i
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(dot.copy(alpha = if (on) 0.9f else 0.35f)))
-                }
+private fun Controls(s: TalkState, level: Float, vm: LiveTalkActions, onTap: () -> Unit, onOptions: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            SideKey(stringResource(R.string.talk_type), Icons.Outlined.Keyboard, false, Modifier.weight(1f)) { vm.setTyping(true) }
+            MicButton(s.phase, level, onTap = onTap)
+            val slow = s.speed != Speed.Normal
+            SideKey(stringResource(if (slow) R.string.talk_normal_speed else R.string.learn_speed_slower), Icons.Outlined.Schedule, slow, Modifier.weight(1f)) {
+                vm.setSpeed(if (slow) Speed.Normal else Speed.Slower)
             }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
+            Quiet(stringResource(if (s.askInEnglish) R.string.talk_back_to_target else R.string.learn_talk_ask_english, LocalLanguage.current.englishName)) { vm.setAskInEnglish(!s.askInEnglish) }
+            Quiet(stringResource(R.string.learn_talk_options), onOptions)
+        }
+    }
+}
+
+@Composable
+private fun Quiet(label: String, onClick: () -> Unit) {
+    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) { Text(label, color = LocalCandy.current.accentText) }
+}
+
+@Composable
+private fun SideKey(label: String, icon: ImageVector, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val candy = LocalCandy.current
+    Column(
+        modifier.clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick).padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(Modifier.size(56.dp).clip(CircleShape).background(if (on) candy.accentTint else candy.fill), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = if (on) candy.accentText else MaterialTheme.colorScheme.onSurface)
+        }
+        Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+    }
+}
+
+/** Typing a line instead of saying it. The mic is closed meanwhile; the reply is still spoken. */
+@Composable
+private fun Composer(s: TalkState, vm: LiveTalkActions) {
+    var line by rememberSaveable { mutableStateOf("") }
+    Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { vm.setTyping(false) }) { Icon(Icons.Outlined.Mic, stringResource(R.string.talk_back_to_mic), tint = LocalCandy.current.accentText) }
+        MessageField(line, { line = it }, stringResource(R.string.learn_talk_type_hint), Modifier.weight(1f))
+        SendKey(
+            onClick = { vm.sendTyped(line); line = "" },
+            enabled = line.isNotBlank() && s.conversationId != null && s.phase != TalkPhase.Thinking && s.phase != TalkPhase.Starting,
+            modifier = Modifier.padding(start = 8.dp),
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TalkOptions(s: TalkState, vm: LiveTalkActions, onDismiss: () -> Unit, onType: (() -> Unit)?) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
+            Text(stringResource(R.string.learn_talk_options_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.talk_voice_speed), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
+            Segments(Speed.entries.map { stringResource(speedLabel(it)) }, Speed.entries.indexOf(s.speed), { vm.setSpeed(Speed.entries[it]) }, Modifier.padding(bottom = 8.dp))
+            SettingSwitch(stringResource(R.string.learn_talk_opt_hands_free), s.handsFree, vm::setHandsFree, sub = stringResource(R.string.learn_talk_opt_hands_free_detail))
+            SettingSwitch(stringResource(R.string.learn_talk_opt_more_time), s.extraTime, vm::setExtraTime, sub = stringResource(R.string.learn_talk_opt_more_time_detail))
+            SettingSwitch(stringResource(R.string.learn_talk_opt_talk_over), s.interruptByTalking, vm::setInterruptByTalking, sub = stringResource(R.string.learn_talk_opt_talk_over_detail))
+            SettingSwitch(stringResource(R.string.learn_talk_opt_captions), s.captions, vm::setCaptions, sub = stringResource(R.string.learn_talk_opt_captions_detail, LocalLanguage.current.englishName))
+            SettingSwitch(stringResource(R.string.learn_talk_mic_off), s.muted, vm::setMuted)
+            if (onType != null) ListRow(stringResource(R.string.talk_by_text), sub = stringResource(R.string.talk_by_text_sub), onClick = onType, divider = false)
         }
     }
 }
 
 /** The word sheet: what a tapped word means in its line, explained by the tutor. */
 @Composable
-private fun LookupSheet(l: WordLookup, look: com.talegloss.app.ui.theme.LanguageLook, saved: Boolean, vm: LiveTalkActions) {
+private fun LookupSheet(l: WordLookup, saved: Boolean, vm: LiveTalkActions) {
     val e = l.explanation
-    androidx.compose.runtime.CompositionLocalProvider(com.talegloss.app.ui.theme.LocalLanguage provides look) {
-        com.talegloss.app.ui.components.WordSheet(
-            word = com.talegloss.app.ui.components.WordDetails(
-                term = l.word,
-                lemma = e?.lemma ?: l.word,
-                partOfSpeech = e?.partOfSpeech ?: "",
-                meaning = e?.meaningInContext ?: if (l.loading) stringResource(R.string.learn_talk_word_loading) else "",
-                notes = e?.grammar ?: "",
-                extra = if (e == null) emptyList() else listOf(
-                    stringResource(R.string.learn_talk_word_line) to e.sentenceTranslation,
-                    stringResource(R.string.learn_talk_word_sound) to e.formality,
-                    stringResource(R.string.learn_talk_word_say) to e.pronunciation,
-                ),
+    WordSheet(
+        word = WordDetails(
+            term = l.word,
+            lemma = e?.lemma ?: l.word,
+            partOfSpeech = e?.partOfSpeech ?: "",
+            meaning = e?.meaningInContext ?: if (l.loading) stringResource(R.string.learn_talk_word_loading) else "",
+            notes = e?.grammar ?: "",
+            extra = if (e == null) emptyList() else listOf(
+                stringResource(R.string.learn_talk_word_line) to e.sentenceTranslation,
+                stringResource(R.string.learn_talk_word_sound) to e.formality,
+                stringResource(R.string.learn_talk_word_say) to e.pronunciation,
             ),
-            saved = saved,
-            onDismiss = vm::closeLookup,
-            onSpeak = { slow -> vm.replay(l.word, slow) },
-            onSave = vm::saveLookup,
-        ) {
-            if (l.loading) CircularProgressIndicator(Modifier.padding(vertical = 8.dp).size(28.dp), strokeWidth = 3.dp)
-            l.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
-        }
-    }
-}
-
-@Composable
-private fun OptionRow(title: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        androidx.compose.material3.Switch(checked = checked, onCheckedChange = onChange)
+        ),
+        saved = saved,
+        onDismiss = vm::closeLookup,
+        onSpeak = { slow -> vm.replay(l.word, slow) },
+        onSave = vm::saveLookup,
+    ) {
+        if (l.loading) CircularProgressIndicator(Modifier.padding(vertical = 8.dp).size(28.dp), strokeWidth = 3.dp)
+        ErrorNote(l.error)
     }
 }
 
@@ -596,23 +486,17 @@ private fun speedLabel(speed: Speed): Int = when (speed) {
 }
 
 /**
- * The mic key beside the text field. It swells with your voice while listening, pulses while
- * the tutor speaks (tap to interrupt), and spins while the tutor writes.
+ * The big mic. It swells with your voice while listening, pulses while the tutor speaks (tap to
+ * interrupt), and spins while the tutor writes.
  */
 @Composable
 private fun MicButton(phase: TalkPhase, level: Float, onTap: () -> Unit, modifier: Modifier = Modifier) {
-    val size = 56.dp
+    val size = 92.dp
     val candy = LocalCandy.current
     val pulse = rememberInfiniteTransition(label = "pulse")
-    val breath by pulse.animateFloat(1f, 1.08f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "breath")
-    val ring by pulse.animateFloat(0f, 1f, infiniteRepeatable(tween(1600)), label = "ring")
-    val voiceScale by animateFloatAsState(1f + level * 0.18f, tween(90), label = "level")
+    val breath by pulse.animateFloat(1f, 1.05f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "breath")
+    val voiceScale by animateFloatAsState(level.coerceIn(0f, 1f), tween(90), label = "level")
     val live = phase == TalkPhase.Listening || phase == TalkPhase.Hearing
-    val scale = when {
-        live -> voiceScale
-        phase == TalkPhase.Speaking -> breath
-        else -> 1f
-    }
     val label = stringResource(
         when (phase) {
             TalkPhase.Ready -> R.string.learn_orb_start
@@ -621,29 +505,24 @@ private fun MicButton(phase: TalkPhase, level: Float, onTap: () -> Unit, modifie
             else -> R.string.learn_orb_wait
         },
     )
-    Box(modifier.size(size + 16.dp), contentAlignment = Alignment.Center) {
-        if (live || phase == TalkPhase.Speaking) {
-            // A ring that grows and fades, so the key feels alive even in silence.
-            Canvas(Modifier.size(size + 16.dp)) {
-                val r = size.toPx() / 2 * (1f + 0.28f * ring)
-                drawCircle(candy.accent.copy(alpha = 0.3f * (1f - ring)), radius = r)
-            }
-        }
-        val ink = if (live) candy.onAccent else MaterialTheme.colorScheme.onPrimaryContainer
-        com.talegloss.app.ui.components.Chunky(
-            face = if (live) candy.accent else candy.accentTint,
-            edge = if (live) candy.accentEdge else com.talegloss.app.ui.theme.mix(candy.accentTint, candy.accentEdge, 0.35f),
+    Box(modifier.size(size + 28.dp), contentAlignment = Alignment.Center) {
+        // The halo is your voice: it grows as you speak.
+        if (live) Canvas(Modifier.size(size + 28.dp)) { drawCircle(candy.accentTint, radius = (size / 2 + 8.dp + 6.dp * voiceScale).toPx()) }
+        val busy = phase == TalkPhase.Starting || phase == TalkPhase.Thinking
+        val strong = !busy && phase != TalkPhase.Speaking
+        Chunky(
+            face = if (strong) candy.accent else candy.accentTint,
+            edge = if (strong) candy.accentEdge else mix(candy.accentTint, candy.accentEdge, 0.35f),
             onClick = onTap,
             enabled = phase != TalkPhase.Starting,
             radius = size / 2,
             lip = 4.dp,
-            modifier = Modifier.size(width = size, height = size + 4.dp).scale(scale).semantics { contentDescription = label },
+            modifier = Modifier.size(width = size, height = size + 4.dp).scale(if (phase == TalkPhase.Speaking) breath else 1f).semantics { contentDescription = label },
         ) {
-            when (phase) {
-                TalkPhase.Starting, TalkPhase.Thinking ->
-                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.5.dp, color = candy.accentText)
-                TalkPhase.Speaking -> Icon(Icons.Filled.PanTool, contentDescription = null, tint = ink, modifier = Modifier.size(24.dp))
-                else -> Icon(Icons.Filled.Mic, contentDescription = null, tint = ink, modifier = Modifier.size(28.dp))
+            when {
+                busy -> CircularProgressIndicator(Modifier.size(34.dp), strokeWidth = 3.dp, color = candy.accentText)
+                phase == TalkPhase.Speaking -> Icon(Icons.Filled.PanTool, contentDescription = null, tint = candy.accentText, modifier = Modifier.size(34.dp))
+                else -> Icon(Icons.Outlined.Mic, contentDescription = null, tint = candy.onAccent, modifier = Modifier.size(42.dp))
             }
         }
     }

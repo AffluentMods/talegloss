@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
 
 /**
@@ -114,6 +115,7 @@ data class TalkState(
     val language: String = "es-MX",
     val level: String = "A1",
     val scenario: String = "free",
+    val correctionMode: String = "important",
     val turns: List<TalkTurn> = emptyList(),
     /** Turns happen by themselves: after the tutor speaks, the mic opens again. */
     val handsFree: Boolean = true,
@@ -181,7 +183,7 @@ class LiveTalkViewModel @Inject constructor(
                         val pieces = if (a.marked.isNotBlank()) piecesFromMarkup(a.marked) else emptyList()
                         TalkTurn(u.content, a.content, pieces, a.corrections, a.newVocabulary, a.cardsAdded)
                     }
-                _state.update { it.copy(conversationId = id, language = c.language, level = level, scenario = c.scenario, turns = earlier) }
+                _state.update { it.copy(conversationId = id, language = c.language, level = level, scenario = c.scenario, correctionMode = c.correctionMode, turns = earlier) }
                 voice = LiveVoice(context, c.language).also {
                     it.listener = this@LiveTalkViewModel
                     applySettings(it)

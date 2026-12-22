@@ -1,5 +1,8 @@
 package com.talegloss.app.ui.components
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -39,12 +42,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -54,6 +60,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import com.talegloss.app.R
 import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
@@ -423,4 +430,22 @@ fun ChoiceChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> 
             Box(Modifier.heightIn(min = 42.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) { label() }
         }
     }
+}
+
+/** White status bar icons while a coloured panel sits under them, put back afterwards. */
+@Composable
+fun WhiteStatusBarIcons(white: Boolean) {
+    val view = LocalView.current
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    DisposableEffect(white, dark) {
+        val bars = view.context.findActivity()?.window?.let { WindowCompat.getInsetsController(it, view) }
+        bars?.isAppearanceLightStatusBars = !white && !dark
+        onDispose { bars?.isAppearanceLightStatusBars = !dark }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

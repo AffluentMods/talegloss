@@ -6,7 +6,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -14,6 +16,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -137,5 +140,29 @@ fun TaleGlossTheme(
             typography = TaleGlossTypography,
             content = content,
         )
+    }
+}
+
+/**
+ * The reading page's own colours, whatever the app's theme is: everything inside, buttons and
+ * panels included, is drawn to match [page]. Null keeps the app's.
+ */
+@Composable
+fun PageStyle(page: PageTheme?, language: String?, content: @Composable () -> Unit) {
+    val look = if (language == null) LocalLanguage.current else Languages.look(language)
+    val dark = page?.dark ?: LocalDark.current
+    val ground = page?.ground ?: MaterialTheme.colorScheme.background
+    val candy = remember(look, dark, ground) {
+        if (dark) darkCandy(look.dark, look.darkEdge, mix(ground, look.dark, 0.16f), look.light, ground)
+        else lightCandy(look.light, look.lightEdge, mix(ground, look.light, 0.10f), ground)
+    }
+    val scheme = (if (dark) darkScheme(candy) else lightScheme(candy)).let {
+        val ink = page?.ink ?: it.onSurface
+        it.copy(background = ground, surface = ground, onBackground = ink, onSurface = ink, onSurfaceVariant = page?.soft ?: it.onSurfaceVariant)
+    }
+    CompositionLocalProvider(LocalLanguage provides look, LocalDark provides dark, LocalCandy provides candy) {
+        MaterialTheme(colorScheme = scheme, shapes = TaleGlossShapes, typography = TaleGlossTypography) {
+            CompositionLocalProvider(LocalContentColor provides scheme.onSurface, content = content)
+        }
     }
 }
