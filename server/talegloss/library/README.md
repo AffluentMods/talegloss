@@ -49,11 +49,11 @@ their language; record the change here and in the outline.
 
 | Book | Outline | Writer confirmed es-MX | Writer confirmed de-DE | es-MX drafted | de-DE drafted | Gate | Reviewed |
 |---|---|---|---|---|---|---|---|
-| A1 key-thief | done | yes (Gemini) | yes (TaleGloss 1) | 4 of 4 | 4 of 4 | both A1, pass | es-MX by TaleGloss 1 |
-| A2 wrong-suitcase | done | yes (Gemini) | yes (TaleGloss 1) | 6 of 6 (4,486 words) | 6 of 6 (4,143 words) | both A2, pass | |
-| B1 last-episode | done | yes (Gemini) | yes (TaleGloss 1) | 8 of 8 (8,199 words) | 8 of 8 (8,162 words) | both pass (es-MX vocabulary nearer B2: reviewer note) | |
-| B2 echo-couriers-1 | done | yes (Gemini) | yes (TaleGloss 1) | 10 of 10 (14,015 words) | 10 of 10 (15,416 words) | both B2, pass | |
-| C1 embers-of-calder-1 | done | yes (Gemini) | yes (TaleGloss 1) | 14 of 14 (26,307 words) | 14 of 14 (28,183 words) | both C1, pass (de-DE ch. 4 reads B2: accepted) | |
+| A1 key-thief | done | yes (Spanish writer) | yes (German writer) | 4 of 4 | 4 of 4 | both A1, pass | es-MX by the German writer |
+| A2 wrong-suitcase | done | yes (Spanish writer) | yes (German writer) | 6 of 6 (4,486 words) | 6 of 6 (4,143 words) | both A2, pass | |
+| B1 last-episode | done | yes (Spanish writer) | yes (German writer) | 8 of 8 (8,199 words) | 8 of 8 (8,162 words) | both pass (es-MX vocabulary nearer B2: reviewer note) | |
+| B2 echo-couriers-1 | done | yes (Spanish writer) | yes (German writer) | 10 of 10 (14,015 words) | 10 of 10 (15,416 words) | both B2, pass | |
+| C1 embers-of-calder-1 | done | yes (Spanish writer) | yes (German writer) | 14 of 14 (26,307 words) | 14 of 14 (28,183 words) | both C1, pass (de-DE ch. 4 reads B2: accepted) | |
 
 See [FORMAT.md](FORMAT.md) for the manifest and seed command.
 
@@ -61,17 +61,17 @@ See [FORMAT.md](FORMAT.md) for the manifest and seed command.
 
 | Edition | Writer | Prose and translation | CEFR | Stage |
 | --- | --- | --- | --- | --- |
-| A1 de-DE pilot | TaleGloss 1 | TaleGloss | TaleGloss 2 | Chapter 1 backend checks passed. Live Android pilot pending. |
-| A1 es-MX | Gemini | TaleGloss 1 | TaleGloss 2 | bc86377 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
-| A1 de-DE | TaleGloss 1 | TaleGloss | TaleGloss 2 | Four revised chapters at 668e120 validated and seeded. Editorial sign-off complete. |
-| A2 es-MX | Gemini | TaleGloss 1 | TaleGloss 2 | 9a4b620 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
-| A2 de-DE | TaleGloss 1 | TaleGloss | TaleGloss 2 | Six revised chapters validated and seeded. Editorial recheck passed. |
-| B1 es-MX | Gemini | TaleGloss 1 | TaleGloss 2 | cfff2f5 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
-| B1 de-DE | TaleGloss 1 | TaleGloss | TaleGloss 2 | Eight revised chapters at 4fc79c1 validated and seeded. Follow-up edits verified; full line review open. |
-| B2 es-MX | Gemini | TaleGloss 1 | TaleGloss 2 | cfb05a1 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
-| B2 de-DE | TaleGloss 1 | TaleGloss | TaleGloss 2 | Revised c7d8cb3 validated and seeded. Initial fixes verified; full line review open. |
-| C1 es-MX | Gemini | TaleGloss 1 | TaleGloss 2 | 44cffdd validated and seeded with the full Spanish shelf. Editorial and level sign-off complete. |
-| C1 de-DE | TaleGloss 1 | TaleGloss | TaleGloss 2 | Revised 9d1b55b validated and seeded. Focused edits verified; full line review open. |
+| A1 de-DE pilot | German writer | Spanish writer | Level owner | Chapter 1 backend checks passed. Live Android pilot pending. |
+| A1 es-MX | Spanish writer | German writer | Level owner | bc86377 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
+| A1 de-DE | German writer | Spanish writer | Level owner | Four revised chapters at 668e120 validated and seeded. Editorial sign-off complete. |
+| A2 es-MX | Spanish writer | German writer | Level owner | 9a4b620 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
+| A2 de-DE | German writer | Spanish writer | Level owner | Six revised chapters validated and seeded. Editorial recheck passed. |
+| B1 es-MX | Spanish writer | German writer | Level owner | cfff2f5 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
+| B1 de-DE | German writer | Spanish writer | Level owner | Eight revised chapters at 4fc79c1 validated and seeded. Follow-up edits verified; full line review open. |
+| B2 es-MX | Spanish writer | German writer | Level owner | cfb05a1 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
+| B2 de-DE | German writer | Spanish writer | Level owner | Revised c7d8cb3 validated and seeded. Initial fixes verified; full line review open. |
+| C1 es-MX | Spanish writer | German writer | Level owner | 44cffdd validated and seeded with the full Spanish shelf. Editorial and level sign-off complete. |
+| C1 de-DE | German writer | Spanish writer | Level owner | Revised 9d1b55b validated and seeded. Focused edits verified; full line review open. |
 
 Read the German prose on its own first for idiom, register and rhythm. Then compare
 it to the outline and check every English sentence and gloss against the German.

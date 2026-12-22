@@ -10,7 +10,7 @@ Directory: `server/talegloss/library/es-MX/<level>/<slug>/`
 
 - `book.json`:
   - `title`: Mexican Spanish book title
-  - `author`: optional author pen name (no AI/model names)
+  - `author`: optional author pen name
   - `description`: optional short description in English or Mexican Spanish
   - `chapters`: ordered list of `{"title": "...", "sentence_count": N}`
 - Chapter files: `01.json`, `02.json`, ... matching `ChapterContent` (`books/model.py`):
@@ -50,4 +50,4 @@ Character and place names are passed to `difficulty.estimate()` so they are excl
    - Write natural, accurate English `translation` for every sentence (reflecting meaning and tone, not stiff calques).
    - Add `expressions` for every idiom, colloquial phrase, or Mexican expression (exact substring of `Sentence.text`).
    - Add `words` glosses at the agreed post-pilot tier (exact substring of `Sentence.text`, with `lemma`, `pos`, and contextual `meaning`).
-   - Run Codex's validation script and confirm `difficulty.estimate()` passes the level gate before handing off to TaleGloss 1 for Spanish naturalness and translation review.
+   - Run the validation script and confirm `difficulty.estimate()` passes the level gate before handing off to the German writer for Spanish naturalness and translation review.
