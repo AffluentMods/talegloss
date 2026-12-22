@@ -3,12 +3,68 @@
     {
       "sentences": [
         {
-          "text": "Am Dienstag kommt Frau Petersen zum letzten Termin mit ihrem roten Krimi in die Praxis.",
-          "translation": "On Tuesday Mrs Petersen comes to her final appointment with her red crime novel.",
+          "text": "Am Dienstag kommt Frau Petersen mit ihrem Krimi zum letzten Termin in die Praxis.",
+          "translation": "On Tuesday Mrs Petersen comes to the clinic with her crime novel for her last appointment.",
           "words": [
             {
+              "text": "Am",
+              "lemma": "an",
+              "pos": "prep",
+              "meaning": "on (an + dem)"
+            },
+            {
+              "text": "Dienstag",
+              "lemma": "Dienstag",
+              "pos": "noun (m)",
+              "meaning": "Tuesday"
+            },
+            {
+              "text": "kommt",
+              "lemma": "kommen",
+              "pos": "verb",
+              "meaning": "comes"
+            },
+            {
+              "text": "Frau",
+              "lemma": "Frau",
+              "pos": "noun (f)",
+              "meaning": "Mrs, Ms"
+            },
+            {
+              "text": "mit",
+              "lemma": "mit",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "ihrem",
+              "lemma": "ihr",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
               "text": "Krimi",
+              "lemma": "Krimi",
+              "pos": "noun (m)",
               "meaning": "crime novel"
+            },
+            {
+              "text": "letzten",
+              "lemma": "letzter",
+              "pos": "adj",
+              "meaning": "last"
+            },
+            {
+              "text": "Termin",
+              "lemma": "Termin",
+              "pos": "noun (m)",
+              "meaning": "appointment"
+            },
+            {
+              "text": "Praxis",
+              "lemma": "Praxis",
+              "pos": "noun (f)",
+              "meaning": "practice, clinic"
             }
           ],
           "expressions": [],
@@ -17,14 +73,136 @@
         {
           "text": "Sie legt das Buch auf den Stuhl und geht die Stufen hinauf, ohne Hannahs Hand zu nehmen.",
           "translation": "She puts the book on the chair and climbs the steps without taking Hannah's hand.",
-          "words": [],
+          "words": [
+            {
+              "text": "Sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "legt",
+              "lemma": "legen",
+              "pos": "verb",
+              "meaning": "puts, lays"
+            },
+            {
+              "text": "Buch",
+              "lemma": "Buch",
+              "pos": "noun (n)",
+              "meaning": "book"
+            },
+            {
+              "text": "auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "on, onto"
+            },
+            {
+              "text": "Stuhl",
+              "lemma": "Stuhl",
+              "pos": "noun (m)",
+              "meaning": "chair"
+            },
+            {
+              "text": "geht",
+              "lemma": "hinaufgehen",
+              "pos": "verb",
+              "meaning": "goes up (hinaufgehen)"
+            },
+            {
+              "text": "Stufen",
+              "lemma": "Stufe",
+              "pos": "noun (f)",
+              "meaning": "steps (of a staircase)"
+            },
+            {
+              "text": "hinauf",
+              "lemma": "hinaufgehen",
+              "pos": "part",
+              "meaning": "(part of hinaufgehen, to go up)"
+            },
+            {
+              "text": "ohne",
+              "lemma": "ohne",
+              "pos": "prep",
+              "meaning": "without"
+            },
+            {
+              "text": "Hannahs",
+              "lemma": "Hannah",
+              "pos": "name",
+              "meaning": "Hannah's"
+            },
+            {
+              "text": "Hand",
+              "lemma": "Hand",
+              "pos": "noun (f)",
+              "meaning": "hand"
+            },
+            {
+              "text": "nehmen",
+              "lemma": "nehmen",
+              "pos": "verb",
+              "meaning": "take"
+            }
+          ],
           "expressions": [],
           "id": "c3p0s1"
         },
         {
           "text": "Oben bleibt sie stehen und dreht sich langsam um.",
           "translation": "At the top she stops and turns around slowly.",
-          "words": [],
+          "words": [
+            {
+              "text": "Oben",
+              "lemma": "oben",
+              "pos": "adv",
+              "meaning": "at the top"
+            },
+            {
+              "text": "bleibt",
+              "lemma": "stehen bleiben",
+              "pos": "verb",
+              "meaning": "stops (stehen bleiben)"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "stehen",
+              "lemma": "stehen bleiben",
+              "pos": "part",
+              "meaning": "(part of stehen bleiben, to stop walking)"
+            },
+            {
+              "text": "dreht",
+              "lemma": "umdrehen",
+              "pos": "verb",
+              "meaning": "turns over (umdrehen)"
+            },
+            {
+              "text": "sich",
+              "lemma": "sich",
+              "pos": "pron",
+              "meaning": "himself, herself, themselves"
+            },
+            {
+              "text": "langsam",
+              "lemma": "langsam",
+              "pos": "adj",
+              "meaning": "slowly"
+            },
+            {
+              "text": "um",
+              "lemma": "umdrehen",
+              "pos": "part",
+              "meaning": "(part of umdrehen, to turn over)"
+            }
+          ],
           "expressions": [],
           "id": "c3p0s2"
         }
@@ -38,8 +216,76 @@
           "translation": "“I told you I'd be able to get out onto my balcony on my own again.”",
           "words": [
             {
+              "text": "Ich",
+              "lemma": "ich",
+              "pos": "pron",
+              "meaning": "I"
+            },
+            {
+              "text": "habe",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "(I) have"
+            },
+            {
+              "text": "Ihnen",
+              "lemma": "Sie",
+              "pos": "pron",
+              "meaning": "you, to you (polite)"
+            },
+            {
               "text": "doch",
-              "meaning": "here softens or adds emphasis to a suggestion"
+              "lemma": "doch",
+              "pos": "part",
+              "meaning": "here: reminds someone of what you already said"
+            },
+            {
+              "text": "gesagt",
+              "lemma": "sagen",
+              "pos": "verb",
+              "meaning": "said"
+            },
+            {
+              "text": "dass",
+              "lemma": "dass",
+              "pos": "conj",
+              "meaning": "that"
+            },
+            {
+              "text": "wieder",
+              "lemma": "wieder",
+              "pos": "adv",
+              "meaning": "again"
+            },
+            {
+              "text": "allein",
+              "lemma": "allein",
+              "pos": "adv",
+              "meaning": "alone"
+            },
+            {
+              "text": "auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "on, onto"
+            },
+            {
+              "text": "meinen",
+              "lemma": "mein",
+              "pos": "det",
+              "meaning": "my"
+            },
+            {
+              "text": "Balkon",
+              "lemma": "Balkon",
+              "pos": "noun (m)",
+              "meaning": "balcony"
+            },
+            {
+              "text": "komme",
+              "lemma": "kommen",
+              "pos": "verb",
+              "meaning": "(I) come"
             }
           ],
           "expressions": [],
@@ -52,8 +298,57 @@
       "sentences": [
         {
           "text": "Hannah reicht ihr das Buch, als sie wieder unten ist.",
-          "translation": "Hannah hands her the book when she is back downstairs.",
-          "words": [],
+          "translation": "Hannah hands her the book when she is back at the bottom.",
+          "words": [
+            {
+              "text": "reicht",
+              "lemma": "reichen",
+              "pos": "verb",
+              "meaning": "is enough"
+            },
+            {
+              "text": "ihr",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "her, to her"
+            },
+            {
+              "text": "Buch",
+              "lemma": "Buch",
+              "pos": "noun (n)",
+              "meaning": "book"
+            },
+            {
+              "text": "als",
+              "lemma": "als",
+              "pos": "conj",
+              "meaning": "when"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "wieder",
+              "lemma": "wieder",
+              "pos": "adv",
+              "meaning": "again"
+            },
+            {
+              "text": "unten",
+              "lemma": "unten",
+              "pos": "adv",
+              "meaning": "down, at the bottom"
+            },
+            {
+              "text": "ist",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "is"
+            }
+          ],
           "expressions": [],
           "id": "c3p2s0"
         }
@@ -65,7 +360,44 @@
         {
           "text": "„Ist die Frau darin jetzt wieder da?“",
           "translation": "“Has the woman in it come back now?”",
-          "words": [],
+          "words": [
+            {
+              "text": "Ist",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "is"
+            },
+            {
+              "text": "Frau",
+              "lemma": "Frau",
+              "pos": "noun (f)",
+              "meaning": "woman"
+            },
+            {
+              "text": "darin",
+              "lemma": "darin",
+              "pos": "adv",
+              "meaning": "in it"
+            },
+            {
+              "text": "da",
+              "lemma": "da",
+              "pos": "adv",
+              "meaning": "there"
+            },
+            {
+              "text": "jetzt",
+              "lemma": "jetzt",
+              "pos": "adv",
+              "meaning": "now"
+            },
+            {
+              "text": "wieder",
+              "lemma": "wieder",
+              "pos": "adv",
+              "meaning": "back, again"
+            }
+          ],
           "expressions": [],
           "id": "c3p3s0"
         }
@@ -77,7 +409,38 @@
         {
           "text": "„Ja, aber der Gärtner hat ein Problem.“",
           "translation": "“Yes, but the gardener has a problem.”",
-          "words": [],
+          "words": [
+            {
+              "text": "Ja",
+              "lemma": "ja",
+              "pos": "interj",
+              "meaning": "yes"
+            },
+            {
+              "text": "aber",
+              "lemma": "aber",
+              "pos": "conj",
+              "meaning": "but"
+            },
+            {
+              "text": "Gärtner",
+              "lemma": "Gärtner",
+              "pos": "noun (m)",
+              "meaning": "gardener"
+            },
+            {
+              "text": "hat",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "has"
+            },
+            {
+              "text": "Problem",
+              "lemma": "Problem",
+              "pos": "noun (n)",
+              "meaning": "problem"
+            }
+          ],
           "expressions": [],
           "id": "c3p4s0"
         },
@@ -86,8 +449,52 @@
           "translation": "Mrs Petersen slips the crime novel into her bag and puts on her jacket.",
           "words": [
             {
+              "text": "Frau",
+              "lemma": "Frau",
+              "pos": "noun (f)",
+              "meaning": "Mrs, Ms"
+            },
+            {
+              "text": "steckt",
+              "lemma": "stecken",
+              "pos": "verb",
+              "meaning": "puts, slips (into a pocket or the mouth)"
+            },
+            {
               "text": "Krimi",
+              "lemma": "Krimi",
+              "pos": "noun (m)",
               "meaning": "crime novel"
+            },
+            {
+              "text": "Tasche",
+              "lemma": "Tasche",
+              "pos": "noun (f)",
+              "meaning": "bag"
+            },
+            {
+              "text": "zieht",
+              "lemma": "anziehen",
+              "pos": "verb",
+              "meaning": "puts on (anziehen)"
+            },
+            {
+              "text": "ihre",
+              "lemma": "ihr",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
+              "text": "Jacke",
+              "lemma": "Jacke",
+              "pos": "noun (f)",
+              "meaning": "jacket"
+            },
+            {
+              "text": "an",
+              "lemma": "anziehen",
+              "pos": "part",
+              "meaning": "(part of anziehen, to put on (clothes))"
             }
           ],
           "expressions": [],
@@ -96,14 +503,130 @@
         {
           "text": "Hannah möchte ihr ein Buch schenken, weil sie die Geschichten über das Knie und den Gärtner vermissen wird.",
           "translation": "Hannah wants to give her a book because she'll miss the stories about the knee and the gardener.",
-          "words": [],
+          "words": [
+            {
+              "text": "möchte",
+              "lemma": "mögen",
+              "pos": "verb",
+              "meaning": "would like"
+            },
+            {
+              "text": "ihr",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "her, to her"
+            },
+            {
+              "text": "Buch",
+              "lemma": "Buch",
+              "pos": "noun (n)",
+              "meaning": "book"
+            },
+            {
+              "text": "schenken",
+              "lemma": "schenken",
+              "pos": "verb",
+              "meaning": "give (as a present)"
+            },
+            {
+              "text": "weil",
+              "lemma": "weil",
+              "pos": "conj",
+              "meaning": "because"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "Geschichten",
+              "lemma": "Geschichte",
+              "pos": "noun (f)",
+              "meaning": "stories"
+            },
+            {
+              "text": "über",
+              "lemma": "über",
+              "pos": "prep",
+              "meaning": "about"
+            },
+            {
+              "text": "Knie",
+              "lemma": "Knie",
+              "pos": "noun (n)",
+              "meaning": "knee"
+            },
+            {
+              "text": "Gärtner",
+              "lemma": "Gärtner",
+              "pos": "noun (m)",
+              "meaning": "gardener"
+            },
+            {
+              "text": "vermissen",
+              "lemma": "vermissen",
+              "pos": "verb",
+              "meaning": "miss"
+            },
+            {
+              "text": "wird",
+              "lemma": "werden",
+              "pos": "verb",
+              "meaning": "will"
+            }
+          ],
           "expressions": [],
           "id": "c3p4s2"
         },
         {
           "text": "Sie fragt, wann Frau Petersen die nächste Kontrolle hat.",
           "translation": "She asks when Mrs Petersen has her next check-up.",
-          "words": [],
+          "words": [
+            {
+              "text": "Sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "fragt",
+              "lemma": "fragen",
+              "pos": "verb",
+              "meaning": "asks"
+            },
+            {
+              "text": "wann",
+              "lemma": "wann",
+              "pos": "adv",
+              "meaning": "when"
+            },
+            {
+              "text": "Frau",
+              "lemma": "Frau",
+              "pos": "noun (f)",
+              "meaning": "Mrs, Ms"
+            },
+            {
+              "text": "nächste",
+              "lemma": "nächster",
+              "pos": "adj",
+              "meaning": "next"
+            },
+            {
+              "text": "Kontrolle",
+              "lemma": "Kontrolle",
+              "pos": "noun (f)",
+              "meaning": "check-up"
+            },
+            {
+              "text": "hat",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "has"
+            }
+          ],
           "expressions": [],
           "id": "c3p4s3"
         }
@@ -113,9 +636,88 @@
     {
       "sentences": [
         {
-          "text": "„Freitag“, sagt Frau Petersen. „Ich komme danach noch mal vorbei.“",
-          "translation": "“Friday,” says Mrs Petersen. “I'll drop by again afterwards.”",
-          "words": [],
+          "text": "„Heute Nachmittag, beim Arzt nebenan“, sagt Frau Petersen. „Ich komme danach noch mal vorbei.“",
+          "translation": "“This afternoon, at the doctor's next door,” says Mrs Petersen. “I'll drop by again afterwards.”",
+          "words": [
+            {
+              "text": "Heute",
+              "lemma": "heute",
+              "pos": "adv",
+              "meaning": "this (heute Nachmittag = this afternoon)"
+            },
+            {
+              "text": "Nachmittag",
+              "lemma": "Nachmittag",
+              "pos": "noun (m)",
+              "meaning": "afternoon"
+            },
+            {
+              "text": "beim",
+              "lemma": "bei",
+              "pos": "prep",
+              "meaning": "at the, while (bei + dem)"
+            },
+            {
+              "text": "Arzt",
+              "lemma": "Arzt",
+              "pos": "noun (m)",
+              "meaning": "doctor"
+            },
+            {
+              "text": "nebenan",
+              "lemma": "nebenan",
+              "pos": "adv",
+              "meaning": "next door"
+            },
+            {
+              "text": "sagt",
+              "lemma": "sagen",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "Frau",
+              "lemma": "Frau",
+              "pos": "noun (f)",
+              "meaning": "Mrs, Ms"
+            },
+            {
+              "text": "Ich",
+              "lemma": "ich",
+              "pos": "pron",
+              "meaning": "I"
+            },
+            {
+              "text": "komme",
+              "lemma": "vorbeikommen",
+              "pos": "verb",
+              "meaning": "(I) drop by"
+            },
+            {
+              "text": "danach",
+              "lemma": "danach",
+              "pos": "adv",
+              "meaning": "after that"
+            },
+            {
+              "text": "noch",
+              "lemma": "noch",
+              "pos": "adv",
+              "meaning": "another, again (one more)"
+            },
+            {
+              "text": "mal",
+              "lemma": "mal",
+              "pos": "part",
+              "meaning": "once more (noch mal)"
+            },
+            {
+              "text": "vorbei",
+              "lemma": "vorbeikommen",
+              "pos": "part",
+              "meaning": "(part of vorbeikommen, to drop by)"
+            }
+          ],
           "expressions": [
             {
               "text": "noch mal",
@@ -134,8 +736,28 @@
           "translation": "At lunchtime Hannah goes to the Lighthouse bookshop.",
           "words": [
             {
+              "text": "Mittagspause",
+              "lemma": "Mittagspause",
+              "pos": "noun (f)",
+              "meaning": "lunch break"
+            },
+            {
+              "text": "geht",
+              "lemma": "gehen",
+              "pos": "verb",
+              "meaning": "goes, walks"
+            },
+            {
               "text": "Antiquariat",
+              "lemma": "Antiquariat",
+              "pos": "noun (n)",
               "meaning": "second-hand bookshop"
+            },
+            {
+              "text": "Leuchtturm",
+              "lemma": "Leuchtturm",
+              "pos": "noun (m)",
+              "meaning": "lighthouse (here the shop's name)"
             }
           ],
           "expressions": [],
@@ -144,56 +766,424 @@
         {
           "text": "Sie hat dort noch nie die Tür geöffnet.",
           "translation": "She has never opened the door there before.",
-          "words": [],
+          "words": [
+            {
+              "text": "Sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "hat",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "has"
+            },
+            {
+              "text": "dort",
+              "lemma": "dort",
+              "pos": "adv",
+              "meaning": "there"
+            },
+            {
+              "text": "noch",
+              "lemma": "noch",
+              "pos": "adv",
+              "meaning": "(noch nie = never before)"
+            },
+            {
+              "text": "nie",
+              "lemma": "nie",
+              "pos": "adv",
+              "meaning": "never"
+            },
+            {
+              "text": "Tür",
+              "lemma": "Tür",
+              "pos": "noun (f)",
+              "meaning": "door"
+            },
+            {
+              "text": "geöffnet",
+              "lemma": "öffnen",
+              "pos": "verb",
+              "meaning": "opened"
+            }
+          ],
           "expressions": [],
           "id": "c3p6s1"
         },
         {
           "text": "Die Katze im Fenster ist nicht zu sehen.",
           "translation": "The cat in the window is nowhere to be seen.",
-          "words": [],
+          "words": [
+            {
+              "text": "Katze",
+              "lemma": "Katze",
+              "pos": "noun (f)",
+              "meaning": "cat"
+            },
+            {
+              "text": "Fenster",
+              "lemma": "Fenster",
+              "pos": "noun (n)",
+              "meaning": "window"
+            },
+            {
+              "text": "ist",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "is"
+            },
+            {
+              "text": "nicht",
+              "lemma": "nicht",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
+              "text": "sehen",
+              "lemma": "sehen",
+              "pos": "verb",
+              "meaning": "see, look"
+            }
+          ],
           "expressions": [],
           "id": "c3p6s2"
         },
         {
           "text": "Drinnen riecht es nach Papier, Kaffee und nassen Jacken.",
           "translation": "Inside it smells of paper, coffee, and wet coats.",
-          "words": [],
+          "words": [
+            {
+              "text": "Drinnen",
+              "lemma": "drinnen",
+              "pos": "adv",
+              "meaning": "inside"
+            },
+            {
+              "text": "riecht",
+              "lemma": "riechen",
+              "pos": "verb",
+              "meaning": "smells"
+            },
+            {
+              "text": "es",
+              "lemma": "es",
+              "pos": "pron",
+              "meaning": "it"
+            },
+            {
+              "text": "nach",
+              "lemma": "nach",
+              "pos": "prep",
+              "meaning": "of (after \"smell\")"
+            },
+            {
+              "text": "Papier",
+              "lemma": "Papier",
+              "pos": "noun (n)",
+              "meaning": "paper"
+            },
+            {
+              "text": "Kaffee",
+              "lemma": "Kaffee",
+              "pos": "noun (m)",
+              "meaning": "coffee"
+            },
+            {
+              "text": "nassen",
+              "lemma": "nass",
+              "pos": "adj",
+              "meaning": "wet"
+            },
+            {
+              "text": "Jacken",
+              "lemma": "Jacke",
+              "pos": "noun (f)",
+              "meaning": "jackets"
+            }
+          ],
           "expressions": [],
           "id": "c3p6s3"
         },
         {
           "text": "Hinter dem ersten Regal steht die alte Lampe aus dem Fenster.",
           "translation": "Behind the first shelf stands the old lamp from the window.",
-          "words": [],
+          "words": [
+            {
+              "text": "Hinter",
+              "lemma": "hinter",
+              "pos": "prep",
+              "meaning": "behind"
+            },
+            {
+              "text": "ersten",
+              "lemma": "erste",
+              "pos": "num",
+              "meaning": "first"
+            },
+            {
+              "text": "Regal",
+              "lemma": "Regal",
+              "pos": "noun (n)",
+              "meaning": "shelf, shelves"
+            },
+            {
+              "text": "steht",
+              "lemma": "stehen",
+              "pos": "verb",
+              "meaning": "stands"
+            },
+            {
+              "text": "alte",
+              "lemma": "alt",
+              "pos": "adj",
+              "meaning": "old"
+            },
+            {
+              "text": "Lampe",
+              "lemma": "Lampe",
+              "pos": "noun (f)",
+              "meaning": "lamp"
+            },
+            {
+              "text": "aus",
+              "lemma": "aus",
+              "pos": "prep",
+              "meaning": "out of, from"
+            },
+            {
+              "text": "Fenster",
+              "lemma": "Fenster",
+              "pos": "noun (n)",
+              "meaning": "window"
+            }
+          ],
           "expressions": [],
           "id": "c3p6s4"
         },
         {
           "text": "Darunter liegt die Katze auf einem schiefen Stapel Bücher.",
           "translation": "Below it lies the cat on a crooked stack of books.",
-          "words": [],
+          "words": [
+            {
+              "text": "Darunter",
+              "lemma": "darunter",
+              "pos": "adv",
+              "meaning": "below it"
+            },
+            {
+              "text": "liegt",
+              "lemma": "liegen",
+              "pos": "verb",
+              "meaning": "lies, is lying"
+            },
+            {
+              "text": "Katze",
+              "lemma": "Katze",
+              "pos": "noun (f)",
+              "meaning": "cat"
+            },
+            {
+              "text": "auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "on, onto"
+            },
+            {
+              "text": "schiefen",
+              "lemma": "schief",
+              "pos": "adj",
+              "meaning": "crooked"
+            },
+            {
+              "text": "Stapel",
+              "lemma": "Stapel",
+              "pos": "noun (m)",
+              "meaning": "stack, pile"
+            },
+            {
+              "text": "Bücher",
+              "lemma": "Buch",
+              "pos": "noun (n)",
+              "meaning": "books"
+            }
+          ],
           "expressions": [],
           "id": "c3p6s5"
         },
         {
           "text": "Hannah bleibt stehen, weil sie den Stapel schon einmal gesehen hat.",
           "translation": "Hannah stops because she has seen that stack before.",
-          "words": [],
+          "words": [
+            {
+              "text": "bleibt",
+              "lemma": "stehen bleiben",
+              "pos": "verb",
+              "meaning": "stops (stehen bleiben)"
+            },
+            {
+              "text": "stehen",
+              "lemma": "stehen bleiben",
+              "pos": "part",
+              "meaning": "(part of stehen bleiben, to stop walking)"
+            },
+            {
+              "text": "weil",
+              "lemma": "weil",
+              "pos": "conj",
+              "meaning": "because"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "Stapel",
+              "lemma": "Stapel",
+              "pos": "noun (m)",
+              "meaning": "stack, pile"
+            },
+            {
+              "text": "schon",
+              "lemma": "schon",
+              "pos": "adv",
+              "meaning": "already"
+            },
+            {
+              "text": "einmal",
+              "lemma": "einmal",
+              "pos": "adv",
+              "meaning": "(schon einmal = before, ever)"
+            },
+            {
+              "text": "gesehen",
+              "lemma": "sehen",
+              "pos": "verb",
+              "meaning": "seen"
+            },
+            {
+              "text": "hat",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "has"
+            }
+          ],
           "expressions": [],
           "id": "c3p6s6"
         },
         {
           "text": "Ein blaues Buch liegt ganz unten und ein dünnes gelbes ganz oben.",
           "translation": "A blue book is at the bottom, and a thin yellow one is at the top.",
-          "words": [],
+          "words": [
+            {
+              "text": "blaues",
+              "lemma": "blau",
+              "pos": "adj",
+              "meaning": "blue (one)"
+            },
+            {
+              "text": "Buch",
+              "lemma": "Buch",
+              "pos": "noun (n)",
+              "meaning": "book"
+            },
+            {
+              "text": "liegt",
+              "lemma": "liegen",
+              "pos": "verb",
+              "meaning": "lies, is lying"
+            },
+            {
+              "text": "ganz",
+              "lemma": "ganz",
+              "pos": "adv",
+              "meaning": "quite, completely"
+            },
+            {
+              "text": "unten",
+              "lemma": "unten",
+              "pos": "adv",
+              "meaning": "at the bottom"
+            },
+            {
+              "text": "dünnes",
+              "lemma": "dünn",
+              "pos": "adj",
+              "meaning": "thin"
+            },
+            {
+              "text": "gelbes",
+              "lemma": "gelb",
+              "pos": "adj",
+              "meaning": "yellow"
+            },
+            {
+              "text": "oben",
+              "lemma": "oben",
+              "pos": "adv",
+              "meaning": "at the top"
+            }
+          ],
           "expressions": [],
           "id": "c3p6s7"
         },
         {
           "text": "Auf dem Foto vom Fremden sieht man dieselben Farben.",
           "translation": "The stranger's photo shows the same colours.",
-          "words": [],
+          "words": [
+            {
+              "text": "Auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "on, onto"
+            },
+            {
+              "text": "Foto",
+              "lemma": "Foto",
+              "pos": "noun (n)",
+              "meaning": "photo"
+            },
+            {
+              "text": "vom",
+              "lemma": "von",
+              "pos": "prep",
+              "meaning": "from the, of the (von + dem)"
+            },
+            {
+              "text": "Fremden",
+              "lemma": "Fremder",
+              "pos": "noun (m)",
+              "meaning": "stranger"
+            },
+            {
+              "text": "sieht",
+              "lemma": "sehen",
+              "pos": "verb",
+              "meaning": "sees, looks"
+            },
+            {
+              "text": "man",
+              "lemma": "man",
+              "pos": "pron",
+              "meaning": "you, one, people in general"
+            },
+            {
+              "text": "dieselben",
+              "lemma": "derselbe",
+              "pos": "det",
+              "meaning": "the same"
+            },
+            {
+              "text": "Farben",
+              "lemma": "Farbe",
+              "pos": "noun (f)",
+              "meaning": "colours"
+            }
+          ],
           "expressions": [],
           "id": "c3p6s8"
         }
@@ -205,7 +1195,74 @@
         {
           "text": "Ein Mann hinter der Kasse legt sein Handy mit dem Display nach unten hin.",
           "translation": "A man behind the till puts his phone face down.",
-          "words": [],
+          "words": [
+            {
+              "text": "Mann",
+              "lemma": "Mann",
+              "pos": "noun (m)",
+              "meaning": "man"
+            },
+            {
+              "text": "hin",
+              "lemma": "hinlegen",
+              "pos": "part",
+              "meaning": "(part of hinlegen, to lay down)"
+            },
+            {
+              "text": "hinter",
+              "lemma": "hinter",
+              "pos": "prep",
+              "meaning": "behind"
+            },
+            {
+              "text": "Kasse",
+              "lemma": "Kasse",
+              "pos": "noun (f)",
+              "meaning": "till, cash desk"
+            },
+            {
+              "text": "legt",
+              "lemma": "hinlegen",
+              "pos": "verb",
+              "meaning": "lays down (hinlegen)"
+            },
+            {
+              "text": "sein",
+              "lemma": "sein",
+              "pos": "det",
+              "meaning": "his"
+            },
+            {
+              "text": "Handy",
+              "lemma": "Handy",
+              "pos": "noun (n)",
+              "meaning": "mobile phone"
+            },
+            {
+              "text": "mit",
+              "lemma": "mit",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "Display",
+              "lemma": "Display",
+              "pos": "noun (n)",
+              "meaning": "screen"
+            },
+            {
+              "text": "nach",
+              "lemma": "nach",
+              "pos": "prep",
+              "meaning": "(nach draußen / nach unten = outside / downwards)"
+            },
+            {
+              "text": "unten",
+              "lemma": "unten",
+              "pos": "adv",
+              "meaning": "down"
+            }
+          ],
           "expressions": [],
           "id": "c3p7s0"
         },
@@ -214,8 +1271,52 @@
           "translation": "He is wearing a dark cardigan and looks at Hannah without smiling.",
           "words": [
             {
+              "text": "Er",
+              "lemma": "er",
+              "pos": "pron",
+              "meaning": "he"
+            },
+            {
+              "text": "trägt",
+              "lemma": "tragen",
+              "pos": "verb",
+              "meaning": "wears"
+            },
+            {
+              "text": "dunkle",
+              "lemma": "dunkel",
+              "pos": "adj",
+              "meaning": "dark"
+            },
+            {
               "text": "Strickjacke",
+              "lemma": "Strickjacke",
+              "pos": "noun (f)",
               "meaning": "cardigan"
+            },
+            {
+              "text": "guckt",
+              "lemma": "gucken",
+              "pos": "verb",
+              "meaning": "looks (casual)"
+            },
+            {
+              "text": "an",
+              "lemma": "an",
+              "pos": "prep",
+              "meaning": "on, at"
+            },
+            {
+              "text": "ohne",
+              "lemma": "ohne",
+              "pos": "prep",
+              "meaning": "without"
+            },
+            {
+              "text": "lächeln",
+              "lemma": "lächeln",
+              "pos": "verb",
+              "meaning": "smile"
             }
           ],
           "expressions": [],
@@ -229,7 +1330,44 @@
         {
           "text": "„Guten Tag. Kann ich Ihnen helfen?“",
           "translation": "“Hello. Can I help you?”",
-          "words": [],
+          "words": [
+            {
+              "text": "Guten",
+              "lemma": "gut",
+              "pos": "adj",
+              "meaning": "good"
+            },
+            {
+              "text": "Tag",
+              "lemma": "Tag",
+              "pos": "noun (m)",
+              "meaning": "day"
+            },
+            {
+              "text": "Kann",
+              "lemma": "können",
+              "pos": "verb",
+              "meaning": "can"
+            },
+            {
+              "text": "ich",
+              "lemma": "ich",
+              "pos": "pron",
+              "meaning": "I"
+            },
+            {
+              "text": "Ihnen",
+              "lemma": "Sie",
+              "pos": "pron",
+              "meaning": "you, to you (polite)"
+            },
+            {
+              "text": "helfen",
+              "lemma": "helfen",
+              "pos": "verb",
+              "meaning": "help"
+            }
+          ],
           "expressions": [],
           "id": "c3p8s0"
         }
@@ -243,8 +1381,40 @@
           "translation": "“I'm looking for a crime novel for a patient,” says Hannah.",
           "words": [
             {
+              "text": "Ich",
+              "lemma": "ich",
+              "pos": "pron",
+              "meaning": "I"
+            },
+            {
+              "text": "suche",
+              "lemma": "suchen",
+              "pos": "verb",
+              "meaning": "(I) am looking for"
+            },
+            {
               "text": "Krimi",
+              "lemma": "Krimi",
+              "pos": "noun (m)",
               "meaning": "crime novel"
+            },
+            {
+              "text": "für",
+              "lemma": "für",
+              "pos": "prep",
+              "meaning": "for"
+            },
+            {
+              "text": "Patientin",
+              "lemma": "Patientin",
+              "pos": "noun (f)",
+              "meaning": "patient (a woman)"
+            },
+            {
+              "text": "sagt",
+              "lemma": "sagen",
+              "pos": "verb",
+              "meaning": "says"
             }
           ],
           "expressions": [],
@@ -258,7 +1428,50 @@
         {
           "text": "„Sie mag Bücher, in denen man mitraten kann.“",
           "translation": "“She likes books where you can guess along.”",
-          "words": [],
+          "words": [
+            {
+              "text": "Sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "mag",
+              "lemma": "mögen",
+              "pos": "verb",
+              "meaning": "likes, like"
+            },
+            {
+              "text": "Bücher",
+              "lemma": "Buch",
+              "pos": "noun (n)",
+              "meaning": "books"
+            },
+            {
+              "text": "denen",
+              "lemma": "der",
+              "pos": "pron",
+              "meaning": "which (in denen = in which)"
+            },
+            {
+              "text": "man",
+              "lemma": "man",
+              "pos": "pron",
+              "meaning": "you, one, people in general"
+            },
+            {
+              "text": "mitraten",
+              "lemma": "mitraten",
+              "pos": "verb",
+              "meaning": "guess along"
+            },
+            {
+              "text": "kann",
+              "lemma": "können",
+              "pos": "verb",
+              "meaning": "can"
+            }
+          ],
           "expressions": [],
           "id": "c3p10s0"
         }
@@ -270,14 +1483,136 @@
         {
           "text": "Er fragt, ob in dem Buch viel passieren soll oder ob ihre Patientin lieber langsam liest.",
           "translation": "He asks whether a lot should happen in the book or whether her patient prefers a slower pace.",
-          "words": [],
+          "words": [
+            {
+              "text": "Er",
+              "lemma": "er",
+              "pos": "pron",
+              "meaning": "he"
+            },
+            {
+              "text": "fragt",
+              "lemma": "fragen",
+              "pos": "verb",
+              "meaning": "asks"
+            },
+            {
+              "text": "ob",
+              "lemma": "ob",
+              "pos": "conj",
+              "meaning": "whether, if"
+            },
+            {
+              "text": "Buch",
+              "lemma": "Buch",
+              "pos": "noun (n)",
+              "meaning": "book"
+            },
+            {
+              "text": "viel",
+              "lemma": "viel",
+              "pos": "pron",
+              "meaning": "much, a lot"
+            },
+            {
+              "text": "passieren",
+              "lemma": "passieren",
+              "pos": "verb",
+              "meaning": "happen"
+            },
+            {
+              "text": "soll",
+              "lemma": "sollen",
+              "pos": "verb",
+              "meaning": "is supposed to"
+            },
+            {
+              "text": "oder",
+              "lemma": "oder",
+              "pos": "conj",
+              "meaning": "or"
+            },
+            {
+              "text": "ihre",
+              "lemma": "ihr",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
+              "text": "Patientin",
+              "lemma": "Patientin",
+              "pos": "noun (f)",
+              "meaning": "patient (a woman)"
+            },
+            {
+              "text": "lieber",
+              "lemma": "gern",
+              "pos": "adv",
+              "meaning": "rather, preferably"
+            },
+            {
+              "text": "langsam",
+              "lemma": "langsam",
+              "pos": "adj",
+              "meaning": "slowly"
+            },
+            {
+              "text": "liest",
+              "lemma": "lesen",
+              "pos": "verb",
+              "meaning": "reads"
+            }
+          ],
           "expressions": [],
           "id": "c3p11s0"
         },
         {
           "text": "Hannah hat noch nie über diese Frage nachgedacht.",
           "translation": "Hannah has never thought about that question.",
-          "words": [],
+          "words": [
+            {
+              "text": "hat",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "has"
+            },
+            {
+              "text": "noch",
+              "lemma": "noch",
+              "pos": "adv",
+              "meaning": "(noch nie = never before)"
+            },
+            {
+              "text": "nie",
+              "lemma": "nie",
+              "pos": "adv",
+              "meaning": "never"
+            },
+            {
+              "text": "über",
+              "lemma": "über",
+              "pos": "prep",
+              "meaning": "about"
+            },
+            {
+              "text": "diese",
+              "lemma": "dieser",
+              "pos": "det",
+              "meaning": "this, these"
+            },
+            {
+              "text": "Frage",
+              "lemma": "Frage",
+              "pos": "noun (f)",
+              "meaning": "question"
+            },
+            {
+              "text": "nachgedacht",
+              "lemma": "nachdenken",
+              "pos": "verb",
+              "meaning": "thought (nachdenken)"
+            }
+          ],
           "expressions": [],
           "id": "c3p11s1"
         }
@@ -289,7 +1624,68 @@
         {
           "text": "„Vielleicht beides“, sagt sie. „Sie hat viel Geduld, aber keine Zeit.“",
           "translation": "“Maybe both,” she says. “She's very patient, but she has no time.”",
-          "words": [],
+          "words": [
+            {
+              "text": "Vielleicht",
+              "lemma": "vielleicht",
+              "pos": "adv",
+              "meaning": "maybe"
+            },
+            {
+              "text": "beides",
+              "lemma": "beide",
+              "pos": "pron",
+              "meaning": "both"
+            },
+            {
+              "text": "sagt",
+              "lemma": "sagen",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "hat",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "has"
+            },
+            {
+              "text": "viel",
+              "lemma": "viel",
+              "pos": "pron",
+              "meaning": "much, a lot"
+            },
+            {
+              "text": "Geduld",
+              "lemma": "Geduld",
+              "pos": "noun (f)",
+              "meaning": "patience"
+            },
+            {
+              "text": "aber",
+              "lemma": "aber",
+              "pos": "conj",
+              "meaning": "but"
+            },
+            {
+              "text": "keine",
+              "lemma": "kein",
+              "pos": "det",
+              "meaning": "no, not any"
+            },
+            {
+              "text": "Zeit",
+              "lemma": "Zeit",
+              "pos": "noun (f)",
+              "meaning": "time"
+            }
+          ],
           "expressions": [],
           "id": "c3p12s0"
         }
@@ -299,30 +1695,226 @@
     {
       "sentences": [
         {
-          "text": "Der Mann holt ein schmales Buch aus einem Regal hinter ihm.",
+          "text": "Der Mann holt ein schmales Buch aus einem Regal hinter sich.",
           "translation": "The man takes a slim book from a shelf behind him.",
-          "words": [],
+          "words": [
+            {
+              "text": "Mann",
+              "lemma": "Mann",
+              "pos": "noun (m)",
+              "meaning": "man"
+            },
+            {
+              "text": "holt",
+              "lemma": "holen",
+              "pos": "verb",
+              "meaning": "gets, fetches"
+            },
+            {
+              "text": "schmales",
+              "lemma": "schmal",
+              "pos": "adj",
+              "meaning": "slim, narrow"
+            },
+            {
+              "text": "Buch",
+              "lemma": "Buch",
+              "pos": "noun (n)",
+              "meaning": "book"
+            },
+            {
+              "text": "aus",
+              "lemma": "aus",
+              "pos": "prep",
+              "meaning": "out of, from"
+            },
+            {
+              "text": "Regal",
+              "lemma": "Regal",
+              "pos": "noun (n)",
+              "meaning": "shelf, shelves"
+            },
+            {
+              "text": "hinter",
+              "lemma": "hinter",
+              "pos": "prep",
+              "meaning": "behind"
+            },
+            {
+              "text": "sich",
+              "lemma": "sich",
+              "pos": "pron",
+              "meaning": "himself, herself, themselves"
+            }
+          ],
           "expressions": [],
           "id": "c3p13s0"
         },
         {
           "text": "Auf dem Einband ist ein heller Garten mit einer offenen Tür zu sehen.",
           "translation": "On the cover there's a bright garden with an open door.",
-          "words": [],
+          "words": [
+            {
+              "text": "Auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "on, onto"
+            },
+            {
+              "text": "Einband",
+              "lemma": "Einband",
+              "pos": "noun (m)",
+              "meaning": "cover (of a book)"
+            },
+            {
+              "text": "ist",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "is"
+            },
+            {
+              "text": "heller",
+              "lemma": "hell",
+              "pos": "adj",
+              "meaning": "bright, brighter"
+            },
+            {
+              "text": "Garten",
+              "lemma": "Garten",
+              "pos": "noun (m)",
+              "meaning": "garden"
+            },
+            {
+              "text": "mit",
+              "lemma": "mit",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "offenen",
+              "lemma": "offen",
+              "pos": "adj",
+              "meaning": "open"
+            },
+            {
+              "text": "Tür",
+              "lemma": "Tür",
+              "pos": "noun (f)",
+              "meaning": "door"
+            },
+            {
+              "text": "sehen",
+              "lemma": "sehen",
+              "pos": "verb",
+              "meaning": "see, look"
+            }
+          ],
           "expressions": [],
           "id": "c3p13s1"
         },
         {
           "text": "Er sagt, dass man den Garten auf der letzten Seite ganz anders sieht.",
           "translation": "He says you see the garden quite differently on the last page.",
-          "words": [],
+          "words": [
+            {
+              "text": "Er",
+              "lemma": "er",
+              "pos": "pron",
+              "meaning": "he"
+            },
+            {
+              "text": "sagt",
+              "lemma": "sagen",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "dass",
+              "lemma": "dass",
+              "pos": "conj",
+              "meaning": "that"
+            },
+            {
+              "text": "man",
+              "lemma": "man",
+              "pos": "pron",
+              "meaning": "you, one, people in general"
+            },
+            {
+              "text": "Garten",
+              "lemma": "Garten",
+              "pos": "noun (m)",
+              "meaning": "garden"
+            },
+            {
+              "text": "auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "on, onto"
+            },
+            {
+              "text": "letzten",
+              "lemma": "letzter",
+              "pos": "adj",
+              "meaning": "last"
+            },
+            {
+              "text": "Seite",
+              "lemma": "Seite",
+              "pos": "noun (f)",
+              "meaning": "side"
+            },
+            {
+              "text": "ganz",
+              "lemma": "ganz",
+              "pos": "adv",
+              "meaning": "quite, completely"
+            },
+            {
+              "text": "anders",
+              "lemma": "anders",
+              "pos": "adv",
+              "meaning": "differently"
+            },
+            {
+              "text": "sieht",
+              "lemma": "sehen",
+              "pos": "verb",
+              "meaning": "sees, looks"
+            }
+          ],
           "expressions": [],
           "id": "c3p13s2"
         },
         {
           "text": "Hannah kauft das Buch und bedankt sich.",
           "translation": "Hannah buys the book and thanks him.",
-          "words": [],
+          "words": [
+            {
+              "text": "kauft",
+              "lemma": "kaufen",
+              "pos": "verb",
+              "meaning": "buys"
+            },
+            {
+              "text": "Buch",
+              "lemma": "Buch",
+              "pos": "noun (n)",
+              "meaning": "book"
+            },
+            {
+              "text": "bedankt",
+              "lemma": "bedanken",
+              "pos": "verb",
+              "meaning": "thanks (sich bedanken = to say thank you)"
+            },
+            {
+              "text": "sich",
+              "lemma": "sich",
+              "pos": "pron",
+              "meaning": "himself, herself, themselves"
+            }
+          ],
           "expressions": [],
           "id": "c3p13s3"
         },
@@ -331,8 +1923,64 @@
           "translation": "He gives her the change without looking at his phone a second time.",
           "words": [
             {
+              "text": "Er",
+              "lemma": "er",
+              "pos": "pron",
+              "meaning": "he"
+            },
+            {
+              "text": "gibt",
+              "lemma": "geben",
+              "pos": "verb",
+              "meaning": "gives"
+            },
+            {
+              "text": "ihr",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "her, to her"
+            },
+            {
               "text": "Wechselgeld",
+              "lemma": "Wechselgeld",
+              "pos": "noun (n)",
               "meaning": "change"
+            },
+            {
+              "text": "ohne",
+              "lemma": "ohne",
+              "pos": "prep",
+              "meaning": "without"
+            },
+            {
+              "text": "zweites",
+              "lemma": "zweite",
+              "pos": "num",
+              "meaning": "second"
+            },
+            {
+              "text": "Mal",
+              "lemma": "Mal",
+              "pos": "noun (n)",
+              "meaning": "time (one occasion)"
+            },
+            {
+              "text": "auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "on, onto"
+            },
+            {
+              "text": "Handy",
+              "lemma": "Handy",
+              "pos": "noun (n)",
+              "meaning": "mobile phone"
+            },
+            {
+              "text": "sehen",
+              "lemma": "sehen",
+              "pos": "verb",
+              "meaning": "see, look"
             }
           ],
           "expressions": [],
@@ -341,7 +1989,44 @@
         {
           "text": "Das ganze Gespräch dauert vielleicht zwei Minuten.",
           "translation": "The whole conversation lasts perhaps two minutes.",
-          "words": [],
+          "words": [
+            {
+              "text": "ganze",
+              "lemma": "ganz",
+              "pos": "adj",
+              "meaning": "whole"
+            },
+            {
+              "text": "Gespräch",
+              "lemma": "Gespräch",
+              "pos": "noun (n)",
+              "meaning": "conversation"
+            },
+            {
+              "text": "dauert",
+              "lemma": "dauern",
+              "pos": "verb",
+              "meaning": "lasts, takes"
+            },
+            {
+              "text": "vielleicht",
+              "lemma": "vielleicht",
+              "pos": "adv",
+              "meaning": "maybe"
+            },
+            {
+              "text": "zwei",
+              "lemma": "zwei",
+              "pos": "num",
+              "meaning": "two"
+            },
+            {
+              "text": "Minuten",
+              "lemma": "Minute",
+              "pos": "noun (f)",
+              "meaning": "minutes"
+            }
+          ],
           "expressions": [],
           "id": "c3p13s5"
         }
@@ -353,7 +2038,62 @@
         {
           "text": "Draußen hält Hannah die Tüte fest, obwohl sie fast nichts wiegt.",
           "translation": "Outside Hannah grips the bag although it barely weighs anything.",
-          "words": [],
+          "words": [
+            {
+              "text": "Draußen",
+              "lemma": "draußen",
+              "pos": "adv",
+              "meaning": "outside"
+            },
+            {
+              "text": "hält",
+              "lemma": "festhalten",
+              "pos": "verb",
+              "meaning": "holds on tight (festhalten)"
+            },
+            {
+              "text": "Tüte",
+              "lemma": "Tüte",
+              "pos": "noun (f)",
+              "meaning": "bag (paper or plastic)"
+            },
+            {
+              "text": "fest",
+              "lemma": "festhalten",
+              "pos": "part",
+              "meaning": "(part of festhalten, to hold on, to hold tight)"
+            },
+            {
+              "text": "obwohl",
+              "lemma": "obwohl",
+              "pos": "conj",
+              "meaning": "although"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "fast",
+              "lemma": "fast",
+              "pos": "adv",
+              "meaning": "almost"
+            },
+            {
+              "text": "nichts",
+              "lemma": "nichts",
+              "pos": "pron",
+              "meaning": "nothing"
+            },
+            {
+              "text": "wiegt",
+              "lemma": "wiegen",
+              "pos": "verb",
+              "meaning": "weighs"
+            }
+          ],
           "expressions": [],
           "id": "c3p14s0"
         },
@@ -362,24 +2102,172 @@
           "translation": "From the traffic lights she can see the window and the grey cat behind it.",
           "words": [
             {
+              "text": "Von",
+              "lemma": "von",
+              "pos": "prep",
+              "meaning": "from, of"
+            },
+            {
               "text": "Ampel",
+              "lemma": "Ampel",
+              "pos": "noun (f)",
               "meaning": "traffic lights"
+            },
+            {
+              "text": "aus",
+              "lemma": "aus",
+              "pos": "prep",
+              "meaning": "(von ... aus = from)"
+            },
+            {
+              "text": "sieht",
+              "lemma": "sehen",
+              "pos": "verb",
+              "meaning": "sees, looks"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "Fenster",
+              "lemma": "Fenster",
+              "pos": "noun (n)",
+              "meaning": "window"
+            },
+            {
+              "text": "dahinter",
+              "lemma": "dahinter",
+              "pos": "adv",
+              "meaning": "behind it"
+            },
+            {
+              "text": "graue",
+              "lemma": "grau",
+              "pos": "adj",
+              "meaning": "grey"
+            },
+            {
+              "text": "Katze",
+              "lemma": "Katze",
+              "pos": "noun (f)",
+              "meaning": "cat"
             }
           ],
           "expressions": [],
           "id": "c3p14s1"
         },
         {
-          "text": "Jetzt weiß sie, wessen Foto sie abends auf ihrem Handy angesehen hat.",
-          "translation": "Now she knows whose photo she has been looking at on her phone in the evenings.",
-          "words": [],
+          "text": "Jetzt weiß sie, wer ihr jeden Abend schreibt.",
+          "translation": "Now she knows who writes to her every evening.",
+          "words": [
+            {
+              "text": "Jetzt",
+              "lemma": "jetzt",
+              "pos": "adv",
+              "meaning": "now"
+            },
+            {
+              "text": "weiß",
+              "lemma": "wissen",
+              "pos": "verb",
+              "meaning": "knows"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "wer",
+              "lemma": "wer",
+              "pos": "pron",
+              "meaning": "who"
+            },
+            {
+              "text": "ihr",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "her, to her"
+            },
+            {
+              "text": "jeden",
+              "lemma": "jeder",
+              "pos": "det",
+              "meaning": "every"
+            },
+            {
+              "text": "Abend",
+              "lemma": "Abend",
+              "pos": "noun (m)",
+              "meaning": "evening"
+            },
+            {
+              "text": "schreibt",
+              "lemma": "schreiben",
+              "pos": "verb",
+              "meaning": "writes"
+            }
+          ],
           "expressions": [],
           "id": "c3p14s2"
         },
         {
           "text": "Ihr Herz schlägt schnell, und sie sagt kein Wort.",
           "translation": "Her heart beats fast, and she says nothing.",
-          "words": [],
+          "words": [
+            {
+              "text": "Ihr",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "her, to her"
+            },
+            {
+              "text": "Herz",
+              "lemma": "Herz",
+              "pos": "noun (n)",
+              "meaning": "heart"
+            },
+            {
+              "text": "schlägt",
+              "lemma": "schlagen",
+              "pos": "verb",
+              "meaning": "beats"
+            },
+            {
+              "text": "schnell",
+              "lemma": "schnell",
+              "pos": "adj",
+              "meaning": "quickly, fast"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "sagt",
+              "lemma": "sagen",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "kein",
+              "lemma": "kein",
+              "pos": "det",
+              "meaning": "no, not a"
+            },
+            {
+              "text": "Wort",
+              "lemma": "Wort",
+              "pos": "noun (n)",
+              "meaning": "word"
+            }
+          ],
           "expressions": [],
           "id": "c3p14s3"
         },
@@ -388,8 +2276,58 @@
           "translation": "When the light turns green, she stands there a moment too long.",
           "words": [
             {
+              "text": "Als",
+              "lemma": "als",
+              "pos": "conj",
+              "meaning": "when"
+            },
+            {
               "text": "Ampel",
+              "lemma": "Ampel",
+              "pos": "noun (f)",
               "meaning": "traffic lights"
+            },
+            {
+              "text": "grün",
+              "lemma": "grün",
+              "pos": "adj",
+              "meaning": "green"
+            },
+            {
+              "text": "wird",
+              "lemma": "werden",
+              "pos": "verb",
+              "meaning": "becomes, gets"
+            },
+            {
+              "text": "bleibt",
+              "lemma": "stehen bleiben",
+              "pos": "verb",
+              "meaning": "stops (stehen bleiben)"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "Moment",
+              "lemma": "Moment",
+              "pos": "noun (m)",
+              "meaning": "moment"
+            },
+            {
+              "text": "lange",
+              "lemma": "lange",
+              "pos": "adv",
+              "meaning": "for a long time"
+            },
+            {
+              "text": "stehen",
+              "lemma": "stehen bleiben",
+              "pos": "part",
+              "meaning": "(part of stehen bleiben, to stop walking)"
             }
           ],
           "expressions": [],
@@ -401,23 +2339,182 @@
     {
       "sentences": [
         {
-          "text": "Am späten Nachmittag kommt Frau Petersen noch einmal in die Praxis und Hannah gibt ihr das Buch.",
+          "text": "Am späten Nachmittag kommt Frau Petersen noch einmal in die Praxis, und Hannah gibt ihr das Buch.",
           "translation": "Late in the afternoon Mrs Petersen stops by the clinic again, and Hannah gives her the book.",
-          "words": [],
+          "words": [
+            {
+              "text": "Am",
+              "lemma": "an",
+              "pos": "prep",
+              "meaning": "in the, at the (an + dem)"
+            },
+            {
+              "text": "späten",
+              "lemma": "spät",
+              "pos": "adj",
+              "meaning": "late"
+            },
+            {
+              "text": "Nachmittag",
+              "lemma": "Nachmittag",
+              "pos": "noun (m)",
+              "meaning": "afternoon"
+            },
+            {
+              "text": "kommt",
+              "lemma": "kommen",
+              "pos": "verb",
+              "meaning": "comes"
+            },
+            {
+              "text": "Frau",
+              "lemma": "Frau",
+              "pos": "noun (f)",
+              "meaning": "Mrs, Ms"
+            },
+            {
+              "text": "noch",
+              "lemma": "noch",
+              "pos": "adv",
+              "meaning": "another, again (one more)"
+            },
+            {
+              "text": "einmal",
+              "lemma": "einmal",
+              "pos": "adv",
+              "meaning": "(noch einmal = once more; erst einmal = first of all)"
+            },
+            {
+              "text": "Praxis",
+              "lemma": "Praxis",
+              "pos": "noun (f)",
+              "meaning": "practice, clinic"
+            },
+            {
+              "text": "gibt",
+              "lemma": "geben",
+              "pos": "verb",
+              "meaning": "gives"
+            },
+            {
+              "text": "ihr",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "her, to her"
+            },
+            {
+              "text": "Buch",
+              "lemma": "Buch",
+              "pos": "noun (n)",
+              "meaning": "book"
+            }
+          ],
           "expressions": [],
           "id": "c3p15s0"
         },
         {
           "text": "Frau Petersen setzt sich und holt es gleich heraus.",
           "translation": "Mrs Petersen sits down and takes it out at once.",
-          "words": [],
+          "words": [
+            {
+              "text": "Frau",
+              "lemma": "Frau",
+              "pos": "noun (f)",
+              "meaning": "Mrs, Ms"
+            },
+            {
+              "text": "setzt",
+              "lemma": "setzen",
+              "pos": "verb",
+              "meaning": "sits (sich setzen = to sit down)"
+            },
+            {
+              "text": "sich",
+              "lemma": "sich",
+              "pos": "pron",
+              "meaning": "himself, herself, themselves"
+            },
+            {
+              "text": "holt",
+              "lemma": "herausholen",
+              "pos": "verb",
+              "meaning": "takes out (herausholen)"
+            },
+            {
+              "text": "es",
+              "lemma": "es",
+              "pos": "pron",
+              "meaning": "it"
+            },
+            {
+              "text": "gleich",
+              "lemma": "gleich",
+              "pos": "adv",
+              "meaning": "straight away"
+            },
+            {
+              "text": "heraus",
+              "lemma": "herausholen",
+              "pos": "part",
+              "meaning": "(part of herausholen, to take out)"
+            }
+          ],
           "expressions": [],
           "id": "c3p15s1"
         },
         {
           "text": "Sie betrachtet das Bild auf dem Einband und streicht eine Ecke glatt.",
           "translation": "She examines the picture on the cover and smooths one corner flat.",
-          "words": [],
+          "words": [
+            {
+              "text": "Sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "betrachtet",
+              "lemma": "betrachten",
+              "pos": "verb",
+              "meaning": "looks at, examines"
+            },
+            {
+              "text": "Bild",
+              "lemma": "Bild",
+              "pos": "noun (n)",
+              "meaning": "picture"
+            },
+            {
+              "text": "auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "on, onto"
+            },
+            {
+              "text": "Einband",
+              "lemma": "Einband",
+              "pos": "noun (m)",
+              "meaning": "cover (of a book)"
+            },
+            {
+              "text": "streicht",
+              "lemma": "glattstreichen",
+              "pos": "verb",
+              "meaning": "smooths down (glattstreichen)"
+            },
+            {
+              "text": "Ecke",
+              "lemma": "Ecke",
+              "pos": "noun (f)",
+              "meaning": "corner"
+            },
+            {
+              "text": "glatt",
+              "lemma": "glattstreichen",
+              "pos": "part",
+              "meaning": "(part of glattstreichen, to smooth down)"
+            }
+          ],
           "expressions": [],
           "id": "c3p15s2"
         }
@@ -429,7 +2526,50 @@
         {
           "text": "„Das kenne ich noch nicht“, sagt sie zufrieden.",
           "translation": "“I haven't read this one yet,” she says with satisfaction.",
-          "words": [],
+          "words": [
+            {
+              "text": "kenne",
+              "lemma": "kennen",
+              "pos": "verb",
+              "meaning": "(I) know"
+            },
+            {
+              "text": "ich",
+              "lemma": "ich",
+              "pos": "pron",
+              "meaning": "I"
+            },
+            {
+              "text": "noch",
+              "lemma": "noch",
+              "pos": "adv",
+              "meaning": "yet (noch nicht = not yet)"
+            },
+            {
+              "text": "nicht",
+              "lemma": "nicht",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
+              "text": "sagt",
+              "lemma": "sagen",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "zufrieden",
+              "lemma": "zufrieden",
+              "pos": "adj",
+              "meaning": "satisfied"
+            }
+          ],
           "expressions": [],
           "id": "c3p16s0"
         }
@@ -441,7 +2581,50 @@
         {
           "text": "„Da ist eine offene Tür. Das ist selten ein gutes Zeichen.“",
           "translation": "“There's an open door. That's rarely a good sign.”",
-          "words": [],
+          "words": [
+            {
+              "text": "Da",
+              "lemma": "da",
+              "pos": "adv",
+              "meaning": "there"
+            },
+            {
+              "text": "ist",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "is"
+            },
+            {
+              "text": "offene",
+              "lemma": "offen",
+              "pos": "adj",
+              "meaning": "open"
+            },
+            {
+              "text": "Tür",
+              "lemma": "Tür",
+              "pos": "noun (f)",
+              "meaning": "door"
+            },
+            {
+              "text": "selten",
+              "lemma": "selten",
+              "pos": "adv",
+              "meaning": "seldom, rarely"
+            },
+            {
+              "text": "gutes",
+              "lemma": "gut",
+              "pos": "adj",
+              "meaning": "good (something good)"
+            },
+            {
+              "text": "Zeichen",
+              "lemma": "Zeichen",
+              "pos": "noun (n)",
+              "meaning": "sign"
+            }
+          ],
           "expressions": [],
           "id": "c3p17s0"
         }
@@ -455,8 +2638,52 @@
           "translation": "Hannah asks whether she knows the name of the cat in the bookshop.",
           "words": [
             {
+              "text": "fragt",
+              "lemma": "fragen",
+              "pos": "verb",
+              "meaning": "asks"
+            },
+            {
+              "text": "ob",
+              "lemma": "ob",
+              "pos": "conj",
+              "meaning": "whether, if"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "Namen",
+              "lemma": "Name",
+              "pos": "noun (m)",
+              "meaning": "name"
+            },
+            {
+              "text": "von",
+              "lemma": "von",
+              "pos": "prep",
+              "meaning": "from, of"
+            },
+            {
+              "text": "Katze",
+              "lemma": "Katze",
+              "pos": "noun (f)",
+              "meaning": "cat"
+            },
+            {
               "text": "Antiquariat",
+              "lemma": "Antiquariat",
+              "pos": "noun (n)",
               "meaning": "second-hand bookshop"
+            },
+            {
+              "text": "kennt",
+              "lemma": "kennen",
+              "pos": "verb",
+              "meaning": "knows (a person or thing)"
             }
           ],
           "expressions": [],
@@ -465,7 +2692,44 @@
         {
           "text": "Frau Petersen denkt kurz nach und schüttelt den Kopf.",
           "translation": "Mrs Petersen thinks for a moment and shakes her head.",
-          "words": [],
+          "words": [
+            {
+              "text": "Frau",
+              "lemma": "Frau",
+              "pos": "noun (f)",
+              "meaning": "Mrs, Ms"
+            },
+            {
+              "text": "denkt",
+              "lemma": "nachdenken",
+              "pos": "verb",
+              "meaning": "thinks it over (nachdenken)"
+            },
+            {
+              "text": "kurz",
+              "lemma": "kurz",
+              "pos": "adv",
+              "meaning": "shortly"
+            },
+            {
+              "text": "nach",
+              "lemma": "nachdenken",
+              "pos": "part",
+              "meaning": "(part of nachdenken, to think, to reflect)"
+            },
+            {
+              "text": "schüttelt",
+              "lemma": "schütteln",
+              "pos": "verb",
+              "meaning": "shakes"
+            },
+            {
+              "text": "Kopf",
+              "lemma": "Kopf",
+              "pos": "noun (m)",
+              "meaning": "head"
+            }
+          ],
           "expressions": [],
           "id": "c3p18s1"
         }
@@ -477,7 +2741,86 @@
         {
           "text": "„Die Katze schläft immer, wenn ich da bin. Wir haben uns noch nicht vorgestellt.“",
           "translation": "“The cat is always asleep when I'm there. We haven't been introduced yet.”",
-          "words": [],
+          "words": [
+            {
+              "text": "Katze",
+              "lemma": "Katze",
+              "pos": "noun (f)",
+              "meaning": "cat"
+            },
+            {
+              "text": "schläft",
+              "lemma": "schlafen",
+              "pos": "verb",
+              "meaning": "sleeps, is asleep"
+            },
+            {
+              "text": "immer",
+              "lemma": "immer",
+              "pos": "adv",
+              "meaning": "always"
+            },
+            {
+              "text": "wenn",
+              "lemma": "wenn",
+              "pos": "conj",
+              "meaning": "if, when"
+            },
+            {
+              "text": "ich",
+              "lemma": "ich",
+              "pos": "pron",
+              "meaning": "I"
+            },
+            {
+              "text": "da",
+              "lemma": "da",
+              "pos": "adv",
+              "meaning": "there"
+            },
+            {
+              "text": "bin",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "(I) am"
+            },
+            {
+              "text": "Wir",
+              "lemma": "wir",
+              "pos": "pron",
+              "meaning": "we"
+            },
+            {
+              "text": "haben",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "have"
+            },
+            {
+              "text": "uns",
+              "lemma": "wir",
+              "pos": "pron",
+              "meaning": "us"
+            },
+            {
+              "text": "noch",
+              "lemma": "noch",
+              "pos": "adv",
+              "meaning": "yet (noch nicht = not yet)"
+            },
+            {
+              "text": "nicht",
+              "lemma": "nicht",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
+              "text": "vorgestellt",
+              "lemma": "vorstellen",
+              "pos": "verb",
+              "meaning": "introduced (sich vorstellen = to introduce yourself)"
+            }
+          ],
           "expressions": [],
           "id": "c3p19s0"
         }
@@ -489,14 +2832,130 @@
         {
           "text": "Hannah lacht, aber sie stellt keine zweite Frage zum Laden.",
           "translation": "Hannah laughs, but she doesn't ask another question about the shop.",
-          "words": [],
+          "words": [
+            {
+              "text": "lacht",
+              "lemma": "lachen",
+              "pos": "verb",
+              "meaning": "laughs"
+            },
+            {
+              "text": "aber",
+              "lemma": "aber",
+              "pos": "conj",
+              "meaning": "but"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "stellt",
+              "lemma": "stellen",
+              "pos": "verb",
+              "meaning": "asks (eine Frage stellen = to ask a question)"
+            },
+            {
+              "text": "keine",
+              "lemma": "kein",
+              "pos": "det",
+              "meaning": "no, not any"
+            },
+            {
+              "text": "zweite",
+              "lemma": "zweite",
+              "pos": "num",
+              "meaning": "second"
+            },
+            {
+              "text": "Frage",
+              "lemma": "Frage",
+              "pos": "noun (f)",
+              "meaning": "question"
+            },
+            {
+              "text": "Laden",
+              "lemma": "Laden",
+              "pos": "noun (m)",
+              "meaning": "shop"
+            }
+          ],
           "expressions": [],
           "id": "c3p20s0"
         },
         {
           "text": "Sie möchte den Namen des Mannes nicht aus Versehen von jemand anderem erfahren.",
           "translation": "She doesn't want to find out the man's name by accident from somebody else.",
-          "words": [],
+          "words": [
+            {
+              "text": "Sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "möchte",
+              "lemma": "mögen",
+              "pos": "verb",
+              "meaning": "would like"
+            },
+            {
+              "text": "Namen",
+              "lemma": "Name",
+              "pos": "noun (m)",
+              "meaning": "name"
+            },
+            {
+              "text": "Mannes",
+              "lemma": "Mann",
+              "pos": "noun (m)",
+              "meaning": "man (des Mannes = of the man)"
+            },
+            {
+              "text": "nicht",
+              "lemma": "nicht",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
+              "text": "aus",
+              "lemma": "aus",
+              "pos": "prep",
+              "meaning": "(aus Versehen = by accident)"
+            },
+            {
+              "text": "Versehen",
+              "lemma": "Versehen",
+              "pos": "noun (n)",
+              "meaning": "mistake (aus Versehen = by accident)"
+            },
+            {
+              "text": "von",
+              "lemma": "von",
+              "pos": "prep",
+              "meaning": "from, of"
+            },
+            {
+              "text": "jemand",
+              "lemma": "jemand",
+              "pos": "pron",
+              "meaning": "somebody"
+            },
+            {
+              "text": "anderem",
+              "lemma": "anderer",
+              "pos": "pron",
+              "meaning": "else (jemand anderem = someone else)"
+            },
+            {
+              "text": "erfahren",
+              "lemma": "erfahren",
+              "pos": "verb",
+              "meaning": "find out, learn"
+            }
+          ],
           "expressions": [
             {
               "text": "aus Versehen",
@@ -508,21 +2967,204 @@
         {
           "text": "Es gibt eine Regel, und sie hat sie selbst vorgeschlagen.",
           "translation": "There's a rule, and she suggested it herself.",
-          "words": [],
+          "words": [
+            {
+              "text": "Es",
+              "lemma": "es",
+              "pos": "pron",
+              "meaning": "it"
+            },
+            {
+              "text": "gibt",
+              "lemma": "geben",
+              "pos": "verb",
+              "meaning": "gives (es gibt = there is, there are)"
+            },
+            {
+              "text": "Regel",
+              "lemma": "Regel",
+              "pos": "noun (f)",
+              "meaning": "rule"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "hat",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "has"
+            },
+            {
+              "text": "selbst",
+              "lemma": "selbst",
+              "pos": "pron",
+              "meaning": "himself, herself, yourself"
+            },
+            {
+              "text": "vorgeschlagen",
+              "lemma": "vorschlagen",
+              "pos": "verb",
+              "meaning": "suggested"
+            }
+          ],
           "expressions": [],
           "id": "c3p20s2"
         },
         {
           "text": "Auf dem Weg nach Hause steckt sie das Handy ganz unten in die Tasche.",
           "translation": "On the way home she puts the phone right at the bottom of her bag.",
-          "words": [],
+          "words": [
+            {
+              "text": "Auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "Weg",
+              "lemma": "Weg",
+              "pos": "noun (m)",
+              "meaning": "path, way"
+            },
+            {
+              "text": "nach",
+              "lemma": "nach",
+              "pos": "prep",
+              "meaning": "(nach Hause = home)"
+            },
+            {
+              "text": "Hause",
+              "lemma": "Haus",
+              "pos": "noun (n)",
+              "meaning": "home (nach Hause = home)"
+            },
+            {
+              "text": "steckt",
+              "lemma": "stecken",
+              "pos": "verb",
+              "meaning": "puts, slips (into a pocket or the mouth)"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "Handy",
+              "lemma": "Handy",
+              "pos": "noun (n)",
+              "meaning": "mobile phone"
+            },
+            {
+              "text": "ganz",
+              "lemma": "ganz",
+              "pos": "adv",
+              "meaning": "quite, completely"
+            },
+            {
+              "text": "unten",
+              "lemma": "unten",
+              "pos": "adv",
+              "meaning": "at the bottom"
+            },
+            {
+              "text": "Tasche",
+              "lemma": "Tasche",
+              "pos": "noun (f)",
+              "meaning": "bag"
+            }
+          ],
           "expressions": [],
           "id": "c3p20s3"
         },
         {
           "text": "An der Haltestelle holt sie es trotzdem heraus und sieht nach, ob er geschrieben hat.",
           "translation": "At the tram stop she takes it out anyway and checks whether he has written.",
-          "words": [],
+          "words": [
+            {
+              "text": "An",
+              "lemma": "an",
+              "pos": "prep",
+              "meaning": "on, at"
+            },
+            {
+              "text": "er",
+              "lemma": "er",
+              "pos": "pron",
+              "meaning": "he"
+            },
+            {
+              "text": "Haltestelle",
+              "lemma": "Haltestelle",
+              "pos": "noun (f)",
+              "meaning": "tram stop"
+            },
+            {
+              "text": "es",
+              "lemma": "es",
+              "pos": "pron",
+              "meaning": "it"
+            },
+            {
+              "text": "holt",
+              "lemma": "herausholen",
+              "pos": "verb",
+              "meaning": "takes out (herausholen)"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "trotzdem",
+              "lemma": "trotzdem",
+              "pos": "adv",
+              "meaning": "anyway, all the same"
+            },
+            {
+              "text": "heraus",
+              "lemma": "herausholen",
+              "pos": "part",
+              "meaning": "(part of herausholen, to take out)"
+            },
+            {
+              "text": "sieht",
+              "lemma": "nachsehen",
+              "pos": "verb",
+              "meaning": "checks (nachsehen)"
+            },
+            {
+              "text": "nach",
+              "lemma": "nachsehen",
+              "pos": "part",
+              "meaning": "(part of nachsehen, to check)"
+            },
+            {
+              "text": "ob",
+              "lemma": "ob",
+              "pos": "conj",
+              "meaning": "whether, if"
+            },
+            {
+              "text": "geschrieben",
+              "lemma": "schreiben",
+              "pos": "verb",
+              "meaning": "written"
+            },
+            {
+              "text": "hat",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "has"
+            }
+          ],
           "expressions": [],
           "id": "c3p20s4"
         }
@@ -534,7 +3176,56 @@
         {
           "text": "Abends fragt sie ihn, wie sein Tag war.",
           "translation": "That evening she asks him how his day went.",
-          "words": [],
+          "words": [
+            {
+              "text": "Abends",
+              "lemma": "abends",
+              "pos": "adv",
+              "meaning": "in the evening, in the evenings"
+            },
+            {
+              "text": "fragt",
+              "lemma": "fragen",
+              "pos": "verb",
+              "meaning": "asks"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "ihn",
+              "lemma": "er",
+              "pos": "pron",
+              "meaning": "him"
+            },
+            {
+              "text": "wie",
+              "lemma": "wie",
+              "pos": "adv",
+              "meaning": "how"
+            },
+            {
+              "text": "sein",
+              "lemma": "sein",
+              "pos": "det",
+              "meaning": "his"
+            },
+            {
+              "text": "Tag",
+              "lemma": "Tag",
+              "pos": "noun (m)",
+              "meaning": "day"
+            },
+            {
+              "text": "war",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "was"
+            }
+          ],
           "expressions": [],
           "id": "c3p21s0"
         },
@@ -543,8 +3234,58 @@
           "translation": "A woman bought a crime novel for her patient, he writes.",
           "words": [
             {
+              "text": "Frau",
+              "lemma": "Frau",
+              "pos": "noun (f)",
+              "meaning": "woman"
+            },
+            {
+              "text": "hat",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "has"
+            },
+            {
               "text": "Krimi",
+              "lemma": "Krimi",
+              "pos": "noun (m)",
               "meaning": "crime novel"
+            },
+            {
+              "text": "für",
+              "lemma": "für",
+              "pos": "prep",
+              "meaning": "for"
+            },
+            {
+              "text": "ihre",
+              "lemma": "ihr",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
+              "text": "Patientin",
+              "lemma": "Patientin",
+              "pos": "noun (f)",
+              "meaning": "patient (a woman)"
+            },
+            {
+              "text": "gekauft",
+              "lemma": "kaufen",
+              "pos": "verb",
+              "meaning": "bought"
+            },
+            {
+              "text": "schreibt",
+              "lemma": "schreiben",
+              "pos": "verb",
+              "meaning": "writes"
+            },
+            {
+              "text": "er",
+              "lemma": "er",
+              "pos": "pron",
+              "meaning": "he"
             }
           ],
           "expressions": [],
@@ -553,7 +3294,68 @@
         {
           "text": "Ich war kurz angebunden, weil ich auf deine Nachricht gewartet habe.",
           "translation": "I was a bit curt because I was waiting for your message.",
-          "words": [],
+          "words": [
+            {
+              "text": "Ich",
+              "lemma": "ich",
+              "pos": "pron",
+              "meaning": "I"
+            },
+            {
+              "text": "war",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "was"
+            },
+            {
+              "text": "kurz",
+              "lemma": "kurz",
+              "pos": "adv",
+              "meaning": "(kurz angebunden = curt, abrupt)"
+            },
+            {
+              "text": "angebunden",
+              "lemma": "angebunden",
+              "pos": "adj",
+              "meaning": "(kurz angebunden = curt, abrupt)"
+            },
+            {
+              "text": "weil",
+              "lemma": "weil",
+              "pos": "conj",
+              "meaning": "because"
+            },
+            {
+              "text": "auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "for (warten auf = to wait for)"
+            },
+            {
+              "text": "deine",
+              "lemma": "dein",
+              "pos": "det",
+              "meaning": "your"
+            },
+            {
+              "text": "Nachricht",
+              "lemma": "Nachricht",
+              "pos": "noun (f)",
+              "meaning": "message"
+            },
+            {
+              "text": "gewartet",
+              "lemma": "warten",
+              "pos": "verb",
+              "meaning": "waited"
+            },
+            {
+              "text": "habe",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "(I) have"
+            }
+          ],
           "expressions": [
             {
               "text": "kurz angebunden",
@@ -565,33 +3367,194 @@
         {
           "text": "Hannah lässt das Handy auf der Fensterbank liegen und geht in die Küche.",
           "translation": "Hannah leaves her phone on the windowsill and goes into the kitchen.",
-          "words": [],
+          "words": [
+            {
+              "text": "lässt",
+              "lemma": "lassen",
+              "pos": "verb",
+              "meaning": "lets"
+            },
+            {
+              "text": "Handy",
+              "lemma": "Handy",
+              "pos": "noun (n)",
+              "meaning": "mobile phone"
+            },
+            {
+              "text": "auf",
+              "lemma": "auf",
+              "pos": "prep",
+              "meaning": "on, onto"
+            },
+            {
+              "text": "Fensterbank",
+              "lemma": "Fensterbank",
+              "pos": "noun (f)",
+              "meaning": "windowsill"
+            },
+            {
+              "text": "liegen",
+              "lemma": "liegen",
+              "pos": "verb",
+              "meaning": "lie (liegen bleiben / liegen lassen = to stay / leave lying there)"
+            },
+            {
+              "text": "geht",
+              "lemma": "gehen",
+              "pos": "verb",
+              "meaning": "goes, walks"
+            },
+            {
+              "text": "Küche",
+              "lemma": "Küche",
+              "pos": "noun (f)",
+              "meaning": "kitchen"
+            }
+          ],
           "expressions": [],
           "id": "c3p21s3"
         },
         {
-          "text": "In der Praxis legt Hannah den Krimi in das Fach neben ihren Turnschuhen.",
-          "translation": "At the clinic Hannah puts the crime novel in the cubby beside her trainers.",
+          "text": "Sie wäscht einen Teller ab, der schon sauber ist.",
+          "translation": "She washes a plate that is already clean.",
           "words": [
             {
-              "text": "Krimi",
-              "meaning": "crime novel"
+              "text": "Sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "wäscht",
+              "lemma": "abwaschen",
+              "pos": "verb",
+              "meaning": "washes up (abwaschen)"
+            },
+            {
+              "text": "Teller",
+              "lemma": "Teller",
+              "pos": "noun (m)",
+              "meaning": "plate"
+            },
+            {
+              "text": "ab",
+              "lemma": "abwaschen",
+              "pos": "part",
+              "meaning": "(part of abwaschen, to wash up (dishes))"
+            },
+            {
+              "text": "schon",
+              "lemma": "schon",
+              "pos": "adv",
+              "meaning": "already"
+            },
+            {
+              "text": "sauber",
+              "lemma": "sauber",
+              "pos": "adj",
+              "meaning": "clean"
+            },
+            {
+              "text": "ist",
+              "lemma": "sein",
+              "pos": "verb",
+              "meaning": "is"
             }
           ],
           "expressions": [],
           "id": "c3p21s4"
         },
         {
-          "text": "Die Bücher im Regal haben oft alte Namen vorne auf der ersten Seite.",
-          "translation": "The books on the shelf often have old names written on the first page.",
-          "words": [],
+          "text": "Dann macht sie sich Tee und vergisst ihn.",
+          "translation": "Then she makes herself tea and forgets about it.",
+          "words": [
+            {
+              "text": "Dann",
+              "lemma": "dann",
+              "pos": "adv",
+              "meaning": "then"
+            },
+            {
+              "text": "macht",
+              "lemma": "machen",
+              "pos": "verb",
+              "meaning": "makes, does"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "sich",
+              "lemma": "sich",
+              "pos": "pron",
+              "meaning": "himself, herself, themselves"
+            },
+            {
+              "text": "Tee",
+              "lemma": "Tee",
+              "pos": "noun (m)",
+              "meaning": "tea"
+            },
+            {
+              "text": "vergisst",
+              "lemma": "vergessen",
+              "pos": "verb",
+              "meaning": "forgets"
+            },
+            {
+              "text": "ihn",
+              "lemma": "er",
+              "pos": "pron",
+              "meaning": "it"
+            }
+          ],
           "expressions": [],
           "id": "c3p21s5"
         },
         {
-          "text": "In diesem steht nur ein Preis.",
-          "translation": "This one has just a price written in it.",
-          "words": [],
+          "text": "Das Handy liegt noch da und wartet auch.",
+          "translation": "The phone is still lying there, waiting too.",
+          "words": [
+            {
+              "text": "Handy",
+              "lemma": "Handy",
+              "pos": "noun (n)",
+              "meaning": "mobile phone"
+            },
+            {
+              "text": "liegt",
+              "lemma": "liegen",
+              "pos": "verb",
+              "meaning": "lies, is lying"
+            },
+            {
+              "text": "noch",
+              "lemma": "noch",
+              "pos": "adv",
+              "meaning": "still"
+            },
+            {
+              "text": "da",
+              "lemma": "da",
+              "pos": "adv",
+              "meaning": "there"
+            },
+            {
+              "text": "wartet",
+              "lemma": "warten",
+              "pos": "verb",
+              "meaning": "waits"
+            },
+            {
+              "text": "auch",
+              "lemma": "auch",
+              "pos": "adv",
+              "meaning": "also, too"
+            }
+          ],
           "expressions": [],
           "id": "c3p21s6"
         }
@@ -603,7 +3566,38 @@
         {
           "text": "Erst eine Stunde später antwortet sie.",
           "translation": "She only replies an hour later.",
-          "words": [],
+          "words": [
+            {
+              "text": "Erst",
+              "lemma": "erst",
+              "pos": "adv",
+              "meaning": "only, not until"
+            },
+            {
+              "text": "Stunde",
+              "lemma": "Stunde",
+              "pos": "noun (f)",
+              "meaning": "hour"
+            },
+            {
+              "text": "später",
+              "lemma": "später",
+              "pos": "adv",
+              "meaning": "later"
+            },
+            {
+              "text": "antwortet",
+              "lemma": "antworten",
+              "pos": "verb",
+              "meaning": "answers"
+            },
+            {
+              "text": "sie",
+              "lemma": "sie",
+              "pos": "pron",
+              "meaning": "she"
+            }
+          ],
           "expressions": [],
           "id": "c3p22s0"
         }
@@ -613,13 +3607,44 @@
     {
       "sentences": [
         {
-          "text": "Wie hieß die Katze noch mal?",
-          "translation": "What was the cat's name again?",
-          "words": [],
+          "text": "Wie heißt die Katze noch mal?",
+          "translation": "What's the cat's name again?",
+          "words": [
+            {
+              "text": "Wie",
+              "lemma": "wie",
+              "pos": "adv",
+              "meaning": "how"
+            },
+            {
+              "text": "heißt",
+              "lemma": "heißen",
+              "pos": "verb",
+              "meaning": "is called"
+            },
+            {
+              "text": "Katze",
+              "lemma": "Katze",
+              "pos": "noun (f)",
+              "meaning": "cat"
+            },
+            {
+              "text": "noch",
+              "lemma": "noch",
+              "pos": "adv",
+              "meaning": "another, again (one more)"
+            },
+            {
+              "text": "mal",
+              "lemma": "mal",
+              "pos": "part",
+              "meaning": "once more (noch mal)"
+            }
+          ],
           "expressions": [
             {
               "text": "noch mal",
-              "meaning": "again; casual"
+              "meaning": "again (here: asks for something you should already know)"
             }
           ],
           "id": "c3p23s0"
@@ -632,7 +3657,38 @@
         {
           "text": "Das habe ich dir nie gesagt.",
           "translation": "I never told you.",
-          "words": [],
+          "words": [
+            {
+              "text": "habe",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "(I) have"
+            },
+            {
+              "text": "ich",
+              "lemma": "ich",
+              "pos": "pron",
+              "meaning": "I"
+            },
+            {
+              "text": "dir",
+              "lemma": "du",
+              "pos": "pron",
+              "meaning": "you, to you"
+            },
+            {
+              "text": "nie",
+              "lemma": "nie",
+              "pos": "adv",
+              "meaning": "never"
+            },
+            {
+              "text": "gesagt",
+              "lemma": "sagen",
+              "pos": "verb",
+              "meaning": "said"
+            }
+          ],
           "expressions": [],
           "id": "c3p24s0"
         }
@@ -644,7 +3700,32 @@
         {
           "text": "Nein. Hast du nicht.",
           "translation": "No. You didn't.",
-          "words": [],
+          "words": [
+            {
+              "text": "Nein",
+              "lemma": "nein",
+              "pos": "interj",
+              "meaning": "no"
+            },
+            {
+              "text": "Hast",
+              "lemma": "haben",
+              "pos": "verb",
+              "meaning": "(you) have"
+            },
+            {
+              "text": "du",
+              "lemma": "du",
+              "pos": "pron",
+              "meaning": "you"
+            },
+            {
+              "text": "nicht",
+              "lemma": "nicht",
+              "pos": "adv",
+              "meaning": "not"
+            }
+          ],
           "expressions": [],
           "id": "c3p25s0"
         }
