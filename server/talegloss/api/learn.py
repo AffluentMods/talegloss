@@ -1,18 +1,15 @@
 """Reviews, courses, lessons and progress."""
 
-import asyncio
 import uuid
-from collections import defaultdict
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, tzinfo
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Path, Request, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, case, func, not_, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from talegloss.ai.models import ModelRole
 from talegloss.api.deps import claude, learner, require_budget
 from talegloss.auth import current_user, get_session
 from talegloss.db.models import (
@@ -27,9 +24,11 @@ from talegloss.db.models import (
     VocabularyItem,
     VocabularyReview,
 )
-from talegloss.languages import CEFR_LEVELS
+from talegloss.languages import CEFR_LEVELS, LANGUAGES
 from talegloss.learning import course as C
-from talegloss.learning.srs import Card, preview, review
+from talegloss.learning import memory
+from talegloss.learning.srs import Card, preview, review, waited
+from talegloss.locks import one_at_a_time
 
 router = APIRouter(prefix="/api", tags=["learn"])
 
@@ -37,28 +36,60 @@ NEW_PER_DAY = 15
 XP_PER_REVIEW = 1
 XP_PER_LESSON = 10
 DEFAULT_DAILY_GOAL = 30
+# Scheduled this many days out, a word counts as known in the statistics.
+KNOWN_WORD_DAYS = 21
+# Where a word came from when the learner saved it themselves. The rest are added automatically
+# from conversations, the journal and lessons.
+PICKED_BY_HAND = ("manual", "book", "translate")
 
 
 def _as_utc(dt: datetime) -> datetime:
     return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
-def today(tz: str | None) -> str:
+def _zone(tz: str | None) -> tzinfo:
     try:
-        zone = ZoneInfo(tz) if tz else UTC
-    except ZoneInfoNotFoundError:
-        zone = UTC
-    return datetime.now(zone).strftime("%Y-%m-%d")
+        return ZoneInfo(tz) if tz else UTC
+    except (ZoneInfoNotFoundError, ValueError, OSError):  # unknown, or not a zone name at all
+        return UTC
+
+
+def today(tz: str | None, at: datetime | None = None) -> str:
+    return (at or datetime.now(UTC)).astimezone(_zone(tz)).strftime("%Y-%m-%d")
+
+
+def day_start(tz: str | None) -> datetime:
+    """When the learner's day began."""
+    now = datetime.now(_zone(tz))
+    return now.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(UTC)
 
 
 async def _activity(session: AsyncSession, user: User, tz: str | None) -> ActivityDay:
+    """Today's activity, locked so two requests at once both count."""
     key = today(tz)
-    day = await session.get(ActivityDay, (user.id, key))
-    if day is None:
-        day = ActivityDay(
-            user_id=user.id, day=key, reviews=0, lessons=0, xp=0, words_read=0, seconds_listened=0
-        )
-        session.add(day)
+    find = (
+        select(ActivityDay)
+        .where(ActivityDay.user_id == user.id, ActivityDay.day == key)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    day = await session.scalar(find)
+    if day is not None:
+        return day
+    try:
+        async with session.begin_nested():
+            day = ActivityDay(
+                user_id=user.id,
+                day=key,
+                reviews=0,
+                lessons=0,
+                xp=0,
+                words_read=0,
+                seconds_listened=0,
+            )
+            session.add(day)
+    except IntegrityError:  # another request started the day at the same moment
+        day = (await session.scalars(find)).one()
     return day
 
 
@@ -85,14 +116,23 @@ class ReviewQueue(BaseModel):
     cards: list[ReviewCard]
     due_total: int
     new_available: int
+    # These cards aren't due yet: there was nothing else, and more practice was asked for.
+    ahead: bool = False
 
 
 def _card(v: VocabularyItem) -> Card:
     return Card(v.state, float(v.stability or 0), float(v.difficulty or 0), v.reps, v.lapses)
 
 
+def _waited(v: VocabularyItem, now: datetime) -> float:
+    last = _as_utc(v.last_reviewed_at) if v.last_reviewed_at else None
+    return waited(last, _as_utc(v.due_at), now)
+
+
 class RatingIn(BaseModel):
     rating: int = Field(ge=1, le=4)
+    # The app's own id for this rating. Sent again (a lost reply, an offline queue), it counts once.
+    client_id: str | None = Field(default=None, min_length=1, max_length=64)
 
 
 class RatingOut(BaseModel):
@@ -101,52 +141,49 @@ class RatingOut(BaseModel):
     interval_days: float
 
 
-async def new_word_room(session: AsyncSession, user_id: uuid.UUID, now: datetime) -> int:
+class UndoIn(BaseModel):
+    client_id: str = Field(min_length=1, max_length=64)
+
+
+# Known words are due like any other when their time comes.
+def _is_due(now: datetime):
+    return and_(VocabularyItem.state != "new", VocabularyItem.due_at <= now)
+
+
+async def new_word_room(session: AsyncSession, user_id: uuid.UUID, tz: str | None) -> int:
     """How many new words may still be introduced: those started today use up the allowance."""
     introduced = (
         await session.scalar(
-            select(func.count(func.distinct(VocabularyReview.vocabulary_id))).where(
-                VocabularyReview.user_id == user_id,
-                VocabularyReview.reviewed_at >= now - timedelta(hours=24),
-                VocabularyReview.interval_days == 0,
-            )
+            select(func.count())
+            .select_from(VocabularyItem)
+            .where(VocabularyItem.user_id == user_id, VocabularyItem.introduced_at >= day_start(tz))
         )
         or 0
     )
     return max(0, NEW_PER_DAY - introduced)
 
 
-@router.get("/review", response_model=ReviewQueue)
-async def review_queue(
-    language: str | None = None,
-    limit: int = 30,
-    x_timezone: str | None = Header(default=None),
-    user: User = Depends(current_user),
-    session: AsyncSession = Depends(get_session),
-) -> ReviewQueue:
-    now = datetime.now(UTC)
-    base = select(VocabularyItem).where(
-        VocabularyItem.user_id == user.id, VocabularyItem.state != "known"
-    )
-    if language:
-        base = base.where(VocabularyItem.language == language)
-    due_q = base.where(VocabularyItem.state != "new", VocabularyItem.due_at <= now)
-    due = list(
-        await session.scalars(due_q.order_by(VocabularyItem.due_at).limit(max(1, min(limit, 200))))
-    )
-    due_total = await session.scalar(select(func.count()).select_from(due_q.subquery())) or 0
-
-    new_room = await new_word_room(session, user.id, now)
-    new_q = base.where(VocabularyItem.state == "new")
-    new_total = await session.scalar(select(func.count()).select_from(new_q.subquery())) or 0
-    fresh = list(
-        await session.scalars(
-            new_q.order_by(VocabularyItem.created_at).limit(min(new_room, max(0, limit - len(due))))
+async def due_counts(session: AsyncSession, user_id: uuid.UUID, tz: str | None) -> dict[str, int]:
+    """Per language, what a review started now would hold: words due, plus new ones there is
+    room for."""
+    room = await new_word_room(session, user_id, tz)
+    rows = await session.execute(
+        select(
+            VocabularyItem.language,
+            func.count().filter(_is_due(datetime.now(UTC))),
+            func.count().filter(VocabularyItem.state == "new"),
         )
+        .where(VocabularyItem.user_id == user_id)
+        .group_by(VocabularyItem.language)
     )
+    return {language: ready + min(fresh, room) for language, ready, fresh in rows}
 
+
+async def _review_cards(
+    session: AsyncSession, user: User, items: list[VocabularyItem], now: datetime
+) -> list[ReviewCard]:
     book_ids = set()
-    for v in due + fresh:
+    for v in items:
         if v.source_type == "book" and v.source_ref:
             try:
                 book_ids.add(uuid.UUID(v.source_ref.split(":")[0]))
@@ -162,8 +199,7 @@ async def review_queue(
         if book_ids
         else {}
     )
-
-    cards = [
+    return [
         ReviewCard(
             id=v.id,
             language=v.language,
@@ -177,11 +213,150 @@ async def review_queue(
             source_title=(
                 titles.get(v.source_ref.split(":")[0], "") if v.source_type == "book" else ""
             ),
-            next_minutes=preview(_card(v), now),
+            next_minutes=preview(_card(v), now, _waited(v, now)),
         )
-        for v in due + fresh
+        for v in items
     ]
-    return ReviewQueue(cards=cards, due_total=due_total, new_available=min(new_total, new_room))
+
+
+@router.get("/review", response_model=ReviewQueue)
+async def review_queue(
+    language: str | None = None,
+    limit: int = 30,
+    ahead: bool = False,
+    x_timezone: str | None = Header(default=None),
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> ReviewQueue:
+    """The next cards. With `ahead`, when nothing is due, the ones that will be due soonest."""
+    now = datetime.now(UTC)
+    limit = max(1, min(limit, 200))
+    mine = [VocabularyItem.user_id == user.id]
+    if language:
+        mine.append(VocabularyItem.language == language)
+    due_total, new_total = (
+        await session.execute(
+            select(
+                func.count().filter(_is_due(now)),
+                func.count().filter(VocabularyItem.state == "new"),
+            ).where(*mine)
+        )
+    ).one()
+    items = list(
+        await session.scalars(
+            select(VocabularyItem)
+            .where(*mine, _is_due(now))
+            .order_by(VocabularyItem.due_at)
+            .limit(limit)
+        )
+    )
+    new_room = await new_word_room(session, user.id, x_timezone)
+    if len(items) < limit and new_room:
+        # Words the learner picked come before the ones added for them.
+        by_hand = case((VocabularyItem.source_type.in_(PICKED_BY_HAND), 0), else_=1)
+        items += await session.scalars(
+            select(VocabularyItem)
+            .where(*mine, VocabularyItem.state == "new")
+            .order_by(by_hand, VocabularyItem.created_at)
+            .limit(min(new_room, limit - len(items)))
+        )
+    early = ahead and not items
+    if early:
+        items = list(
+            await session.scalars(
+                select(VocabularyItem)
+                .where(*mine, VocabularyItem.state != "new")
+                .order_by(VocabularyItem.due_at)
+                .limit(limit)
+            )
+        )
+    return ReviewQueue(
+        cards=await _review_cards(session, user, items, now),
+        due_total=due_total,
+        new_available=min(new_total, new_room),
+        ahead=early and bool(items),
+    )
+
+
+SCHEDULE = ("state", "stability", "difficulty", "reps", "lapses")
+TIMES = ("due_at", "last_reviewed_at", "introduced_at")
+
+
+def _schedule(v: VocabularyItem) -> dict:
+    times = {k: getattr(v, k) for k in TIMES}
+    return {k: getattr(v, k) for k in SCHEDULE} | {
+        k: _as_utc(t).isoformat() if t else None for k, t in times.items()
+    }
+
+
+async def _review_by_client_id(
+    session: AsyncSession, user: User, client_id: str
+) -> VocabularyReview | None:
+    return await session.scalar(
+        select(VocabularyReview)
+        .where(VocabularyReview.user_id == user.id, VocabularyReview.client_id == client_id)
+        .execution_options(populate_existing=True)
+    )
+
+
+async def _locked_item(
+    session: AsyncSession, user: User, item_id: uuid.UUID
+) -> VocabularyItem | None:
+    return await session.scalar(
+        select(VocabularyItem)
+        .where(VocabularyItem.id == item_id, VocabularyItem.user_id == user.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+
+
+@router.post("/review/undo", response_model=ReviewCard)
+async def undo_rating(
+    body: UndoIn,
+    x_timezone: str | None = Header(default=None),
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> ReviewCard:
+    """Puts a card back as it was before a rating. Asking twice does no harm."""
+    done = await _review_by_client_id(session, user, body.client_id)
+    item = await _locked_item(session, user, done.vocabulary_id) if done else None
+    if done is None or item is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There's no such review to undo.")
+    done = await _review_by_client_id(session, user, body.client_id)  # as it is under the lock
+    now = datetime.now(UTC)
+    if done.before.get("undone"):
+        return (await _review_cards(session, user, [item], now))[0]
+    later = await session.scalars(
+        select(VocabularyReview).where(
+            VocabularyReview.vocabulary_id == item.id,
+            VocabularyReview.reviewed_at > done.reviewed_at,
+        )
+    )
+    if any(not (r.before or {}).get("undone") for r in later):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "This word was reviewed again since, so it can't be undone."
+        )
+    before = done.before["schedule"]
+    for k in SCHEDULE:
+        setattr(item, k, before[k])
+    for k in TIMES:
+        setattr(item, k, datetime.fromisoformat(before[k]) if before[k] else None)
+    # Kept, marked as undone: the same rating arriving late must not count after all.
+    done.before = {**done.before, "undone": True}
+    day = await session.scalar(
+        select(ActivityDay)
+        .where(
+            ActivityDay.user_id == user.id,
+            ActivityDay.day == today(x_timezone, _as_utc(done.reviewed_at)),
+        )
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if day is not None:
+        day.reviews = max(0, day.reviews - 1)
+        day.xp = max(0, day.xp - XP_PER_REVIEW)
+    await session.commit()
+    return (await _review_cards(session, user, [item], now))[0]
 
 
 @router.post("/review/{item_id}", response_model=RatingOut)
@@ -192,25 +367,24 @@ async def rate(
     user: User = Depends(current_user),
     session: AsyncSession = Depends(get_session),
 ) -> RatingOut:
-    item = await session.get(VocabularyItem, item_id)
-    if item is None or item.user_id != user.id:
+    item = await _locked_item(session, user, item_id)
+    if item is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    if body.client_id:
+        done = await _review_by_client_id(session, user, body.client_id)
+        if done is not None:
+            return RatingOut.model_validate(done.before["answer"])
     now = datetime.now(UTC)
-    result = review(
-        _card(item),
-        body.rating,
-        now,
-    )
-    c = result.card
-    item.state, item.stability, item.difficulty, item.reps, item.lapses = (
-        c.state,
-        c.stability,
-        c.difficulty,
-        c.reps,
-        c.lapses,
-    )
+    before = _schedule(item)
+    result = review(_card(item), body.rating, now, passed=_waited(item, now))
+    for k in SCHEDULE:
+        setattr(item, k, getattr(result.card, k))
     item.due_at = result.due
     item.last_reviewed_at = now
+    item.introduced_at = item.introduced_at or now
+    answer = RatingOut(
+        state=item.state, due_at=item.due_at, interval_days=round(result.interval_days, 2)
+    )
     session.add(
         VocabularyReview(
             user_id=user.id,
@@ -218,15 +392,26 @@ async def rate(
             language=item.language,
             rating=body.rating,
             interval_days=result.interval_days,
+            reviewed_at=now,
+            client_id=body.client_id,
+            before={"schedule": before, "answer": answer.model_dump(mode="json")},
         )
     )
-    day = await _activity(session, user, x_timezone)
-    day.reviews += 1
-    day.xp += XP_PER_REVIEW
-    await session.commit()
-    return RatingOut(
-        state=item.state, due_at=item.due_at, interval_days=round(result.interval_days, 2)
-    )
+    try:
+        await session.flush()
+        day = await _activity(session, user, x_timezone)
+        day.reviews += 1
+        day.xp += XP_PER_REVIEW
+        await session.commit()
+    except IntegrityError:
+        # The same rating, sent twice at the same moment.
+        await session.rollback()
+        await session.refresh(user)  # a rollback forgets what was loaded, the user too
+        done = await _review_by_client_id(session, user, body.client_id) if body.client_id else None
+        if done is None:
+            raise
+        return RatingOut.model_validate(done.before["answer"])
+    return answer
 
 
 # ---------- course ----------
@@ -257,9 +442,9 @@ class CourseOut(BaseModel):
 
 
 # Course outlines and lessons are shared and written once. Screens often ask for the same one at
-# the same moment (Home and Learn after a language switch, a double tap), so creation is serialised
-# per key: the second caller waits and reads what the first one wrote instead of paying again.
-_creating: defaultdict[tuple, asyncio.Lock] = defaultdict(asyncio.Lock)
+# the same moment (Home and Learn after a language switch, a double tap), so writing goes one at a
+# time per key: the second caller waits and reads what the first one wrote instead of paying again.
+# Each wait and each model call is preceded by a commit, which gives the database connection back.
 
 
 async def _outline(
@@ -268,7 +453,8 @@ async def _outline(
     row = await session.get(CourseOutline, (language, level))
     if row is not None:
         return C.Outline.model_validate(row.outline)
-    async with _creating[("outline", language, level)]:
+    await session.commit()
+    async with one_at_a_time("outline", language, level):
         row = await session.get(CourseOutline, (language, level), populate_existing=True)
         if row is not None:
             return C.Outline.model_validate(row.outline)
@@ -280,14 +466,9 @@ async def _write_outline(
 ) -> C.Outline:
     await require_budget(session, user)
     ctx = await learner(session, user, language)
+    await session.commit()
     outline = await claude(request).structured(
-        role=ModelRole.STANDARD,
-        purpose="course.outline",
-        system=C.course_system(ctx.language, level),
-        messages=[{"role": "user", "content": C.outline_prompt(level)}],
-        output_model=C.Outline,
-        user_id=user.id,
-        max_tokens=8000,
+        **C.outline_request(ctx.language, level), purpose="course.outline", user_id=user.id
     )
     for ui, u in enumerate(outline.units):
         u.index = ui
@@ -299,6 +480,7 @@ async def _write_outline(
     except IntegrityError:
         # Written by another process meanwhile: use that one, so every learner sees the same course.
         await session.rollback()
+        await session.refresh(user)
         row = await session.get(CourseOutline, (language, level), populate_existing=True)
         if row is None:
             raise
@@ -368,33 +550,7 @@ class LessonOut(BaseModel):
     content: C.LessonContent
 
 
-@router.get("/lessons/{language}/{level}/{unit}/{index}", response_model=LessonOut)
-async def get_lesson(
-    language: str,
-    level: str,
-    unit: int,
-    index: int,
-    request: Request,
-    user: User = Depends(current_user),
-    session: AsyncSession = Depends(get_session),
-) -> LessonOut:
-    if level not in CEFR_LEVELS:
-        raise HTTPException(404, "Unknown level")
-
-    def find():
-        return select(Lesson).where(
-            Lesson.language == language,
-            Lesson.level == level,
-            Lesson.unit_index == unit,
-            Lesson.lesson_index == index,
-        )
-
-    row = await session.scalar(find())
-    if row is None:
-        async with _creating[("lesson", language, level, unit, index)]:
-            row = await session.scalar(find().execution_options(populate_existing=True))
-            if row is None:
-                row = await _write_lesson(request, session, user, language, level, unit, index)
+def _lesson_out(row: Lesson) -> LessonOut:
     return LessonOut(
         id=row.id,
         language=row.language,
@@ -405,6 +561,89 @@ async def get_lesson(
     )
 
 
+@router.get("/lessons/{language}/{level}/{unit}/{index}", response_model=LessonOut)
+async def get_lesson(
+    language: str,
+    level: str,
+    request: Request,
+    unit: int = Path(ge=0),
+    index: int = Path(ge=0),
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> LessonOut:
+    if level not in CEFR_LEVELS:
+        raise HTTPException(404, "Unknown level")
+    if language not in LANGUAGES:
+        raise HTTPException(404, f"Unsupported language {language}")
+    find = (
+        select(Lesson)
+        .where(
+            Lesson.language == language,
+            Lesson.level == level,
+            Lesson.unit_index == unit,
+            Lesson.lesson_index == index,
+        )
+        .execution_options(populate_existing=True)
+    )
+    row = await session.scalar(find)
+    if row is None:
+        await session.commit()
+        async with one_at_a_time("lesson", language, level, unit, index):
+            row = await session.scalar(find)
+            if row is None:
+                content = await _write_lesson(
+                    request, session, user, language, level, unit, index, "course.lesson"
+                )
+                row = Lesson(
+                    language=language,
+                    level=level,
+                    unit_index=unit,
+                    lesson_index=index,
+                    title=content.title[:200],
+                    content=content.model_dump(),
+                )
+                session.add(row)
+                try:
+                    await session.commit()
+                except IntegrityError:  # written by another process meanwhile: use that one
+                    await session.rollback()
+                    row = (await session.scalars(find)).one()
+    return _lesson_out(row)
+
+
+@router.post("/lessons/{lesson_id}/regenerate", response_model=LessonOut)
+async def regenerate_lesson(
+    lesson_id: uuid.UUID,
+    request: Request,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> LessonOut:
+    """Writes the lesson again, for one with mistakes in it. Everyone's progress stays."""
+    row = await session.get(Lesson, lesson_id)
+    if row is None:
+        raise HTTPException(404, "Not found")
+    seen = row.content
+    place = (row.language, row.level, row.unit_index, row.lesson_index)
+    await session.commit()
+    async with one_at_a_time("lesson", *place):
+        await session.refresh(row)
+        # Different already: someone else, or a second tap, has just had it rewritten.
+        if _without_accepted(row.content) == _without_accepted(seen):
+            content = await _write_lesson(
+                request, session, user, *place, purpose="course.regenerate"
+            )
+            row.title = content.title[:200]
+            row.content = content.model_dump()
+            await session.commit()
+    return _lesson_out(row)
+
+
+def _without_accepted(content: dict) -> dict:
+    """The lesson as it was written, without the answers approved since."""
+    exercises = [{**ex, "accepted": []} for ex in content.get("exercises", [])]
+    return {**content, "exercises": exercises}
+
+
 async def _write_lesson(
     request: Request,
     session: AsyncSession,
@@ -413,7 +652,8 @@ async def _write_lesson(
     level: str,
     unit: int,
     index: int,
-) -> Lesson:
+    purpose: str,
+) -> C.LessonContent:
     outline = await _outline(request, session, user, language, level)
     try:
         u = outline.units[unit]
@@ -421,7 +661,8 @@ async def _write_lesson(
     except IndexError as e:
         raise HTTPException(404, "No such lesson") from e
     earlier = await session.scalars(
-        select(Lesson.content).where(
+        select(Lesson.content)
+        .where(
             Lesson.language == language,
             Lesson.level == level,
             or_(
@@ -429,47 +670,23 @@ async def _write_lesson(
                 (Lesson.unit_index == unit) & (Lesson.lesson_index < index),
             ),
         )
+        .order_by(Lesson.unit_index, Lesson.lesson_index)
     )
     previous_vocab = [v["target"] for c in earlier for v in c.get("vocabulary", [])]
-    await require_budget(session, user)
     ctx = await learner(session, user, language)
-    content = await claude(request).structured(
-        role=ModelRole.STANDARD,
-        purpose="course.lesson",
-        system=C.course_system(ctx.language, level),
-        messages=[{"role": "user", "content": C.lesson_prompt(u, les, previous_vocab)}],
-        output_model=C.LessonContent,
-        user_id=user.id,
-        max_tokens=10000,
-    )
-    row = Lesson(
-        language=language,
-        level=level,
-        unit_index=unit,
-        lesson_index=index,
-        title=content.title[:200],
-        content=content.model_dump(),
-    )
-    session.add(row)
-    try:
+    for _ in range(2):
+        await require_budget(session, user)
         await session.commit()
-    except IntegrityError:
-        # Written by another process meanwhile: use that one.
-        await session.rollback()
-        found = await session.scalar(
-            select(Lesson)
-            .where(
-                Lesson.language == language,
-                Lesson.level == level,
-                Lesson.unit_index == unit,
-                Lesson.lesson_index == index,
-            )
-            .execution_options(populate_existing=True)
+        written = await claude(request).structured(
+            **C.lesson_request(ctx.language, level, u, les, previous_vocab),
+            purpose=purpose,
+            user_id=user.id,
         )
-        if found is None:
-            raise
-        return found
-    return row
+        content = C.cleaned(written)
+        kept, lost = len(content.exercises), len(written.exercises) - len(content.exercises)
+        if kept and (kept >= C.MIN_EXERCISES or not lost):
+            return content
+    raise HTTPException(502, "The lesson didn't come out right. Try again.")
 
 
 class CheckIn(BaseModel):
@@ -494,25 +711,44 @@ async def check_answer(
         ex = content.exercises[body.exercise]
     except IndexError as e:
         raise HTTPException(404, "No such exercise") from e
+    if C.plain(body.answer) in {C.plain(a) for a in (ex.answer, *ex.accepted)} - {""}:
+        return C.AnswerCheck(correct=True, feedback="Correct.")
     await require_budget(session, user)
     ctx = await learner(session, user, row.language)
-    return await claude(request).structured(
-        role=ModelRole.FAST,
-        purpose="course.check",
-        system=f"You grade answers in a {ctx.language.name} course for English speakers. Accept any answer a "
-        "native speaker would consider correct and natural for the meaning, ignoring capitalisation and final "
-        "punctuation. Missing accents are a mistake only if they change the word.",
-        messages=[
-            {
-                "role": "user",
-                "content": f"Task: {ex.instruction}\nEnglish: {ex.english}\nExpected: {ex.answer}\n"
-                f"Also accepted: {'; '.join(ex.accepted) or '-'}\nLearner answered: {body.answer}",
-            }
-        ],
-        output_model=C.AnswerCheck,
-        user_id=user.id,
-        max_tokens=500,
+    await session.commit()
+    result = await claude(request).structured(
+        **C.check_request(ctx.language, ex, body.answer), user_id=user.id
     )
+    if (
+        result.correct
+        and ex.type in ("type_translation", "build_sentence", "fill_gap")
+        and len(body.answer) <= 2 * len(ex.answer) + 20
+    ):
+        await _accept(session, row.id, body.exercise, ex.answer, body.answer.strip())
+    return result
+
+
+MAX_ACCEPTED = 30
+
+
+async def _accept(
+    session: AsyncSession, lesson_id: uuid.UUID, index: int, expected: str, answer: str
+) -> None:
+    """Remembers an approved answer, so the next learner who gives it is told at once, free."""
+    row = await session.scalar(
+        select(Lesson)
+        .where(Lesson.id == lesson_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    exercises = list(row.content.get("exercises", [])) if row else []
+    if index >= len(exercises) or exercises[index].get("answer") != expected:
+        return  # the lesson was rewritten meanwhile
+    accepted = exercises[index].get("accepted", [])
+    if len(accepted) < MAX_ACCEPTED and answer not in accepted:
+        exercises[index] = {**exercises[index], "accepted": [*accepted, answer]}
+        row.content = {**row.content, "exercises": exercises}
+    await session.commit()
 
 
 class CompleteIn(BaseModel):
@@ -537,40 +773,32 @@ async def complete_lesson(
     if row is None:
         raise HTTPException(404, "Not found")
     score = min(1.0, body.correct / body.total)
-    p = await session.get(LessonProgress, (user.id, lesson_id))
-    if p is None:
-        p = LessonProgress(user_id=user.id, lesson_id=lesson_id, best_score=0.0, attempts=0)
-        session.add(p)
-    p.attempts += 1
-    p.best_score = max(p.best_score, score)
-    if score >= 0.6 and p.completed_at is None:
-        p.completed_at = datetime.now(UTC)
-    # Lesson words go into the review deck, with the lesson as their source.
-    content = C.LessonContent.model_validate(row.content)
-    for v in content.vocabulary:
-        exists = await session.scalar(
-            select(VocabularyItem.id).where(
-                VocabularyItem.user_id == user.id,
-                VocabularyItem.language == row.language,
-                VocabularyItem.term == v.target,
-            )
-        )
-        if exists is None:
-            session.add(
-                VocabularyItem(
-                    user_id=user.id,
-                    language=row.language,
-                    term=v.target[:200],
-                    meaning=v.english,
-                    source_type="lesson",
-                    source_ref=str(row.id),
-                )
-            )
-    xp = round(XP_PER_LESSON * (0.5 + score))
-    day = await _activity(session, user, x_timezone)
-    day.lessons += 1
-    day.xp += xp
     await session.commit()
+    async with one_at_a_time("complete", user.id, lesson_id):
+        p = await session.get(LessonProgress, (user.id, lesson_id), populate_existing=True)
+        if p is None:
+            p = LessonProgress(user_id=user.id, lesson_id=lesson_id, best_score=0.0, attempts=0)
+            session.add(p)
+        p.attempts += 1
+        p.best_score = max(p.best_score, score)
+        if score >= 0.6 and p.completed_at is None:
+            p.completed_at = datetime.now(UTC)
+        # Lesson words go into the review deck, with the lesson as their source.
+        for v in C.LessonContent.model_validate(row.content).vocabulary:
+            await memory.add_card(
+                session,
+                user.id,
+                row.language,
+                term=v.target,
+                meaning=v.english,
+                source_type="lesson",
+                source_ref=str(row.id),
+            )
+        xp = round(XP_PER_LESSON * (0.5 + score))
+        day = await _activity(session, user, x_timezone)
+        day.lessons += 1
+        day.xp += xp
+        await session.commit()
     return CompleteOut(xp=xp, best_score=p.best_score)
 
 
@@ -603,11 +831,15 @@ async def record_activity(
     session: AsyncSession = Depends(get_session),
 ) -> None:
     day = await _activity(session, user, x_timezone)
+
+    def points() -> int:
+        return day.words_read // 100 + day.seconds_listened // 300
+
+    # From the day's total: many short reads add up instead of each rounding down to nothing.
+    had = points()
     day.words_read += body.words_read
     day.seconds_listened += body.seconds_listened
-    day.xp += (
-        body.words_read // 100 + body.seconds_listened // 300
-    )  # reading and listening count too
+    day.xp += points() - had
     await session.commit()
 
 
@@ -635,33 +867,53 @@ async def progress(
     while (d := days.get(cursor.strftime("%Y-%m-%d"))) and d.xp > 0:
         streak += 1
         cursor -= timedelta(days=1)
-    vq = select(VocabularyItem).where(VocabularyItem.user_id == user.id)
+    # Known: scheduled at least three weeks out.
+    solid = and_(
+        VocabularyItem.state.in_(("review", "known")), VocabularyItem.stability >= KNOWN_WORD_DAYS
+    )
+    words = select(
+        func.count(),
+        func.count().filter(solid),
+        func.count().filter(and_(VocabularyItem.state != "new", not_(solid))),
+    ).where(VocabularyItem.user_id == user.id)
+    lessons = (
+        select(func.count())
+        .select_from(LessonProgress)
+        .join(Lesson, Lesson.id == LessonProgress.lesson_id)
+        .where(LessonProgress.user_id == user.id, LessonProgress.completed_at.is_not(None))
+    )
+    books = (
+        select(func.count())
+        .select_from(ReadingProgress)
+        .join(Book, Book.id == ReadingProgress.book_id)
+        .where(
+            ReadingProgress.user_id == user.id,
+            ReadingProgress.percent < 0.98,
+            ReadingProgress.finished_at.is_(None),
+        )
+    )
     if language:
-        vq = vq.where(VocabularyItem.language == language)
-    words = list(await session.scalars(vq))
-    now = datetime.now(UTC)
+        words = words.where(VocabularyItem.language == language)
+        lessons = lessons.where(Lesson.language == language)
+        books = books.where(Book.language == language)
+    words_total, words_known, words_learning = (await session.execute(words)).one()
+    ready, fresh = (
+        await session.execute(
+            select(
+                func.count().filter(_is_due(datetime.now(UTC))),
+                func.count().filter(VocabularyItem.state == "new"),
+            ).where(
+                VocabularyItem.user_id == user.id,
+                *([VocabularyItem.language == language] if language else []),
+            )
+        )
+    ).one()
+    reviews_due = ready + min(fresh, await new_word_room(session, user.id, x_timezone))
     prefs = await session.get(UserPreferences, user.id)
     goal = (
         int((prefs.settings or {}).get("daily_goal", DEFAULT_DAILY_GOAL))
         if prefs
         else DEFAULT_DAILY_GOAL
-    )
-    lessons_done = (
-        await session.scalar(
-            select(func.count())
-            .select_from(LessonProgress)
-            .where(LessonProgress.user_id == user.id, LessonProgress.completed_at.is_not(None))
-        )
-        or 0
-    )
-    reading = (
-        await session.scalar(
-            select(func.count())
-            .select_from(ReadingProgress)
-            .join(Book, Book.id == ReadingProgress.book_id)
-            .where(ReadingProgress.user_id == user.id, ReadingProgress.percent < 0.98)
-        )
-        or 0
     )
     last7 = []
     for i in range(6, -1, -1):
@@ -679,23 +931,11 @@ async def progress(
         today_xp=days[key].xp if key in days else 0,
         daily_goal=goal,
         streak_days=streak,
-        # What a review started now would hold: the words due and the new ones there is room for.
-        reviews_due=sum(
-            1 for w in words if w.state not in ("new", "known") and _as_utc(w.due_at) <= now
-        )
-        + min(
-            sum(1 for w in words if w.state == "new"), await new_word_room(session, user.id, now)
-        ),
-        words_total=len(words),
-        words_known=sum(
-            1
-            for w in words
-            if w.state == "known" or (w.state == "review" and float(w.stability or 0) >= 21)
-        ),
-        words_learning=sum(
-            1 for w in words if w.state in ("learning", "review") and float(w.stability or 0) < 21
-        ),
-        lessons_completed=lessons_done,
-        books_in_progress=reading,
+        reviews_due=reviews_due,
+        words_total=words_total,
+        words_known=words_known,
+        words_learning=words_learning,
+        lessons_completed=await session.scalar(lessons) or 0,
+        books_in_progress=await session.scalar(books) or 0,
         last_7_days=last7,
     )

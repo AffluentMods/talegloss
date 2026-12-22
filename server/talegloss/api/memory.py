@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from talegloss.api.deps import learner
 from talegloss.auth import current_user, get_session
 from talegloss.db.models import LearnerMemory, User
+from talegloss.learning.memory import remembered
 
 router = APIRouter(prefix="/api/memory", tags=["memory"])
 
@@ -34,7 +35,7 @@ async def list_memories(
     ctx = await learner(session, user, language)
     rows = await session.scalars(
         select(LearnerMemory)
-        .where(LearnerMemory.user_id == user.id, LearnerMemory.language == ctx.language.code)
+        .where(*remembered(user.id, ctx.language.code))
         .order_by(LearnerMemory.last_seen_at.desc())
         .limit(500)
     )
@@ -72,9 +73,5 @@ async def forget_all(
     session: AsyncSession = Depends(get_session),
 ) -> None:
     ctx = await learner(session, user, language)
-    await session.execute(
-        delete(LearnerMemory).where(
-            LearnerMemory.user_id == user.id, LearnerMemory.language == ctx.language.code
-        )
-    )
+    await session.execute(delete(LearnerMemory).where(*remembered(user.id, ctx.language.code)))
     await session.commit()
