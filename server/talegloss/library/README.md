@@ -47,37 +47,40 @@ their language; record the change here and in the outline.
 
 ## Status
 
-| Book | Outline | Writer confirmed es-MX | Writer confirmed de-DE | es-MX drafted | de-DE drafted | Gate | Reviewed |
-|---|---|---|---|---|---|---|---|
-| A1 key-thief | done | yes (Spanish writer) | yes (German writer) | 4 of 4 | 4 of 4 | both A1, pass | es-MX by the German writer |
-| A2 wrong-suitcase | done | yes (Spanish writer) | yes (German writer) | 6 of 6 (4,486 words) | 6 of 6 (4,143 words) | both A2, pass | |
-| B1 last-episode | done | yes (Spanish writer) | yes (German writer) | 8 of 8 (8,199 words) | 8 of 8 (8,162 words) | both pass (es-MX vocabulary nearer B2: reviewer note) | |
-| B2 echo-couriers-1 | done | yes (Spanish writer) | yes (German writer) | 10 of 10 (14,015 words) | 10 of 10 (15,416 words) | both B2, pass | |
-| C1 embers-of-calder-1 | done | yes (Spanish writer) | yes (German writer) | 14 of 14 (26,307 words) | 14 of 14 (28,183 words) | both C1, pass (de-DE ch. 4 reads B2: accepted) | |
+All 15 books are finished in both languages: 30 editions, each written, then edited line by line
+by a second editor who checked the prose, the English and the word meanings. Every edition has a
+cover, a voice cast for the audiobook, and passes `validate_books` and `level_gate`.
 
-See [FORMAT.md](FORMAT.md) for the manifest and seed command.
+| Book | Chapters | es-MX words | de-DE words |
+|---|---|---|---|
+| A1 key-thief | 4 | 1,714 | 1,705 |
+| A1 noise-upstairs | 4 | 1,721 | 1,835 |
+| A1 postcard-for-ana | 4 | 1,582 | 1,781 |
+| A1 secondhand-robot | 4 | 1,562 | 1,802 |
+| A1 shopping-list | 4 | 1,590 | 1,764 |
+| A2 last-bus | 6 | 3,863 | 4,008 |
+| A2 missing-cake | 6 | 3,857 | 4,152 |
+| A2 wrong-number | 6 | 3,854 | 3,952 |
+| A2 wrong-suitcase | 6 | 4,484 | 4,153 |
+| B1 extra-minute | 8 | 7,694 | 8,318 |
+| B1 last-episode | 8 | 8,270 | 8,249 |
+| B1 mamas-kitchen | 8 | 7,711 | 8,479 |
+| B2 echo-couriers-1 | 10 | 14,434 | 15,454 |
+| B2 rope-team | 10 | 14,632 | 14,596 |
+| C1 embers-of-calder-1 | 14 | 26,639 | 28,272 |
 
-## Review queue
+Two accepted notes from the level gate: the es-MX B1 books use some vocabulary nearer B2, and
+chapter 4 of the de-DE C1 book reads as B2.
 
-| Edition | Writer | Prose and translation | CEFR | Stage |
-| --- | --- | --- | --- | --- |
-| A1 de-DE pilot | German writer | Spanish writer | Level owner | Chapter 1 backend checks passed. Live Android pilot pending. |
-| A1 es-MX | Spanish writer | German writer | Level owner | bc86377 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
-| A1 de-DE | German writer | Spanish writer | Level owner | Four revised chapters at 668e120 validated and seeded. Editorial sign-off complete. |
-| A2 es-MX | Spanish writer | German writer | Level owner | 9a4b620 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
-| A2 de-DE | German writer | Spanish writer | Level owner | Six revised chapters validated and seeded. Editorial recheck passed. |
-| B1 es-MX | Spanish writer | German writer | Level owner | cfff2f5 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
-| B1 de-DE | German writer | Spanish writer | Level owner | Eight revised chapters at 4fc79c1 validated and seeded. Follow-up edits verified; full line review open. |
-| B2 es-MX | Spanish writer | German writer | Level owner | cfb05a1 validated and seeded with the full Spanish shelf. Editorial sign-off complete. |
-| B2 de-DE | German writer | Spanish writer | Level owner | Revised c7d8cb3 validated and seeded. Initial fixes verified; full line review open. |
-| C1 es-MX | Spanish writer | German writer | Level owner | 44cffdd validated and seeded with the full Spanish shelf. Editorial and level sign-off complete. |
-| C1 de-DE | German writer | Spanish writer | Level owner | Revised 9d1b55b validated and seeded. Focused edits verified; full line review open. |
+Word meanings are stored for the words a reader at that level is likely to tap: most words at A1
+and A2, fewer from B1 up. A tapped word without a stored meaning is looked up live, which needs
+a configured model on the server.
 
-Read the German prose on its own first for idiom, register and rhythm. Then compare
-it to the outline and check every English sentence and gloss against the German.
-Track revisions by edition, chapter and sentence ID and recheck changes before
-sign-off. Advance in level when both editions pass validation, CEFR and language review.
+See [FORMAT.md](FORMAT.md) for the manifest and the seed command, including how to update books
+that are already on a shelf.
 
-Pilot gate covers the English toggle, stored translation on hold, model-backed
-lookup after removing one word gloss, restoring that gloss and duplicate-free
-reseeding. Use the result to set the word-gloss tier before full drafting.
+## Changing a book
+
+Read the prose on its own first for idiom, register and rhythm. Then compare it to the outline
+and check every English sentence and gloss against the text. Run `validate_books` and
+`level_gate` on the edition before committing.
