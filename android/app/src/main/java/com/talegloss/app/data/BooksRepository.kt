@@ -35,6 +35,8 @@ class BooksRepository @Inject constructor(
     suspend fun books(): List<BookDto> = account.request { books() }
     suspend fun book(id: String): BookDetailDto = account.request { book(id) }
 
+    suspend fun excerpt(id: String): com.talegloss.app.data.api.ExcerptDto = account.request { excerpt(id) }
+
     suspend fun delete(id: String) {
         account.request { deleteBook(id) }
         File(cacheDir, id).deleteRecursively()

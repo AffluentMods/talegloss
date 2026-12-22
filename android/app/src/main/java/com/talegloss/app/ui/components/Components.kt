@@ -1,7 +1,6 @@
 package com.talegloss.app.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -10,9 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.SlowMotionVideo
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.SlowMotionVideo
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -20,17 +22,21 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
 import com.talegloss.app.R
 import com.talegloss.app.data.api.ExampleDto
 import com.talegloss.app.data.api.ExpressionDto
+import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.TaleType
+import kotlinx.coroutines.flow.filterNotNull
 
 /** A small sentence-case heading inside a screen section. */
 @Composable
@@ -47,7 +53,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 fun SpeakButton(onClick: () -> Unit, slow: Boolean = false) {
     IconButton(onClick = onClick) {
         Icon(
-            if (slow) Icons.Filled.SlowMotionVideo else Icons.AutoMirrored.Filled.VolumeUp,
+            if (slow) Icons.Outlined.SlowMotionVideo else Icons.AutoMirrored.Outlined.VolumeUp,
             contentDescription = stringResource(if (slow) R.string.common_say_slowly else R.string.common_say_it),
         )
     }
@@ -115,6 +121,8 @@ fun WordSheet(
     onDismiss: () -> Unit,
     onSpeak: (slow: Boolean) -> Unit,
     onSave: () -> Unit,
+    /** For a word already saved: takes it off the list again. */
+    onRemove: (() -> Unit)? = null,
     content: @Composable () -> Unit = {},
 ) {
     val look = LocalLanguage.current
@@ -133,7 +141,7 @@ fun WordSheet(
                     Text(word.term, style = TaleType.studyLarge.copy(localeList = look.locale))
                     val from = word.lemma.takeIf { it != word.term }?.let { stringResource(R.string.common_from_lemma, it) }
                     val sub = listOf(from, word.partOfSpeech)
-                        .filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
+                        .filterNotNull().filter { it.isNotBlank() }.joinToString(", ")
                     if (sub.isNotEmpty()) {
                         Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -151,8 +159,22 @@ fun WordSheet(
                 }
             }
             content()
-            Button(onClick = onSave, enabled = !saved, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 52.dp)) {
-                Text(stringResource(if (saved) R.string.common_saved_to_words else R.string.common_save_to_words))
+            when {
+                !saved -> Button(onClick = onSave, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 52.dp)) {
+                    Text(stringResource(R.string.common_save_to_words))
+                }
+                onRemove != null -> TextButton(onClick = onRemove, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp)) {
+                    Text(stringResource(R.string.common_remove_word), color = LocalCandy.current.onWrongTint)
+                }
+                else -> Row(Modifier.padding(top = 12.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Check, contentDescription = null, tint = LocalCandy.current.onCorrectTint)
+                    Text(
+                        stringResource(R.string.common_saved_to_words),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = LocalCandy.current.onCorrectTint,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
             }
         }
     }

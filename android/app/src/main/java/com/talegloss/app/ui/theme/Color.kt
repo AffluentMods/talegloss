@@ -3,9 +3,10 @@ package com.talegloss.app.ui.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
-// A bright, playful look: white ground, chunky outlined cards, and vivid colour. The main colour
-// is the accent of the language being learned (see Languages.kt); a small fixed set of candy
-// colours marks rewards and right-or-wrong.
+// A calm page with one loud thing on it. The main colour is the accent of the language being
+// learned (see Languages.kt), and the greys are tinted with it, so each language feels like its own
+// place. Cards are soft fills without outlines; only the main button on a screen is raised. Green
+// and red mean right and wrong, and nothing else.
 
 internal object Neutral {
     // Light
@@ -80,11 +81,24 @@ data class Candy(
     val violet: Color,
     val violetEdge: Color,
     val violetTint: Color,
+    /** A second, slightly stronger soft fill: quiet buttons, tracks, segmented controls. */
+    val fill: Color,
+    /** The panel for the one thing that matters most on a screen, and the well sunk into it. */
+    val hero: Color,
+    val heroWell: Color,
+    val onHero: Color,
+    /** The highlighter behind a word being learned (see Gloss.kt). */
+    val highlight: Color,
 )
+
+/** A grey that leans towards the language's colour, for fills and lines. */
+private fun tinted(ground: Color, accent: Color, amount: Float): Color = lerp(ground, lerp(accent, Color(0xFF80868F), 0.3f), amount)
 
 internal fun lightCandy(accent: Color, edge: Color, tint: Color) = Candy(
     accent = accent, onAccent = Color.White, accentEdge = edge, accentTint = tint, accentText = edge,
-    card = Neutral.Surface, line = Neutral.Line, lineEdge = Neutral.LineEdge,
+    card = tinted(Color.White, edge, 0.045f), line = tinted(Color.White, edge, 0.17f), lineEdge = tinted(Color.White, edge, 0.24f),
+    fill = tinted(Color.White, edge, 0.10f),
+    hero = accent, heroWell = edge, onHero = Color.White, highlight = lerp(tint, accent, 0.14f),
     correct = Color(0xFF19890E), correctEdge = Color(0xFF066800), correctTint = Color(0xFFE3F7E1), onCorrectTint = Color(0xFF066800),
     wrong = Color(0xFFE8182C), wrongEdge = Color(0xFFB9001C), wrongTint = Color(0xFFFFE8E4), onWrongTint = Color(0xFFB9001C),
     sun = Color(0xFFFFC800), sunEdge = Color(0xFFE0A800), onSun = Color(0xFF2B2D33), flame = Color(0xFFFF9600),
@@ -92,9 +106,13 @@ internal fun lightCandy(accent: Color, edge: Color, tint: Color) = Candy(
     violet = Color(0xFF9A47FA), violetEdge = Color(0xFF7D1BD7), violetTint = Color(0xFFF3EBFF),
 )
 
-internal fun darkCandy(accent: Color, edge: Color, tint: Color) = Candy(
+/** [vivid] is the language's daytime accent, which makes deep panels with real colour at night. */
+internal fun darkCandy(accent: Color, edge: Color, tint: Color, vivid: Color) = Candy(
     accent = accent, onAccent = Color(0xFF14161A), accentEdge = edge, accentTint = tint, accentText = accent,
-    card = Neutral.NightSurface, line = Neutral.NightLine, lineEdge = Neutral.NightLineEdge,
+    card = tinted(Neutral.NightGround, accent, 0.06f), line = tinted(Neutral.NightGround, accent, 0.19f), lineEdge = tinted(Neutral.NightGround, accent, 0.24f),
+    fill = tinted(Neutral.NightGround, accent, 0.13f),
+    hero = lerp(Neutral.NightGround, vivid, 0.27f), heroWell = lerp(Neutral.NightGround, vivid, 0.44f), onHero = lerp(Color.White, accent, 0.2f),
+    highlight = lerp(Neutral.NightGround, vivid, 0.46f),
     correct = Color(0xFF79D76B), correctEdge = Color(0xFF4AA63F), correctTint = Color(0xFF172E15), onCorrectTint = Color(0xFF9BE58F),
     wrong = Color(0xFFFF8A80), wrongEdge = Color(0xFFCC5F57), wrongTint = Color(0xFF3B1917), onWrongTint = Color(0xFFFFB0A8),
     sun = Color(0xFFFFC800), sunEdge = Color(0xFFC79B00), onSun = Color(0xFF2B2D33), flame = Color(0xFFFFA733),

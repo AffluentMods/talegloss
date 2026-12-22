@@ -2,23 +2,25 @@ package com.talegloss.app.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.WbSunny
-import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.talegloss.app.R
 import kotlinx.serialization.Serializable
 
 @Serializable data object HomeRoute
 @Serializable data object LibraryRoute
-@Serializable data object TranslateRoute
+/** The translator, opened over a tab from the header or by text shared from another app. */
+@Serializable data object LookUpRoute
+@Serializable data object TalkRoute
 @Serializable data object LearnRoute
 @Serializable data object ProfileRoute
 @Serializable data object NotebookRoute
@@ -42,10 +44,12 @@ enum class TopLevel(
     @StringRes val label: Int,
     val icon: ImageVector,
     val selectedIcon: ImageVector,
+    /** Which tab picture to show: art_tab_<art>. */
+    val art: String,
 ) {
-    Home(HomeRoute, R.string.tab_home, Icons.Outlined.WbSunny, Icons.Filled.WbSunny),
-    Library(LibraryRoute, R.string.tab_library, Icons.AutoMirrored.Outlined.LibraryBooks, Icons.AutoMirrored.Filled.LibraryBooks),
-    Learn(LearnRoute, R.string.tab_learn, Icons.Outlined.AutoStories, Icons.Filled.AutoStories),
-    Notebook(NotebookRoute, R.string.tab_notebook, Icons.Outlined.EditNote, Icons.Filled.EditNote),
-    Translate(TranslateRoute, R.string.tab_translate, Icons.Outlined.Translate, Icons.Filled.Translate),
+    Home(HomeRoute, R.string.tab_home, Icons.Outlined.WbSunny, Icons.Filled.WbSunny, "home"),
+    Library(LibraryRoute, R.string.tab_library, Icons.AutoMirrored.Outlined.LibraryBooks, Icons.AutoMirrored.Filled.LibraryBooks, "library"),
+    Learn(LearnRoute, R.string.tab_learn, Icons.Outlined.AutoStories, Icons.Filled.AutoStories, "learn"),
+    Talk(TalkRoute, R.string.tab_talk, Icons.Outlined.Forum, Icons.Filled.Forum, "translate"),
+    Notebook(NotebookRoute, R.string.tab_notebook, Icons.Outlined.EditNote, Icons.Filled.EditNote, "notebook"),
 }

@@ -5,27 +5,29 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -37,18 +39,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.talegloss.app.R
-import com.talegloss.app.ui.theme.LocalCandy
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.talegloss.app.R
 import com.talegloss.app.data.AccountRepository
 import com.talegloss.app.data.UserFacingException
 import com.talegloss.app.data.api.LanguageInfoDto
 import com.talegloss.app.data.api.MeDto
 import com.talegloss.app.data.api.language
 import com.talegloss.app.ui.theme.Languages
+import com.talegloss.app.ui.theme.LocalCandy
+import com.talegloss.app.ui.theme.LocalDark
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -156,53 +167,40 @@ fun LanguageSheet(
 
 @Composable
 private fun Mine(me: MeDto?, busy: Boolean, pending: String?, onSwitch: (String) -> Unit, onAddClick: () -> Unit) {
-    Text(stringResource(R.string.lang_your_languages), style = MaterialTheme.typography.headlineSmall)
-    Text(
-        stringResource(R.string.lang_your_languages_body),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
-    )
+    Text(stringResource(R.string.lang_your_languages), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() })
     val active = me?.languages.orEmpty().filter { it.active }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        active.forEach { p ->
-            val look = Languages.look(p.language)
-            val current = me?.language == p.language
-            Tile(
-                onClick = { if (!current) onSwitch(p.language) },
-                selected = current,
-                enabled = !busy,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    LanguageSwatch(p.language)
-                    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                        Text(look.nativeName, style = MaterialTheme.typography.titleMedium.copy(localeList = look.locale))
-                        Text(
-                            stringResource(R.string.lang_name_level, look.englishName, p.cefrLevel),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    when {
-                        pending == p.language && busy -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                        current -> Icon(
-                            Icons.Filled.Check,
-                            contentDescription = stringResource(R.string.lang_current),
-                            tint = LocalCandy.current.accentText,
-                        )
-                    }
+    active.forEachIndexed { i, p ->
+        val look = Languages.look(p.language)
+        val current = me?.language == p.language
+        val books = pluralStringResource(R.plurals.lang_books, p.books, p.books)
+        val due = pluralStringResource(R.plurals.lang_due, p.due, p.due)
+        ListRow(
+            look.nativeName,
+            Modifier.semantics { selected = current },
+            sub = when {
+                p.books == 0 && p.due == 0 -> stringResource(R.string.lang_no_books)
+                p.due == 0 -> books
+                p.books == 0 -> due
+                else -> "$books, $due"
+            },
+            onClick = { if (!current && !busy) onSwitch(p.language) },
+            titleStyle = MaterialTheme.typography.titleMedium.copy(localeList = look.locale),
+            divider = i < active.lastIndex,
+            start = { LanguageSwatch(p.language, p.cefrLevel) },
+            end = {
+                when {
+                    pending == p.language && busy -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                    current -> Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.lang_current), tint = LocalCandy.current.accentText)
                 }
-            }
-        }
+            },
+        )
     }
-    OutlinedButton(onClick = onAddClick, enabled = !busy, modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 48.dp)) {
-        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+    FilledTonalButton(onClick = onAddClick, enabled = !busy, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
         Text(stringResource(R.string.lang_add), modifier = Modifier.padding(start = 8.dp))
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddLanguage(
     me: MeDto?,
@@ -216,77 +214,105 @@ private fun AddLanguage(
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     var level by rememberSaveable { mutableStateOf("A1") }
 
-    // A back arrow, not a long text button, so the title keeps its room on a narrow phone.
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack, modifier = Modifier.padding(end = 4.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
+        IconButton(onClick = onBack, modifier = Modifier.offset(x = (-8).dp)) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lang_back_to_yours))
         }
-        Text(stringResource(R.string.lang_add), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.lang_add), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f).semantics { heading() })
     }
     if (options.isEmpty()) {
-        Text(
-            stringResource(R.string.lang_all_added),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(vertical = 16.dp),
-        )
+        Text(stringResource(R.string.lang_all_added), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 16.dp))
         return
     }
-    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { lang ->
-            val look = Languages.look(lang.code)
-            val selected = picked == lang.code
-            Tile(onClick = { picked = lang.code }, selected = selected, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    LanguageSwatch(lang.code)
-                    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                        Text(look.nativeName.ifBlank { lang.nativeName }, style = MaterialTheme.typography.titleMedium.copy(localeList = look.locale))
-                        val english = look.englishName.ifBlank { lang.name }
-                        Text(
-                            if (lang.hasNarration) english else stringResource(R.string.lang_no_narration, english),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    OutlinedDot(selected)
-                }
-            }
-        }
+    options.forEach { lang ->
+        LanguageOption(
+            lang,
+            level = level.takeIf { picked == lang.code },
+            onPick = { picked = lang.code },
+            onLevel = { level = it },
+            mark = { Icon(Icons.Filled.Add, contentDescription = null) },
+        )
     }
-    if (picked != null) {
-        Text(stringResource(R.string.lang_your_level), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CEFR.forEach { l ->
-                ChoiceChip(selected = level == l, onClick = { level = l }, label = { Text(stringResource(R.string.lang_level_chip, l, levelHint(l))) })
-            }
-        }
-        Button(
-            onClick = { picked?.let { onAdd(it, level) } },
-            enabled = !busy,
-            modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 52.dp),
-        ) {
+    val chosen = picked
+    if (chosen != null) {
+        Button(onClick = { onAdd(chosen, level) }, enabled = !busy, modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 54.dp)) {
             if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            else Text(stringResource(R.string.lang_start_learning, Languages.look(picked).englishName))
+            else Text(stringResource(R.string.lang_start, Languages.look(chosen).englishName))
         }
     }
 }
 
-/** A round swatch in the language's accent colour with its first letter in its own script. */
+/**
+ * One language to choose. Picked, it opens into a tinted card that asks for the level; [level] is
+ * null while it isn't. Used when adding a language and when setting up the account.
+ */
 @Composable
-fun LanguageSwatch(code: String, size: Int = 40) {
+fun LanguageOption(
+    lang: LanguageInfoDto,
+    level: String?,
+    onPick: () -> Unit,
+    onLevel: (String) -> Unit,
+    mark: @Composable () -> Unit,
+) {
+    val look = Languages.look(lang.code)
+    val dot = if (LocalDark.current) look.dark else look.light
+    val english = look.englishName.ifBlank { lang.name }
+    val names = buildAnnotatedString {
+        append(look.nativeName.ifBlank { lang.nativeName })
+        append("  ")
+        withStyle(MaterialTheme.typography.bodySmall.toSpanStyle().copy(color = MaterialTheme.colorScheme.onSurfaceVariant)) { append(english) }
+    }
+    val picked = level != null
+    val row: @Composable () -> Unit = {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .selectable(selected = picked, role = Role.Checkbox, onClick = onPick)
+                .heightIn(min = 54.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            LanguageDot(dot)
+            Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+                Text(names, style = MaterialTheme.typography.titleMedium.copy(localeList = look.locale))
+                if (!lang.hasNarration) Text(stringResource(R.string.lang_no_narration_yet), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (picked) Icon(Icons.Filled.Check, contentDescription = null, tint = LocalCandy.current.accentText) else mark()
+        }
+    }
+    if (level != null) {
+        Tile(onClick = null, tonal = true, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 14.dp)) {
+                row()
+                Text(
+                    stringResource(R.string.lang_how_much),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 6.dp),
+                )
+                LevelRow(level, onLevel)
+            }
+        }
+    } else {
+        Column(Modifier.padding(horizontal = 14.dp)) {
+            row()
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+    }
+}
+
+/** A round swatch in the language's colour with [label] on it: the level, or its first letter. */
+@Composable
+fun LanguageSwatch(code: String, label: String? = null, size: Int = 44) {
     val look = Languages.look(code)
-    val dark = com.talegloss.app.ui.theme.LocalDark.current
-    val color = if (dark) look.dark else look.light
+    val dark = LocalDark.current
     Box(
-        Modifier.size(size.dp).clip(CircleShape).background(color),
+        Modifier.size(size.dp).clip(CircleShape).background(if (dark) look.dark else look.light),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            look.nativeName.take(1),
-            style = MaterialTheme.typography.titleMedium.copy(localeList = look.locale),
-            color = if (dark) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainerLowest,
+            label ?: look.nativeName.take(1),
+            style = MaterialTheme.typography.labelLarge.copy(localeList = look.locale),
+            color = if (dark) Color(0xFF14161A) else Color.White,
         )
     }
 }
-
-@Composable
-fun rememberLanguageSheetState() = remember { mutableStateOf(false) }

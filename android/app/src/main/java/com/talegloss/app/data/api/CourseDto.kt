@@ -14,6 +14,10 @@ data class ReviewCardDto(
     @SerialName("context_sentence") val contextSentence: String = "",
     @SerialName("context_translation") val contextTranslation: String = "",
     val state: String,
+    /** The book the word was saved from, if it came from one. */
+    @SerialName("source_title") val sourceTitle: String = "",
+    /** Minutes until the card returns for each answer: again, hard, good, easy. */
+    @SerialName("next_minutes") val nextMinutes: List<Double> = emptyList(),
 )
 
 @Serializable

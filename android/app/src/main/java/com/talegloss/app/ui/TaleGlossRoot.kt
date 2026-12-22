@@ -1,14 +1,28 @@
 package com.talegloss.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -21,32 +35,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
-import com.talegloss.app.ui.components.Art
-import com.talegloss.app.ui.components.rememberArt
-import com.talegloss.app.ui.theme.LocalCandy
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -60,15 +60,18 @@ import androidx.navigation.compose.rememberNavController
 import com.talegloss.app.data.api.language
 import com.talegloss.app.ui.auth.AuthScreen
 import com.talegloss.app.ui.components.AppActions
+import com.talegloss.app.ui.components.Art
 import com.talegloss.app.ui.components.LanguageSheet
 import com.talegloss.app.ui.components.LanguagesViewModel
 import com.talegloss.app.ui.components.LocalAppActions
+import com.talegloss.app.ui.components.rememberArt
 import com.talegloss.app.ui.home.HomeScreen
 import com.talegloss.app.ui.learn.LearnScreen
 import com.talegloss.app.ui.learn.LessonScreen
 import com.talegloss.app.ui.learn.LiveTalkScreen
 import com.talegloss.app.ui.learn.PracticeScreen
 import com.talegloss.app.ui.learn.ReviewScreen
+import com.talegloss.app.ui.learn.TalkScreen
 import com.talegloss.app.ui.learn.TutorChatScreen
 import com.talegloss.app.ui.library.BookScreen
 import com.talegloss.app.ui.library.CreateBookScreen
@@ -78,6 +81,7 @@ import com.talegloss.app.ui.notebook.NotebookScreen
 import com.talegloss.app.ui.profile.MemoryScreen
 import com.talegloss.app.ui.profile.ProfileScreen
 import com.talegloss.app.ui.reader.ReaderScreen
+import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.TaleGlossTheme
 import com.talegloss.app.ui.translate.TranslateScreen
 
@@ -118,17 +122,13 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
     val busy by languages.busy.collectAsStateWithLifecycle()
     val langError by languages.error.collectAsStateWithLifecycle()
     var sheet by rememberSaveable { mutableStateOf(false) }
-    val streak by vm.streak.collectAsStateWithLifecycle()
-    // Coming back to a tab is a good moment to refresh the flame.
-    LaunchedEffect(current?.route) { vm.refreshStreak() }
 
     val onTopLevel = current == null || TopLevel.entries.any { tab -> current.hasRoute(tab.route::class) }
     val immersive = current?.hasRoute(ReaderRoute::class) == true
 
-    // Text shared from another app switches to the Translate tab, which picks it up, rather than
-    // stacking a second translator on whatever tab was open.
+    // Text shared from another app opens Look up, which picks it up. An open one is reused.
     LaunchedEffect(shared) {
-        if (shared != null) nav.toTab(TranslateRoute)
+        if (shared != null) nav.navigate(LookUpRoute) { launchSingleTop = true }
     }
 
     val level = me?.languages?.firstOrNull { it.language == me?.language }?.cefrLevel
@@ -136,7 +136,7 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
         openLanguages = { languages.load(); sheet = true },
         openProfile = { nav.navigate(ProfileRoute) { launchSingleTop = true } },
         currentLevel = level,
-        streak = streak,
+        openLookUp = { nav.navigate(LookUpRoute) { launchSingleTop = true } },
         initials = me?.displayName?.split(' ')?.filter { it.isNotBlank() }?.take(2)?.joinToString("") { it.take(1).uppercase() }.orEmpty(),
     )
 
@@ -171,9 +171,8 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                         onLesson = { lang, lvl, unit, index -> nav.navigate(LessonRoute(lang, lvl, unit, index)) },
                         onLibrary = { nav.toTab(LibraryRoute) },
                         onCreate = { nav.navigate(CreateBookRoute) },
-                        onTutor = { nav.navigate(LiveTalkRoute(it)) },
-                        onTranslate = { nav.toTab(TranslateRoute) },
-                        onJournal = { nav.navigate(EntryRoute("new", "journal")) },
+                        onTalk = { nav.toTab(TalkRoute) },
+                        onOpenChat = { nav.navigate(TutorChatRoute(it)) },
                     )
                 }
                 composable<LibraryRoute> {
@@ -193,19 +192,30 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                     ReaderScreen(onBack = { nav.popBackStack() }, onPractice = { text, lang -> nav.navigate(PracticeRoute(text, lang)) })
                 }
                 composable<PracticeRoute> { PracticeScreen(onBack = { nav.popBackStack() }) }
-                composable<TranslateRoute> {
-                    TranslateScreen(onPractice = { text, lang -> nav.navigate(PracticeRoute(text, lang)) })
+                composable<LookUpRoute> {
+                    TranslateScreen(onBack = { nav.popBackStack() }, onPractice = { text, lang -> nav.navigate(PracticeRoute(text, lang)) })
                 }
                 composable<LearnRoute> {
                     LearnScreen(
-                        onOpenChat = { nav.navigate(TutorChatRoute(it)) },
-                        onTalk = { scenario, mode -> nav.navigate(LiveTalkRoute("new", scenario, mode)) },
                         onReview = { nav.navigate(ReviewRoute) },
                         onLesson = { lang, lvl, unit, index -> nav.navigate(LessonRoute(lang, lvl, unit, index)) },
                     )
                 }
+                composable<TalkRoute> {
+                    TalkScreen(
+                        onOpenChat = { nav.navigate(TutorChatRoute(it)) },
+                        onTalk = { scenario, mode -> nav.navigate(LiveTalkRoute("new", scenario, mode)) },
+                    )
+                }
                 composable<ReviewRoute> { ReviewScreen(onBack = { nav.popBackStack() }) }
-                composable<LessonRoute> { LessonScreen(onClose = { nav.popBackStack() }) }
+                composable<LessonRoute> {
+                    LessonScreen(
+                        onClose = { nav.popBackStack() },
+                        onNext = { lang, lvl, unit, index ->
+                            nav.navigate(LessonRoute(lang, lvl, unit, index)) { popUpTo<LessonRoute> { inclusive = true } }
+                        },
+                    )
+                }
                 composable<TutorChatRoute> {
                     TutorChatScreen(
                         onBack = { nav.popBackStack() },
@@ -257,59 +267,47 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
 }
 
 /**
- * The tab bar: each tab is a key that lights up in the language's colour when chosen. Uses the
- * supplied tab artwork (art_tab_today, ...) when it exists, icons otherwise.
+ * The tab bar: small pictures in grey, and the open tab's in colour with a line under its name.
  */
 @Composable
 private fun TabBar(isSelected: (TopLevel) -> Boolean, onSelect: (TopLevel) -> Unit) {
     val candy = LocalCandy.current
+    val soft = MaterialTheme.colorScheme.onSurfaceVariant
     Column(Modifier.background(MaterialTheme.colorScheme.background)) {
-        Box(Modifier.fillMaxWidth().height(2.dp).background(candy.line))
-        Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 6.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-        ) {
+        HorizontalDivider(color = candy.line)
+        Row(Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup().padding(horizontal = 4.dp)) {
             TopLevel.entries.forEach { tab ->
                 val selected = isSelected(tab)
-                val label = stringResource(tab.label)
-                val art = rememberArt("tab_" + tab.name.lowercase())
+                val name = "tab_" + tab.art
                 Column(
                     Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) })
-                        .padding(vertical = 4.dp),
+                        .padding(top = 8.dp, bottom = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    val pop by animateFloatAsState(if (selected) 1f else 0.9f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium), label = "tab")
-                    Box(
-                        Modifier
-                            .scale(pop)
-                            .size(width = 56.dp, height = 40.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .then(
-                                if (selected) Modifier.background(candy.accentTint).border(2.dp, candy.accent, RoundedCornerShape(14.dp))
-                                else Modifier,
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        // Unselected art is dimmed so the chosen tab stands out.
-                        if (art != null) Art("tab_" + tab.name.lowercase(), Modifier.size(30.dp).alpha(if (selected) 1f else 0.6f))
-                        else Icon(
-                            if (selected) tab.selectedIcon else tab.icon,
-                            contentDescription = null,
-                            tint = if (selected) candy.accentText else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(26.dp),
-                        )
-                    }
+                    val pop by animateFloatAsState(if (selected) 1f else 0.94f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium), label = "tab")
+                    if (rememberArt(name) != null) Art(name, Modifier.size(30.dp).scale(pop).alpha(if (selected) 1f else 0.75f), grey = !selected)
+                    else Icon(
+                        if (selected) tab.selectedIcon else tab.icon,
+                        contentDescription = null,
+                        tint = if (selected) candy.accentText else soft,
+                        modifier = Modifier.size(28.dp),
+                    )
                     Text(
-                        label,
+                        stringResource(tab.label),
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (selected) candy.accentText else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (selected) candy.accentText else soft,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 2.dp, start = 2.dp, end = 2.dp),
+                        modifier = Modifier
+                            .padding(top = 3.dp)
+                            .drawBehind {
+                                if (selected) drawRect(candy.accentText, topLeft = Offset(0f, size.height + 1.dp.toPx()), size = Size(size.width, 2.dp.toPx()))
+                            }
+                            .padding(bottom = 1.dp),
                     )
                 }
             }

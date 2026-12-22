@@ -94,7 +94,7 @@ class AuthViewModel @Inject constructor(private val repo: AccountRepository) : V
             AuthStep.Languages -> {
                 if (s.languages.isEmpty()) throw UserFacingException("Pick at least one language to learn.")
                 try {
-                    repo.setup(s.username.trim(), s.displayName.trim().ifEmpty { s.username.trim() }, s.password, s.languages, s.setupCode)
+                    repo.setup(s.username.trim(), s.displayName.trim().ifEmpty { s.username.trim() }, s.password, s.languages, s.levels.filterKeys { it in s.languages }, s.setupCode)
                 } catch (e: UserFacingException) {
                     // A wrong code is fixed on the account step, so go back there with the message.
                     if ((e.cause as? HttpException)?.code() == 403) _state.update { it.copy(step = AuthStep.Setup) }

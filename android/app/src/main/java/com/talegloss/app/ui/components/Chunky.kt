@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -23,10 +24,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -51,13 +54,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.talegloss.app.ui.theme.LocalCandy
+import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.mix
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
-/** The lip under chunky things, and how far they sink when pressed. */
+/** The lip under raised things, and how far they sink when pressed. */
 val Lip = 4.dp
 
 /**
@@ -175,7 +180,41 @@ fun Button(
     ChunkyButton(onClick, face, edge, colors?.contentColor ?: candy.onAccent, modifier, enabled, null, contentPadding, content)
 }
 
-/** A quieter key: white with an outline, for the second choice on a screen. */
+/** A flat button: no lip, no shadow. Everything on a screen that isn't its main action. */
+@Composable
+private fun FlatButton(
+    onClick: () -> Unit,
+    face: Color,
+    content: Color,
+    modifier: Modifier,
+    enabled: Boolean,
+    border: Color? = null,
+    contentPadding: PaddingValues,
+    body: @Composable RowScope.() -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val haptics = LocalHapticFeedback.current
+    Surface(
+        onClick = { haptics.performHapticFeedback(HapticFeedbackType.ContextClick); onClick() },
+        enabled = enabled,
+        shape = RoundedCornerShape(16.dp),
+        color = if (enabled) face else scheme.surfaceContainerHigh,
+        contentColor = if (enabled) content else scheme.onSurfaceVariant.copy(alpha = 0.7f),
+        border = border?.takeIf { enabled }?.let { BorderStroke(1.5.dp, it) },
+        modifier = modifier.defaultMinSize(minWidth = 64.dp, minHeight = 48.dp),
+    ) {
+        ProvideTextStyle(MaterialTheme.typography.labelLarge) {
+            Row(
+                Modifier.padding(contentPadding),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                content = body,
+            )
+        }
+    }
+}
+
+/** For a choice between equals that sits on a tinted card. */
 @Composable
 fun OutlinedButton(
     onClick: () -> Unit,
@@ -184,11 +223,11 @@ fun OutlinedButton(
     contentPadding: PaddingValues = ButtonPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val candy = LocalCandy.current
-    ChunkyButton(onClick, candy.card, candy.lineEdge, candy.accentText, modifier, enabled, candy.line, contentPadding, content)
+    val scheme = MaterialTheme.colorScheme
+    FlatButton(onClick, scheme.background, scheme.onSurface, modifier, enabled, scheme.outline, contentPadding, content)
 }
 
-/** A tinted key in the language's pale colour. */
+/** The second choice on a screen: a quiet fill beside the raised main button. */
 @Composable
 fun FilledTonalButton(
     onClick: () -> Unit,
@@ -199,33 +238,45 @@ fun FilledTonalButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val candy = LocalCandy.current
-    val face = colors?.containerColor ?: candy.accentTint
-    val edge = if (colors != null) mix(face, Color.Black, 0.18f) else mix(candy.accentTint, candy.accentEdge, 0.28f)
-    ChunkyButton(onClick, face, edge, colors?.contentColor ?: MaterialTheme.colorScheme.onPrimaryContainer, modifier, enabled, null, contentPadding, content)
+    FlatButton(
+        onClick, colors?.containerColor ?: candy.fill, colors?.contentColor ?: MaterialTheme.colorScheme.onSurface,
+        modifier, enabled, null, contentPadding, content,
+    )
 }
 
-/** A fat progress bar with a glossy highlight; changes spring into place. */
+/** The buttons on a [Hero] panel: white for the main one, sunk into the panel for the other. */
 @Composable
-fun ChunkyProgress(progress: Float, modifier: Modifier = Modifier, color: Color = LocalCandy.current.accent, height: Dp = 16.dp) {
-    val track = MaterialTheme.colorScheme.surfaceContainerHigh
+fun HeroButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    main: Boolean = true,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = ButtonPadding,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val candy = LocalCandy.current
+    FlatButton(
+        onClick,
+        if (main) Color.White else candy.heroWell,
+        if (main) LocalLanguage.current.lightEdge else candy.onHero,
+        modifier, enabled, null, contentPadding, content,
+    )
+}
+
+/** A progress bar whose changes spring into place. */
+@Composable
+fun ChunkyProgress(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    color: Color = LocalCandy.current.accent,
+    height: Dp = 8.dp,
+    track: Color = LocalCandy.current.fill,
+) {
     val shown by animateFloatAsState(progress.coerceIn(0f, 1f), spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessLow), label = "progress")
     Canvas(modifier.fillMaxWidth().height(height)) {
         val r = CornerRadius(size.height / 2)
         drawRoundRect(track, cornerRadius = r)
-        if (shown > 0f) {
-            val w = (size.width * shown).coerceAtLeast(size.height)
-            drawRoundRect(color, size = Size(w, size.height), cornerRadius = r)
-            // The shine: a soft lighter strip near the top.
-            val inset = size.height * 0.28f
-            if (w > inset * 3) {
-                drawRoundRect(
-                    Color.White.copy(alpha = 0.28f),
-                    topLeft = Offset(inset, size.height * 0.22f),
-                    size = Size(w - inset * 2, size.height * 0.22f),
-                    cornerRadius = CornerRadius(size.height),
-                )
-            }
-        }
+        if (shown > 0f) drawRoundRect(color, size = Size((size.width * shown).coerceAtLeast(size.height), size.height), cornerRadius = r)
     }
 }
 
@@ -254,11 +305,13 @@ fun rememberArt(name: String): Int? {
     }
 }
 
+private val Grey = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(0f) })
+
 /** Shows a piece of artwork if it exists. Returns whether it was shown, via [hasArt] for layout. */
 @Composable
-fun Art(name: String, modifier: Modifier = Modifier, contentDescription: String? = null) {
+fun Art(name: String, modifier: Modifier = Modifier, contentDescription: String? = null, grey: Boolean = false) {
     val id = rememberArt(name) ?: return
-    Image(painterResource(id), contentDescription = contentDescription, contentScale = ContentScale.Fit, modifier = modifier)
+    Image(painterResource(id), contentDescription = contentDescription, contentScale = ContentScale.Fit, modifier = modifier, colorFilter = if (grey) Grey else null)
 }
 
 /** A burst of confetti in candy colours, for finishing something. Plays once. */

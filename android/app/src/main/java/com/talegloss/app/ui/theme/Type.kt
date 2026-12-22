@@ -11,6 +11,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.talegloss.app.R
 
+// Two typefaces, two jobs: whatever is being learned is set in the book face (Literata), and
+// everything the app says in English is in Nunito, so the two never blend together.
 // Nunito for the interface: rounded and friendly, heavy for headings and buttons (Latin and
 // Cyrillic; handles Russian stress marks). Literata for reading and book titles, so books still
 // feel like books. Chinese, Japanese and Korean fall back to the system's Noto CJK fonts.
@@ -70,8 +72,11 @@ object TaleType {
     val bookTitleSmall = TextStyle(fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 21.sp)
 
     /** Target-language text the learner studies outside the reader (translations, cards). */
-    val study = TextStyle(fontFamily = Sans, fontWeight = FontWeight(700), fontSize = 20.sp, lineHeight = 29.sp)
-    val studyLarge = TextStyle(fontFamily = Sans, fontWeight = FontWeight(900), fontSize = 30.sp, lineHeight = 38.sp, letterSpacing = (-0.01).em)
+    val study = TextStyle(fontFamily = Serif, fontWeight = FontWeight.Medium, fontSize = 19.sp, lineHeight = 27.sp)
+    val studyLarge = TextStyle(fontFamily = Serif, fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 38.sp)
+
+    /** The small meaning written under a highlighted word. */
+    val gloss = TextStyle(fontFamily = Sans, fontWeight = FontWeight(800), fontSize = 13.sp, lineHeight = 16.sp)
 
     /** Reader body; size and line height come from the reader settings. */
     fun reading(size: Float, lineHeight: Float, serif: Boolean = true) = TextStyle(

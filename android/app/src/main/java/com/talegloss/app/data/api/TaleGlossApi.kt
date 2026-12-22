@@ -127,6 +127,9 @@ interface TaleGlossApi {
     @GET("api/books/{id}")
     suspend fun book(@Path("id") id: String): BookDetailDto
 
+    @GET("api/books/{id}/excerpt")
+    suspend fun excerpt(@Path("id") id: String): ExcerptDto
+
     @DELETE("api/books/{id}")
     suspend fun deleteBook(@Path("id") id: String)
 

@@ -178,7 +178,25 @@ data class NarratorDto(val id: String, val label: String, val language: String)
 data class NarrateRequestDto(val narrator: String? = null, val mode: String = "narrator")
 
 @Serializable
-data class StudyVocabDto(val term: String, val meaning: String, val note: String = "")
+data class StudyVocabDto(
+    val term: String,
+    val meaning: String,
+    val note: String = "",
+    /** The sentence it appears in, kept with the word when it is saved. */
+    val context: String = "",
+    @SerialName("context_translation") val contextTranslation: String = "",
+)
+
+/** The passage a reader stopped at, or the opening of a book not started yet. */
+@Serializable
+data class ExcerptDto(
+    @SerialName("chapter_index") val chapterIndex: Int = 0,
+    @SerialName("chapter_title") val chapterTitle: String = "",
+    val text: String = "",
+    val translation: String = "",
+    @SerialName("words_left") val wordsLeft: Int = 0,
+    val started: Boolean = false,
+)
 
 @Serializable
 data class QuestionDto(val question: String, val answer: String)

@@ -13,6 +13,8 @@ data class SetupRequestDto(
     @SerialName("display_name") val displayName: String,
     @SerialName("device_name") val deviceName: String,
     val languages: List<String> = listOf("es-MX"),
+    /** The starting level for each language, by its code. */
+    val levels: Map<String, String> = emptyMap(),
     @SerialName("setup_code") val setupCode: String = "",
 )
 
@@ -49,6 +51,9 @@ data class ProfileDto(
     val language: String,
     @SerialName("cefr_level") val cefrLevel: String,
     val active: Boolean,
+    /** Books ready to read, and saved words waiting for review. */
+    val books: Int = 0,
+    val due: Int = 0,
 )
 
 @Serializable
