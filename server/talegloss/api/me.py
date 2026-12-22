@@ -183,7 +183,7 @@ async def update_language(
     if code not in LANGUAGES:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Unsupported language {code}")
     if body.cefr_level is not None and body.cefr_level not in CEFR_LEVELS:
-        raise HTTPException(422, "Level must be one of A1–C1")
+        raise HTTPException(422, "Level must be one of A1 to C1")
     profile = await session.scalar(
         select(LanguageProfile).where(
             LanguageProfile.user_id == user.id, LanguageProfile.language == code
