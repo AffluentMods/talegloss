@@ -8,7 +8,26 @@
           "id": "c3p0s0",
           "text": "Es viernes por la mañana.",
           "translation": "It is Friday morning.",
-          "words": [],
+          "words": [
+            {
+              "text": "viernes",
+              "lemma": "viernes",
+              "pos": "noun",
+              "meaning": "Friday"
+            },
+            {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "in (with times of day)"
+            },
+            {
+              "text": "mañana",
+              "lemma": "mañana",
+              "pos": "noun",
+              "meaning": "morning"
+            }
+          ],
           "expressions": []
         },
         {
@@ -16,6 +35,42 @@
           "text": "A las siete Tuerca abre la ventana y dice la hora.",
           "translation": "At seven Tuerca opens the window and says the time.",
           "words": [
+            {
+              "text": "A",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "at (with clock times)"
+            },
+            {
+              "text": "las",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "the (used in clock times)"
+            },
+            {
+              "text": "siete",
+              "lemma": "siete",
+              "pos": "num",
+              "meaning": "seven"
+            },
+            {
+              "text": "abre",
+              "lemma": "abrir",
+              "pos": "verb",
+              "meaning": "opens"
+            },
+            {
+              "text": "ventana",
+              "lemma": "ventana",
+              "pos": "noun",
+              "meaning": "window"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
             {
               "text": "hora",
               "lemma": "hora",
@@ -29,7 +84,38 @@
           "id": "c3p0s2",
           "text": "Regina no escucha nada y sigue dormida.",
           "translation": "Regina hears nothing and stays asleep.",
-          "words": [],
+          "words": [
+            {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
+              "text": "escucha",
+              "lemma": "escuchar",
+              "pos": "verb",
+              "meaning": "hears"
+            },
+            {
+              "text": "nada",
+              "lemma": "nada",
+              "pos": "pron",
+              "meaning": "nothing, anything"
+            },
+            {
+              "text": "sigue",
+              "lemma": "seguir",
+              "pos": "verb",
+              "meaning": "stays, is still"
+            },
+            {
+              "text": "dormida",
+              "lemma": "dormido",
+              "pos": "adj",
+              "meaning": "asleep"
+            }
+          ],
           "expressions": []
         },
         {
@@ -37,6 +123,24 @@
           "text": "Son las siete y media. Luego son las ocho.",
           "translation": "It is seven thirty. Then it is eight.",
           "words": [
+            {
+              "text": "Son",
+              "lemma": "ser",
+              "pos": "verb",
+              "meaning": "it is (time)"
+            },
+            {
+              "text": "las",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "the (used in clock times)"
+            },
+            {
+              "text": "siete",
+              "lemma": "siete",
+              "pos": "num",
+              "meaning": "seven"
+            },
             {
               "text": "media",
               "lemma": "medio",
@@ -48,6 +152,12 @@
               "lemma": "luego",
               "pos": "adv",
               "meaning": "then"
+            },
+            {
+              "text": "ocho",
+              "lemma": "ocho",
+              "pos": "num",
+              "meaning": "eight"
             }
           ],
           "expressions": [
@@ -63,10 +173,34 @@
           "translation": "Tuerca looks at the clock and remembers the other command.",
           "words": [
             {
+              "text": "mira",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looks at"
+            },
+            {
+              "text": "reloj",
+              "lemma": "reloj",
+              "pos": "noun",
+              "meaning": "clock"
+            },
+            {
               "text": "recuerda",
               "lemma": "recordar",
               "pos": "verb",
               "meaning": "remembers"
+            },
+            {
+              "text": "otra",
+              "lemma": "otro",
+              "pos": "adj",
+              "meaning": "other"
+            },
+            {
+              "text": "orden",
+              "lemma": "orden",
+              "pos": "noun",
+              "meaning": "command, order"
             }
           ],
           "expressions": []
@@ -77,10 +211,34 @@
           "translation": "The young lady cannot be late.",
           "words": [
             {
+              "text": "señorita",
+              "lemma": "señorita",
+              "pos": "noun",
+              "meaning": "young lady, miss"
+            },
+            {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
               "text": "puede",
               "lemma": "poder",
               "pos": "verb",
               "meaning": "can"
+            },
+            {
+              "text": "llegar",
+              "lemma": "llegar",
+              "pos": "verb",
+              "meaning": "to arrive"
+            },
+            {
+              "text": "tarde",
+              "lemma": "tarde",
+              "pos": "adv",
+              "meaning": "late"
             }
           ],
           "expressions": []
@@ -90,6 +248,24 @@
           "text": "“Entendido”, dice Tuerca en voz baja.",
           "translation": "\"Understood,\" says Tuerca in a low voice.",
           "words": [
+            {
+              "text": "Entendido",
+              "lemma": "entendido",
+              "pos": "adj",
+              "meaning": "understood"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "voz",
+              "lemma": "voz",
+              "pos": "noun",
+              "meaning": "voice"
+            },
             {
               "text": "baja",
               "lemma": "bajo",
@@ -116,10 +292,28 @@
           "translation": "Very carefully, Tuerca lifts Regina.",
           "words": [
             {
+              "text": "Con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "mucho",
+              "lemma": "mucho",
+              "pos": "adj",
+              "meaning": "a lot of, great"
+            },
+            {
               "text": "cuidado",
               "lemma": "cuidado",
               "pos": "noun",
               "meaning": "care"
+            },
+            {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "(marks a person, not translated)"
             },
             {
               "text": "levanta",
@@ -141,10 +335,52 @@
           "translation": "She stays asleep inside her blue blanket.",
           "words": [
             {
+              "text": "Ella",
+              "lemma": "ella",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "sigue",
+              "lemma": "seguir",
+              "pos": "verb",
+              "meaning": "stays, is still"
+            },
+            {
+              "text": "dormida",
+              "lemma": "dormido",
+              "pos": "adj",
+              "meaning": "asleep"
+            },
+            {
               "text": "dentro",
               "lemma": "dentro",
               "pos": "adv",
               "meaning": "inside"
+            },
+            {
+              "text": "de",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "(part of: dentro de) of"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
+              "text": "cobija",
+              "lemma": "cobija",
+              "pos": "noun",
+              "meaning": "blanket (Mexico)"
+            },
+            {
+              "text": "azul",
+              "lemma": "azul",
+              "pos": "adj",
+              "meaning": "blue"
             }
           ],
           "expressions": [
@@ -159,6 +395,36 @@
           "text": "Tuerca la pone sobre su charola fuerte.",
           "translation": "Tuerca puts her on its strong tray.",
           "words": [
+            {
+              "text": "la",
+              "lemma": "la",
+              "pos": "pron",
+              "meaning": "her"
+            },
+            {
+              "text": "pone",
+              "lemma": "poner",
+              "pos": "verb",
+              "meaning": "puts"
+            },
+            {
+              "text": "sobre",
+              "lemma": "sobre",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "its"
+            },
+            {
+              "text": "charola",
+              "lemma": "charola",
+              "pos": "noun",
+              "meaning": "tray (Mexico)"
+            },
             {
               "text": "fuerte",
               "lemma": "fuerte",
@@ -178,6 +444,30 @@
               "lemma": "salir",
               "pos": "verb",
               "meaning": "leaves, goes out"
+            },
+            {
+              "text": "del",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "out of the (de + el)"
+            },
+            {
+              "text": "departamento",
+              "lemma": "departamento",
+              "pos": "noun",
+              "meaning": "apartment (Mexico)"
+            },
+            {
+              "text": "cierra",
+              "lemma": "cerrar",
+              "pos": "verb",
+              "meaning": "closes"
+            },
+            {
+              "text": "puerta",
+              "lemma": "puerta",
+              "pos": "noun",
+              "meaning": "door"
             }
           ],
           "expressions": []
@@ -194,10 +484,28 @@
               "meaning": "goes down"
             },
             {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "into, onto"
+            },
+            {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "down, by"
+            },
+            {
               "text": "rampa",
               "lemma": "rampa",
               "pos": "noun",
               "meaning": "ramp"
+            },
+            {
+              "text": "sale",
+              "lemma": "salir",
+              "pos": "verb",
+              "meaning": "goes out"
             },
             {
               "text": "calle",
@@ -214,16 +522,34 @@
           "translation": "Tuerca knows the way to the university well.",
           "words": [
             {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "to"
+            },
+            {
               "text": "conoce",
               "lemma": "conocer",
               "pos": "verb",
               "meaning": "knows"
             },
             {
+              "text": "bien",
+              "lemma": "bien",
+              "pos": "adv",
+              "meaning": "well"
+            },
+            {
               "text": "camino",
               "lemma": "camino",
               "pos": "noun",
               "meaning": "way, path"
+            },
+            {
+              "text": "universidad",
+              "lemma": "universidad",
+              "pos": "noun",
+              "meaning": "university"
             }
           ],
           "expressions": []
@@ -240,10 +566,22 @@
               "meaning": "turns"
             },
             {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "to"
+            },
+            {
               "text": "izquierda",
               "lemma": "izquierda",
               "pos": "noun",
               "meaning": "left"
+            },
+            {
+              "text": "luego",
+              "lemma": "luego",
+              "pos": "adv",
+              "meaning": "then"
             },
             {
               "text": "derecha",
@@ -269,16 +607,34 @@
           "translation": "It goes straight ahead three big blocks.",
           "words": [
             {
+              "text": "Sigue",
+              "lemma": "seguir",
+              "pos": "verb",
+              "meaning": "continues, goes on"
+            },
+            {
               "text": "derecho",
               "lemma": "derecho",
               "pos": "adv",
               "meaning": "straight ahead"
             },
             {
+              "text": "tres",
+              "lemma": "tres",
+              "pos": "num",
+              "meaning": "three"
+            },
+            {
               "text": "cuadras",
               "lemma": "cuadra",
               "pos": "noun",
               "meaning": "city blocks"
+            },
+            {
+              "text": "grandes",
+              "lemma": "grande",
+              "pos": "adj",
+              "meaning": "big"
             }
           ],
           "expressions": [
@@ -294,6 +650,12 @@
           "translation": "It takes the city bus and pays for two tickets.",
           "words": [
             {
+              "text": "Toma",
+              "lemma": "tomar",
+              "pos": "verb",
+              "meaning": "takes"
+            },
+            {
               "text": "camión",
               "lemma": "camión",
               "pos": "noun",
@@ -304,6 +666,18 @@
               "lemma": "urbano",
               "pos": "adj",
               "meaning": "city, urban"
+            },
+            {
+              "text": "paga",
+              "lemma": "pagar",
+              "pos": "verb",
+              "meaning": "pays"
+            },
+            {
+              "text": "dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two"
             },
             {
               "text": "boletos",
@@ -329,6 +703,48 @@
               "lemma": "chofer",
               "pos": "noun",
               "meaning": "driver"
+            },
+            {
+              "text": "mira",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looks"
+            },
+            {
+              "text": "al",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "at the (a + el)"
+            },
+            {
+              "text": "robot",
+              "lemma": "robot",
+              "pos": "noun",
+              "meaning": "robot"
+            },
+            {
+              "text": "pero",
+              "lemma": "pero",
+              "pos": "conj",
+              "meaning": "but"
+            },
+            {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "nada",
+              "lemma": "nada",
+              "pos": "pron",
+              "meaning": "nothing, anything"
             }
           ],
           "expressions": []
@@ -338,6 +754,30 @@
           "text": "Toda la gente mira con la boca abierta.",
           "translation": "All the people watch with their mouths open.",
           "words": [
+            {
+              "text": "Toda",
+              "lemma": "todo",
+              "pos": "adj",
+              "meaning": "all"
+            },
+            {
+              "text": "gente",
+              "lemma": "gente",
+              "pos": "noun",
+              "meaning": "people"
+            },
+            {
+              "text": "mira",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "watch, look"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
             {
               "text": "boca",
               "lemma": "boca",
@@ -369,6 +809,30 @@
               "lemma": "curioso",
               "pos": "adj",
               "meaning": "curious"
+            },
+            {
+              "text": "camina",
+              "lemma": "caminar",
+              "pos": "verb",
+              "meaning": "walks"
+            },
+            {
+              "text": "detrás",
+              "lemma": "detrás",
+              "pos": "adv",
+              "meaning": "behind"
+            },
+            {
+              "text": "del",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "(part of: detrás del) of the"
+            },
+            {
+              "text": "robot",
+              "lemma": "robot",
+              "pos": "noun",
+              "meaning": "robot"
             }
           ],
           "expressions": []
@@ -377,7 +841,38 @@
           "id": "c3p1s12",
           "text": "La rueda rechina todo el camino: ¡ñic, ñic, ñic!",
           "translation": "The wheel squeaks all the way: squeak, squeak, squeak!",
-          "words": [],
+          "words": [
+            {
+              "text": "rueda",
+              "lemma": "rueda",
+              "pos": "noun",
+              "meaning": "wheel"
+            },
+            {
+              "text": "rechina",
+              "lemma": "rechinar",
+              "pos": "verb",
+              "meaning": "squeaks"
+            },
+            {
+              "text": "todo",
+              "lemma": "todo",
+              "pos": "adj",
+              "meaning": "the whole, all"
+            },
+            {
+              "text": "camino",
+              "lemma": "camino",
+              "pos": "noun",
+              "meaning": "way"
+            },
+            {
+              "text": "ñic",
+              "lemma": "ñic",
+              "pos": "interj",
+              "meaning": "squeak"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -392,10 +887,40 @@
           "translation": "At the university it goes slowly up a long ramp.",
           "words": [
             {
+              "text": "En",
+              "lemma": "en",
+              "pos": "prep",
+              "meaning": "at"
+            },
+            {
+              "text": "universidad",
+              "lemma": "universidad",
+              "pos": "noun",
+              "meaning": "university"
+            },
+            {
               "text": "sube",
               "lemma": "subir",
               "pos": "verb",
               "meaning": "goes up"
+            },
+            {
+              "text": "despacio",
+              "lemma": "despacio",
+              "pos": "adv",
+              "meaning": "slowly"
+            },
+            {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "up, by"
+            },
+            {
+              "text": "rampa",
+              "lemma": "rampa",
+              "pos": "noun",
+              "meaning": "ramp"
             },
             {
               "text": "larga",
@@ -411,6 +936,24 @@
           "text": "A las ocho cincuenta y cinco Regina despierta.",
           "translation": "At eight fifty-five Regina wakes up.",
           "words": [
+            {
+              "text": "A",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "at (with clock times)"
+            },
+            {
+              "text": "las",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "the (used in clock times)"
+            },
+            {
+              "text": "ocho",
+              "lemma": "ocho",
+              "pos": "num",
+              "meaning": "eight"
+            },
             {
               "text": "cincuenta",
               "lemma": "cincuenta",
@@ -438,10 +981,22 @@
           "translation": "She opens her eyes and looks around.",
           "words": [
             {
+              "text": "Abre",
+              "lemma": "abrir",
+              "pos": "verb",
+              "meaning": "opens"
+            },
+            {
               "text": "ojos",
               "lemma": "ojo",
               "pos": "noun",
               "meaning": "eyes"
+            },
+            {
+              "text": "mira",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looks"
             },
             {
               "text": "alrededor",
@@ -458,6 +1013,12 @@
           "translation": "She is in pajamas in front of the exam room.",
           "words": [
             {
+              "text": "Está",
+              "lemma": "estar",
+              "pos": "verb",
+              "meaning": "is"
+            },
+            {
               "text": "pijama",
               "lemma": "pijama",
               "pos": "noun",
@@ -468,6 +1029,18 @@
               "lemma": "frente",
               "pos": "adv",
               "meaning": "in front"
+            },
+            {
+              "text": "al",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "(part of: frente al) of the"
+            },
+            {
+              "text": "salón",
+              "lemma": "salón",
+              "pos": "noun",
+              "meaning": "classroom, room"
             },
             {
               "text": "exámenes",
@@ -489,6 +1062,12 @@
           "translation": "Tuerca hands her a blue pen.",
           "words": [
             {
+              "text": "le",
+              "lemma": "le",
+              "pos": "pron",
+              "meaning": "to her"
+            },
+            {
               "text": "entrega",
               "lemma": "entregar",
               "pos": "verb",
@@ -499,6 +1078,12 @@
               "lemma": "pluma",
               "pos": "noun",
               "meaning": "pen (Mexican Spanish)"
+            },
+            {
+              "text": "azul",
+              "lemma": "azul",
+              "pos": "adj",
+              "meaning": "blue"
             }
           ],
           "expressions": [
@@ -513,6 +1098,30 @@
           "text": "También le da su credencial y un zapato.",
           "translation": "It also gives her her ID card and one shoe.",
           "words": [
+            {
+              "text": "También",
+              "lemma": "también",
+              "pos": "adv",
+              "meaning": "also, too"
+            },
+            {
+              "text": "le",
+              "lemma": "le",
+              "pos": "pron",
+              "meaning": "to her"
+            },
+            {
+              "text": "da",
+              "lemma": "dar",
+              "pos": "verb",
+              "meaning": "gives"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
+            },
             {
               "text": "credencial",
               "lemma": "credencial",
@@ -532,7 +1141,44 @@
           "id": "c3p2s6",
           "text": "“Usted no llega tarde, señorita”, dice Tuerca.",
           "translation": "\"You are not late, miss,\" says Tuerca.",
-          "words": [],
+          "words": [
+            {
+              "text": "Usted",
+              "lemma": "usted",
+              "pos": "pron",
+              "meaning": "you (formal)"
+            },
+            {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
+              "text": "llega",
+              "lemma": "llegar",
+              "pos": "verb",
+              "meaning": "you arrive (formal)"
+            },
+            {
+              "text": "tarde",
+              "lemma": "tarde",
+              "pos": "adv",
+              "meaning": "late"
+            },
+            {
+              "text": "señorita",
+              "lemma": "señorita",
+              "pos": "noun",
+              "meaning": "miss"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -545,7 +1191,38 @@
           "id": "c3p3s0",
           "text": "La puerta del salón se abre.",
           "translation": "The classroom door opens.",
-          "words": [],
+          "words": [
+            {
+              "text": "puerta",
+              "lemma": "puerta",
+              "pos": "noun",
+              "meaning": "door"
+            },
+            {
+              "text": "del",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "of the (de + el)"
+            },
+            {
+              "text": "salón",
+              "lemma": "salón",
+              "pos": "noun",
+              "meaning": "classroom, room"
+            },
+            {
+              "text": "se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(part of: abrirse) open"
+            },
+            {
+              "text": "abre",
+              "lemma": "abrir",
+              "pos": "verb",
+              "meaning": "opens"
+            }
+          ],
           "expressions": []
         },
         {
@@ -553,6 +1230,24 @@
           "text": "La maestra Robles sale y mira el espectáculo.",
           "translation": "Professor Robles comes out and looks at the sight.",
           "words": [
+            {
+              "text": "maestra",
+              "lemma": "maestra",
+              "pos": "noun",
+              "meaning": "teacher, professor (female)"
+            },
+            {
+              "text": "sale",
+              "lemma": "salir",
+              "pos": "verb",
+              "meaning": "comes out"
+            },
+            {
+              "text": "mira",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looks at"
+            },
             {
               "text": "espectáculo",
               "lemma": "espectáculo",
@@ -566,7 +1261,44 @@
           "id": "c3p3s2",
           "text": "Mira al robot cuadrado y mira la pijama azul.",
           "translation": "She looks at the square robot and looks at the blue pajamas.",
-          "words": [],
+          "words": [
+            {
+              "text": "Mira",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looks at"
+            },
+            {
+              "text": "al",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "at the (a + el)"
+            },
+            {
+              "text": "robot",
+              "lemma": "robot",
+              "pos": "noun",
+              "meaning": "robot"
+            },
+            {
+              "text": "cuadrado",
+              "lemma": "cuadrado",
+              "pos": "adj",
+              "meaning": "square"
+            },
+            {
+              "text": "pijama",
+              "lemma": "pijama",
+              "pos": "noun",
+              "meaning": "pajamas"
+            },
+            {
+              "text": "azul",
+              "lemma": "azul",
+              "pos": "adj",
+              "meaning": "blue"
+            }
+          ],
           "expressions": []
         },
         {
@@ -574,6 +1306,24 @@
           "text": "Luego mira el reloj de la pared.",
           "translation": "Then she looks at the wall clock.",
           "words": [
+            {
+              "text": "Luego",
+              "lemma": "luego",
+              "pos": "adv",
+              "meaning": "then"
+            },
+            {
+              "text": "mira",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looks at"
+            },
+            {
+              "text": "reloj",
+              "lemma": "reloj",
+              "pos": "noun",
+              "meaning": "clock"
+            },
             {
               "text": "pared",
               "lemma": "pared",
@@ -587,7 +1337,38 @@
           "id": "c3p3s4",
           "text": "Son las nueve en punto.",
           "translation": "It is nine o'clock sharp.",
-          "words": [],
+          "words": [
+            {
+              "text": "Son",
+              "lemma": "ser",
+              "pos": "verb",
+              "meaning": "it is (time)"
+            },
+            {
+              "text": "las",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "the (used in clock times)"
+            },
+            {
+              "text": "nueve",
+              "lemma": "nueve",
+              "pos": "num",
+              "meaning": "nine"
+            },
+            {
+              "text": "en",
+              "lemma": "en",
+              "pos": "prep",
+              "meaning": "(part of: en punto) on"
+            },
+            {
+              "text": "punto",
+              "lemma": "punto",
+              "pos": "noun",
+              "meaning": "(part of: en punto) sharp"
+            }
+          ],
           "expressions": []
         },
         {
@@ -600,6 +1381,24 @@
               "lemma": "sentar",
               "pos": "verb",
               "meaning": "sit down (formal)"
+            },
+            {
+              "text": "señorita",
+              "lemma": "señorita",
+              "pos": "noun",
+              "meaning": "miss"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "maestra",
+              "lemma": "maestra",
+              "pos": "noun",
+              "meaning": "teacher, professor (female)"
             }
           ],
           "expressions": []
@@ -614,6 +1413,48 @@
               "lemma": "entrar",
               "pos": "verb",
               "meaning": "goes in"
+            },
+            {
+              "text": "rápido",
+              "lemma": "rápido",
+              "pos": "adv",
+              "meaning": "fast, quickly"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "solo",
+              "lemma": "solo",
+              "pos": "adj",
+              "meaning": "single"
+            },
+            {
+              "text": "zapato",
+              "lemma": "zapato",
+              "pos": "noun",
+              "meaning": "shoe"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
+              "text": "pluma",
+              "lemma": "pluma",
+              "pos": "noun",
+              "meaning": "pen (Mexico)"
+            },
+            {
+              "text": "azul",
+              "lemma": "azul",
+              "pos": "adj",
+              "meaning": "blue"
             }
           ],
           "expressions": []
@@ -623,6 +1464,24 @@
           "text": "Se sienta en la primera fila y respira hondo.",
           "translation": "She sits in the first row and takes a deep breath.",
           "words": [
+            {
+              "text": "Se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(part of: sentarse) sit down"
+            },
+            {
+              "text": "sienta",
+              "lemma": "sentar",
+              "pos": "verb",
+              "meaning": "sits down (se sienta)"
+            },
+            {
+              "text": "primera",
+              "lemma": "primero",
+              "pos": "adj",
+              "meaning": "first"
+            },
             {
               "text": "fila",
               "lemma": "fila",
@@ -655,16 +1514,40 @@
           "translation": "Her classmates look at her in silence and smile.",
           "words": [
             {
+              "text": "Sus",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
               "text": "compañeros",
               "lemma": "compañero",
               "pos": "noun",
               "meaning": "classmates"
             },
             {
+              "text": "la",
+              "lemma": "la",
+              "pos": "pron",
+              "meaning": "her"
+            },
+            {
+              "text": "miran",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "look at"
+            },
+            {
               "text": "silencio",
               "lemma": "silencio",
               "pos": "noun",
               "meaning": "silence"
+            },
+            {
+              "text": "sonríen",
+              "lemma": "sonreír",
+              "pos": "verb",
+              "meaning": "smile"
             }
           ],
           "expressions": []
@@ -675,10 +1558,28 @@
           "translation": "Regina reads the questions very calmly.",
           "words": [
             {
+              "text": "lee",
+              "lemma": "leer",
+              "pos": "verb",
+              "meaning": "reads"
+            },
+            {
               "text": "preguntas",
               "lemma": "pregunta",
               "pos": "noun",
               "meaning": "questions"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "mucha",
+              "lemma": "mucho",
+              "pos": "adj",
+              "meaning": "a lot of"
             },
             {
               "text": "calma",
@@ -701,10 +1602,22 @@
               "meaning": "knows"
             },
             {
+              "text": "todas",
+              "lemma": "todo",
+              "pos": "adj",
+              "meaning": "all"
+            },
+            {
               "text": "respuestas",
               "lemma": "respuesta",
               "pos": "noun",
               "meaning": "answers"
+            },
+            {
+              "text": "de",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "(part of: de memoria) by"
             },
             {
               "text": "memoria",
@@ -732,10 +1645,34 @@
               "meaning": "writes"
             },
             {
+              "text": "despacio",
+              "lemma": "despacio",
+              "pos": "adv",
+              "meaning": "slowly"
+            },
+            {
               "text": "revisa",
               "lemma": "revisar",
               "pos": "verb",
               "meaning": "checks"
+            },
+            {
+              "text": "cada",
+              "lemma": "cada",
+              "pos": "adj",
+              "meaning": "each, every"
+            },
+            {
+              "text": "número",
+              "lemma": "número",
+              "pos": "noun",
+              "meaning": "number"
+            },
+            {
+              "text": "dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two"
             },
             {
               "text": "veces",
@@ -758,10 +1695,28 @@
           "translation": "Two hours later the exam ends.",
           "words": [
             {
+              "text": "Dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two"
+            },
+            {
               "text": "horas",
               "lemma": "hora",
               "pos": "noun",
               "meaning": "hours"
+            },
+            {
+              "text": "después",
+              "lemma": "después",
+              "pos": "adv",
+              "meaning": "later"
+            },
+            {
+              "text": "examen",
+              "lemma": "examen",
+              "pos": "noun",
+              "meaning": "exam"
             },
             {
               "text": "termina",
@@ -777,6 +1732,30 @@
           "text": "Regina sale del salón con una sonrisa gigante.",
           "translation": "Regina comes out of the room with a giant smile.",
           "words": [
+            {
+              "text": "sale",
+              "lemma": "salir",
+              "pos": "verb",
+              "meaning": "comes out"
+            },
+            {
+              "text": "del",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "out of the (de + el)"
+            },
+            {
+              "text": "salón",
+              "lemma": "salón",
+              "pos": "noun",
+              "meaning": "classroom, room"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
             {
               "text": "sonrisa",
               "lemma": "sonrisa",
@@ -796,7 +1775,44 @@
           "id": "c3p4s2",
           "text": "Está muy contenta con su examen.",
           "translation": "She is very happy with her exam.",
-          "words": [],
+          "words": [
+            {
+              "text": "Está",
+              "lemma": "estar",
+              "pos": "verb",
+              "meaning": "is"
+            },
+            {
+              "text": "muy",
+              "lemma": "muy",
+              "pos": "adv",
+              "meaning": "very"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "contenta",
+              "lemma": "contento",
+              "pos": "adj",
+              "meaning": "happy"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
+              "text": "examen",
+              "lemma": "examen",
+              "pos": "noun",
+              "meaning": "exam"
+            }
+          ],
           "expressions": []
         },
         {
@@ -805,10 +1821,34 @@
           "translation": "Next to the door Tuerca waits, very still.",
           "words": [
             {
+              "text": "Junto",
+              "lemma": "junto",
+              "pos": "adv",
+              "meaning": "next to (junto a)"
+            },
+            {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "(part of: junto a) to"
+            },
+            {
+              "text": "puerta",
+              "lemma": "puerta",
+              "pos": "noun",
+              "meaning": "door"
+            },
+            {
               "text": "espera",
               "lemma": "esperar",
               "pos": "verb",
               "meaning": "waits"
+            },
+            {
+              "text": "muy",
+              "lemma": "muy",
+              "pos": "adv",
+              "meaning": "very"
             },
             {
               "text": "quieto",
@@ -823,7 +1863,44 @@
           "id": "c3p4s4",
           "text": "Sobre su charola tiene el otro zapato de Regina.",
           "translation": "On its tray it has Regina's other shoe.",
-          "words": [],
+          "words": [
+            {
+              "text": "Sobre",
+              "lemma": "sobre",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "its"
+            },
+            {
+              "text": "charola",
+              "lemma": "charola",
+              "pos": "noun",
+              "meaning": "tray (Mexico)"
+            },
+            {
+              "text": "tiene",
+              "lemma": "tener",
+              "pos": "verb",
+              "meaning": "has"
+            },
+            {
+              "text": "otro",
+              "lemma": "otro",
+              "pos": "adj",
+              "meaning": "other"
+            },
+            {
+              "text": "zapato",
+              "lemma": "zapato",
+              "pos": "noun",
+              "meaning": "shoe"
+            }
+          ],
           "expressions": []
         },
         {
@@ -832,10 +1909,46 @@
           "translation": "Regina puts on both shoes and hugs the robot.",
           "words": [
             {
+              "text": "se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(part of: ponerse) put on"
+            },
+            {
+              "text": "pone",
+              "lemma": "poner",
+              "pos": "verb",
+              "meaning": "puts on"
+            },
+            {
+              "text": "dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two, both"
+            },
+            {
+              "text": "zapatos",
+              "lemma": "zapato",
+              "pos": "noun",
+              "meaning": "shoes"
+            },
+            {
               "text": "abraza",
               "lemma": "abrazar",
               "pos": "verb",
               "meaning": "hugs"
+            },
+            {
+              "text": "al",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "the (a + el)"
+            },
+            {
+              "text": "robot",
+              "lemma": "robot",
+              "pos": "noun",
+              "meaning": "robot"
             }
           ],
           "expressions": [
@@ -857,10 +1970,22 @@
               "meaning": "students"
             },
             {
+              "text": "pasillo",
+              "lemma": "pasillo",
+              "pos": "noun",
+              "meaning": "hallway"
+            },
+            {
               "text": "aplauden",
               "lemma": "aplaudir",
               "pos": "verb",
               "meaning": "they applaud"
+            },
+            {
+              "text": "fuerte",
+              "lemma": "fuerte",
+              "pos": "adv",
+              "meaning": "loudly"
             }
           ],
           "expressions": []
@@ -875,6 +2000,36 @@
               "lemma": "encender",
               "pos": "verb",
               "meaning": "turns on"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "its"
+            },
+            {
+              "text": "luz",
+              "lemma": "luz",
+              "pos": "noun",
+              "meaning": "light"
+            },
+            {
+              "text": "verde",
+              "lemma": "verde",
+              "pos": "adj",
+              "meaning": "green"
+            },
+            {
+              "text": "hace",
+              "lemma": "hacer",
+              "pos": "verb",
+              "meaning": "goes (makes a sound)"
+            },
+            {
+              "text": "ñic",
+              "lemma": "ñic",
+              "pos": "interj",
+              "meaning": "squeak"
             }
           ],
           "expressions": []
@@ -885,10 +2040,40 @@
           "translation": "\"You are the best robot in the world,\" says Regina.",
           "words": [
             {
+              "text": "Eres",
+              "lemma": "ser",
+              "pos": "verb",
+              "meaning": "you are"
+            },
+            {
+              "text": "mejor",
+              "lemma": "mejor",
+              "pos": "adj",
+              "meaning": "best"
+            },
+            {
+              "text": "robot",
+              "lemma": "robot",
+              "pos": "noun",
+              "meaning": "robot"
+            },
+            {
+              "text": "del",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "in the (de + el)"
+            },
+            {
               "text": "mundo",
               "lemma": "mundo",
               "pos": "noun",
               "meaning": "world"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
             }
           ],
           "expressions": []
@@ -898,6 +2083,18 @@
           "text": "“Gracias, Tuerca. Vamos a casa.”",
           "translation": "\"Thank you, Tuerca. Let's go home.\"",
           "words": [
+            {
+              "text": "Gracias",
+              "lemma": "gracias",
+              "pos": "interj",
+              "meaning": "thank you"
+            },
+            {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "to"
+            },
             {
               "text": "Vamos",
               "lemma": "ir",
@@ -925,10 +2122,28 @@
           "translation": "\"Understood,\" says Tuerca. \"Which home?\"",
           "words": [
             {
+              "text": "Entendido",
+              "lemma": "entendido",
+              "pos": "adj",
+              "meaning": "understood"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
               "text": "Cuál",
               "lemma": "cuál",
               "pos": "pron",
               "meaning": "which"
+            },
+            {
+              "text": "casa",
+              "lemma": "casa",
+              "pos": "noun",
+              "meaning": "home, house"
             }
           ],
           "expressions": []
@@ -944,6 +2159,24 @@
           "text": "Regina se ríe con cariño.",
           "translation": "Regina laughs fondly.",
           "words": [
+            {
+              "text": "se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(part of: reírse) laugh"
+            },
+            {
+              "text": "ríe",
+              "lemma": "reír",
+              "pos": "verb",
+              "meaning": "laughs (se ríe)"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
             {
               "text": "cariño",
               "lemma": "cariño",
@@ -963,6 +2196,12 @@
               "lemma": "nuestro",
               "pos": "adj",
               "meaning": "our"
+            },
+            {
+              "text": "casa",
+              "lemma": "casa",
+              "pos": "noun",
+              "meaning": "home, house"
             }
           ],
           "expressions": []

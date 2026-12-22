@@ -10,10 +10,28 @@
           "translation": "On Tuesday afternoon her best friend, Lupita, visits her.",
           "words": [
             {
+              "text": "El",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "on (before a day)"
+            },
+            {
               "text": "martes",
               "lemma": "martes",
               "pos": "noun",
               "meaning": "Tuesday"
+            },
+            {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "in (with times of day)"
+            },
+            {
+              "text": "la",
+              "lemma": "la",
+              "pos": "pron",
+              "meaning": "the (afternoon); her (visits her)"
             },
             {
               "text": "tarde",
@@ -26,6 +44,12 @@
               "lemma": "visitar",
               "pos": "verb",
               "meaning": "visits"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
             },
             {
               "text": "mejor",
@@ -52,6 +76,36 @@
               "lemma": "ver",
               "pos": "verb",
               "meaning": "sees"
+            },
+            {
+              "text": "todas",
+              "lemma": "todo",
+              "pos": "adj",
+              "meaning": "all"
+            },
+            {
+              "text": "cajas",
+              "lemma": "caja",
+              "pos": "noun",
+              "meaning": "boxes"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "sus",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "their"
+            },
+            {
+              "text": "etiquetas",
+              "lemma": "etiqueta",
+              "pos": "noun",
+              "meaning": "labels"
             }
           ],
           "expressions": []
@@ -62,10 +116,34 @@
           "translation": "She laughs so much that she almost cries.",
           "words": [
             {
+              "text": "Se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(part of: reírse) laugh"
+            },
+            {
+              "text": "ríe",
+              "lemma": "reír",
+              "pos": "verb",
+              "meaning": "laughs (se ríe)"
+            },
+            {
               "text": "tanto",
               "lemma": "tanto",
               "pos": "adv",
               "meaning": "so much"
+            },
+            {
+              "text": "que",
+              "lemma": "que",
+              "pos": "conj",
+              "meaning": "that"
+            },
+            {
+              "text": "casi",
+              "lemma": "casi",
+              "pos": "adv",
+              "meaning": "almost"
             },
             {
               "text": "llora",
@@ -82,10 +160,34 @@
           "translation": "\"Your robot is not silly, Regina,\" says Lupita.",
           "words": [
             {
+              "text": "Tu",
+              "lemma": "tu",
+              "pos": "det",
+              "meaning": "your (informal)"
+            },
+            {
+              "text": "robot",
+              "lemma": "robot",
+              "pos": "noun",
+              "meaning": "robot"
+            },
+            {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
               "text": "tonto",
               "lemma": "tonto",
               "pos": "adj",
               "meaning": "silly, dumb"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
             }
           ],
           "expressions": []
@@ -102,10 +204,52 @@
               "meaning": "exact"
             },
             {
+              "text": "Tú",
+              "lemma": "tú",
+              "pos": "pron",
+              "meaning": "you (informal)"
+            },
+            {
+              "text": "hablas",
+              "lemma": "hablar",
+              "pos": "verb",
+              "meaning": "you talk"
+            },
+            {
+              "text": "demasiado",
+              "lemma": "demasiado",
+              "pos": "adv",
+              "meaning": "too"
+            },
+            {
+              "text": "rápido",
+              "lemma": "rápido",
+              "pos": "adv",
+              "meaning": "fast, quickly"
+            },
+            {
+              "text": "Mira",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "watch, look"
+            },
+            {
               "text": "cómo",
               "lemma": "cómo",
               "pos": "adv",
               "meaning": "how"
+            },
+            {
+              "text": "se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(se hace) it is"
+            },
+            {
+              "text": "hace",
+              "lemma": "hacer",
+              "pos": "verb",
+              "meaning": "(se hace) is done"
             }
           ],
           "expressions": []
@@ -116,10 +260,52 @@
           "translation": "\"Tuerca, please bring two cups of coffee to the table.\"",
           "words": [
             {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "to"
+            },
+            {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "(part of: por favor) please"
+            },
+            {
+              "text": "favor",
+              "lemma": "favor",
+              "pos": "noun",
+              "meaning": "(part of: por favor) please"
+            },
+            {
               "text": "trae",
               "lemma": "traer",
               "pos": "verb",
               "meaning": "bring"
+            },
+            {
+              "text": "dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two"
+            },
+            {
+              "text": "tazas",
+              "lemma": "taza",
+              "pos": "noun",
+              "meaning": "cups"
+            },
+            {
+              "text": "café",
+              "lemma": "café",
+              "pos": "noun",
+              "meaning": "coffee"
+            },
+            {
+              "text": "mesa",
+              "lemma": "mesa",
+              "pos": "noun",
+              "meaning": "table"
             }
           ],
           "expressions": []
@@ -134,7 +320,20 @@
           "id": "c2p1s0",
           "text": "“Entendido”, dice Tuerca.",
           "translation": "\"Understood,\" says Tuerca.",
-          "words": [],
+          "words": [
+            {
+              "text": "Entendido",
+              "lemma": "entendido",
+              "pos": "adj",
+              "meaning": "understood"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            }
+          ],
           "expressions": []
         },
         {
@@ -143,10 +342,40 @@
           "translation": "In two minutes Tuerca returns with its tray.",
           "words": [
             {
+              "text": "dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two"
+            },
+            {
               "text": "minutos",
               "lemma": "minuto",
               "pos": "noun",
               "meaning": "minutes"
+            },
+            {
+              "text": "regresa",
+              "lemma": "regresar",
+              "pos": "verb",
+              "meaning": "returns"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "its"
+            },
+            {
+              "text": "charola",
+              "lemma": "charola",
+              "pos": "noun",
+              "meaning": "tray (Mexico)"
             }
           ],
           "expressions": []
@@ -163,10 +392,46 @@
               "meaning": "puts"
             },
             {
+              "text": "exactamente",
+              "lemma": "exactamente",
+              "pos": "adv",
+              "meaning": "exactly"
+            },
+            {
+              "text": "dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two"
+            },
+            {
+              "text": "tazas",
+              "lemma": "taza",
+              "pos": "noun",
+              "meaning": "cups"
+            },
+            {
+              "text": "café",
+              "lemma": "café",
+              "pos": "noun",
+              "meaning": "coffee"
+            },
+            {
               "text": "caliente",
               "lemma": "caliente",
               "pos": "adj",
               "meaning": "hot"
+            },
+            {
+              "text": "sobre",
+              "lemma": "sobre",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "mesa",
+              "lemma": "mesa",
+              "pos": "noun",
+              "meaning": "table"
             }
           ],
           "expressions": []
@@ -175,7 +440,44 @@
           "id": "c2p1s3",
           "text": "Sin cafetera, sin cajas y sin leche en el suelo.",
           "translation": "No coffee machine, no boxes, and no milk on the floor.",
-          "words": [],
+          "words": [
+            {
+              "text": "Sin",
+              "lemma": "sin",
+              "pos": "prep",
+              "meaning": "without"
+            },
+            {
+              "text": "cafetera",
+              "lemma": "cafetera",
+              "pos": "noun",
+              "meaning": "coffee machine"
+            },
+            {
+              "text": "cajas",
+              "lemma": "caja",
+              "pos": "noun",
+              "meaning": "boxes"
+            },
+            {
+              "text": "leche",
+              "lemma": "leche",
+              "pos": "noun",
+              "meaning": "milk"
+            },
+            {
+              "text": "en",
+              "lemma": "en",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "suelo",
+              "lemma": "suelo",
+              "pos": "noun",
+              "meaning": "floor"
+            }
+          ],
           "expressions": []
         },
         {
@@ -188,6 +490,18 @@
               "lemma": "perfecto",
               "pos": "adj",
               "meaning": "perfect"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
             },
             {
               "text": "sorpresa",
@@ -236,10 +550,34 @@
           "translation": "She has to say exactly what she wants.",
           "words": [
             {
+              "text": "Tiene",
+              "lemma": "tener",
+              "pos": "verb",
+              "meaning": "(part of: tiene que) has"
+            },
+            {
+              "text": "que",
+              "lemma": "que",
+              "pos": "conj",
+              "meaning": "to (tiene que); what (lo que)"
+            },
+            {
               "text": "decir",
               "lemma": "decir",
               "pos": "verb",
               "meaning": "to say"
+            },
+            {
+              "text": "exactamente",
+              "lemma": "exactamente",
+              "pos": "adv",
+              "meaning": "exactly"
+            },
+            {
+              "text": "lo",
+              "lemma": "lo",
+              "pos": "pron",
+              "meaning": "(part of: lo que) what"
             },
             {
               "text": "quiere",
@@ -265,6 +603,12 @@
               "lemma": "practicar",
               "pos": "verb",
               "meaning": "practices"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
             },
             {
               "text": "frases",
@@ -329,14 +673,88 @@
           "id": "c2p2s4",
           "text": "Dice “sobre la mesa” y “debajo de la cama”.",
           "translation": "She says \"on the table\" and \"under the bed.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "sobre",
+              "lemma": "sobre",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "mesa",
+              "lemma": "mesa",
+              "pos": "noun",
+              "meaning": "table"
+            },
+            {
+              "text": "de",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "(part of: debajo de) under"
+            },
+            {
+              "text": "debajo",
+              "lemma": "debajo",
+              "pos": "adv",
+              "meaning": "under (debajo de)"
+            },
+            {
+              "text": "cama",
+              "lemma": "cama",
+              "pos": "noun",
+              "meaning": "bed"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c2p2s5",
           "text": "Dice “junto a la puerta” y “en el estante”.",
           "translation": "She says \"next to the door\" and \"on the shelf.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "junto",
+              "lemma": "junto",
+              "pos": "adv",
+              "meaning": "next to (junto a)"
+            },
+            {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "(part of: junto a) to"
+            },
+            {
+              "text": "puerta",
+              "lemma": "puerta",
+              "pos": "noun",
+              "meaning": "door"
+            },
+            {
+              "text": "en",
+              "lemma": "en",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "estante",
+              "lemma": "estante",
+              "pos": "noun",
+              "meaning": "shelf"
+            }
+          ],
           "expressions": []
         },
         {
@@ -349,6 +767,42 @@
               "lemma": "poner",
               "pos": "verb",
               "meaning": "put"
+            },
+            {
+              "text": "cajas",
+              "lemma": "caja",
+              "pos": "noun",
+              "meaning": "boxes"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "etiquetas",
+              "lemma": "etiqueta",
+              "pos": "noun",
+              "meaning": "labels"
+            },
+            {
+              "text": "en",
+              "lemma": "en",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "estante",
+              "lemma": "estante",
+              "pos": "noun",
+              "meaning": "shelf"
+            },
+            {
+              "text": "azul",
+              "lemma": "azul",
+              "pos": "adj",
+              "meaning": "blue"
             }
           ],
           "expressions": []
@@ -363,7 +817,14 @@
           "id": "c2p3s0",
           "text": "“Entendido.”",
           "translation": "\"Understood.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Entendido",
+              "lemma": "entendido",
+              "pos": "adj",
+              "meaning": "understood"
+            }
+          ],
           "expressions": []
         },
         {
@@ -372,16 +833,52 @@
           "translation": "The boxes with labels sit very neatly on the shelf.",
           "words": [
             {
+              "text": "cajas",
+              "lemma": "caja",
+              "pos": "noun",
+              "meaning": "boxes"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "etiquetas",
+              "lemma": "etiqueta",
+              "pos": "noun",
+              "meaning": "labels"
+            },
+            {
               "text": "quedan",
               "lemma": "quedar",
               "pos": "verb",
               "meaning": "sit, remain"
             },
             {
+              "text": "muy",
+              "lemma": "muy",
+              "pos": "adv",
+              "meaning": "very"
+            },
+            {
               "text": "ordenadas",
               "lemma": "ordenado",
               "pos": "adj",
               "meaning": "neat, tidy"
+            },
+            {
+              "text": "en",
+              "lemma": "en",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "estante",
+              "lemma": "estante",
+              "pos": "noun",
+              "meaning": "shelf"
             }
           ],
           "expressions": []
@@ -391,6 +888,36 @@
           "text": "Ahora el departamento se ve grande y tranquilo.",
           "translation": "Now the apartment looks big and calm.",
           "words": [
+            {
+              "text": "Ahora",
+              "lemma": "ahora",
+              "pos": "adv",
+              "meaning": "now"
+            },
+            {
+              "text": "departamento",
+              "lemma": "departamento",
+              "pos": "noun",
+              "meaning": "apartment (Mexico)"
+            },
+            {
+              "text": "se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(part of: verse) look"
+            },
+            {
+              "text": "ve",
+              "lemma": "ver",
+              "pos": "verb",
+              "meaning": "(se ve) looks, appears"
+            },
+            {
+              "text": "grande",
+              "lemma": "grande",
+              "pos": "adj",
+              "meaning": "big"
+            },
             {
               "text": "tranquilo",
               "lemma": "tranquilo",
@@ -417,16 +944,34 @@
           "translation": "On Wednesday everything goes wonderfully.",
           "words": [
             {
+              "text": "El",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "on (before a day)"
+            },
+            {
               "text": "miércoles",
               "lemma": "miércoles",
               "pos": "noun",
               "meaning": "Wednesday"
             },
             {
+              "text": "todo",
+              "lemma": "todo",
+              "pos": "pron",
+              "meaning": "everything"
+            },
+            {
               "text": "sale",
               "lemma": "salir",
               "pos": "verb",
               "meaning": "turns out, goes"
+            },
+            {
+              "text": "de",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "(part of: de maravilla) wonderfully"
             },
             {
               "text": "maravilla",
@@ -448,6 +993,12 @@
           "translation": "Tuerca makes breakfast at seven.",
           "words": [
             {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "at (with clock times)"
+            },
+            {
               "text": "prepara",
               "lemma": "preparar",
               "pos": "verb",
@@ -458,6 +1009,18 @@
               "lemma": "desayuno",
               "pos": "noun",
               "meaning": "breakfast"
+            },
+            {
+              "text": "las",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "the (used in clock times)"
+            },
+            {
+              "text": "siete",
+              "lemma": "siete",
+              "pos": "num",
+              "meaning": "seven"
             }
           ],
           "expressions": []
@@ -474,10 +1037,28 @@
               "meaning": "serves"
             },
             {
+              "text": "café",
+              "lemma": "café",
+              "pos": "noun",
+              "meaning": "coffee"
+            },
+            {
               "text": "pan",
               "lemma": "pan",
               "pos": "noun",
               "meaning": "bread"
+            },
+            {
+              "text": "caliente",
+              "lemma": "caliente",
+              "pos": "adj",
+              "meaning": "warm, hot"
+            },
+            {
+              "text": "dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two"
             },
             {
               "text": "huevos",
@@ -498,6 +1079,36 @@
               "lemma": "doblar",
               "pos": "verb",
               "meaning": "folds"
+            },
+            {
+              "text": "cobija",
+              "lemma": "cobija",
+              "pos": "noun",
+              "meaning": "blanket (Mexico)"
+            },
+            {
+              "text": "azul",
+              "lemma": "azul",
+              "pos": "adj",
+              "meaning": "blue"
+            },
+            {
+              "text": "sobre",
+              "lemma": "sobre",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "cama",
+              "lemma": "cama",
+              "pos": "noun",
+              "meaning": "bed"
+            },
+            {
+              "text": "vieja",
+              "lemma": "viejo",
+              "pos": "adj",
+              "meaning": "old"
             }
           ],
           "expressions": []
@@ -507,6 +1118,36 @@
           "text": "Pone todos los libros de ingeniería en orden alfabético.",
           "translation": "It puts all the engineering books in alphabetical order.",
           "words": [
+            {
+              "text": "Pone",
+              "lemma": "poner",
+              "pos": "verb",
+              "meaning": "puts"
+            },
+            {
+              "text": "todos",
+              "lemma": "todo",
+              "pos": "adj",
+              "meaning": "all"
+            },
+            {
+              "text": "libros",
+              "lemma": "libro",
+              "pos": "noun",
+              "meaning": "books"
+            },
+            {
+              "text": "ingeniería",
+              "lemma": "ingeniería",
+              "pos": "noun",
+              "meaning": "engineering"
+            },
+            {
+              "text": "orden",
+              "lemma": "orden",
+              "pos": "noun",
+              "meaning": "order"
+            },
             {
               "text": "alfabético",
               "lemma": "alfabético",
@@ -520,7 +1161,38 @@
           "id": "c2p4s5",
           "text": "Regina sonríe cuando escucha su ¡ñic, ñic!",
           "translation": "Regina smiles when she hears its squeak, squeak!",
-          "words": [],
+          "words": [
+            {
+              "text": "sonríe",
+              "lemma": "sonreír",
+              "pos": "verb",
+              "meaning": "smiles"
+            },
+            {
+              "text": "cuando",
+              "lemma": "cuando",
+              "pos": "conj",
+              "meaning": "when"
+            },
+            {
+              "text": "escucha",
+              "lemma": "escuchar",
+              "pos": "verb",
+              "meaning": "hears"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "its"
+            },
+            {
+              "text": "ñic",
+              "lemma": "ñic",
+              "pos": "interj",
+              "meaning": "squeak"
+            }
+          ],
           "expressions": []
         },
         {
@@ -535,6 +1207,12 @@
               "meaning": "thank you"
             },
             {
+              "text": "Eres",
+              "lemma": "ser",
+              "pos": "verb",
+              "meaning": "you are"
+            },
+            {
               "text": "gran",
               "lemma": "grande",
               "pos": "adj",
@@ -545,6 +1223,18 @@
               "lemma": "compañero",
               "pos": "noun",
               "meaning": "companion"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "ella",
+              "lemma": "ella",
+              "pos": "pron",
+              "meaning": "she"
             }
           ],
           "expressions": []
@@ -555,10 +1245,46 @@
           "translation": "\"But please, call me tú now.\"",
           "words": [
             {
+              "text": "Pero",
+              "lemma": "pero",
+              "pos": "conj",
+              "meaning": "but"
+            },
+            {
+              "text": "ya",
+              "lemma": "ya",
+              "pos": "adv",
+              "meaning": "now"
+            },
+            {
               "text": "háblame",
               "lemma": "hablar",
               "pos": "verb",
               "meaning": "speak to me"
+            },
+            {
+              "text": "de",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "(part of: hablar de tú) as"
+            },
+            {
+              "text": "tú",
+              "lemma": "tú",
+              "pos": "pron",
+              "meaning": "you (the informal form)"
+            },
+            {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "(part of: por favor) please"
+            },
+            {
+              "text": "favor",
+              "lemma": "favor",
+              "pos": "noun",
+              "meaning": "(part of: por favor) please"
             }
           ],
           "expressions": [
@@ -580,6 +1306,42 @@
           "translation": "\"You're welcome, miss,\" the robot replies, always formal.",
           "words": [
             {
+              "text": "De",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "(part of: de nada) you're welcome"
+            },
+            {
+              "text": "nada",
+              "lemma": "nada",
+              "pos": "pron",
+              "meaning": "(part of: de nada) nothing"
+            },
+            {
+              "text": "señorita",
+              "lemma": "señorita",
+              "pos": "noun",
+              "meaning": "miss"
+            },
+            {
+              "text": "responde",
+              "lemma": "responder",
+              "pos": "verb",
+              "meaning": "replies"
+            },
+            {
+              "text": "robot",
+              "lemma": "robot",
+              "pos": "noun",
+              "meaning": "robot"
+            },
+            {
+              "text": "siempre",
+              "lemma": "siempre",
+              "pos": "adv",
+              "meaning": "always"
+            },
+            {
               "text": "formal",
               "lemma": "formal",
               "pos": "adj",
@@ -599,16 +1361,34 @@
           "translation": "It never changes its way of speaking.",
           "words": [
             {
+              "text": "Nunca",
+              "lemma": "nunca",
+              "pos": "adv",
+              "meaning": "never"
+            },
+            {
               "text": "cambia",
               "lemma": "cambiar",
               "pos": "verb",
               "meaning": "changes"
             },
             {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "its"
+            },
+            {
               "text": "forma",
               "lemma": "forma",
               "pos": "noun",
               "meaning": "way, form"
+            },
+            {
+              "text": "hablar",
+              "lemma": "hablar",
+              "pos": "verb",
+              "meaning": "speaking, to speak"
             }
           ],
           "expressions": []
@@ -617,7 +1397,26 @@
           "id": "c2p5s2",
           "text": "Para Tuerca, Regina siempre es “señorita”.",
           "translation": "To Tuerca, Regina is always \"miss.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Para",
+              "lemma": "para",
+              "pos": "prep",
+              "meaning": "to, for"
+            },
+            {
+              "text": "siempre",
+              "lemma": "siempre",
+              "pos": "adv",
+              "meaning": "always"
+            },
+            {
+              "text": "señorita",
+              "lemma": "señorita",
+              "pos": "noun",
+              "meaning": "miss"
+            }
+          ],
           "expressions": []
         },
         {
@@ -625,6 +1424,48 @@
           "text": "El jueves Regina estudia todo el día en su escritorio.",
           "translation": "On Thursday Regina studies all day at her desk.",
           "words": [
+            {
+              "text": "El",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "on (before a day)"
+            },
+            {
+              "text": "jueves",
+              "lemma": "jueves",
+              "pos": "noun",
+              "meaning": "Thursday"
+            },
+            {
+              "text": "estudia",
+              "lemma": "estudiar",
+              "pos": "verb",
+              "meaning": "studies"
+            },
+            {
+              "text": "todo",
+              "lemma": "todo",
+              "pos": "adj",
+              "meaning": "all"
+            },
+            {
+              "text": "día",
+              "lemma": "día",
+              "pos": "noun",
+              "meaning": "day"
+            },
+            {
+              "text": "en",
+              "lemma": "en",
+              "pos": "prep",
+              "meaning": "at"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
+            },
             {
               "text": "escritorio",
               "lemma": "escritorio",
@@ -644,6 +1485,12 @@
               "lemma": "leer",
               "pos": "verb",
               "meaning": "reads"
+            },
+            {
+              "text": "sus",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
             },
             {
               "text": "apuntes",
@@ -672,22 +1519,28 @@
           "translation": "When she needs a pencil, she asks for a red pencil.",
           "words": [
             {
+              "text": "Cuando",
+              "lemma": "cuando",
+              "pos": "conj",
+              "meaning": "when"
+            },
+            {
               "text": "necesita",
               "lemma": "necesitar",
               "pos": "verb",
               "meaning": "needs"
             },
             {
-              "text": "pide",
-              "lemma": "pedir",
-              "pos": "verb",
-              "meaning": "asks for"
-            },
-            {
               "text": "lápiz",
               "lemma": "lápiz",
               "pos": "noun",
               "meaning": "pencil"
+            },
+            {
+              "text": "pide",
+              "lemma": "pedir",
+              "pos": "verb",
+              "meaning": "asks for"
             },
             {
               "text": "rojo",
@@ -702,7 +1555,44 @@
           "id": "c2p5s6",
           "text": "Tuerca trae exactamente un lápiz rojo y nada más.",
           "translation": "Tuerca brings exactly one red pencil and nothing else.",
-          "words": [],
+          "words": [
+            {
+              "text": "trae",
+              "lemma": "traer",
+              "pos": "verb",
+              "meaning": "brings"
+            },
+            {
+              "text": "exactamente",
+              "lemma": "exactamente",
+              "pos": "adv",
+              "meaning": "exactly"
+            },
+            {
+              "text": "lápiz",
+              "lemma": "lápiz",
+              "pos": "noun",
+              "meaning": "pencil"
+            },
+            {
+              "text": "rojo",
+              "lemma": "rojo",
+              "pos": "adj",
+              "meaning": "red"
+            },
+            {
+              "text": "nada",
+              "lemma": "nada",
+              "pos": "pron",
+              "meaning": "nothing (nada más: nothing else)"
+            },
+            {
+              "text": "más",
+              "lemma": "más",
+              "pos": "adv",
+              "meaning": "else, more"
+            }
+          ],
           "expressions": []
         },
         {
@@ -711,16 +1601,40 @@
           "translation": "When she asks for water, Tuerca brings a clean glass of cold water.",
           "words": [
             {
+              "text": "Cuando",
+              "lemma": "cuando",
+              "pos": "conj",
+              "meaning": "when"
+            },
+            {
+              "text": "pide",
+              "lemma": "pedir",
+              "pos": "verb",
+              "meaning": "asks for"
+            },
+            {
               "text": "agua",
               "lemma": "agua",
               "pos": "noun",
               "meaning": "water"
             },
             {
+              "text": "trae",
+              "lemma": "traer",
+              "pos": "verb",
+              "meaning": "brings"
+            },
+            {
               "text": "vaso",
               "lemma": "vaso",
               "pos": "noun",
               "meaning": "glass"
+            },
+            {
+              "text": "limpio",
+              "lemma": "limpio",
+              "pos": "adj",
+              "meaning": "clean"
             },
             {
               "text": "fría",
@@ -743,10 +1657,28 @@
               "meaning": "calls"
             },
             {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "by (phone); about (the robot)"
+            },
+            {
               "text": "teléfono",
               "lemma": "teléfono",
               "pos": "noun",
               "meaning": "phone"
+            },
+            {
+              "text": "pregunta",
+              "lemma": "preguntar",
+              "pos": "verb",
+              "meaning": "asks"
+            },
+            {
+              "text": "robot",
+              "lemma": "robot",
+              "pos": "noun",
+              "meaning": "robot"
             }
           ],
           "expressions": []
@@ -767,6 +1699,36 @@
               "lemma": "vivir",
               "pos": "verb",
               "meaning": "you live"
+            },
+            {
+              "text": "entre",
+              "lemma": "entre",
+              "pos": "prep",
+              "meaning": "among"
+            },
+            {
+              "text": "cajas",
+              "lemma": "caja",
+              "pos": "noun",
+              "meaning": "boxes"
+            },
+            {
+              "text": "pregunta",
+              "lemma": "preguntar",
+              "pos": "verb",
+              "meaning": "asks"
+            },
+            {
+              "text": "se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(part of: reírse) laugh"
+            },
+            {
+              "text": "ríe",
+              "lemma": "reír",
+              "pos": "verb",
+              "meaning": "laughs (se ríe)"
             }
           ],
           "expressions": []
@@ -782,6 +1744,18 @@
           "text": "“No, ahora hacemos un equipo excelente”, dice Regina.",
           "translation": "\"No, now we make an excellent team,\" says Regina.",
           "words": [
+            {
+              "text": "No",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "no"
+            },
+            {
+              "text": "ahora",
+              "lemma": "ahora",
+              "pos": "adv",
+              "meaning": "now"
+            },
             {
               "text": "hacemos",
               "lemma": "hacer",
@@ -799,6 +1773,12 @@
               "lemma": "excelente",
               "pos": "adj",
               "meaning": "excellent"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
             }
           ],
           "expressions": []
@@ -815,10 +1795,28 @@
           "translation": "On Friday at nine is the most important exam of the year.",
           "words": [
             {
+              "text": "El",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "on (before a day); the"
+            },
+            {
               "text": "viernes",
               "lemma": "viernes",
               "pos": "noun",
               "meaning": "Friday"
+            },
+            {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "at (with clock times)"
+            },
+            {
+              "text": "las",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "the (used in clock times)"
             },
             {
               "text": "nueve",
@@ -833,10 +1831,22 @@
               "meaning": "exam"
             },
             {
+              "text": "más",
+              "lemma": "más",
+              "pos": "adv",
+              "meaning": "most"
+            },
+            {
               "text": "importante",
               "lemma": "importante",
               "pos": "adj",
               "meaning": "important"
+            },
+            {
+              "text": "del",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "of the (de + el)"
             },
             {
               "text": "año",
@@ -853,6 +1863,12 @@
           "translation": "It is Professor Robles's class.",
           "words": [
             {
+              "text": "clase",
+              "lemma": "clase",
+              "pos": "noun",
+              "meaning": "class"
+            },
+            {
               "text": "maestra",
               "lemma": "maestra",
               "pos": "noun",
@@ -866,6 +1882,18 @@
           "text": "La maestra Robles es muy estricta.",
           "translation": "Professor Robles is very strict.",
           "words": [
+            {
+              "text": "maestra",
+              "lemma": "maestra",
+              "pos": "noun",
+              "meaning": "teacher, professor (female)"
+            },
+            {
+              "text": "muy",
+              "lemma": "muy",
+              "pos": "adv",
+              "meaning": "very"
+            },
             {
               "text": "estricta",
               "lemma": "estricto",
@@ -881,16 +1909,64 @@
           "translation": "The classroom door closes at nine o'clock sharp.",
           "words": [
             {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "at (with clock times)"
+            },
+            {
+              "text": "puerta",
+              "lemma": "puerta",
+              "pos": "noun",
+              "meaning": "door"
+            },
+            {
+              "text": "del",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "of the (de + el)"
+            },
+            {
               "text": "salón",
               "lemma": "salón",
               "pos": "noun",
               "meaning": "classroom, hall"
             },
             {
+              "text": "se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(part of: cerrarse) close"
+            },
+            {
               "text": "cierra",
               "lemma": "cerrar",
               "pos": "verb",
               "meaning": "closes"
+            },
+            {
+              "text": "las",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "the (used in clock times)"
+            },
+            {
+              "text": "nueve",
+              "lemma": "nueve",
+              "pos": "num",
+              "meaning": "nine"
+            },
+            {
+              "text": "en",
+              "lemma": "en",
+              "pos": "prep",
+              "meaning": "(part of: en punto) on"
+            },
+            {
+              "text": "punto",
+              "lemma": "punto",
+              "pos": "noun",
+              "meaning": "(part of: en punto) sharp"
             }
           ],
           "expressions": []
@@ -901,10 +1977,52 @@
           "translation": "That is why Regina studies every night until very late.",
           "words": [
             {
+              "text": "Por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "(part of: por eso) because of"
+            },
+            {
+              "text": "eso",
+              "lemma": "eso",
+              "pos": "pron",
+              "meaning": "(part of: por eso) that"
+            },
+            {
               "text": "estudia",
               "lemma": "estudiar",
               "pos": "verb",
               "meaning": "studies"
+            },
+            {
+              "text": "cada",
+              "lemma": "cada",
+              "pos": "adj",
+              "meaning": "each, every"
+            },
+            {
+              "text": "noche",
+              "lemma": "noche",
+              "pos": "noun",
+              "meaning": "night"
+            },
+            {
+              "text": "hasta",
+              "lemma": "hasta",
+              "pos": "prep",
+              "meaning": "until"
+            },
+            {
+              "text": "muy",
+              "lemma": "muy",
+              "pos": "adv",
+              "meaning": "very"
+            },
+            {
+              "text": "tarde",
+              "lemma": "tarde",
+              "pos": "adv",
+              "meaning": "late"
             }
           ],
           "expressions": [
@@ -920,10 +2038,52 @@
           "translation": "Tuerca brings her exactly one cup of tea at ten.",
           "words": [
             {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "at (with clock times)"
+            },
+            {
+              "text": "le",
+              "lemma": "le",
+              "pos": "pron",
+              "meaning": "to her"
+            },
+            {
+              "text": "trae",
+              "lemma": "traer",
+              "pos": "verb",
+              "meaning": "brings"
+            },
+            {
+              "text": "exactamente",
+              "lemma": "exactamente",
+              "pos": "adv",
+              "meaning": "exactly"
+            },
+            {
+              "text": "taza",
+              "lemma": "taza",
+              "pos": "noun",
+              "meaning": "cup"
+            },
+            {
               "text": "té",
               "lemma": "té",
               "pos": "noun",
               "meaning": "tea"
+            },
+            {
+              "text": "las",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "the (used in clock times)"
+            },
+            {
+              "text": "diez",
+              "lemma": "diez",
+              "pos": "num",
+              "meaning": "ten"
             }
           ],
           "expressions": []
@@ -940,10 +2100,34 @@
           "translation": "On Thursday night Regina is exhausted.",
           "words": [
             {
+              "text": "El",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "on (before a day)"
+            },
+            {
               "text": "jueves",
               "lemma": "jueves",
               "pos": "noun",
               "meaning": "Thursday"
+            },
+            {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "in (with times of day)"
+            },
+            {
+              "text": "noche",
+              "lemma": "noche",
+              "pos": "noun",
+              "meaning": "night"
+            },
+            {
+              "text": "está",
+              "lemma": "estar",
+              "pos": "verb",
+              "meaning": "is"
             },
             {
               "text": "agotada",
@@ -959,6 +2143,12 @@
           "text": "Se acuesta medio dormida y habla con Tuerca.",
           "translation": "She lies down half asleep and speaks to Tuerca.",
           "words": [
+            {
+              "text": "Se",
+              "lemma": "se",
+              "pos": "pron",
+              "meaning": "(part of: acostarse) lie down"
+            },
             {
               "text": "acuesta",
               "lemma": "acostar",
@@ -976,6 +2166,18 @@
               "lemma": "dormido",
               "pos": "adj",
               "meaning": "asleep"
+            },
+            {
+              "text": "habla",
+              "lemma": "hablar",
+              "pos": "verb",
+              "meaning": "speaks"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "to, with"
             }
           ],
           "expressions": [
@@ -989,7 +2191,32 @@
           "id": "c2p8s2",
           "text": "“Despiértame a las siete, Tuerca.”",
           "translation": "\"Wake me up at seven, Tuerca.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "Despiértame",
+              "lemma": "despertar",
+              "pos": "verb",
+              "meaning": "wake me up"
+            },
+            {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "at (with clock times)"
+            },
+            {
+              "text": "las",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "the (used in clock times)"
+            },
+            {
+              "text": "siete",
+              "lemma": "siete",
+              "pos": "num",
+              "meaning": "seven"
+            }
+          ],
           "expressions": []
         },
         {
@@ -998,10 +2225,52 @@
           "translation": "\"And tomorrow, please, do not let me be late.\"",
           "words": [
             {
+              "text": "mañana",
+              "lemma": "mañana",
+              "pos": "adv",
+              "meaning": "tomorrow"
+            },
+            {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "(part of: por favor) please"
+            },
+            {
+              "text": "favor",
+              "lemma": "favor",
+              "pos": "noun",
+              "meaning": "(part of: por favor) please"
+            },
+            {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
+              "text": "me",
+              "lemma": "me",
+              "pos": "pron",
+              "meaning": "me"
+            },
+            {
               "text": "dejes",
               "lemma": "dejar",
               "pos": "verb",
               "meaning": "let"
+            },
+            {
+              "text": "llegar",
+              "lemma": "llegar",
+              "pos": "verb",
+              "meaning": "to arrive"
+            },
+            {
+              "text": "tarde",
+              "lemma": "tarde",
+              "pos": "adv",
+              "meaning": "late"
             }
           ],
           "expressions": [
@@ -1021,7 +2290,20 @@
           "id": "c2p9s0",
           "text": "“Entendido”, dice Tuerca.",
           "translation": "\"Understood,\" says Tuerca.",
-          "words": [],
+          "words": [
+            {
+              "text": "Entendido",
+              "lemma": "entendido",
+              "pos": "adj",
+              "meaning": "understood"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            }
+          ],
           "expressions": []
         }
       ]

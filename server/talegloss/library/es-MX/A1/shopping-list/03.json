@@ -8,7 +8,32 @@
           "id": "c2p0s0",
           "text": "“¡No está el dinero!”, grita Xime.",
           "translation": "\"The money is not there!\" Xime shouts.",
-          "words": [],
+          "words": [
+            {
+              "text": "No",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
+              "text": "está",
+              "lemma": "estar",
+              "pos": "verb",
+              "meaning": "is"
+            },
+            {
+              "text": "dinero",
+              "lemma": "dinero",
+              "pos": "noun",
+              "meaning": "money"
+            },
+            {
+              "text": "grita",
+              "lemma": "gritar",
+              "pos": "verb",
+              "meaning": "shouts"
+            }
+          ],
           "expressions": []
         },
         {
@@ -17,10 +42,28 @@
           "translation": "Both twins panic.",
           "words": [
             {
+              "text": "dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two, both"
+            },
+            {
+              "text": "gemelos",
+              "lemma": "gemelo",
+              "pos": "noun",
+              "meaning": "twins"
+            },
+            {
               "text": "entran",
               "lemma": "entrar",
               "pos": "verb",
               "meaning": "enter"
+            },
+            {
+              "text": "en",
+              "lemma": "en",
+              "pos": "prep",
+              "meaning": "into"
             },
             {
               "text": "pánico",
@@ -46,6 +89,30 @@
               "lemma": "vaciar",
               "pos": "verb",
               "meaning": "empties"
+            },
+            {
+              "text": "toda",
+              "lemma": "todo",
+              "pos": "adj",
+              "meaning": "the whole"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
+              "text": "bolsa",
+              "lemma": "bolsa",
+              "pos": "noun",
+              "meaning": "bag"
+            },
+            {
+              "text": "azul",
+              "lemma": "azul",
+              "pos": "adj",
+              "meaning": "blue"
             }
           ],
           "expressions": []
@@ -56,10 +123,22 @@
           "translation": "Only some keys and a tissue come out.",
           "words": [
             {
+              "text": "Solo",
+              "lemma": "solo",
+              "pos": "adv",
+              "meaning": "only"
+            },
+            {
               "text": "salen",
               "lemma": "salir",
               "pos": "verb",
               "meaning": "come out"
+            },
+            {
+              "text": "unas",
+              "lemma": "unas",
+              "pos": "det",
+              "meaning": "some"
             },
             {
               "text": "llaves",
@@ -88,10 +167,22 @@
               "meaning": "searches"
             },
             {
+              "text": "canasta",
+              "lemma": "canasta",
+              "pos": "noun",
+              "meaning": "basket (Mexico)"
+            },
+            {
               "text": "entre",
               "lemma": "entre",
               "pos": "prep",
               "meaning": "between, among"
+            },
+            {
+              "text": "frutas",
+              "lemma": "fruta",
+              "pos": "noun",
+              "meaning": "fruit"
             }
           ],
           "expressions": []
@@ -102,10 +193,28 @@
           "translation": "He searches in his pockets and looks at the floor.",
           "words": [
             {
+              "text": "Busca",
+              "lemma": "buscar",
+              "pos": "verb",
+              "meaning": "searches"
+            },
+            {
+              "text": "sus",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "his"
+            },
+            {
               "text": "bolsillos",
               "lemma": "bolsillo",
               "pos": "noun",
               "meaning": "pockets"
+            },
+            {
+              "text": "mira",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looks at"
             },
             {
               "text": "suelo",
@@ -122,16 +231,34 @@
           "translation": "They do not find a single peso.",
           "words": [
             {
+              "text": "No",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
               "text": "encuentran",
               "lemma": "encontrar",
               "pos": "verb",
               "meaning": "they find"
             },
             {
+              "text": "ni",
+              "lemma": "ni",
+              "pos": "adv",
+              "meaning": "not even"
+            },
+            {
               "text": "solo",
               "lemma": "solo",
               "pos": "adj",
               "meaning": "single"
+            },
+            {
+              "text": "peso",
+              "lemma": "peso",
+              "pos": "noun",
+              "meaning": "peso"
             }
           ],
           "expressions": []
@@ -148,6 +275,12 @@
           "translation": "Don Toño is a slow and very calm older man.",
           "words": [
             {
+              "text": "Don",
+              "lemma": "don",
+              "pos": "expr",
+              "meaning": "respectful title for a man"
+            },
+            {
               "text": "señor",
               "lemma": "señor",
               "pos": "noun",
@@ -158,6 +291,12 @@
               "lemma": "lento",
               "pos": "adj",
               "meaning": "slow"
+            },
+            {
+              "text": "muy",
+              "lemma": "muy",
+              "pos": "adv",
+              "meaning": "very"
             },
             {
               "text": "tranquilo",
@@ -174,10 +313,34 @@
           "translation": "He is very proud of his fresh Oaxaca cheese.",
           "words": [
             {
+              "text": "Está",
+              "lemma": "estar",
+              "pos": "verb",
+              "meaning": "is"
+            },
+            {
+              "text": "muy",
+              "lemma": "muy",
+              "pos": "adv",
+              "meaning": "very"
+            },
+            {
               "text": "orgulloso",
               "lemma": "orgulloso",
               "pos": "adj",
               "meaning": "proud"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "his"
+            },
+            {
+              "text": "quesillo",
+              "lemma": "quesillo",
+              "pos": "noun",
+              "meaning": "Oaxaca string cheese"
             },
             {
               "text": "fresco",
@@ -200,6 +363,12 @@
               "meaning": "cuts"
             },
             {
+              "text": "dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two"
+            },
+            {
               "text": "pedazos",
               "lemma": "pedazo",
               "pos": "noun",
@@ -210,6 +379,18 @@
               "lemma": "blanco",
               "pos": "adj",
               "meaning": "white"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "mucha",
+              "lemma": "mucho",
+              "pos": "adj",
+              "meaning": "a lot of"
             },
             {
               "text": "calma",
@@ -232,10 +413,34 @@
               "meaning": "taste (plural)"
             },
             {
+              "text": "este",
+              "lemma": "este",
+              "pos": "det",
+              "meaning": "this"
+            },
+            {
+              "text": "quesillo",
+              "lemma": "quesillo",
+              "pos": "noun",
+              "meaning": "Oaxaca string cheese"
+            },
+            {
               "text": "niños",
               "lemma": "niño",
               "pos": "noun",
               "meaning": "kids"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "don",
+              "lemma": "don",
+              "pos": "expr",
+              "meaning": "respectful title for a man"
             }
           ],
           "expressions": []
@@ -250,6 +455,18 @@
               "lemma": "mejor",
               "pos": "adj",
               "meaning": "best"
+            },
+            {
+              "text": "queso",
+              "lemma": "queso",
+              "pos": "noun",
+              "meaning": "cheese"
+            },
+            {
+              "text": "todo",
+              "lemma": "todo",
+              "pos": "adj",
+              "meaning": "all"
             }
           ],
           "expressions": []
@@ -270,6 +487,42 @@
               "lemma": "gracias",
               "pos": "interj",
               "meaning": "thank you"
+            },
+            {
+              "text": "don",
+              "lemma": "don",
+              "pos": "expr",
+              "meaning": "respectful title for a man"
+            },
+            {
+              "text": "pero",
+              "lemma": "pero",
+              "pos": "conj",
+              "meaning": "but"
+            },
+            {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
+              "text": "tenemos",
+              "lemma": "tener",
+              "pos": "verb",
+              "meaning": "we have"
+            },
+            {
+              "text": "dinero",
+              "lemma": "dinero",
+              "pos": "noun",
+              "meaning": "money"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
             }
           ],
           "expressions": []
@@ -290,6 +543,18 @@
               "lemma": "probar",
               "pos": "verb",
               "meaning": "tastes"
+            },
+            {
+              "text": "quesillo",
+              "lemma": "quesillo",
+              "pos": "noun",
+              "meaning": "Oaxaca string cheese"
+            },
+            {
+              "text": "sonríe",
+              "lemma": "sonreír",
+              "pos": "verb",
+              "meaning": "smiles"
             }
           ],
           "expressions": []
@@ -300,16 +565,40 @@
           "translation": "\"It's so delicious,\" says Santi with his mouth full.",
           "words": [
             {
+              "text": "Está",
+              "lemma": "estar",
+              "pos": "verb",
+              "meaning": "is"
+            },
+            {
               "text": "riquísimo",
               "lemma": "rico",
               "pos": "adj",
               "meaning": "very delicious"
             },
             {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
               "text": "boca",
               "lemma": "boca",
               "pos": "noun",
               "meaning": "mouth"
+            },
+            {
+              "text": "llena",
+              "lemma": "lleno",
+              "pos": "adj",
+              "meaning": "full"
             }
           ],
           "expressions": []
@@ -326,16 +615,40 @@
           "translation": "The twins run back stall by stall.",
           "words": [
             {
+              "text": "gemelos",
+              "lemma": "gemelo",
+              "pos": "noun",
+              "meaning": "twins"
+            },
+            {
               "text": "corren",
               "lemma": "correr",
               "pos": "verb",
               "meaning": "they run"
             },
             {
+              "text": "de",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "(part of: de regreso) back"
+            },
+            {
               "text": "regreso",
               "lemma": "regreso",
               "pos": "noun",
-              "meaning": "return"
+              "meaning": "(part of: de regreso) back"
+            },
+            {
+              "text": "puesto",
+              "lemma": "puesto",
+              "pos": "noun",
+              "meaning": "stall"
+            },
+            {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "(part of: puesto por puesto) by"
             }
           ],
           "expressions": [
@@ -361,10 +674,34 @@
               "meaning": "they ask"
             },
             {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "(marks a person, not translated)"
+            },
+            {
+              "text": "cada",
+              "lemma": "cada",
+              "pos": "adj",
+              "meaning": "each, every"
+            },
+            {
               "text": "vendedor",
               "lemma": "vendedor",
               "pos": "noun",
               "meaning": "seller"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "mucha",
+              "lemma": "mucho",
+              "pos": "adj",
+              "meaning": "a lot of"
             },
             {
               "text": "prisa",
@@ -385,6 +722,36 @@
               "lemma": "disculpar",
               "pos": "verb",
               "meaning": "excuse me (formal)"
+            },
+            {
+              "text": "tiene",
+              "lemma": "tener",
+              "pos": "verb",
+              "meaning": "do you have (formal)"
+            },
+            {
+              "text": "usted",
+              "lemma": "usted",
+              "pos": "pron",
+              "meaning": "you (formal)"
+            },
+            {
+              "text": "ciento",
+              "lemma": "ciento",
+              "pos": "num",
+              "meaning": "one hundred"
+            },
+            {
+              "text": "veinte",
+              "lemma": "veinte",
+              "pos": "num",
+              "meaning": "twenty"
+            },
+            {
+              "text": "pesos",
+              "lemma": "peso",
+              "pos": "noun",
+              "meaning": "pesos"
             }
           ],
           "expressions": []
@@ -394,6 +761,12 @@
           "text": "En la tortillería nadie sabe nada.",
           "translation": "At the tortilla shop nobody knows anything.",
           "words": [
+            {
+              "text": "En",
+              "lemma": "en",
+              "pos": "prep",
+              "meaning": "at"
+            },
             {
               "text": "tortillería",
               "lemma": "tortillería",
@@ -411,6 +784,12 @@
               "lemma": "saber",
               "pos": "verb",
               "meaning": "knows"
+            },
+            {
+              "text": "nada",
+              "lemma": "nada",
+              "pos": "pron",
+              "meaning": "anything, nothing"
             }
           ],
           "expressions": [
@@ -424,7 +803,44 @@
           "id": "c2p4s4",
           "text": "Y doña Chela no está en su puesto.",
           "translation": "And Doña Chela is not at her stall.",
-          "words": [],
+          "words": [
+            {
+              "text": "doña",
+              "lemma": "doña",
+              "pos": "expr",
+              "meaning": "respectful title for a woman"
+            },
+            {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
+              "text": "está",
+              "lemma": "estar",
+              "pos": "verb",
+              "meaning": "is"
+            },
+            {
+              "text": "en",
+              "lemma": "en",
+              "pos": "prep",
+              "meaning": "at"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
+              "text": "puesto",
+              "lemma": "puesto",
+              "pos": "noun",
+              "meaning": "stall"
+            }
+          ],
           "expressions": []
         },
         {
@@ -433,10 +849,22 @@
           "translation": "Xime feels like crying.",
           "words": [
             {
+              "text": "tiene",
+              "lemma": "tener",
+              "pos": "verb",
+              "meaning": "(part of: tener ganas de) feels"
+            },
+            {
               "text": "ganas",
               "lemma": "gana",
               "pos": "noun",
               "meaning": "desire, urge"
+            },
+            {
+              "text": "de",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "(part of: tener ganas de) of"
             },
             {
               "text": "llorar",
@@ -458,10 +886,40 @@
           "translation": "Santi looks at his sister and takes her hand.",
           "words": [
             {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "at"
+            },
+            {
+              "text": "mira",
+              "lemma": "mirar",
+              "pos": "verb",
+              "meaning": "looks"
+            },
+            {
+              "text": "su",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "his (sister); her (hand)"
+            },
+            {
               "text": "hermana",
               "lemma": "hermana",
               "pos": "noun",
               "meaning": "sister"
+            },
+            {
+              "text": "toma",
+              "lemma": "tomar",
+              "pos": "verb",
+              "meaning": "takes"
+            },
+            {
+              "text": "mano",
+              "lemma": "mano",
+              "pos": "noun",
+              "meaning": "hand"
             }
           ],
           "expressions": []
@@ -484,10 +942,22 @@
               "meaning": "for sure"
             },
             {
+              "text": "lo",
+              "lemma": "lo",
+              "pos": "pron",
+              "meaning": "it"
+            },
+            {
               "text": "encontramos",
               "lemma": "encontrar",
               "pos": "verb",
               "meaning": "we find"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
             }
           ],
           "expressions": []
@@ -498,10 +968,46 @@
           "translation": "Taco walks beside them and wiggles his ears.",
           "words": [
             {
+              "text": "camina",
+              "lemma": "caminar",
+              "pos": "verb",
+              "meaning": "walks"
+            },
+            {
+              "text": "al",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "(part of: al lado de) at the"
+            },
+            {
               "text": "lado",
               "lemma": "lado",
               "pos": "noun",
               "meaning": "side"
+            },
+            {
+              "text": "de",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "(part of: al lado de) of"
+            },
+            {
+              "text": "ellos",
+              "lemma": "ellos",
+              "pos": "pron",
+              "meaning": "them"
+            },
+            {
+              "text": "mueve",
+              "lemma": "mover",
+              "pos": "verb",
+              "meaning": "wiggles, moves"
+            },
+            {
+              "text": "orejas",
+              "lemma": "oreja",
+              "pos": "noun",
+              "meaning": "ears"
             }
           ],
           "expressions": [
@@ -522,6 +1028,18 @@
           "text": "De pronto suena el teléfono de Xime.",
           "translation": "Suddenly Xime's phone rings.",
           "words": [
+            {
+              "text": "De",
+              "lemma": "de",
+              "pos": "prep",
+              "meaning": "(part of: de pronto) suddenly"
+            },
+            {
+              "text": "pronto",
+              "lemma": "pronto",
+              "pos": "adv",
+              "meaning": "(part of: de pronto) suddenly"
+            },
             {
               "text": "suena",
               "lemma": "sonar",
@@ -548,10 +1066,22 @@
           "translation": "It is Dad from home.",
           "words": [
             {
+              "text": "papá",
+              "lemma": "papá",
+              "pos": "noun",
+              "meaning": "dad"
+            },
+            {
               "text": "desde",
               "lemma": "desde",
               "pos": "prep",
               "meaning": "from"
+            },
+            {
+              "text": "casa",
+              "lemma": "casa",
+              "pos": "noun",
+              "meaning": "home"
             }
           ],
           "expressions": []
@@ -568,10 +1098,46 @@
               "meaning": "hi"
             },
             {
+              "text": "niños",
+              "lemma": "niño",
+              "pos": "noun",
+              "meaning": "kids"
+            },
+            {
+              "text": "Todo",
+              "lemma": "todo",
+              "pos": "pron",
+              "meaning": "everything"
+            },
+            {
+              "text": "bien",
+              "lemma": "bien",
+              "pos": "adv",
+              "meaning": "okay, fine"
+            },
+            {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "(part of: por allá) over"
+            },
+            {
               "text": "allá",
               "lemma": "allá",
               "pos": "adv",
               "meaning": "over there"
+            },
+            {
+              "text": "pregunta",
+              "lemma": "preguntar",
+              "pos": "verb",
+              "meaning": "asks"
+            },
+            {
+              "text": "papá",
+              "lemma": "papá",
+              "pos": "noun",
+              "meaning": "dad"
             }
           ],
           "expressions": [
@@ -593,6 +1159,24 @@
           "translation": "\"Yes, Dad, everything is perfect!\" both shout very fast.",
           "words": [
             {
+              "text": "Sí",
+              "lemma": "sí",
+              "pos": "adv",
+              "meaning": "yes"
+            },
+            {
+              "text": "papá",
+              "lemma": "papá",
+              "pos": "noun",
+              "meaning": "dad"
+            },
+            {
+              "text": "todo",
+              "lemma": "todo",
+              "pos": "pron",
+              "meaning": "everything"
+            },
+            {
               "text": "perfecto",
               "lemma": "perfecto",
               "pos": "adj",
@@ -603,6 +1187,30 @@
               "lemma": "gritar",
               "pos": "verb",
               "meaning": "they shout"
+            },
+            {
+              "text": "los",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "the (los dos: both)"
+            },
+            {
+              "text": "dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two, both"
+            },
+            {
+              "text": "muy",
+              "lemma": "muy",
+              "pos": "adv",
+              "meaning": "very"
+            },
+            {
+              "text": "rápido",
+              "lemma": "rápido",
+              "pos": "adv",
+              "meaning": "fast"
             }
           ],
           "expressions": []
@@ -612,6 +1220,12 @@
           "text": "“Estamos justo en el pasillo de las flores.”",
           "translation": "\"We are right in the flower aisle.\"",
           "words": [
+            {
+              "text": "Estamos",
+              "lemma": "estar",
+              "pos": "verb",
+              "meaning": "we are"
+            },
             {
               "text": "justo",
               "lemma": "justo",
@@ -623,6 +1237,12 @@
               "lemma": "pasillo",
               "pos": "noun",
               "meaning": "aisle"
+            },
+            {
+              "text": "flores",
+              "lemma": "flor",
+              "pos": "noun",
+              "meaning": "flowers"
             }
           ],
           "expressions": []
@@ -637,6 +1257,42 @@
               "lemma": "llegar",
               "pos": "verb",
               "meaning": "we arrive"
+            },
+            {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "to (home); at (twelve)"
+            },
+            {
+              "text": "casa",
+              "lemma": "casa",
+              "pos": "noun",
+              "meaning": "home"
+            },
+            {
+              "text": "las",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "the (used in clock times)"
+            },
+            {
+              "text": "doce",
+              "lemma": "doce",
+              "pos": "num",
+              "meaning": "twelve"
+            },
+            {
+              "text": "sin",
+              "lemma": "sin",
+              "pos": "prep",
+              "meaning": "without"
+            },
+            {
+              "text": "falta",
+              "lemma": "falta",
+              "pos": "noun",
+              "meaning": "(part of: sin falta) fail"
             }
           ],
           "expressions": [
@@ -656,7 +1312,32 @@
           "id": "c2p7s0",
           "text": "“Qué bueno”, dice papá.",
           "translation": "\"That's good,\" says Dad.",
-          "words": [],
+          "words": [
+            {
+              "text": "Qué",
+              "lemma": "qué",
+              "pos": "adv",
+              "meaning": "how"
+            },
+            {
+              "text": "bueno",
+              "lemma": "bueno",
+              "pos": "adj",
+              "meaning": "good (qué bueno: that's good)"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "papá",
+              "lemma": "papá",
+              "pos": "noun",
+              "meaning": "dad"
+            }
+          ],
           "expressions": [
             {
               "text": "Qué bueno",
@@ -669,6 +1350,30 @@
           "text": "“Aquí el pastel está un poco plano.”",
           "translation": "\"Here the cake is a little flat.\"",
           "words": [
+            {
+              "text": "Aquí",
+              "lemma": "aquí",
+              "pos": "adv",
+              "meaning": "here"
+            },
+            {
+              "text": "pastel",
+              "lemma": "pastel",
+              "pos": "noun",
+              "meaning": "cake"
+            },
+            {
+              "text": "está",
+              "lemma": "estar",
+              "pos": "verb",
+              "meaning": "is"
+            },
+            {
+              "text": "poco",
+              "lemma": "poco",
+              "pos": "adv",
+              "meaning": "little (un poco: a little)"
+            },
             {
               "text": "plano",
               "lemma": "plano",
@@ -699,6 +1404,30 @@
               "lemma": "colgar",
               "pos": "verb",
               "meaning": "hangs up"
+            },
+            {
+              "text": "camina",
+              "lemma": "caminar",
+              "pos": "verb",
+              "meaning": "walks"
+            },
+            {
+              "text": "al",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "to the (a + el)"
+            },
+            {
+              "text": "puesto",
+              "lemma": "puesto",
+              "pos": "noun",
+              "meaning": "stall"
+            },
+            {
+              "text": "flores",
+              "lemma": "flor",
+              "pos": "noun",
+              "meaning": "flowers"
             }
           ],
           "expressions": []
@@ -715,6 +1444,12 @@
               "meaning": "there"
             },
             {
+              "text": "trabaja",
+              "lemma": "trabajar",
+              "pos": "verb",
+              "meaning": "works"
+            },
+            {
               "text": "joven",
               "lemma": "joven",
               "pos": "noun",
@@ -725,6 +1460,12 @@
               "lemma": "diecisiete",
               "pos": "num",
               "meaning": "seventeen"
+            },
+            {
+              "text": "años",
+              "lemma": "año",
+              "pos": "noun",
+              "meaning": "years"
             }
           ],
           "expressions": []
@@ -734,6 +1475,12 @@
           "text": "Dani los ve y levanta dos billetes.",
           "translation": "Dani sees them and holds up two bills.",
           "words": [
+            {
+              "text": "los",
+              "lemma": "los",
+              "pos": "pron",
+              "meaning": "them"
+            },
             {
               "text": "ve",
               "lemma": "ver",
@@ -745,6 +1492,12 @@
               "lemma": "levantar",
               "pos": "verb",
               "meaning": "holds up, lifts"
+            },
+            {
+              "text": "dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two"
             },
             {
               "text": "billetes",
@@ -765,6 +1518,30 @@
               "lemma": "buscar",
               "pos": "verb",
               "meaning": "are you (plural) looking for"
+            },
+            {
+              "text": "ciento",
+              "lemma": "ciento",
+              "pos": "num",
+              "meaning": "one hundred"
+            },
+            {
+              "text": "veinte",
+              "lemma": "veinte",
+              "pos": "num",
+              "meaning": "twenty"
+            },
+            {
+              "text": "pesos",
+              "lemma": "peso",
+              "pos": "noun",
+              "meaning": "pesos"
+            },
+            {
+              "text": "pregunta",
+              "lemma": "preguntar",
+              "pos": "verb",
+              "meaning": "asks"
             }
           ],
           "expressions": []
@@ -775,10 +1552,46 @@
           "translation": "\"Doña Chela always finds things among her tomatoes.\"",
           "words": [
             {
+              "text": "Doña",
+              "lemma": "doña",
+              "pos": "expr",
+              "meaning": "respectful title for a woman"
+            },
+            {
+              "text": "siempre",
+              "lemma": "siempre",
+              "pos": "adv",
+              "meaning": "always"
+            },
+            {
               "text": "encuentra",
               "lemma": "encontrar",
               "pos": "verb",
               "meaning": "finds"
+            },
+            {
+              "text": "cosas",
+              "lemma": "cosa",
+              "pos": "noun",
+              "meaning": "things"
+            },
+            {
+              "text": "entre",
+              "lemma": "entre",
+              "pos": "prep",
+              "meaning": "among"
+            },
+            {
+              "text": "sus",
+              "lemma": "su",
+              "pos": "det",
+              "meaning": "her"
+            },
+            {
+              "text": "jitomates",
+              "lemma": "jitomate",
+              "pos": "noun",
+              "meaning": "tomatoes (Mexico)"
             }
           ],
           "expressions": []
@@ -787,7 +1600,56 @@
           "id": "c2p8s5",
           "text": "“Y ella dice que todos compran flores en un cumpleaños.”",
           "translation": "\"And she says that everyone buys flowers on a birthday.\"",
-          "words": [],
+          "words": [
+            {
+              "text": "ella",
+              "lemma": "ella",
+              "pos": "pron",
+              "meaning": "she"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "que",
+              "lemma": "que",
+              "pos": "conj",
+              "meaning": "that"
+            },
+            {
+              "text": "todos",
+              "lemma": "todo",
+              "pos": "pron",
+              "meaning": "everyone"
+            },
+            {
+              "text": "compran",
+              "lemma": "comprar",
+              "pos": "verb",
+              "meaning": "buy"
+            },
+            {
+              "text": "flores",
+              "lemma": "flor",
+              "pos": "noun",
+              "meaning": "flowers"
+            },
+            {
+              "text": "en",
+              "lemma": "en",
+              "pos": "prep",
+              "meaning": "on"
+            },
+            {
+              "text": "cumpleaños",
+              "lemma": "cumpleaños",
+              "pos": "noun",
+              "meaning": "birthday"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -808,10 +1670,34 @@
               "meaning": "breathes"
             },
             {
+              "text": "a",
+              "lemma": "a",
+              "pos": "prep",
+              "meaning": "to"
+            },
+            {
               "text": "aliviada",
               "lemma": "aliviado",
               "pos": "adj",
               "meaning": "relieved"
+            },
+            {
+              "text": "da",
+              "lemma": "dar",
+              "pos": "verb",
+              "meaning": "gives"
+            },
+            {
+              "text": "le",
+              "lemma": "le",
+              "pos": "pron",
+              "meaning": "to him"
+            },
+            {
+              "text": "gracias",
+              "lemma": "gracias",
+              "pos": "noun",
+              "meaning": "thanks (da las gracias: thanks)"
             }
           ],
           "expressions": [
@@ -831,6 +1717,12 @@
               "lemma": "ladrar",
               "pos": "verb",
               "meaning": "barks"
+            },
+            {
+              "text": "muy",
+              "lemma": "muy",
+              "pos": "adv",
+              "meaning": "very"
             },
             {
               "text": "contento",
@@ -857,6 +1749,36 @@
               "lemma": "ramo",
               "pos": "noun",
               "meaning": "bouquet"
+            },
+            {
+              "text": "grande",
+              "lemma": "grande",
+              "pos": "adj",
+              "meaning": "big"
+            },
+            {
+              "text": "flores",
+              "lemma": "flor",
+              "pos": "noun",
+              "meaning": "flowers"
+            },
+            {
+              "text": "por",
+              "lemma": "por",
+              "pos": "prep",
+              "meaning": "for"
+            },
+            {
+              "text": "treinta",
+              "lemma": "treinta",
+              "pos": "num",
+              "meaning": "thirty"
+            },
+            {
+              "text": "pesos",
+              "lemma": "peso",
+              "pos": "noun",
+              "meaning": "pesos"
             }
           ],
           "expressions": []
@@ -867,10 +1789,34 @@
           "translation": "They are yellow, orange, and white flowers.",
           "words": [
             {
+              "text": "Son",
+              "lemma": "ser",
+              "pos": "verb",
+              "meaning": "they are"
+            },
+            {
+              "text": "flores",
+              "lemma": "flor",
+              "pos": "noun",
+              "meaning": "flowers"
+            },
+            {
+              "text": "amarillas",
+              "lemma": "amarillo",
+              "pos": "adj",
+              "meaning": "yellow"
+            },
+            {
               "text": "naranjas",
               "lemma": "naranja",
               "pos": "adj",
               "meaning": "orange"
+            },
+            {
+              "text": "blancas",
+              "lemma": "blanco",
+              "pos": "adj",
+              "meaning": "white"
             }
           ],
           "expressions": []
@@ -891,6 +1837,18 @@
               "lemma": "volver",
               "pos": "verb",
               "meaning": "they go back"
+            },
+            {
+              "text": "con",
+              "lemma": "con",
+              "pos": "prep",
+              "meaning": "with"
+            },
+            {
+              "text": "don",
+              "lemma": "don",
+              "pos": "expr",
+              "meaning": "respectful title for a man"
             }
           ],
           "expressions": []
@@ -899,7 +1857,50 @@
           "id": "c2p9s5",
           "text": "Don Toño sonríe y les da otro pedazo de quesillo.",
           "translation": "Don Toño smiles and gives them another piece of quesillo.",
-          "words": [],
+          "words": [
+            {
+              "text": "Don",
+              "lemma": "don",
+              "pos": "expr",
+              "meaning": "respectful title for a man"
+            },
+            {
+              "text": "sonríe",
+              "lemma": "sonreír",
+              "pos": "verb",
+              "meaning": "smiles"
+            },
+            {
+              "text": "les",
+              "lemma": "les",
+              "pos": "pron",
+              "meaning": "to them"
+            },
+            {
+              "text": "da",
+              "lemma": "dar",
+              "pos": "verb",
+              "meaning": "gives"
+            },
+            {
+              "text": "otro",
+              "lemma": "otro",
+              "pos": "adj",
+              "meaning": "another"
+            },
+            {
+              "text": "pedazo",
+              "lemma": "pedazo",
+              "pos": "noun",
+              "meaning": "piece"
+            },
+            {
+              "text": "quesillo",
+              "lemma": "quesillo",
+              "pos": "noun",
+              "meaning": "Oaxaca string cheese"
+            }
+          ],
           "expressions": []
         },
         {
@@ -914,10 +1915,46 @@
               "meaning": "take (plural)"
             },
             {
+              "text": "dos",
+              "lemma": "dos",
+              "pos": "num",
+              "meaning": "two"
+            },
+            {
+              "text": "bolas",
+              "lemma": "bola",
+              "pos": "noun",
+              "meaning": "balls"
+            },
+            {
+              "text": "quesillo",
+              "lemma": "quesillo",
+              "pos": "noun",
+              "meaning": "Oaxaca string cheese"
+            },
+            {
               "text": "litro",
               "lemma": "litro",
               "pos": "noun",
               "meaning": "liter"
+            },
+            {
+              "text": "crema",
+              "lemma": "crema",
+              "pos": "noun",
+              "meaning": "cream"
+            },
+            {
+              "text": "dice",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "says"
+            },
+            {
+              "text": "él",
+              "lemma": "él",
+              "pos": "pron",
+              "meaning": "he"
             }
           ],
           "expressions": []
@@ -928,16 +1965,46 @@
           "translation": "He is very convincing and they buy tons of quesillo and cream.",
           "words": [
             {
+              "text": "muy",
+              "lemma": "muy",
+              "pos": "adv",
+              "meaning": "very"
+            },
+            {
               "text": "convincente",
               "lemma": "convincente",
               "pos": "adj",
               "meaning": "convincing"
             },
             {
+              "text": "ellos",
+              "lemma": "ellos",
+              "pos": "pron",
+              "meaning": "they"
+            },
+            {
+              "text": "compran",
+              "lemma": "comprar",
+              "pos": "verb",
+              "meaning": "buy"
+            },
+            {
               "text": "muchísimo",
               "lemma": "muchísimo",
               "pos": "adj",
               "meaning": "tons of, a whole lot of"
+            },
+            {
+              "text": "quesillo",
+              "lemma": "quesillo",
+              "pos": "noun",
+              "meaning": "Oaxaca string cheese"
+            },
+            {
+              "text": "crema",
+              "lemma": "crema",
+              "pos": "noun",
+              "meaning": "cream"
             }
           ],
           "expressions": []
@@ -960,10 +2027,34 @@
               "meaning": "ninety"
             },
             {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "(part of: ya no) no longer"
+            },
+            {
+              "text": "pesos",
+              "lemma": "peso",
+              "pos": "noun",
+              "meaning": "pesos"
+            },
+            {
+              "text": "ya",
+              "lemma": "ya",
+              "pos": "adv",
+              "meaning": "(part of: ya no) any longer"
+            },
+            {
               "text": "queda",
               "lemma": "quedar",
               "pos": "verb",
               "meaning": "remains, is left"
+            },
+            {
+              "text": "dinero",
+              "lemma": "dinero",
+              "pos": "noun",
+              "meaning": "money"
             }
           ],
           "expressions": [
@@ -978,6 +2069,18 @@
           "text": "Son las once y media.",
           "translation": "It is eleven thirty.",
           "words": [
+            {
+              "text": "Son",
+              "lemma": "ser",
+              "pos": "verb",
+              "meaning": "it is (time)"
+            },
+            {
+              "text": "las",
+              "lemma": "el",
+              "pos": "det",
+              "meaning": "the (used in clock times)"
+            },
             {
               "text": "once",
               "lemma": "once",
@@ -1004,10 +2107,34 @@
           "translation": "The basket is very heavy and full.",
           "words": [
             {
+              "text": "canasta",
+              "lemma": "canasta",
+              "pos": "noun",
+              "meaning": "basket (Mexico)"
+            },
+            {
               "text": "pesa",
               "lemma": "pesar",
               "pos": "verb",
               "meaning": "weighs"
+            },
+            {
+              "text": "mucho",
+              "lemma": "mucho",
+              "pos": "adv",
+              "meaning": "a lot"
+            },
+            {
+              "text": "está",
+              "lemma": "estar",
+              "pos": "verb",
+              "meaning": "is"
+            },
+            {
+              "text": "llena",
+              "lemma": "lleno",
+              "pos": "adj",
+              "meaning": "full"
             }
           ],
           "expressions": []
@@ -1018,10 +2145,58 @@
           "translation": "They have tomatoes, strawberries, onions, tortillas, cream, flowers, and too much cheese.",
           "words": [
             {
+              "text": "Tienen",
+              "lemma": "tener",
+              "pos": "verb",
+              "meaning": "they have"
+            },
+            {
+              "text": "jitomates",
+              "lemma": "jitomate",
+              "pos": "noun",
+              "meaning": "tomatoes (Mexico)"
+            },
+            {
+              "text": "fresas",
+              "lemma": "fresa",
+              "pos": "noun",
+              "meaning": "strawberries"
+            },
+            {
+              "text": "cebollas",
+              "lemma": "cebolla",
+              "pos": "noun",
+              "meaning": "onions"
+            },
+            {
+              "text": "tortillas",
+              "lemma": "tortilla",
+              "pos": "noun",
+              "meaning": "tortillas"
+            },
+            {
+              "text": "crema",
+              "lemma": "crema",
+              "pos": "noun",
+              "meaning": "cream"
+            },
+            {
+              "text": "flores",
+              "lemma": "flor",
+              "pos": "noun",
+              "meaning": "flowers"
+            },
+            {
               "text": "demasiado",
               "lemma": "demasiado",
               "pos": "adj",
               "meaning": "too much"
+            },
+            {
+              "text": "queso",
+              "lemma": "queso",
+              "pos": "noun",
+              "meaning": "cheese"
             }
           ],
           "expressions": []
@@ -1030,7 +2205,50 @@
           "id": "c2p9s12",
           "text": "Pero no hay pollo, ni dinero para pollo.",
           "translation": "But there is no chicken, and no money for chicken.",
-          "words": [],
+          "words": [
+            {
+              "text": "Pero",
+              "lemma": "pero",
+              "pos": "conj",
+              "meaning": "but"
+            },
+            {
+              "text": "no",
+              "lemma": "no",
+              "pos": "adv",
+              "meaning": "not"
+            },
+            {
+              "text": "hay",
+              "lemma": "haber",
+              "pos": "verb",
+              "meaning": "there is"
+            },
+            {
+              "text": "pollo",
+              "lemma": "pollo",
+              "pos": "noun",
+              "meaning": "chicken"
+            },
+            {
+              "text": "ni",
+              "lemma": "ni",
+              "pos": "conj",
+              "meaning": "or, nor"
+            },
+            {
+              "text": "dinero",
+              "lemma": "dinero",
+              "pos": "noun",
+              "meaning": "money"
+            },
+            {
+              "text": "para",
+              "lemma": "para",
+              "pos": "prep",
+              "meaning": "for"
+            }
+          ],
           "expressions": []
         }
       ]
