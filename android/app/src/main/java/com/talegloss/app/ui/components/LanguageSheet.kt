@@ -151,7 +151,8 @@ fun LanguageSheet(
                         me,
                         busy,
                         pending,
-                        onSwitch = { code -> pending = code; onSwitch(code) },
+                        // Picking the language already in use just closes the sheet.
+                        onSwitch = { code -> if (code == me?.language) onDismiss() else { pending = code; onSwitch(code) } },
                         onAddClick = { adding = true },
                     )
                 } else {
@@ -181,7 +182,7 @@ private fun Mine(me: MeDto?, busy: Boolean, pending: String?, onSwitch: (String)
                 p.books == 0 -> due
                 else -> "$books, $due"
             },
-            onClick = { if (!current && !busy) onSwitch(p.language) },
+            onClick = { if (!busy) onSwitch(p.language) },
             titleStyle = MaterialTheme.typography.titleMedium.copy(localeList = look.locale),
             divider = i < active.lastIndex,
             start = { LanguageSwatch(p.language, p.cefrLevel) },
