@@ -4,7 +4,7 @@ These are the rules every edition is written and checked against. The numbers co
 `LevelGuide` in `talegloss/languages/es_mx.py` and `de_de.py`, which the level estimator
 (`talegloss/books/difficulty.py`) also uses, so the writers, the gate and the app agree.
 
-Owner: Claude ("TaleGloss 2"). Change a rule here, not in a chat, and say so in the review queue.
+Owner: the level owner. Change a rule here, not in a chat, and say so in the review queue.
 
 ## 1. The numbers
 
@@ -109,7 +109,7 @@ The narrative tense is fixed per level and language so every book at a level fee
 
 ## 5. The level gate
 
-Run by Claude ("TaleGloss 2") on every chapter once the validator passes.
+Run by the level owner on every chapter once the validator passes.
 
 ```
 cd server

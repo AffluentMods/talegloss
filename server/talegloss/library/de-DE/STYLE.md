@@ -21,14 +21,14 @@ reviewer checks against it.
 ## Levels
 
 The level rules (sentence length, narrative tense, grammar, slang, numbers) are in
-`library/STANDARDS.md`, owned by TaleGloss 2. That file wins over anything here. In short for
+`library/STANDARDS.md`, owned by the level owner. That file wins over anything here. In short for
 German: A1 Präsens with *möchten, können, müssen*, separable verbs and *es gibt*, *weil* and
 *dass* only sparingly; A2 adds Perfekt for past events; B1 narrates in Präteritum; numbers are
 words at A1 and A2; modal particles (*doch, mal, ja, halt*) from A2 in dialogue.
 
 ## Files
 
-The importer's contract (Codex, `TaleGloss-seed`):
+The importer's contract:
 
 ```
 library/de-DE/<level>/<slug>/
