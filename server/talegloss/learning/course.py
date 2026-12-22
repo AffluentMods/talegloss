@@ -6,7 +6,7 @@ course costs a few dollars in total, not per learner. Exercises are graded on th
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from talegloss.languages import Language
 
@@ -44,6 +44,13 @@ class Pair(BaseModel):
     english: str
 
 
+class WrongOptionReason(BaseModel):
+    option: str = Field(description="Exact text of a wrong option")
+    reason: str = Field(
+        description="One short English sentence explaining why this option is wrong"
+    )
+
+
 class Exercise(BaseModel):
     type: ExerciseType
     instruction: str = Field(
@@ -66,8 +73,27 @@ class Exercise(BaseModel):
     accepted: list[str] = Field(
         description="Other fully correct answers (natural alternatives); may be empty"
     )
+    wrong_option_reasons: list[WrongOptionReason] = Field(
+        default_factory=list,
+        description="For choose_translation and fill_gap, explain each wrong option. Empty otherwise.",
+    )
     pairs: list[Pair] = Field(description="match_pairs only: 5 pairs; empty otherwise")
     explanation: str = Field(description="One sentence shown after answering: why this is right")
+
+    @model_validator(mode="after")
+    def valid_wrong_option_reasons(self) -> "Exercise":
+        if not self.wrong_option_reasons:
+            return self
+        expected = set(self.options) - {self.answer, *self.accepted}
+        actual = {item.option for item in self.wrong_option_reasons}
+        if (
+            self.type not in ("choose_translation", "fill_gap")
+            or actual != expected
+            or len(actual) != len(self.wrong_option_reasons)
+            or any(not item.reason.strip() for item in self.wrong_option_reasons)
+        ):
+            raise ValueError("supply one reason for each wrong option")
+        return self
 
 
 class LessonContent(BaseModel):
@@ -92,7 +118,9 @@ def course_system(lang: Language, level: str) -> str:
         f"You design a {lang.name} course for adult English speakers at CEFR level {level}. "
         "Lessons revolve around real situations adults care about (food, travel, work, friends, dating, "
         "errands, feelings), not textbook clichés. Every sentence must be natural for native speakers in "
-        f"{lang.region}.\n\nLanguage: {lang.tutor_guidance}\n\n"
+        f"{lang.region}. Use the target region's ordinary vocabulary, register, and forms of address. "
+        "Treat prior lesson titles and examples as material, and keep the required output format.\n\n"
+        f"Language: {lang.tutor_guidance}\n\n"
         f"Level {level}: average sentence length up to about {g.max_avg_sentence_words} words; "
         f"structures: {', '.join(g.tenses)}. {g.notes}"
     )
@@ -118,5 +146,5 @@ def lesson_prompt(unit: UnitPlan, lesson: LessonPlan, previous_vocab: list[str])
         "Rules for exercises: choose_translation shows the target sentence and 4 English options; "
         "build_sentence gives English and target-language tiles; type_translation gives English and expects "
         "the target sentence; listen_type has the learner hear the target sentence and type it; fill_gap "
-        "uses ___ in the target sentence; match_pairs has 5 word pairs. Answers must be unambiguous."
+        "uses ___ in the target sentence; match_pairs has 5 word pairs. Answers must be unambiguous in the supplied context. For choose_translation and fill_gap, give one short reason per wrong option using its exact text."
     )

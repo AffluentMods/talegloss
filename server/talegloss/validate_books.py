@@ -11,7 +11,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
-from talegloss.books.model import ChapterContent, sentence_id
+from talegloss.books.model import ChapterContent, Sentence, sentence_id
 from talegloss.languages import get_language
 
 LIBRARY = Path(__file__).with_name("library")
@@ -60,7 +60,7 @@ def _unique_keys(pairs: list[tuple[str, object]]) -> dict:
     return result
 
 
-def _check_text(value: object) -> None:
+def validate_text(value: object) -> None:
     if isinstance(value, str):
         if (
             BAD_TEXT.search(value)
@@ -70,17 +70,17 @@ def _check_text(value: object) -> None:
             raise ValueError("disallowed dash, damaged text, or non-NFC Unicode")
     elif isinstance(value, list):
         for item in value:
-            _check_text(item)
+            validate_text(item)
     elif isinstance(value, dict):
         for key, item in value.items():
-            _check_text(key)
-            _check_text(item)
+            validate_text(key)
+            validate_text(item)
 
 
 def _load(path: Path) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_keys)
-        _check_text(data)
+        validate_text(data)
         return data
     except (OSError, ValueError) as exc:
         raise LibraryError(f"{path}: {exc}") from exc
@@ -103,14 +103,21 @@ def _check_chapter(content: ChapterContent, spec: ChapterSpec, index: int) -> No
                 raise ValueError(
                     f"{sid}: expected a matching ID, source text and English translation"
                 )
-            for gloss in [*sentence.words, *sentence.expressions]:
-                if (
-                    not gloss.text
-                    or gloss.text != gloss.text.strip()
-                    or not gloss.meaning.strip()
-                    or gloss.text not in sentence.text
-                ):
-                    raise ValueError(f"{sid}: invalid gloss for {gloss.text!r}")
+            validate_sentence_glosses(sentence)
+
+
+def validate_sentence_glosses(sentence: Sentence) -> None:
+    validate_text(sentence.model_dump())
+    if not sentence.translation.strip():
+        raise ValueError(f"{sentence.id}: expected English translation")
+    for gloss in [*sentence.words, *sentence.expressions]:
+        if (
+            not gloss.text
+            or gloss.text != gloss.text.strip()
+            or not gloss.meaning.strip()
+            or gloss.text not in sentence.text
+        ):
+            raise ValueError(f"{sentence.id}: invalid gloss for {gloss.text!r}")
 
 
 def load_edition(directory: Path) -> Edition:

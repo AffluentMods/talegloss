@@ -77,7 +77,7 @@ PLAN = BookPlan(
 def draft(i: int) -> ChapterDraft:
     return ChapterDraft(
         title=f"Capítulo {i + 1}",
-        paragraphs=["Lupita sale de casa. Hace frío.", "—¡Mira, un zorro! —dice Lupita."],
+        paragraphs=["Lupita sale de casa. Hace frío.", "“¡Mira, un zorro!”, dice Lupita."],
         summary=f"Summary {i}",
         new_facts=[f"fact {i}"],
         open_threads=[],
@@ -235,7 +235,7 @@ def test_generate_novella_end_to_end(story):
     chapter_prompts = [
         text_of(k["messages"][0]) for k in story.fake.calls if k["output_format"] is ChapterDraft
     ]
-    assert "fact 0" in chapter_prompts[1] and "Summary 0" in chapter_prompts[1]
+    assert any("fact 1" in prompt and "Summary 1" in prompt for prompt in chapter_prompts[2:])
     # The bible and outline come first and are cached; this chapter's facts come after.
     first_block = story.fake.calls[
         [k["output_format"] for k in story.fake.calls].index(ChapterDraft)

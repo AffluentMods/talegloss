@@ -26,14 +26,14 @@ def test_tutor_turns_feed_memory_and_cards(ai_client, ai_owner, fake_claude):
     assert ("fact", "has a dog called Toby") in kinds
     assert ("mistake", "yo es → yo soy") in kinds
 
-    # The next turn carries the memory to the tutor; repeats strengthen, not duplicate.
+    # Memory reaches the next turn. The fake model repeats a correction absent from this turn.
     _turn(ai_client, h, conv["id"], "Me gusta el cine")
     last = fake_claude.calls[-1]["messages"][-1]["content"]
     assert "What you remember about the learner" in last
     assert "has a dog called Toby" in last and "yo soy" in last
     mem = ai_client.get("/api/memory", headers=h).json()
     mistake = next(m for m in mem if m["kind"] == "mistake")
-    assert mistake["times"] == 2
+    assert mistake["times"] == 1
     assert sum(1 for m in mem if m["kind"] == "mistake") == 1
 
     # Forgetting one, then everything.

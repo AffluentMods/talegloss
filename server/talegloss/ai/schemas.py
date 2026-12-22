@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 Register = Literal["formal", "neutral", "casual", "slang", "vulgar", "mixed"]
 Confidence = Literal["high", "medium", "low"]
@@ -108,14 +108,24 @@ class QuickTranslation(BaseModel):
 
 
 class Correction(BaseModel):
-    original: str
-    corrected: str
+    original: str = Field(description="Exact contiguous span copied verbatim from the learner text")
+    corrected: str = Field(
+        description="Replacement for that span, preserving the learner's intended meaning"
+    )
     explanation: str
     meaning: str = Field(
         default="",
         description="Short English meaning of the corrected phrase, for the flashcard made from it",
     )
     importance: Literal["minor", "important"]
+
+    def matches(self, source: str) -> bool:
+        """Whether the correction can mark a real span of this learner turn."""
+        return (
+            bool(self.original.strip())
+            and self.original in source
+            and self.original != self.corrected
+        )
 
 
 class TutorReply(BaseModel):
@@ -124,13 +134,13 @@ class TutorReply(BaseModel):
         description="Mistakes in the learner's last message, filtered by the correction mode"
     )
     new_vocabulary: list[VocabItem] = Field(
-        description="Words in the reply the learner may not know; up to 5"
+        description="Up to two new words or phrases. Copy text exactly from the reply and give its English meaning in context."
     )
     suggested_title: str = Field(description="A short title for this conversation (under 6 words)")
     learner_facts: list[str] = Field(
         default_factory=list,
         description="New things the learner said about themselves worth remembering for later "
-        "conversations (job, family, pets, plans, likes), as short English notes like 'works as a "
+        "conversations (job, family, pets, plans, likes), omitting secrets and sensitive details. Use short English notes like 'works as a "
         "nurse' or 'has a dog called Toby'; empty if none",
     )
 
@@ -148,7 +158,7 @@ class VoiceCheck(BaseModel):
     learner_facts: list[str] = Field(
         default_factory=list,
         description="New things the learner said about themselves worth remembering for later "
-        "conversations (job, family, pets, plans, likes), as short English notes like 'works as a "
+        "conversations (job, family, pets, plans, likes), omitting secrets and sensitive details. Use short English notes like 'works as a "
         "nurse' or 'has a dog called Toby'; empty if none",
     )
 
@@ -192,6 +202,24 @@ class WritingCheck(BaseModel):
 class QuizQuestion(BaseModel):
     question: str
     answer: str
+    choices: list[str] = Field(
+        default_factory=list,
+        description="Two to four distinct answer choices including the exact answer, or empty for free response",
+    )
+
+    @model_validator(mode="after")
+    def valid_choices(self) -> "QuizQuestion":
+        if not self.choices:
+            return self
+        normalized = {choice.strip().casefold() for choice in self.choices}
+        if (
+            not 2 <= len(self.choices) <= 4
+            or "" in normalized
+            or len(normalized) != len(self.choices)
+            or self.answer not in self.choices
+        ):
+            raise ValueError("choices must be distinct, nonblank and include the exact answer")
+        return self
 
 
 class SheetSection(BaseModel):
