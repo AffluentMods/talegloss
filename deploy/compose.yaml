@@ -1,4 +1,4 @@
-﻿# TaleGloss server stack.
+# TaleGloss server stack.
 #   cp .env.example .env   (fill it in, chmod 600)
 #   docker compose up -d --build
 name: talegloss
@@ -15,14 +15,25 @@ x-app: &app
     # request looks like it comes from Traefik and the sign-in limiter locks everyone out at once.
     FORWARDED_ALLOW_IPS: ${TALEGLOSS_TRUSTED_PROXIES:?set TALEGLOSS_TRUSTED_PROXIES in .env to the Traefik network subnet}
   read_only: true
-  tmpfs: [/tmp]
+  # Uploads are unpacked here. Without a size it could take half of the server's memory.
+  tmpfs: ["/tmp:size=512m,mode=1777"]
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+  logging: &logging
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
 
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:16.16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
     restart: unless-stopped
+    mem_limit: 1g
+    shm_size: 128m
+    # Time to write everything down before Docker stops it the hard way.
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
     environment:
       POSTGRES_DB: talegloss
       POSTGRES_USER: talegloss
@@ -40,6 +51,9 @@ services:
     <<: *app
     command: ["alembic", "upgrade", "head"]
     restart: "no"
+    mem_limit: 512m
+    healthcheck:
+      disable: true
     depends_on:
       db: { condition: service_healthy }
     networks: [internal]
@@ -47,6 +61,8 @@ services:
   app:
     <<: *app
     restart: unless-stopped
+    mem_limit: 1g
+    stop_grace_period: 30s
     depends_on:
       db: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
@@ -62,8 +78,17 @@ services:
     <<: *app
     command: ["python", "-m", "talegloss.worker"]
     restart: unless-stopped
+    # Reading a big illustrated book is the hungriest thing the server does.
+    mem_limit: 2g
+    # When asked to stop, the worker finishes the request it is waiting for (a chapter takes a few
+    # minutes and is paid for), saves it, and puts the rest back in the queue.
+    stop_grace_period: 6m
     healthcheck:
-      disable: true  # the image's check probes the web port, which the worker doesn't serve
+      test: ["CMD", "python", "-m", "talegloss.worker", "--check"]
+      interval: 60s
+      timeout: 15s
+      start_period: 60s
+      retries: 3
     depends_on:
       db: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }

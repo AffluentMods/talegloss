@@ -1,7 +1,7 @@
 # GPU worker
 
 The GPU worker runs on the PC with the graphics card, next to ComfyUI. It draws illustrations for
-AI-written books (and, later, narration and speech jobs). It only makes outbound HTTPS requests to
+AI-written books, narrates books and listens to pronunciation. It only makes outbound HTTPS requests to
 the server; ComfyUI stays bound to localhost and nothing on the PC accepts connections.
 
 ## Setup
@@ -60,6 +60,12 @@ worker asks ComfyUI to free its VRAM, and unloads its own models afterwards.
 
 - While ComfyUI is not reachable, the worker claims nothing and checks again every 30 seconds.
   Jobs wait on the server until the PC is back.
+- Every half minute the worker tells the server that it is still busy. The app shows whether the PC
+  is on and how many jobs wait for it. Pronunciation goes before drawing and narrating.
+- Cancelling or deleting a book in the app stops its narration on the PC within half a minute.
+- A finished result whose upload fails is sent again up to three times, for about a minute and a half.
+- The first chapter of an audiobook designs each voice; the clip is kept on the server and later
+  chapters copy it. Update the worker (`git pull`) whenever you update the server.
 - Each book gets one reference image per main character first (animals in their natural stance);
   the cover and scenes pass those references to Qwen Image 2.1 so characters stay consistent.
 - Typical time on an RTX 4090 with the turbo workflow: 4 s per image without references, about
