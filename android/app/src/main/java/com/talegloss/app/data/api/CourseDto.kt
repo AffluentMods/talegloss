@@ -25,10 +25,16 @@ data class ReviewQueueDto(
     val cards: List<ReviewCardDto>,
     @SerialName("due_total") val dueTotal: Int,
     @SerialName("new_available") val newAvailable: Int,
+    /** These cards aren't due yet: practising ahead. */
+    val ahead: Boolean = false,
 )
 
 @Serializable
-data class RatingInDto(val rating: Int)
+data class RatingInDto(
+    val rating: Int,
+    /** Made on the phone for each answer, so one sent twice counts once and can be undone. */
+    @SerialName("client_id") val clientId: String? = null,
+)
 
 @Serializable
 data class RatingOutDto(val state: String, @SerialName("due_at") val dueAt: String, @SerialName("interval_days") val intervalDays: Double)
@@ -167,3 +173,7 @@ data class AssessmentDto(
     val message: String = "",
     val result: AssessmentResultDto? = null,
 )
+
+// Undoing a review
+@Serializable
+data class UndoReviewDto(@SerialName("client_id") val clientId: String)

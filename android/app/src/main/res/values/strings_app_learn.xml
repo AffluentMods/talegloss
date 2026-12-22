@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Talk, lessons, reviews, notebook, translate, profile and signing in: what to say when something goes wrong, and how to go on. -->
+<resources>
+    <string name="common_ok">OK</string>
+
+    <!-- The phone's voices, microphone and speech recognition -->
+    <string name="voice_missing_toast">This phone has no %1$s voice. You can add one in its text-to-speech settings.</string>
+    <string name="voice_missing">This phone has no %1$s voice, so your tutor can\'t be heard in %1$s. Add the voice, or read along.</string>
+    <string name="voice_missing_exercise">This phone has no %1$s voice, so this one can\'t be played.</string>
+    <string name="voice_get">Get the voice</string>
+    <string name="voice_read_instead">Read along</string>
+    <string name="talk_no_answer">No answer came back.</string>
+    <string name="talk_hear_network">Your phone needs the internet to understand speech, and it can\'t reach it right now.</string>
+    <string name="talk_hear_download">Your phone can\'t understand %1$s yet. Download it in the Google app\'s voice settings, or type instead.</string>
+    <string name="talk_hear_unsupported">This phone\'s speech recognition doesn\'t know %1$s. You can type instead.</string>
+    <string name="talk_hear_busy">Another app is using speech recognition. Close it, then try again.</string>
+    <string name="talk_hear_failed">Your phone couldn\'t listen. Try again.</string>
+    <string name="talk_type_instead">Type instead</string>
+    <string name="talk_mic_denied">TaleGloss needs the microphone to hear you.</string>
+    <string name="talk_mic_allow">Allow the microphone</string>
+    <string name="talk_open_settings">Open settings</string>
+    <string name="talk_look_up_word">Look up %1$s</string>
+    <string name="practice_mic_denied">TaleGloss needs the microphone to hear how you say it.</string>
+    <string name="practice_no_coaching">Your score is ready, but the tutor\'s tips couldn\'t be loaded this time.</string>
+    <string name="learn_scenario_mistakes">Practise your mistakes</string>
+
+    <!-- Typed conversation -->
+    <string name="learn_chat_no_dictation">This phone has no app for speaking instead of typing.</string>
+    <string name="learn_chat_translate">Show English</string>
+    <string name="learn_chat_translating">Translating…</string>
+    <string name="learn_chat_translate_hide">Hide English</string>
+    <string name="learn_chat_translate_failed">Couldn\'t translate. Try again</string>
+
+    <!-- Lessons -->
+    <string name="lesson_regenerate">Write a new version</string>
+    <string name="lesson_regenerate_title">Write this lesson again?</string>
+    <string name="lesson_regenerate_body">Your tutor writes new explanations and exercises, which takes a moment. This version is replaced.</string>
+    <string name="lesson_regenerate_yes">Write it again</string>
+    <string name="lesson_regenerate_no">Keep this one</string>
+    <plurals name="lesson_skipped">
+        <item quantity="one">%d exercise was skipped and doesn\'t count.</item>
+        <item quantity="other">%d exercises were skipped and don\'t count.</item>
+    </plurals>
+    <string name="lesson_not_saved">Not saved to your server yet. It\'s kept on this phone and sent when you\'re back online.</string>
+    <string name="lesson_unchecked">Your answer couldn\'t be checked</string>
+    <string name="lesson_unchecked_answer">Compare it with this one, or try checking again:</string>
+    <string name="lesson_was_right">I had it right</string>
+    <string name="lesson_was_wrong">I had it wrong</string>
+    <string name="lesson_cant_listen">Can\'t listen now</string>
+
+    <!-- Reviews -->
+    <string name="review_ahead">Practise ahead</string>
+    <string name="review_ahead_note">Nothing is due. These cards are coming up next.</string>
+    <string name="review_undo">Undo the last answer</string>
+    <string name="review_not_sent">Some answers are still on this phone. They\'re sent when you\'re back online.</string>
+</resources>

@@ -1,5 +1,6 @@
 package com.talegloss.app.data
 
+import com.talegloss.app.data.api.AssessmentDto
 import com.talegloss.app.data.api.ConversationDetailDto
 import com.talegloss.app.data.api.ConversationDto
 import com.talegloss.app.data.api.ExplainRequestDto
@@ -10,15 +11,15 @@ import com.talegloss.app.data.api.NewConversationDto
 import com.talegloss.app.data.api.SendMessageDto
 import com.talegloss.app.data.api.TranslateRequestDto
 import com.talegloss.app.data.api.TranslateResponseDto
+import com.talegloss.app.data.api.UndoReviewDto
 import com.talegloss.app.data.api.VocabInDto
 import com.talegloss.app.data.api.VocabOutDto
-import com.talegloss.app.data.api.AssessmentDto
 import java.io.File
 import javax.inject.Inject
+import javax.inject.Singleton
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
-import javax.inject.Singleton
 
 @Singleton
 class LearningRepository @Inject constructor(private val account: AccountRepository) {
@@ -40,22 +41,28 @@ class LearningRepository @Inject constructor(private val account: AccountReposit
     suspend fun conversation(id: String): ConversationDetailDto = account.request { conversation(id) }
     suspend fun deleteConversation(id: String) = account.request { deleteConversation(id) }
     suspend fun send(id: String, content: String): MessageDto = account.request { send(id, SendMessageDto(content)) }
+    suspend fun translateMessage(conversationId: String, messageId: String): String =
+        account.request { translateMessage(conversationId, messageId) }.translation
 
     suspend fun vocabulary(language: String? = null): List<VocabOutDto> = account.request { vocabulary(language) }
     suspend fun saveVocabulary(item: VocabInDto): VocabOutDto = account.request { saveVocabulary(item) }
     suspend fun deleteVocabulary(id: String) = account.request { deleteVocabulary(id) }
 
     suspend fun reviewQueue(language: String? = null) = account.request { reviewQueue(language) }
-    suspend fun rate(id: String, rating: Int) = account.request { rate(id, com.talegloss.app.data.api.RatingInDto(rating)) }
+
+    /** Words that aren't due yet, soonest first. An older server has none to offer. */
+    suspend fun reviewAhead(language: String? = null) = account.request { reviewAhead(language) }.let { if (it.ahead) it else it.copy(cards = emptyList()) }
+
+    /** Takes back the answer sent as [clientId]; returns the card as it was before it. */
+    suspend fun undoReview(clientId: String) = account.request { undoReview(UndoReviewDto(clientId)) }
     suspend fun course(language: String? = null) = account.request { course(language) }
     suspend fun lesson(language: String, level: String, unit: Int, index: Int) = account.request { lesson(language, level, unit, index) }
     suspend fun checkAnswer(lessonId: String, exercise: Int, answer: String) =
         account.request { checkAnswer(lessonId, com.talegloss.app.data.api.CheckInDto(exercise, answer)) }
-    suspend fun completeLesson(lessonId: String, correct: Int, total: Int) =
-        account.request { completeLesson(lessonId, com.talegloss.app.data.api.CompleteInDto(correct, total)) }
+
+    /** Has the lesson written again from scratch. */
+    suspend fun regenerateLesson(lessonId: String) = account.request { regenerateLesson(lessonId) }
     suspend fun progress(language: String? = null) = account.request { learningProgress(language) }
-    suspend fun recordActivity(wordsRead: Int, secondsListened: Int) =
-        runCatching { account.request { recordActivity(com.talegloss.app.data.api.ActivityInDto(wordsRead, secondsListened)) } }
 
     companion object {
         const val MAX_SPEECH_ASSESS_CHARS = 500

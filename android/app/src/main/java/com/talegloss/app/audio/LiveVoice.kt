@@ -61,7 +61,7 @@ data class Speech(val text: String, val target: Boolean, val pace: String? = nul
  *
  * Create on the main thread; call [release] when done.
  */
-class LiveVoice(context: Context, private val targetTag: String, private val nativeTag: String = "en-US") {
+class LiveVoice(context: Context, private val targetTag: String, private val nativeTag: String = "en-US") : TalkVoice {
 
     interface Listener {
         /** The learner finished a turn; [text] is what was heard (empty if nothing). */
@@ -78,41 +78,52 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
 
         /** The learner talked over the tutor. Speech has already stopped. */
         fun onBargeIn() {}
+
+        /** Listening failed for a reason the learner can do something about. The mic is closed. */
+        fun onListenError(problem: ListenProblem) {}
+
+        /** The phone has no voice for the language, so its lines can only be read. */
+        fun onNoVoice() {}
     }
 
-    var listener: Listener? = null
+    override var listener: Listener? = null
 
     /** Speed for target-language speech. */
-    var speed: Speed = Speed.Normal
+    override var speed: Speed = Speed.Normal
 
     /** Extra time to wait after the learner seems to stop, before the turn ends. */
-    var patienceMs: Long = 1200L
+    override var patienceMs: Long = 1200L
 
     /** Whether talking over the tutor interrupts it. */
-    var bargeInEnabled: Boolean = true
+    override var bargeInEnabled: Boolean = true
+        set(on) {
+            field = on
+            // The microphone closes at once, not when the tutor finishes talking.
+            if (!on) bargeIn.stop() else if (speechStartedAt != 0L && _speaking.value) startBargeIn()
+        }
 
     /** Listen in the native language (English) instead of the target language for this turn. */
-    var listenInEnglish: Boolean = false
+    override var listenInEnglish: Boolean = false
 
     private val main = Handler(Looper.getMainLooper())
     private val appContext = context.applicationContext
 
     private val _partial = MutableStateFlow("")
     /** What has been heard so far in the current turn. */
-    val partial: StateFlow<String> = _partial.asStateFlow()
+    override val partial: StateFlow<String> = _partial.asStateFlow()
 
     private val _level = MutableStateFlow(0f)
     /** Microphone loudness, 0 to 1, while listening. */
-    val level: StateFlow<Float> = _level.asStateFlow()
+    override val level: StateFlow<Float> = _level.asStateFlow()
 
     private val _listening = MutableStateFlow(false)
     val listening: StateFlow<Boolean> = _listening.asStateFlow()
 
     private val _speaking = MutableStateFlow(false)
-    val speaking: StateFlow<Boolean> = _speaking.asStateFlow()
+    override val speaking: StateFlow<Boolean> = _speaking.asStateFlow()
 
     /** False when the phone has no speech recognizer at all. */
-    val canListen: Boolean = SpeechRecognizer.isRecognitionAvailable(appContext)
+    override val canListen: Boolean = SpeechRecognizer.isRecognitionAvailable(appContext)
 
     // -- speaking ---------------------------------------------------------------------------------
 
@@ -132,6 +143,9 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
     private var nativeInitDone = false
     private var nativeUsable = false
     private var speechStartedAt = 0L
+    // Null until the target voice has started.
+    private var targetHasVoice: Boolean? = null
+    private var toldNoVoice = false
     @Volatile private var released = false
 
     private val targetTts: TextToSpeech = TextToSpeech(appContext) { status ->
@@ -140,10 +154,13 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
             targetInitDone = true
             targetReady = status == TextToSpeech.SUCCESS
             if (targetReady) {
-                targetTts.language = Locale.forLanguageTag(targetTag)
+                val locale = Locale.forLanguageTag(targetTag)
+                targetHasVoice = targetTts.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE
+                targetTts.language = locale
                 targetTts.setOnUtteranceProgressListener(progress)
             } else {
                 Log.w(TAG, "target voice failed to start ($status)")
+                targetHasVoice = false
             }
             // Either way, move the queue on: a failed engine's lines are skipped, not waited for.
             if (!playing) playNext()
@@ -171,11 +188,7 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
                 if (!released && isCurrent(utteranceId)) {
                     _speaking.value = true
                     if (speechStartedAt == 0L) speechStartedAt = SystemClock.elapsedRealtime()
-                    val hasMic = androidx.core.content.ContextCompat.checkSelfPermission(
-                        appContext,
-                        android.Manifest.permission.RECORD_AUDIO,
-                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                    if (bargeInEnabled && hasMic) bargeIn.start()
+                    startBargeIn()
                 }
             }
         }
@@ -192,14 +205,18 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
         }
     }
 
+    private fun startBargeIn() {
+        val hasMic = androidx.core.content.ContextCompat.checkSelfPermission(
+            appContext,
+            android.Manifest.permission.RECORD_AUDIO,
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (bargeInEnabled && hasMic) bargeIn.start()
+    }
+
     private fun isCurrent(id: String?) = id?.substringBefore('-') == "g$generation"
 
-    /** True when the device has a voice installed for the target language. */
-    fun hasVoice(): Boolean =
-        targetReady && targetTts.isLanguageAvailable(Locale.forLanguageTag(targetTag)) >= TextToSpeech.LANG_AVAILABLE
-
     /** Queues speech after anything already queued, and starts if idle. */
-    fun say(speech: Speech) {
+    override fun say(speech: Speech) {
         val steps = expand(speech)
         if (steps.isEmpty()) return
         queue.addAll(steps)
@@ -208,7 +225,7 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
     }
 
     /** Stops speaking at once and drops everything queued. */
-    fun stopSpeaking() {
+    override fun stopSpeaking() {
         generation++
         queue.clear()
         playing = false
@@ -246,6 +263,16 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
                 val useNative = !step.target && nativeUsable
                 val engineReady = if (useNative) nativeReady else targetReady
                 val initDone = if (useNative) nativeInitDone else targetInitDone
+                if (step.target && targetHasVoice == false) {
+                    // Another language's voice would only teach a wrong sound: the line is read instead.
+                    queue.removeFirst()
+                    if (!toldNoVoice) {
+                        toldNoVoice = true
+                        listener?.onNoVoice()
+                    }
+                    playNext()
+                    return
+                }
                 if (!engineReady) {
                     if (!initDone) return // the engine's init callback calls playNext()
                     // The voice never started: drop the line so the turn can still end.
@@ -272,7 +299,11 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
     // -- hearing ----------------------------------------------------------------------------------
 
     private var recognizer: SpeechRecognizer? = null
-    private val heard = StringBuilder()
+    private val heard = HeardTurn()
+    /** Between [listen] and the end of the turn. Late answers from the recognizer are ignored outside it. */
+    private var open = false
+    private var finishing = false // the learner asked to send now
+    private var retried = false
     private var confidence: Float? = null
     private var continuing = false // listening on after the learner seemed to stop
     private var deadline = false // a turn-ending timer is pending
@@ -290,12 +321,15 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
     }
 
     /** Starts a new turn; [Listener.onHeard] fires once the learner has finished it. */
-    fun listen() {
+    override fun listen() {
         if (!canListen) return
         stopSpeaking()
         heard.clear()
         confidence = null
         continuing = false
+        finishing = false
+        retried = false
+        open = true
         _partial.value = ""
         startRecognizer()
     }
@@ -319,13 +353,16 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
     }
 
     /** Ends the turn now with what was heard so far. */
-    fun stopListening() {
-        if (continuing) deliver() else recognizer?.stopListening()
+    override fun stopListening() {
+        finishing = true
+        val r = recognizer
+        if (continuing || r == null) deliver() else r.stopListening()
     }
 
     /** Abandons the turn without delivering it. */
-    fun cancelListening() {
+    override fun cancelListening() {
         clearDeadline()
+        open = false
         continuing = false
         recognizer?.cancel()
         _listening.value = false
@@ -333,35 +370,35 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
     }
 
     private fun deliver() {
+        if (!open) return
+        open = false
         clearDeadline()
         if (continuing) recognizer?.cancel()
         continuing = false
         _listening.value = false
         _level.value = 0f
-        val text = heard.toString().trim()
+        val text = heard.text()
         _partial.value = text
         listener?.onHeard(text, confidence)
     }
 
     /** After a piece of speech: end the turn, or wait a little in case more is coming. */
     private fun afterPiece(text: String, pieceConfidence: Float?) {
-        val (piece, holdOn) = stripHoldOn(text)
-        if (holdOn) {
-            listener?.onHoldOn()
+        val holdOn = heard.add(text)
+        if (text.isNotBlank() && pieceConfidence != null) confidence = minOf(confidence ?: 1f, pieceConfidence)
+        if (finishing) {
+            deliver()
+            return
         }
-        if (piece.isNotEmpty()) {
-            if (heard.isNotEmpty()) heard.append(' ')
-            heard.append(piece)
-            if (pieceConfidence != null) confidence = minOf(confidence ?: 1f, pieceConfidence)
-        }
-        _partial.value = heard.toString()
+        if (holdOn) listener?.onHoldOn()
+        _partial.value = heard.soFar()
         val wait = when {
             holdOn -> HOLD_ON_MS
-            heard.isEmpty() -> 0L
-            trailsOff(heard.toString()) -> patienceMs * 2
+            heard.isEmpty -> 0L
+            trailsOff(heard.soFar()) -> patienceMs * 2
             else -> patienceMs
         }
-        if (wait <= 0L || (heard.isEmpty() && !holdOn)) {
+        if (wait <= 0L || (heard.isEmpty && !holdOn)) {
             deliver()
             return
         }
@@ -376,18 +413,20 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
         override fun onEvent(eventType: Int, params: Bundle?) = Unit
 
         override fun onBeginningOfSpeech() {
+            if (!open) return
             clearDeadline() // they're talking again: no deadline while they do
             listener?.onSpeechStart()
         }
 
         override fun onRmsChanged(rmsdB: Float) {
             // Roughly -2 (silence) to 10 (loud speech).
-            _level.value = ((rmsdB + 2f) / 12f).coerceIn(0f, 1f)
+            if (open) _level.value = ((rmsdB + 2f) / 12f).coerceIn(0f, 1f)
         }
 
         override fun onPartialResults(partialResults: Bundle?) {
+            if (!open) return
             best(partialResults)?.let { p ->
-                _partial.value = if (heard.isEmpty()) p else "$heard $p"
+                _partial.value = if (heard.isEmpty) p else "${heard.soFar()} $p"
             }
         }
 
@@ -396,26 +435,42 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
         }
 
         override fun onResults(results: Bundle?) {
+            if (!open) return
             val scores = results?.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES)
             val score = scores?.firstOrNull()?.takeIf { it > 0f }
             afterPiece(best(results) ?: "", score)
         }
 
         override fun onError(error: Int) {
-            val fatal = error in setOf(
-                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS,
-                SpeechRecognizer.ERROR_RECOGNIZER_BUSY,
-                SpeechRecognizer.ERROR_CLIENT,
-            )
-            if (continuing && !fatal) {
-                // Silence while we wait for more: keep the recognizer open until the deadline.
-                if (deadline) startRecognizer() else deliver()
+            if (!open) return
+            val problem = listenProblem(error)
+            if (problem == null) {
+                // Silence. While waiting for more, keep the recognizer open until the deadline.
+                if (continuing && deadline && !finishing) {
+                    startRecognizer()
+                    return
+                }
+                if (!continuing && heard.isEmpty && _partial.value.isNotBlank()) heard.add(_partial.value)
+                deliver()
                 return
             }
-            if (!continuing && heard.isEmpty() && _partial.value.isNotBlank() && !fatal) {
-                heard.append(_partial.value) // a recognizer that errors after partial results
+            // A recognizer still closing the last turn, or one that crashed, usually works the second time.
+            if (!retried && (problem == ListenProblem.Busy || problem == ListenProblem.Failed)) {
+                retried = true
+                recognizer?.destroy()
+                recognizer = null
+                main.postDelayed({ if (open && recognizer == null) startRecognizer() }, 300)
+                return
             }
-            deliver()
+            if (!continuing && heard.isEmpty && _partial.value.isNotBlank()) heard.add(_partial.value)
+            // What was already understood still counts as the learner's turn.
+            if (!heard.isEmpty) {
+                deliver()
+                return
+            }
+            Log.w(TAG, "listening failed: $problem ($error)")
+            cancelListening()
+            listener?.onListenError(problem)
         }
 
         private fun best(b: Bundle?): String? =
@@ -425,15 +480,16 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
     // -- interrupting -----------------------------------------------------------------------------
 
     private val bargeIn = BargeInDetector {
-        if (_speaking.value) {
+        if (_speaking.value && bargeInEnabled) {
             Log.i(TAG, "barge-in: learner talked over the tutor")
             stopSpeaking()
             listener?.onBargeIn()
         }
     }
 
-    fun release() {
+    override fun release() {
         released = true
+        open = false
         generation++
         listener = null
         main.removeCallbacksAndMessages(null)
@@ -478,10 +534,31 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
             }
         }
 
-        private val HOLD_ON = setOf(
-            "hold on", "wait", "one second", "one sec", "just a second", "give me a second", "let me think",
-            "im thinking", "un momento", "momento", "espera", "esperame", "dejame pensar", "estoy pensando",
-            "dame un segundo", "moment", "einen moment", "warte", "attends", "aspetta", "um momento",
+        /** The reason behind a recognizer error, or null when it only heard nothing. */
+        internal fun listenProblem(error: Int): ListenProblem? = when (error) {
+            SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> null
+            SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> ListenProblem.Network
+            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> ListenProblem.Permission
+            // The names of the ones below are newer than the oldest Android the app runs on.
+            SpeechRecognizer.ERROR_RECOGNIZER_BUSY, 10 -> ListenProblem.Busy // too many requests
+            12 -> ListenProblem.Unsupported // language not supported
+            13 -> ListenProblem.NotDownloaded // language unavailable
+            else -> ListenProblem.Failed
+        }
+
+        // Asking for a moment, when it is all that was said.
+        private val ALONE = setOf("wait", "momento", "espera", "esperame", "moment", "warte", "attends", "aspetta")
+
+        // Phrases clear enough to mean it at the end of a sentence too.
+        private val PHRASES = setOf(
+            "hold on", "one second", "one sec", "just a second", "give me a second", "let me think", "im thinking",
+            "un momento", "dejame pensar", "estoy pensando", "dame un segundo", "einen moment", "um momento",
+        )
+
+        // "Vuelvo en un momento", "I can't hold on": here the phrase belongs to the sentence.
+        private val PART_OF_IT = setOf(
+            "en", "por", "de", "dentro", "solo", "tengo", "necesito", "in", "for", "to", "at", "after", "only", "cant", "cannot", "esperar", "warten",
+            "dont", "didnt", "wont", "just", "fur", "nur", "habe", "brauche", "em", "tenho",
         )
 
         // Words a sentence doesn't end on: if the learner stops here, they're probably still going.
@@ -502,25 +579,30 @@ class LiveVoice(context: Context, private val targetTag: String, private val nat
         private fun trailsOff(s: String): Boolean =
             normalize(s).substringAfterLast(' ') in TRAILING || s.trimEnd().endsWith(",")
 
+        private val WORDS = Regex("[\\p{L}\\p{N}]+(?:['’][\\p{L}\\p{N}]+)*")
+
+        /** Whether [text] is nothing but a clear request for a moment, such as "hold on". */
+        internal fun onlyHoldOn(text: String): Boolean = normalize(text) in PHRASES
+
         /**
-         * Detects a trailing "hold on" cue and strips only that cue so any words spoken before it
-         * are kept in the learner's turn.
+         * Finds a "hold on" at the end of [text] and returns what was said before it. A single
+         * word such as "espera" or "wait" only counts on its own or after a pause the recognizer
+         * wrote as a comma or full stop: "ella me espera" is an answer.
          */
         internal fun stripHoldOn(text: String): Pair<String, Boolean> {
             val trimmed = text.trim()
             if (trimmed.isEmpty()) return "" to false
             val norm = normalize(trimmed)
-            val matched = HOLD_ON
-                .filter { norm == it || norm.endsWith(" $it") }
-                .maxByOrNull { it.length }
-                ?: return trimmed to false
-            if (norm == matched) return "" to true
-            val dropWords = matched.split(' ').size
-            val wordRuns = Regex("[\\p{L}\\p{N}]+(?:['’][\\p{L}\\p{N}]+)*").findAll(trimmed).toList()
-            if (wordRuns.size <= dropWords) return "" to true
-            val cutAt = wordRuns[wordRuns.size - dropWords].range.first
-            val kept = trimmed.substring(0, cutAt).trimEnd { !it.isLetterOrDigit() }
-            return kept to true
+            if (norm in ALONE || norm in PHRASES) return "" to true
+            val runs = WORDS.findAll(trimmed).toList()
+            val cue = (PHRASES + ALONE).filter { norm.endsWith(" $it") }.maxByOrNull { it.length } ?: return trimmed to false
+            val at = runs.size - cue.split(' ').size
+            if (at <= 0) return trimmed to false
+            val before = trimmed.substring(0, runs[at].range.first)
+            val paused = before.trimEnd().lastOrNull()?.let { it in ",.;:!?…" } == true
+            if (!paused && (cue in ALONE || normalize(runs[at - 1].value) in PART_OF_IT)) return trimmed to false
+            if (normalize(before).let { it in ALONE || it in PHRASES }) return "" to true
+            return before.trimEnd { !it.isLetterOrDigit() } to true
         }
     }
 }
