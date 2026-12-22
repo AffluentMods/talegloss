@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.AlertDialog
@@ -73,6 +74,7 @@ import java.math.RoundingMode
 @Composable
 fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, onMemory: () -> Unit = {}, vm: ProfileViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
+    var changeBudget by rememberSaveable { mutableStateOf(false) }
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalContext.current.resources
@@ -122,9 +124,31 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, onMemory: () -> U
                     start = { IconWell(Icons.Outlined.Psychology) },
                 )
 
-                s.usage?.let { Budget(it) }
+                // Hidden on a server too old to change it.
+                me?.dailyGoal?.let { goal ->
+                    SectionHeader(stringResource(R.string.profile_daily_goal))
+                    ListRow(
+                        stringResource(R.string.profile_daily_goal_title),
+                        sub = stringResource(R.string.profile_daily_goal_sub),
+                        divider = false,
+                        start = { IconWell(Icons.Outlined.Flag) },
+                        end = {
+                            PickOne(
+                                goal.toString(),
+                                (DAILY_GOALS + goal).distinct().sorted().map { it to stringResource(R.string.profile_daily_goal_points, it) },
+                                vm::setDailyGoal,
+                                description = stringResource(R.string.profile_daily_goal),
+                            )
+                        },
+                    )
+                }
+
+                s.usage?.let { Budget(it, onChange = if (me?.canSetBudget == true) ({ changeBudget = true }) else null) }
+
+                AccountSection(isOwner = me?.isOwner == true, serverUrl = s.serverUrl)
 
                 SectionHeader(stringResource(R.string.profile_this_phone))
+                // SETTINGS SPOT: ReminderSetting() and DownloadsSetting() from com.talegloss.app.ui.settings go here.
                 val context = LocalContext.current
                 ListRow(
                     stringResource(R.string.cert_title),
@@ -154,6 +178,7 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, onMemory: () -> U
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }
 
+    if (changeBudget) BudgetDialog(stringResource(R.string.profile_budget), s.usage?.budgetUsd.orEmpty(), { changeBudget = false }, vm::setBudget)
     if (confirmSignOut) {
         AlertDialog(
             onDismissRequest = { confirmSignOut = false },
@@ -180,11 +205,13 @@ private fun Person(me: MeDto) {
     }
 }
 
+private val DAILY_GOALS = listOf(10, 20, 30, 50, 100)
+
 @Composable
-private fun Budget(u: UsageDto) {
+private fun Budget(u: UsageDto, onChange: (() -> Unit)?) {
     val cost = u.costUsd.toBigDecimalOrNull() ?: BigDecimal.ZERO
     val budget = u.budgetUsd.toBigDecimalOrNull() ?: BigDecimal.ZERO
-    SectionHeader(stringResource(R.string.profile_budget))
+    SectionHeader(stringResource(R.string.profile_budget), action = stringResource(R.string.profile_budget_change).takeIf { onChange != null }, onAction = onChange ?: {})
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (budget > BigDecimal.ZERO) ChunkyProgress(cost.divide(budget, 4, RoundingMode.HALF_UP).toFloat(), Modifier.weight(1f))
         Text(
