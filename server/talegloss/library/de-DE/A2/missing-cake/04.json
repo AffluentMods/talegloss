@@ -6,8 +6,8 @@
    "sentences": [
     {
      "id": "c3p0s0",
-     "text": "Bens Notizbuch, Eintrag vier: Sonntag, elf Uhr.",
-     "translation": "Ben's notebook, entry four: Sunday, eleven o'clock.",
+     "text": "Bens Notizbuch, Eintrag vier: Sonntag, ein Uhr.",
+     "translation": "Ben's notebook, entry four: Sunday, one o'clock.",
      "words": [
       {
        "text": "Notizbuch",
@@ -34,10 +34,10 @@
        "meaning": "Sunday"
       },
       {
-       "text": "elf",
-       "lemma": "elf",
+       "text": "ein",
+       "lemma": "ein",
        "pos": "num",
-       "meaning": "eleven"
+       "meaning": "one"
       },
       {
        "text": "Uhr",
@@ -46,7 +46,12 @@
        "meaning": "o'clock, clock"
       }
      ],
-     "expressions": []
+     "expressions": [
+      {
+       "text": "ein Uhr",
+       "meaning": "one o'clock"
+      }
+     ]
     },
     {
      "id": "c3p0s1",
@@ -412,7 +417,7 @@
        "text": "läuft",
        "lemma": "laufen",
        "pos": "verb",
-       "meaning": "runs, is playing (of music or a video)"
+       "meaning": "walks, runs"
       },
       {
        "text": "einfach",
@@ -546,7 +551,7 @@
        "text": "Kissen",
        "lemma": "Kissen",
        "pos": "noun (n)",
-       "meaning": "pillow"
+       "meaning": "cushion"
       }
      ],
      "expressions": []
@@ -660,7 +665,7 @@
        "text": "Schlüssel",
        "lemma": "Schlüssel",
        "pos": "noun (m)",
-       "meaning": "keys"
+       "meaning": "key"
       },
       {
        "text": "Tür",
@@ -732,7 +737,7 @@
        "text": "Schlüssel",
        "lemma": "Schlüssel",
        "pos": "noun (m)",
-       "meaning": "keys"
+       "meaning": "key"
       },
       {
        "text": "Küche",
@@ -875,7 +880,7 @@
        "text": "Fest",
        "lemma": "Fest",
        "pos": "noun (n)",
-       "meaning": "party, celebration"
+       "meaning": "festival"
       },
       {
        "text": "vorbereitet",
@@ -1024,7 +1029,7 @@
     },
     {
      "id": "c3p3s1",
-     "text": "Die Seite vom Samstag ist offen.",
+     "text": "Die Seite von Samstag ist aufgeschlagen.",
      "translation": "It is open at Saturday's page.",
      "words": [
       {
@@ -1040,10 +1045,10 @@
        "meaning": "Saturday"
       },
       {
-       "text": "offen",
-       "lemma": "offen",
+       "text": "aufgeschlagen",
+       "lemma": "aufgeschlagen",
        "pos": "adj",
-       "meaning": "open"
+       "meaning": "open (of a book or magazine)"
       }
      ],
      "expressions": []
@@ -1304,7 +1309,7 @@
        "text": "Kissen",
        "lemma": "Kissen",
        "pos": "noun (n)",
-       "meaning": "pillow"
+       "meaning": "cushion"
       },
       {
        "text": "Sofa",
@@ -1542,8 +1547,8 @@
       {
        "text": "lang",
        "lemma": "lang",
-       "pos": "adj",
-       "meaning": "long"
+       "pos": "adv",
+       "meaning": "for (after a length of time)"
       },
       {
        "text": "jede",
@@ -1655,7 +1660,7 @@
        "text": "bezahlt",
        "lemma": "bezahlen",
        "pos": "verb",
-       "meaning": "pays for"
+       "meaning": "pays"
       },
       {
        "text": "Arbeit",
@@ -1712,7 +1717,7 @@
        "text": "einmal",
        "lemma": "einmal",
        "pos": "adv",
-       "meaning": "once"
+       "meaning": "some time, once"
       },
       {
        "text": "ein",
@@ -1730,7 +1735,7 @@
        "text": "freundlich",
        "lemma": "freundlich",
        "pos": "adj",
-       "meaning": "friendly, in a friendly way"
+       "meaning": "kindly, in a friendly way"
       }
      ],
      "expressions": []
@@ -1872,7 +1877,7 @@
        "text": "Schlüssel",
        "lemma": "Schlüssel",
        "pos": "noun (m)",
-       "meaning": "keys"
+       "meaning": "key"
       },
       {
        "text": "Gürtel",
@@ -2059,9 +2064,15 @@
      "words": [
       {
        "text": "hört",
-       "lemma": "hören",
+       "lemma": "aufhören",
        "pos": "verb",
-       "meaning": "hears, listens to"
+       "meaning": "stops (aufhören)"
+      },
+      {
+       "text": "auf",
+       "lemma": "aufhören",
+       "pos": "part",
+       "meaning": "(part of aufhören, to stop)"
       },
       {
        "text": "schreiben",
@@ -2136,7 +2147,7 @@
        "text": "heute",
        "lemma": "heute",
        "pos": "adv",
-       "meaning": "today"
+       "meaning": "this (in heute Morgen, this morning)"
       },
       {
        "text": "Morgen",
@@ -2428,7 +2439,7 @@
        "text": "Boden",
        "lemma": "Boden",
        "pos": "noun (m)",
-       "meaning": "floor (what you stand on)"
+       "meaning": "ground"
       }
      ],
      "expressions": []
@@ -2512,9 +2523,9 @@
       },
       {
        "text": "weiß",
-       "lemma": "wissen",
-       "pos": "verb",
-       "meaning": "knows, know"
+       "lemma": "weiß",
+       "pos": "adj",
+       "meaning": "white"
       }
      ],
      "expressions": []
@@ -2586,7 +2597,7 @@
        "text": "Boden",
        "lemma": "Boden",
        "pos": "noun (m)",
-       "meaning": "floor (what you stand on)"
+       "meaning": "ground"
       },
       {
        "text": "zieht",

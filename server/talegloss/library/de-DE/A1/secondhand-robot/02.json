@@ -62,7 +62,7 @@
     },
     {
      "id": "c1p0s2",
-     "text": "Schraube fährt an das Bett.",
+     "text": "Schraube fährt ans Bett.",
      "translation": "Schraube rolls up to the bed.",
      "words": [
       {
@@ -1440,14 +1440,20 @@
     },
     {
      "id": "c1p19s1",
-     "text": "„Das ist alles in Ihrer Hand.“",
-     "translation": "\"This is everything in your hand.\"",
+     "text": "„Und in der Hand haben Sie beides.“",
+     "translation": "\"And you have both in your hand.\"",
      "words": [
       {
        "text": "Hand",
        "lemma": "Hand",
        "pos": "noun (f)",
        "meaning": "hand"
+      },
+      {
+       "text": "beides",
+       "lemma": "beide",
+       "pos": "pron",
+       "meaning": "both (things)"
       }
      ],
      "expressions": []
@@ -2233,14 +2239,14 @@
     },
     {
      "id": "c1p25s2",
-     "text": "Sie sitzt auf einem Karton.",
-     "translation": "She sits on a box.",
+     "text": "Sie setzt sich auf einen Karton.",
+     "translation": "She sits down on a box.",
      "words": [
       {
-       "text": "sitzt",
-       "lemma": "sitzen",
+       "text": "setzt",
+       "lemma": "setzen",
        "pos": "verb",
-       "meaning": "sits"
+       "meaning": "sits (sich setzen = to sit down)"
       },
       {
        "text": "Karton",
@@ -2249,7 +2255,12 @@
        "meaning": "cardboard box"
       }
      ],
-     "expressions": []
+     "expressions": [
+      {
+       "text": "setzt sich",
+       "meaning": "sits down"
+      }
+     ]
     },
     {
      "id": "c1p25s3",

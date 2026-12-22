@@ -70,25 +70,31 @@
    "sentences": [
     {
      "id": "c1p1s0",
-     "text": "Anton zählt an den Fingern.",
+     "text": "Anton zählt an den Fingern ab.",
      "translation": "Anton counts on his fingers.",
      "words": [
       {
        "text": "zählt",
-       "lemma": "zählen",
+       "lemma": "abzählen",
        "pos": "verb",
-       "meaning": "counts"
+       "meaning": "counts off (abzählen)"
       },
       {
        "text": "Fingern",
        "lemma": "Finger",
        "pos": "noun (m)",
        "meaning": "fingers"
+      },
+      {
+       "text": "ab",
+       "lemma": "abzählen",
+       "pos": "part",
+       "meaning": "off (part of abzählen, to count off)"
       }
      ],
      "expressions": [
       {
-       "text": "zählt an den Fingern",
+       "text": "zählt an den Fingern ab",
        "meaning": "counts on his fingers"
       }
      ]
@@ -847,7 +853,7 @@
        "text": "gibt",
        "lemma": "geben",
        "pos": "verb",
-       "meaning": "gives (es gibt = there is)"
+       "meaning": "gives"
       },
       {
        "text": "Stück",

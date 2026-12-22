@@ -267,13 +267,13 @@
     {
      "id": "c0p0s9",
      "text": "Auch für ihr Geburtstagsessen gibt es einen Zettel.",
-     "translation": "There is even a list for her birthday dinner.",
+     "translation": "There is even a list for her birthday meal.",
      "words": [
       {
        "text": "Geburtstagsessen",
        "lemma": "Geburtstagsessen",
        "pos": "noun (n)",
-       "meaning": "birthday dinner"
+       "meaning": "birthday meal"
       },
       {
        "text": "gibt",
@@ -418,7 +418,7 @@
        "text": "gibt",
        "lemma": "geben",
        "pos": "verb",
-       "meaning": "gives (es gibt = there is)"
+       "meaning": "gives"
       },
       {
        "text": "fünfzig",
@@ -534,7 +534,7 @@
        "text": "wieder",
        "lemma": "wieder",
        "pos": "adv",
-       "meaning": "again"
+       "meaning": "back, again"
       },
       {
        "text": "Hause",
@@ -590,14 +590,14 @@
    "sentences": [
     {
      "id": "c0p3s0",
-     "text": "Emma trägt das Geld.",
-     "translation": "Emma carries the money.",
+     "text": "Emma passt auf das Geld auf.",
+     "translation": "Emma looks after the money.",
      "words": [
       {
-       "text": "trägt",
-       "lemma": "tragen",
+       "text": "passt",
+       "lemma": "aufpassen",
        "pos": "verb",
-       "meaning": "carries"
+       "meaning": "looks after (aufpassen)"
       },
       {
        "text": "Geld",
@@ -606,7 +606,12 @@
        "meaning": "money"
       }
      ],
-     "expressions": []
+     "expressions": [
+      {
+       "text": "passt auf das Geld auf",
+       "meaning": "looks after the money (auf etwas aufpassen = to look after something)"
+      }
+     ]
     },
     {
      "id": "c0p3s1",
@@ -2121,14 +2126,20 @@
     },
     {
      "id": "c0p26s2",
-     "text": "Es ist kurz nach neun.",
-     "translation": "It is just after nine.",
+     "text": "Es ist Viertel nach neun.",
+     "translation": "It is a quarter past nine.",
      "words": [
       {
-       "text": "kurz",
-       "lemma": "kurz",
-       "pos": "adv",
-       "meaning": "briefly, for a moment"
+       "text": "Viertel",
+       "lemma": "Viertel",
+       "pos": "noun (n)",
+       "meaning": "quarter"
+      },
+      {
+       "text": "nach",
+       "lemma": "nach",
+       "pos": "prep",
+       "meaning": "past, after (in telling the time)"
       },
       {
        "text": "neun",
@@ -2139,8 +2150,8 @@
      ],
      "expressions": [
       {
-       "text": "kurz nach neun",
-       "meaning": "just after nine"
+       "text": "Viertel nach neun",
+       "meaning": "a quarter past nine"
       }
      ]
     },
@@ -2183,9 +2194,15 @@
     },
     {
      "id": "c0p26s4",
-     "text": "Sie haben noch drei Stunden.",
-     "translation": "They have three hours left.",
+     "text": "Sie haben noch fast drei Stunden.",
+     "translation": "They have almost three hours left.",
      "words": [
+      {
+       "text": "fast",
+       "lemma": "fast",
+       "pos": "adv",
+       "meaning": "almost"
+      },
       {
        "text": "drei",
        "lemma": "drei",
@@ -2201,8 +2218,8 @@
      ],
      "expressions": [
       {
-       "text": "noch drei Stunden",
-       "meaning": "three more hours, three hours left"
+       "text": "noch fast drei Stunden",
+       "meaning": "almost three more hours, almost three hours left"
       }
      ]
     },

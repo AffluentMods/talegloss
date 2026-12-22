@@ -725,8 +725,8 @@
     },
     {
      "id": "c2p1s18",
-     "text": "„Das ist ihr Geheimnis. Niemand darf dabei in der Backstube sein.“",
-     "translation": "\"That is her secret. Nobody is allowed in the bakery while she does it.\"",
+     "text": "„Das ist ihr Geheimnis. Niemand darf dabei sein.“",
+     "translation": "\"That is her secret. Nobody is allowed to be there.\"",
      "words": [
       {
        "text": "Geheimnis",
@@ -751,18 +751,12 @@
        "lemma": "dabei",
        "pos": "adv",
        "meaning": "there while it happens, present"
-      },
-      {
-       "text": "Backstube",
-       "lemma": "Backstube",
-       "pos": "noun (f)",
-       "meaning": "bakery kitchen, the room where a baker bakes"
       }
      ],
      "expressions": [
       {
-       "text": "darf dabei in der Backstube sein",
-       "meaning": "is allowed to be in the bakery while it happens"
+       "text": "darf dabei sein",
+       "meaning": "is allowed to be there (dabei sein = to be present)"
       }
      ]
     },
@@ -931,8 +925,8 @@
     },
     {
      "id": "c2p2s4",
-     "text": "In diesem Moment kommt die Mutter mit dem Kaffee zurück.",
-     "translation": "At that moment her mother comes back with the coffee.",
+     "text": "In diesem Moment kommt die Mutter mit dem Kaffee an den Tisch.",
+     "translation": "At that moment her mother comes to the table with the coffee.",
      "words": [
       {
        "text": "Moment",
@@ -942,9 +936,9 @@
       },
       {
        "text": "kommt",
-       "lemma": "zurückkommen",
+       "lemma": "kommen",
        "pos": "verb",
-       "meaning": "comes back (zurückkommen)"
+       "meaning": "comes"
       },
       {
        "text": "Mutter",
@@ -959,10 +953,10 @@
        "meaning": "coffee"
       },
       {
-       "text": "zurück",
-       "lemma": "zurückkommen",
-       "pos": "part",
-       "meaning": "back (part of zurückkommen, to come back)"
+       "text": "Tisch",
+       "lemma": "Tisch",
+       "pos": "noun (m)",
+       "meaning": "table"
       }
      ],
      "expressions": []
@@ -1028,7 +1022,7 @@
        "text": "heute",
        "lemma": "heute",
        "pos": "adv",
-       "meaning": "today"
+       "meaning": "this (in heute Morgen, this morning)"
       },
       {
        "text": "Morgen",
@@ -1040,7 +1034,7 @@
        "text": "erst",
        "lemma": "erst",
        "pos": "adv",
-       "meaning": "first"
+       "meaning": "only, not until"
       },
       {
        "text": "halb",
@@ -1209,7 +1203,7 @@
        "text": "freundlich",
        "lemma": "freundlich",
        "pos": "adj",
-       "meaning": "friendly, in a friendly way"
+       "meaning": "kindly, in a friendly way"
       },
       {
        "text": "darf",
@@ -1272,7 +1266,7 @@
        "text": "gibt",
        "lemma": "geben",
        "pos": "verb",
-       "meaning": "gives (es gibt = there is)"
+       "meaning": "gives"
       },
       {
        "text": "Jacke",
@@ -1298,7 +1292,7 @@
        "text": "Tasche",
        "lemma": "Tasche",
        "pos": "noun (f)",
-       "meaning": "bag"
+       "meaning": "pocket"
       },
       {
        "text": "findet",
@@ -1536,7 +1530,7 @@
        "text": "glaube",
        "lemma": "glauben",
        "pos": "verb",
-       "meaning": "(I) think, believe"
+       "meaning": "(I) believe"
       },
       {
        "text": "sagt",
@@ -2227,7 +2221,7 @@
        "text": "heißt",
        "lemma": "heißen",
        "pos": "verb",
-       "meaning": "is called"
+       "meaning": "is said (es heißt = the right way to say it is)"
       },
       {
        "text": "Freundin",
@@ -2264,7 +2258,7 @@
        "text": "heißt",
        "lemma": "heißen",
        "pos": "verb",
-       "meaning": "is called"
+       "meaning": "is said (es heißt = the right way to say it is)"
       },
       {
        "text": "gelogen",

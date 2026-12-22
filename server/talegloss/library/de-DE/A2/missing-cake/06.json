@@ -165,8 +165,8 @@
     },
     {
      "id": "c5p1s1",
-     "text": "Im Ofen steht eine neue Torte, aber sie ist noch lange nicht fertig.",
-     "translation": "There is a new cake in the oven, but it is nowhere near ready.",
+     "text": "Im Ofen ist der Teig für eine neue Torte, aber sie ist noch lange nicht fertig.",
+     "translation": "The sponge for a new cake is in the oven, but the cake is nowhere near ready.",
      "words": [
       {
        "text": "Ofen",
@@ -175,10 +175,10 @@
        "meaning": "oven"
       },
       {
-       "text": "steht",
-       "lemma": "stehen",
-       "pos": "verb",
-       "meaning": "stands, is standing"
+       "text": "Teig",
+       "lemma": "Teig",
+       "pos": "noun (m)",
+       "meaning": "sponge, dough"
       },
       {
        "text": "neue",
@@ -196,7 +196,7 @@
        "text": "lange",
        "lemma": "lange",
        "pos": "adv",
-       "meaning": "for a long time"
+       "meaning": "long, by far (noch lange nicht = nowhere near)"
       },
       {
        "text": "fertig",
@@ -214,7 +214,7 @@
     },
     {
      "id": "c5p1s2",
-     "text": "Frau Winkler setzt sich an den Tisch und legt die Hände vor das Gesicht.",
+     "text": "Frau Winkler setzt sich an den Tisch und legt die Hände vors Gesicht.",
      "translation": "Mrs Winkler sits down at the table and puts her hands over her face.",
      "words": [
       {
@@ -570,7 +570,7 @@
     },
     {
      "id": "c5p2s3",
-     "text": "„Die zwei Dosen stehen nebeneinander, und ich habe drei Nächte wenig geschlafen.“",
+     "text": "„Die zwei Dosen stehen nebeneinander, und ich habe drei Nächte lang wenig geschlafen.“",
      "translation": "\"The two tins stand side by side, and I had slept very little for three nights.\"",
      "words": [
       {
@@ -610,6 +610,12 @@
        "meaning": "nights"
       },
       {
+       "text": "lang",
+       "lemma": "lang",
+       "pos": "adv",
+       "meaning": "for (after a length of time)"
+      },
+      {
        "text": "wenig",
        "lemma": "wenig",
        "pos": "adv",
@@ -622,7 +628,12 @@
        "meaning": "slept"
       }
      ],
-     "expressions": []
+     "expressions": [
+      {
+       "text": "drei Nächte lang",
+       "meaning": "for three nights"
+      }
+     ]
     },
     {
      "id": "c5p2s4",
@@ -1721,7 +1732,7 @@
        "text": "klar",
        "lemma": "klar",
        "pos": "adj",
-       "meaning": "sure, clear"
+       "meaning": "clear"
       }
      ],
      "expressions": []
@@ -1915,7 +1926,7 @@
        "text": "heute",
        "lemma": "heute",
        "pos": "adv",
-       "meaning": "today"
+       "meaning": "today (heute Nacht = here: last night)"
       },
       {
        "text": "Nacht",
@@ -2145,7 +2156,7 @@
        "text": "Mann",
        "lemma": "Mann",
        "pos": "noun (m)",
-       "meaning": "man"
+       "meaning": "husband, man"
       }
      ],
      "expressions": []
@@ -2512,7 +2523,7 @@
        "text": "backen",
        "lemma": "backen",
        "pos": "verb",
-       "meaning": "to bake"
+       "meaning": "bake"
       },
       {
        "text": "zusammen",
@@ -2556,14 +2567,14 @@
     },
     {
      "id": "c5p6s6",
-     "text": "„Aber du nimmst den Zucker“, sagt Frau Winkler, und zum ersten Mal lacht sie.",
+     "text": "„Aber du holst den Zucker“, sagt Frau Winkler, und zum ersten Mal lacht sie.",
      "translation": "\"But you're fetching the sugar,\" says Mrs Winkler, and for the first time she laughs.",
      "words": [
       {
-       "text": "nimmst",
-       "lemma": "nehmen",
+       "text": "holst",
+       "lemma": "holen",
        "pos": "verb",
-       "meaning": "(you) take"
+       "meaning": "(you) fetch"
       },
       {
        "text": "Zucker",
@@ -2790,8 +2801,8 @@
     },
     {
      "id": "c5p7s1",
-     "text": "Der Fall ist fertig.",
-     "translation": "The case is closed.",
+     "text": "Der Fall ist gelöst.",
+     "translation": "The case is solved.",
      "words": [
       {
        "text": "Fall",
@@ -2800,18 +2811,13 @@
        "meaning": "case"
       },
       {
-       "text": "fertig",
-       "lemma": "fertig",
-       "pos": "adj",
-       "meaning": "finished, done"
+       "text": "gelöst",
+       "lemma": "lösen",
+       "pos": "verb",
+       "meaning": "solved"
       }
      ],
-     "expressions": [
-      {
-       "text": "Der Fall ist fertig",
-       "meaning": "the case is finished, closed"
-      }
-     ]
+     "expressions": []
     },
     {
      "id": "c5p7s2",

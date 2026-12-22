@@ -179,8 +179,8 @@
     },
     {
      "id": "c3p1s2",
-     "text": "„Heute mache ich Ihre Haare schön“, sagt sie.",
-     "translation": "\"Today I am making your hair beautiful,\" she says.",
+     "text": "„Heute mache ich Ihnen die Haare schön“, sagt sie.",
+     "translation": "\"Today I am doing your hair,\" she says.",
      "words": [
       {
        "text": "Heute",
@@ -870,7 +870,7 @@
        "text": "immer",
        "lemma": "immer",
        "pos": "adv",
-       "meaning": "always"
+       "meaning": "again and again (with wieder)"
       },
       {
        "text": "wieder",
@@ -923,7 +923,7 @@
    "sentences": [
     {
      "id": "c3p7s0",
-     "text": "Die Kirchenglocke schlägt fünf Mal.",
+     "text": "Die Kirchenglocke schlägt fünfmal.",
      "translation": "The church bell strikes five times.",
      "words": [
       {
@@ -939,24 +939,13 @@
        "meaning": "strikes"
       },
       {
-       "text": "fünf",
-       "lemma": "fünf",
-       "pos": "num",
-       "meaning": "five"
-      },
-      {
-       "text": "Mal",
-       "lemma": "Mal",
-       "pos": "noun (n)",
-       "meaning": "time (as in: one time, two times)"
-      }
-     ],
-     "expressions": [
-      {
-       "text": "fünf Mal",
+       "text": "fünfmal",
+       "lemma": "fünfmal",
+       "pos": "adv",
        "meaning": "five times"
       }
-     ]
+     ],
+     "expressions": []
     },
     {
      "id": "c3p7s1",
@@ -1198,7 +1187,7 @@
    "sentences": [
     {
      "id": "c3p9s0",
-     "text": "„Ludwig“, sagt sie. „Du bist spät.“",
+     "text": "„Ludwig“, sagt sie. „Du kommst spät.“",
      "translation": "\"Ludwig,\" she says. \"You are late.\"",
      "words": [
       {
@@ -1206,6 +1195,12 @@
        "lemma": "sagen",
        "pos": "verb",
        "meaning": "says"
+      },
+      {
+       "text": "kommst",
+       "lemma": "kommen",
+       "pos": "verb",
+       "meaning": "(you) come"
       },
       {
        "text": "spät",
@@ -1257,7 +1252,7 @@
        "text": "gibt",
        "lemma": "geben",
        "pos": "verb",
-       "meaning": "gives (es gibt = there is)"
+       "meaning": "gives"
       },
       {
        "text": "Blume",

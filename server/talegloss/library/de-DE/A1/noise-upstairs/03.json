@@ -518,7 +518,7 @@
     },
     {
      "id": "c2p3s11",
-     "text": "Er hat zwölf Sätze und drei Mal das Wort „bitte“.",
+     "text": "Er hat zwölf Sätze und dreimal das Wort „bitte“.",
      "translation": "It has twelve sentences and the word \"please\" three times.",
      "words": [
       {
@@ -534,16 +534,10 @@
        "meaning": "sentences"
       },
       {
-       "text": "drei",
-       "lemma": "drei",
-       "pos": "num",
-       "meaning": "three"
-      },
-      {
-       "text": "Mal",
-       "lemma": "Mal",
-       "pos": "noun (n)",
-       "meaning": "time (as in: one time, three times)"
+       "text": "dreimal",
+       "lemma": "dreimal",
+       "pos": "adv",
+       "meaning": "three times"
       },
       {
        "text": "Wort",
@@ -558,12 +552,7 @@
        "meaning": "please"
       }
      ],
-     "expressions": [
-      {
-       "text": "drei Mal",
-       "meaning": "three times"
-      }
-     ]
+     "expressions": []
     },
     {
      "id": "c2p3s12",
@@ -1819,7 +1808,7 @@
     },
     {
      "id": "c2p11s3",
-     "text": "„Na endlich!“, sagt sie. „Sie sind spät.“",
+     "text": "„Na endlich!“, sagt sie. „Sie kommen spät.“",
      "translation": "\"At last!\" she says. \"You are late.\"",
      "words": [
       {
@@ -1839,6 +1828,12 @@
        "lemma": "sagen",
        "pos": "verb",
        "meaning": "says"
+      },
+      {
+       "text": "kommen",
+       "lemma": "kommen",
+       "pos": "verb",
+       "meaning": "come (polite)"
       },
       {
        "text": "spät",

@@ -693,9 +693,15 @@
     },
     {
      "id": "c2p5s2",
-     "text": "Auf einem Foto ist seine Mutter als Kind.",
-     "translation": "In another his mother is a child.",
+     "text": "Auf einem anderen Foto ist seine Mutter als Kind.",
+     "translation": "Another photo shows his mother as a child.",
      "words": [
+      {
+       "text": "anderen",
+       "lemma": "anderer",
+       "pos": "adj",
+       "meaning": "other, another"
+      },
       {
        "text": "Foto",
        "lemma": "Foto",
@@ -1023,14 +1029,14 @@
    "sentences": [
     {
      "id": "c2p8s0",
-     "text": "„Wie heißt du? Ich meine: dein ganzer Name.“",
-     "translation": "\"What is your name? I mean: your whole name.\"",
+     "text": "„Wie heißt du? Ich meine deinen ganzen Namen.“",
+     "translation": "\"What is your name? I mean your whole name.\"",
      "words": [
       {
        "text": "heißt",
        "lemma": "heißen",
        "pos": "verb",
-       "meaning": "is called"
+       "meaning": "are (you) called"
       },
       {
        "text": "meine",
@@ -1039,13 +1045,13 @@
        "meaning": "(I) mean"
       },
       {
-       "text": "ganzer",
+       "text": "ganzen",
        "lemma": "ganz",
        "pos": "adj",
        "meaning": "whole"
       },
       {
-       "text": "Name",
+       "text": "Namen",
        "lemma": "Name",
        "pos": "noun (m)",
        "meaning": "name"
@@ -1496,8 +1502,8 @@
     },
     {
      "id": "c2p10s9",
-     "text": "„Er will Musiker sein.“",
-     "translation": "\"He wants to be a musician.\"",
+     "text": "„Er will Musiker werden.“",
+     "translation": "\"He wants to become a musician.\"",
      "words": [
       {
        "text": "will",
@@ -1510,6 +1516,12 @@
        "lemma": "Musiker",
        "pos": "noun (m)",
        "meaning": "musician"
+      },
+      {
+       "text": "werden",
+       "lemma": "werden",
+       "pos": "verb",
+       "meaning": "become"
       }
      ],
      "expressions": []
@@ -1682,7 +1694,7 @@
        "text": "gibt",
        "lemma": "geben",
        "pos": "verb",
-       "meaning": "gives (es gibt = there is)"
+       "meaning": "gives"
       },
       {
        "text": "Oma",
@@ -1701,7 +1713,7 @@
    "sentences": [
     {
      "id": "c2p12s0",
-     "text": "Sie liest die Karte ein Mal.",
+     "text": "Sie liest die Karte einmal.",
      "translation": "She reads the card once.",
      "words": [
       {
@@ -1717,23 +1729,18 @@
        "meaning": "card"
       },
       {
-       "text": "Mal",
-       "lemma": "Mal",
-       "pos": "noun (n)",
-       "meaning": "time (as in: one time, two times)"
-      }
-     ],
-     "expressions": [
-      {
-       "text": "ein Mal",
+       "text": "einmal",
+       "lemma": "einmal",
+       "pos": "adv",
        "meaning": "once"
       }
-     ]
+     ],
+     "expressions": []
     },
     {
      "id": "c2p12s1",
-     "text": "Sie liest sie zwei Mal und drei Mal.",
-     "translation": "She reads it a second and a third time.",
+     "text": "Dann liest sie die Karte ein zweites und ein drittes Mal.",
+     "translation": "Then she reads the card a second and a third time.",
      "words": [
       {
        "text": "liest",
@@ -1742,30 +1749,31 @@
        "meaning": "reads"
       },
       {
-       "text": "zwei",
-       "lemma": "zwei",
+       "text": "Karte",
+       "lemma": "Karte",
+       "pos": "noun (f)",
+       "meaning": "card"
+      },
+      {
+       "text": "zweites",
+       "lemma": "zweite",
        "pos": "num",
-       "meaning": "two"
+       "meaning": "second"
+      },
+      {
+       "text": "drittes",
+       "lemma": "dritte",
+       "pos": "num",
+       "meaning": "third"
       },
       {
        "text": "Mal",
        "lemma": "Mal",
        "pos": "noun (n)",
        "meaning": "time (as in: one time, two times)"
-      },
-      {
-       "text": "drei",
-       "lemma": "drei",
-       "pos": "num",
-       "meaning": "three"
       }
      ],
-     "expressions": [
-      {
-       "text": "zwei Mal und drei Mal",
-       "meaning": "twice and three times"
-      }
-     ]
+     "expressions": []
     },
     {
      "id": "c2p12s2",
