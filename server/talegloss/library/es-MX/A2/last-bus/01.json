@@ -175,8 +175,8 @@
         },
         {
           "id": "c0p0s7",
-          "text": "El último camión pasaba a las seis y cuarenta.",
-          "translation": "The last bus passed at six forty.",
+          "text": "El último camión pasaba a las seis cuarenta.",
+          "translation": "The last bus came by at six forty.",
           "words": [
             {
               "text": "camión",
@@ -259,9 +259,15 @@
         },
         {
           "id": "c0p0s11",
-          "text": "Volvió a sentarse en la banca fría de cemento.",
-          "translation": "She sat back down on the cold concrete bench.",
+          "text": "Se sentó en la banca fría de cemento.",
+          "translation": "She sat down on the cold concrete bench.",
           "words": [
+            {
+              "text": "sentó",
+              "lemma": "sentar",
+              "pos": "verb",
+              "meaning": "sat down"
+            },
             {
               "text": "cemento",
               "lemma": "cemento",
@@ -602,8 +608,8 @@
         },
         {
           "id": "c0p2s3",
-          "text": "Llegaron las seis y cuarenta, pero la carretera siguió vacía.",
-          "translation": "Six forty arrived, but the road stayed empty.",
+          "text": "Dieron las seis cuarenta, pero la carretera siguió vacía.",
+          "translation": "Six forty came, but the road stayed empty.",
           "words": [
             {
               "text": "carretera",
@@ -624,12 +630,17 @@
               "meaning": "empty"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Dieron las seis cuarenta",
+              "meaning": "the clock reached six forty"
+            }
+          ]
         },
         {
           "id": "c0p2s4",
-          "text": "Llegaron las siete de la noche y empezó a caer el frío de la sierra.",
-          "translation": "Seven in the evening arrived and the mountain chill began to fall.",
+          "text": "Dieron las siete de la noche y empezó el frío de la sierra.",
+          "translation": "Seven in the evening came, and the mountain cold set in.",
           "words": [
             {
               "text": "noche",
@@ -862,8 +873,8 @@
         },
         {
           "id": "c0p4s3",
-          "text": "De pronto se oyeron unas luces y el motor de un carro viejo.",
-          "translation": "Suddenly headlights and the engine of an old car appeared.",
+          "text": "De pronto se vieron unas luces y se oyó el motor de un carro viejo.",
+          "translation": "Suddenly headlights appeared and they heard the engine of an old car.",
           "words": [
             {
               "text": "luces",

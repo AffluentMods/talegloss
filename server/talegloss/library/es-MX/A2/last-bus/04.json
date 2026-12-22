@@ -26,8 +26,8 @@
         },
         {
           "id": "c3p0s1",
-          "text": "Caminaron bajo una luna pálida que salía detrás de las nubes.",
-          "translation": "They walked under a pale moon coming out from behind the clouds.",
+          "text": "Caminaron bajo una luna pálida que salía entre las nubes.",
+          "translation": "They walked under a pale moon that was coming out between the clouds.",
           "words": [
             {
               "text": "luna",
@@ -80,7 +80,7 @@
         },
         {
           "id": "c3p0s4",
-          "text": "“Buenas mañanas, señorita Sofía”, dijo con aire importante.",
+          "text": "“Buenos días, señorita Sofía”, dijo con aire importante.",
           "translation": "\"Good morning, Miss Sofía,\" he said with an important air.",
           "words": [],
           "expressions": []
@@ -107,9 +107,16 @@
         },
         {
           "id": "c3p0s6",
-          "text": "“Dígame, señorita Sofía”, preguntó él.",
-          "translation": "\"Tell me, Miss Sofía,\" he asked.",
-          "words": [],
+          "text": "“Dígame una cosa”, continuó él.",
+          "translation": "\"Tell me something,\" he continued.",
+          "words": [
+            {
+              "text": "continuó",
+              "lemma": "continuar",
+              "pos": "verb",
+              "meaning": "continued"
+            }
+          ],
           "expressions": []
         },
         {
@@ -220,7 +227,7 @@
       "sentences": [
         {
           "id": "c3p3s0",
-          "text": "“Nadie cree eso ya”, contestó Paty.",
+          "text": "“Eso ya nadie lo cree”, contestó Paty.",
           "translation": "\"Nobody believes that anymore,\" answered Paty.",
           "words": [
             {
@@ -235,7 +242,7 @@
         {
           "id": "c3p3s1",
           "text": "“Mejor pregunta otra cosa, Kevin.”",
-          "translation": "\"Better ask something else, Kevin.\"",
+          "translation": "\"Ask something else instead, Kevin.\"",
           "words": [],
           "expressions": []
         }
@@ -334,9 +341,15 @@
         },
         {
           "id": "c3p5s2",
-          "text": "Estaba muy cansada para mentir.",
+          "text": "Estaba demasiado cansada para mentir.",
           "translation": "She was too tired to lie.",
           "words": [
+            {
+              "text": "demasiado",
+              "lemma": "demasiado",
+              "pos": "adv",
+              "meaning": "too"
+            },
             {
               "text": "mentir",
               "lemma": "mentir",
@@ -400,8 +413,8 @@
         },
         {
           "id": "c3p5s6",
-          "text": "“Desde niña me enseñó a arreglar frenos, cadenas y llantas.”",
-          "translation": "\"Since I was a girl he taught me to fix brakes, chains, and tires.\"",
+          "text": "“Cuando era niña, él me enseñó a arreglar frenos, cadenas y llantas.”",
+          "translation": "\"When I was a girl, he taught me to fix brakes, chains, and tires.\"",
           "words": [
             {
               "text": "enseñó",
@@ -505,14 +518,20 @@
         },
         {
           "id": "c3p5s11",
-          "text": "Nunca antes contó ese sueño a nadie.",
-          "translation": "She had never told that dream to anyone before.",
+          "text": "Era su sueño secreto, y ahora todos lo sabían.",
+          "translation": "It was her secret dream, and now everyone knew it.",
           "words": [
             {
               "text": "sueño",
               "lemma": "sueño",
               "pos": "noun",
               "meaning": "dream"
+            },
+            {
+              "text": "secreto",
+              "lemma": "secreto",
+              "pos": "adj",
+              "meaning": "secret"
             }
           ],
           "expressions": []
@@ -645,14 +664,20 @@
       "sentences": [
         {
           "id": "c3p9s0",
-          "text": "Sofía se sorprendió porque nunca antes respondió esa pregunta en voz alta.",
-          "translation": "Sofía was surprised because she had never answered that question aloud before.",
+          "text": "Sofía se sorprendió, porque era una pregunta seria.",
+          "translation": "Sofía was surprised, because it was a serious question.",
           "words": [
             {
               "text": "sorprendió",
               "lemma": "sorprender",
               "pos": "verb",
               "meaning": "was surprised"
+            },
+            {
+              "text": "seria",
+              "lemma": "serio",
+              "pos": "adj",
+              "meaning": "serious"
             }
           ],
           "expressions": []
@@ -736,8 +761,8 @@
         },
         {
           "id": "c3p10s1",
-          "text": "“Caminas en tenis prestados a medianoche en la sierra.”",
-          "translation": "\"You are walking in borrowed sneakers at midnight in the mountains.\"",
+          "text": "“Caminas en tenis prestados, de noche y en la sierra.”",
+          "translation": "\"You are walking in borrowed sneakers, at night, in the mountains.\"",
           "words": [
             {
               "text": "prestados",
@@ -1021,7 +1046,7 @@
         {
           "id": "c3p12s13",
           "text": "“Todavía no nace”, avisó al grupo.",
-          "translation": "\"She isn't born yet,\" she informed the group.",
+          "translation": "\"The baby isn't born yet,\" she told the group.",
           "words": [
             {
               "text": "nace",

@@ -114,27 +114,6 @@
         },
         {
           "id": "c3p0s6",
-          "text": "La doctora Ana Beltrán llega en su carro.",
-          "translation": "Dr. Ana Beltrán arrives in her car.",
-          "words": [
-            {
-              "text": "carro",
-              "lemma": "carro",
-              "pos": "noun",
-              "meaning": "car (Mexican Spanish)"
-            }
-          ],
-          "expressions": []
-        },
-        {
-          "id": "c3p0s7",
-          "text": "Ella lleva a la abuela hasta el zócalo.",
-          "translation": "She drives the grandmother to the main square.",
-          "words": [],
-          "expressions": []
-        },
-        {
-          "id": "c3p0s8",
           "text": "El vestido rojo nuevo es precioso.",
           "translation": "The new red dress is gorgeous.",
           "words": [
@@ -154,7 +133,7 @@
           "expressions": []
         },
         {
-          "id": "c3p0s9",
+          "id": "c3p0s7",
           "text": "Es un poco largo, pero a Mari le encanta.",
           "translation": "It is a little long, but Mari loves it.",
           "words": [
@@ -179,7 +158,7 @@
           ]
         },
         {
-          "id": "c3p0s10",
+          "id": "c3p0s8",
           "text": "Se mira en el espejo y sonríe contenta.",
           "translation": "She looks at herself in the mirror and smiles happily.",
           "words": [
@@ -197,6 +176,33 @@
             }
           ],
           "expressions": []
+        },
+        {
+          "id": "c3p0s9",
+          "text": "La doctora Ana Beltrán espera afuera en su carro.",
+          "translation": "Dr. Ana Beltrán is waiting outside in her car.",
+          "words": [
+            {
+              "text": "afuera",
+              "lemma": "afuera",
+              "pos": "adv",
+              "meaning": "outside"
+            },
+            {
+              "text": "carro",
+              "lemma": "carro",
+              "pos": "noun",
+              "meaning": "car (Mexican Spanish)"
+            }
+          ],
+          "expressions": []
+        },
+        {
+          "id": "c3p0s10",
+          "text": "Ella lleva a la abuela hasta el zócalo.",
+          "translation": "She drives the grandmother to the main square.",
+          "words": [],
+          "expressions": []
         }
       ]
     },
@@ -206,7 +212,7 @@
       "sentences": [
         {
           "id": "c3p1s0",
-          "text": "Son las cinco menos cuarto en el zócalo.",
+          "text": "Es un cuarto para las cinco en el zócalo.",
           "translation": "It is a quarter to five in the main square.",
           "words": [
             {
@@ -218,8 +224,8 @@
           ],
           "expressions": [
             {
-              "text": "las cinco menos cuarto",
-              "meaning": "quarter to five"
+              "text": "un cuarto para las cinco",
+              "meaning": "a quarter to five"
             }
           ]
         },
@@ -336,7 +342,7 @@
         },
         {
           "id": "c3p1s6",
-          "text": "Es don Leonardo, de vuelta tras cincuenta años.",
+          "text": "Es don Leonardo, de vuelta después de cincuenta años.",
           "translation": "It is Don Leonardo, back after fifty years.",
           "words": [
             {
@@ -344,12 +350,6 @@
               "lemma": "vuelta",
               "pos": "noun",
               "meaning": "return"
-            },
-            {
-              "text": "tras",
-              "lemma": "tras",
-              "pos": "prep",
-              "meaning": "after"
             }
           ],
           "expressions": [
@@ -361,9 +361,15 @@
         },
         {
           "id": "c3p1s7",
-          "text": "Regresa al pueblo esta primavera.",
-          "translation": "He comes back to town this spring.",
+          "text": "Vive otra vez en el pueblo desde esta primavera.",
+          "translation": "He has been living in town again since this spring.",
           "words": [
+            {
+              "text": "Vive",
+              "lemma": "vivir",
+              "pos": "verb",
+              "meaning": "lives"
+            },
             {
               "text": "primavera",
               "lemma": "primavera",
@@ -371,7 +377,12 @@
               "meaning": "spring"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "otra vez",
+              "meaning": "again"
+            }
+          ]
         },
         {
           "id": "c3p1s8",
@@ -596,8 +607,8 @@
       "sentences": [
         {
           "id": "c3p4s0",
-          "text": "Leo le entrega la flor blanca y toma su mano.",
-          "translation": "Leo hands her the white flower and takes her hand.",
+          "text": "Leo le entrega la flor blanca y la toma de la mano.",
+          "translation": "Leo hands her the white flower and takes her by the hand.",
           "words": [],
           "expressions": []
         },

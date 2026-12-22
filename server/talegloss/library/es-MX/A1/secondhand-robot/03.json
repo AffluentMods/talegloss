@@ -6,8 +6,8 @@
       "sentences": [
         {
           "id": "c2p0s0",
-          "text": "El martes por la tarde visita su mejor amiga Lupita.",
-          "translation": "On Tuesday afternoon her best friend Lupita visits.",
+          "text": "El martes por la tarde la visita su mejor amiga, Lupita.",
+          "translation": "On Tuesday afternoon her best friend, Lupita, visits her.",
           "words": [
             {
               "text": "martes",
@@ -44,15 +44,9 @@
         },
         {
           "id": "c2p0s1",
-          "text": "Lupita tiene veintidós años y ve las cajas con etiquetas.",
-          "translation": "Lupita is twenty-two years old and sees the boxes with labels.",
+          "text": "Lupita ve todas las cajas con sus etiquetas.",
+          "translation": "Lupita sees all the boxes with their labels.",
           "words": [
-            {
-              "text": "veintidós",
-              "lemma": "veintidós",
-              "pos": "num",
-              "meaning": "twenty-two"
-            },
             {
               "text": "ve",
               "lemma": "ver",
@@ -99,7 +93,7 @@
         {
           "id": "c2p0s4",
           "text": "“Es exacto. Tú hablas demasiado rápido. Mira cómo se hace.”",
-          "translation": "\"It is exact. You talk too fast. Watch how it is done.\"",
+          "translation": "\"It is precise. You talk too fast. Watch how it's done.\"",
           "words": [
             {
               "text": "exacto",
@@ -179,8 +173,8 @@
         },
         {
           "id": "c2p1s3",
-          "text": "Ni la cafetera, ni cajas, ni leche en el suelo.",
-          "translation": "No coffee machine, no boxes, no milk on the floor.",
+          "text": "Sin cafetera, sin cajas y sin leche en el suelo.",
+          "translation": "No coffee machine, no boxes, and no milk on the floor.",
           "words": [],
           "expressions": []
         },
@@ -333,15 +327,15 @@
         },
         {
           "id": "c2p2s4",
-          "text": "Dice sobre la mesa y debajo de la cama.",
-          "translation": "She says on the table and under the bed.",
+          "text": "Dice “sobre la mesa” y “debajo de la cama”.",
+          "translation": "She says \"on the table\" and \"under the bed.\"",
           "words": [],
           "expressions": []
         },
         {
           "id": "c2p2s5",
-          "text": "Dice junto a la puerta y en el estante.",
-          "translation": "She says next to the door and on the shelf.",
+          "text": "Dice “junto a la puerta” y “en el estante”.",
+          "translation": "She says \"next to the door\" and \"on the shelf.\"",
           "words": [],
           "expressions": []
         },
@@ -510,15 +504,9 @@
         },
         {
           "id": "c2p4s4",
-          "text": "Ordena todos los libros de ingeniería en orden alfabético.",
-          "translation": "It arranges all the engineering books in alphabetical order.",
+          "text": "Pone todos los libros de ingeniería en orden alfabético.",
+          "translation": "It puts all the engineering books in alphabetical order.",
           "words": [
-            {
-              "text": "Ordena",
-              "lemma": "ordenar",
-              "pos": "verb",
-              "meaning": "arranges, puts in order"
-            },
             {
               "text": "alfabético",
               "lemma": "alfabético",
@@ -530,15 +518,15 @@
         },
         {
           "id": "c2p4s5",
-          "text": "Regina sonríe cuando escucha ¡ñic, ñic!",
-          "translation": "Regina smiles when she hears squeak, squeak!",
+          "text": "Regina sonríe cuando escucha su ¡ñic, ñic!",
+          "translation": "Regina smiles when she hears its squeak, squeak!",
           "words": [],
           "expressions": []
         },
         {
           "id": "c2p4s6",
           "text": "“Gracias, Tuerca. Eres un gran compañero”, dice ella.",
-          "translation": "\"Thank you, Tuerca. You are a great partner,\" she says.",
+          "translation": "\"Thank you, Tuerca. You are a great companion,\" she says.",
           "words": [
             {
               "text": "Gracias",
@@ -556,15 +544,15 @@
               "text": "compañero",
               "lemma": "compañero",
               "pos": "noun",
-              "meaning": "partner"
+              "meaning": "companion"
             }
           ],
           "expressions": []
         },
         {
           "id": "c2p4s7",
-          "text": "“Por favor, háblame de tú.”",
-          "translation": "\"Please, call me tú.\"",
+          "text": "“Pero ya háblame de tú, por favor.”",
+          "translation": "\"But please, call me tú now.\"",
           "words": [
             {
               "text": "háblame",
@@ -573,7 +561,12 @@
               "meaning": "speak to me"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "háblame de tú",
+              "meaning": "speak to me informally, with tú instead of usted"
+            }
+          ]
         }
       ]
     },
@@ -622,8 +615,8 @@
         },
         {
           "id": "c2p5s2",
-          "text": "Para Tuerca, Regina siempre es la señorita.",
-          "translation": "For Tuerca, Regina is always miss.",
+          "text": "Para Tuerca, Regina siempre es “señorita”.",
+          "translation": "To Tuerca, Regina is always \"miss.\"",
           "words": [],
           "expressions": []
         },
@@ -760,20 +753,20 @@
         },
         {
           "id": "c2p5s9",
-          "text": "“¿Todavía vives en cajas?”, pregunta Lupita entre risas.",
-          "translation": "\"Are you still living in boxes?\" Lupita asks between laughs.",
+          "text": "“¿Todavía vives entre cajas?”, pregunta Lupita, y se ríe.",
+          "translation": "\"Are you still living among boxes?\" Lupita asks, and laughs.",
           "words": [
+            {
+              "text": "Todavía",
+              "lemma": "todavía",
+              "pos": "adv",
+              "meaning": "still"
+            },
             {
               "text": "vives",
               "lemma": "vivir",
               "pos": "verb",
               "meaning": "you live"
-            },
-            {
-              "text": "risas",
-              "lemma": "risa",
-              "pos": "noun",
-              "meaning": "laughs"
             }
           ],
           "expressions": []
@@ -904,8 +897,8 @@
         },
         {
           "id": "c2p7s4",
-          "text": "Regina estudia cada noche hasta muy tarde.",
-          "translation": "Regina studies every night until very late.",
+          "text": "Por eso Regina estudia cada noche hasta muy tarde.",
+          "translation": "That is why Regina studies every night until very late.",
           "words": [
             {
               "text": "estudia",
@@ -914,7 +907,12 @@
               "meaning": "studies"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "Por eso",
+              "meaning": "that is why"
+            }
+          ]
         },
         {
           "id": "c2p7s5",
@@ -1006,7 +1004,12 @@
               "meaning": "let"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "no me dejes",
+              "meaning": "don't let me"
+            }
+          ]
         }
       ]
     },

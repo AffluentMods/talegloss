@@ -166,7 +166,7 @@
         {
           "id": "c1p0s6",
           "text": "“Buenos días, señora Ana”, dice Mateo.",
-          "translation": "\"Good morning, Mrs. Ana,\" says Mateo.",
+          "translation": "\"Good morning, Mrs. Torres,\" says Mateo.",
           "words": [
             {
               "text": "señora",
@@ -275,16 +275,9 @@
         },
         {
           "id": "c1p1s3",
-          "text": "Es la Ana equivocada.",
-          "translation": "It is the wrong Ana.",
-          "words": [
-            {
-              "text": "equivocada",
-              "lemma": "equivocado",
-              "pos": "adj",
-              "meaning": "wrong"
-            }
-          ],
+          "text": "No es la Ana de la postal.",
+          "translation": "She is not the Ana from the postcard.",
+          "words": [],
           "expressions": []
         },
         {
@@ -303,7 +296,7 @@
         },
         {
           "id": "c1p1s5",
-          "text": "Pero Ana Torres cuenta todo a sus clientes.",
+          "text": "Pero Ana Torres les cuenta todo a sus clientes.",
           "translation": "But Ana Torres tells everything to her customers.",
           "words": [
             {
@@ -620,14 +613,21 @@
         },
         {
           "id": "c1p3s4",
-          "text": "También es la Ana equivocada.",
-          "translation": "It is the wrong Ana too.",
-          "words": [],
+          "text": "Tampoco es la Ana de la postal.",
+          "translation": "She is not the Ana from the postcard either.",
+          "words": [
+            {
+              "text": "Tampoco",
+              "lemma": "tampoco",
+              "pos": "adv",
+              "meaning": "not either, neither"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c1p3s5",
-          "text": "Ana Sofía manda un mensaje a sus amigas.",
+          "text": "Ana Sofía les manda un mensaje a sus amigas.",
           "translation": "Ana Sofía sends a message to her friends.",
           "words": [
             {
@@ -1067,26 +1067,14 @@
         },
         {
           "id": "c1p9s3",
-          "text": "Mateo no encuentra a ninguna Ana correcta.",
-          "translation": "Mateo does not find any right Ana.",
+          "text": "Ninguna es la Ana de la postal.",
+          "translation": "None of them is the Ana from the postcard.",
           "words": [
             {
-              "text": "encuentra",
-              "lemma": "encontrar",
-              "pos": "verb",
-              "meaning": "finds"
-            },
-            {
-              "text": "ninguna",
+              "text": "Ninguna",
               "lemma": "ninguno",
-              "pos": "adj",
-              "meaning": "any, no"
-            },
-            {
-              "text": "correcta",
-              "lemma": "correcto",
-              "pos": "adj",
-              "meaning": "right"
+              "pos": "pron",
+              "meaning": "none (feminine)"
             }
           ],
           "expressions": []
@@ -1113,9 +1101,16 @@
         },
         {
           "id": "c1p9s5",
-          "text": "Y el sábado es en solo dos días.",
-          "translation": "And Saturday is in just two days.",
-          "words": [],
+          "text": "Y solo faltan dos días para el sábado.",
+          "translation": "And Saturday is only two days away.",
+          "words": [
+            {
+              "text": "faltan",
+              "lemma": "faltar",
+              "pos": "verb",
+              "meaning": "are left, remain"
+            }
+          ],
           "expressions": []
         }
       ]

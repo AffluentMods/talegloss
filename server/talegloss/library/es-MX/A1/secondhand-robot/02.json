@@ -465,7 +465,7 @@
         {
           "id": "c1p2s7",
           "text": "“No, eso no. Mejor tráeme un café.”",
-          "translation": "\"No, not that. Better bring me a coffee.\"",
+          "translation": "\"No, not that. Bring me a coffee instead.\"",
           "words": [
             {
               "text": "Mejor",
@@ -549,8 +549,8 @@
         },
         {
           "id": "c1p3s3",
-          "text": "El cable negro todavía está conectado.",
-          "translation": "The black cord is still plugged in.",
+          "text": "El cable negro cuelga hasta el suelo.",
+          "translation": "The black cord hangs down to the floor.",
           "words": [
             {
               "text": "cable",
@@ -565,16 +565,10 @@
               "meaning": "black"
             },
             {
-              "text": "todavía",
-              "lemma": "todavía",
-              "pos": "adv",
-              "meaning": "still"
-            },
-            {
-              "text": "conectado",
-              "lemma": "conectado",
-              "pos": "adj",
-              "meaning": "plugged in"
+              "text": "cuelga",
+              "lemma": "colgar",
+              "pos": "verb",
+              "meaning": "hangs"
             }
           ],
           "expressions": []
@@ -681,8 +675,8 @@
         },
         {
           "id": "c1p5s2",
-          "text": "Mete la caja de leche abierta sin tapa.",
-          "translation": "It puts the open milk carton inside without the lid.",
+          "text": "Mete el cartón de leche abierto, sin tapa.",
+          "translation": "It puts in the milk carton open, with no lid.",
           "words": [
             {
               "text": "Mete",
@@ -691,7 +685,13 @@
               "meaning": "puts inside"
             },
             {
-              "text": "abierta",
+              "text": "cartón",
+              "lemma": "cartón",
+              "pos": "noun",
+              "meaning": "carton"
+            },
+            {
+              "text": "abierto",
               "lemma": "abierto",
               "pos": "adj",
               "meaning": "open"
@@ -707,7 +707,7 @@
         },
         {
           "id": "c1p5s3",
-          "text": "La caja se cae de lado.",
+          "text": "El cartón se cae de lado.",
           "translation": "The carton falls on its side.",
           "words": [
             {
@@ -820,8 +820,8 @@
         },
         {
           "id": "c1p6s1",
-          "text": "Tuerca toma todos los papeles de su mano.",
-          "translation": "Tuerca takes all the papers from her hand.",
+          "text": "Tuerca toma todos los papeles de sus manos.",
+          "translation": "Tuerca takes all the papers from her hands.",
           "words": [
             {
               "text": "toma",
@@ -1053,8 +1053,8 @@
         },
         {
           "id": "c1p7s6",
-          "text": "Dice ropa, libros, tazas y zapatos.",
-          "translation": "It says clothes, books, cups, and shoes.",
+          "text": "Las etiquetas dicen: ropa, libros, tazas, zapatos.",
+          "translation": "The labels say: clothes, books, cups, shoes.",
           "words": [],
           "expressions": []
         },

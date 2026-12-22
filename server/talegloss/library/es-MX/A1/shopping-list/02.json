@@ -38,7 +38,7 @@
         {
           "id": "c1p0s1",
           "text": "Quieren recordar las siete cosas de mamá.",
-          "translation": "They want to remember Mum's seven things.",
+          "translation": "They want to remember Mom's seven things.",
           "words": [
             {
               "text": "Quieren",
@@ -105,7 +105,7 @@
         {
           "id": "c1p0s5",
           "text": "“Mamá siempre hace sopa roja con jitomates.”",
-          "translation": "\"Mum always makes red soup with tomatoes.\"",
+          "translation": "\"Mom always makes red soup with tomatoes.\"",
           "words": [
             {
               "text": "hace",
@@ -130,7 +130,7 @@
       "sentences": [
         {
           "id": "c1p1s0",
-          "text": "“Yo no creo”, dice Santi.",
+          "text": "“No creo”, dice Santi.",
           "translation": "\"I don't think so,\" says Santi.",
           "words": [
             {
@@ -145,7 +145,7 @@
         {
           "id": "c1p1s1",
           "text": "“A mamá le gustan mucho las fresas.”",
-          "translation": "\"Mum really likes strawberries.\"",
+          "translation": "\"Mom really likes strawberries.\"",
           "words": [
             {
               "text": "gustan",
@@ -596,15 +596,9 @@
         },
         {
           "id": "c1p9s2",
-          "text": "“También lleven flor de calabaza fresca. Diez pesos más.”",
-          "translation": "\"Also take fresh squash blossoms. Ten pesos more.\"",
+          "text": "“Y también flor de calabaza fresca. Todo por diez pesos más.”",
+          "translation": "\"And fresh squash blossoms too. All for ten pesos more.\"",
           "words": [
-            {
-              "text": "lleven",
-              "lemma": "llevar",
-              "pos": "verb",
-              "meaning": "take (plural)"
-            },
             {
               "text": "flor",
               "lemma": "flor",
@@ -618,7 +612,7 @@
               "meaning": "squash"
             },
             {
-              "text": "Diez",
+              "text": "diez",
               "lemma": "diez",
               "pos": "num",
               "meaning": "ten"
@@ -792,8 +786,8 @@
         },
         {
           "id": "c1p11s2",
-          "text": "Se lo da al perro con cariño.",
-          "translation": "He gives it to the dog fondly.",
+          "text": "Le da el pan al perro con cariño.",
+          "translation": "He gives the bread to the dog fondly.",
           "words": [
             {
               "text": "cariño",
@@ -806,9 +800,16 @@
         },
         {
           "id": "c1p11s3",
-          "text": "“¡Santi! ¡Ese perro se come nuestra lista!”, dice Xime.",
-          "translation": "\"Santi! That dog eats our list!\" says Xime.",
-          "words": [],
+          "text": "“¡Santi! ¡Ese perro es el ladrón de la lista!”, dice Xime.",
+          "translation": "\"Santi! That dog is the list thief!\" says Xime.",
+          "words": [
+            {
+              "text": "ladrón",
+              "lemma": "ladrón",
+              "pos": "noun",
+              "meaning": "thief"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -973,31 +974,42 @@
         },
         {
           "id": "c1p13s4",
-          "text": "Caminan despacio hacia el pasillo de los quesos.",
-          "translation": "They walk slowly toward the cheese aisle.",
+          "text": "Pasan otra vez por el puesto de doña Chela, y Xime toca los jitomates.",
+          "translation": "They pass Doña Chela's stall again, and Xime touches the tomatoes.",
           "words": [
             {
-              "text": "despacio",
-              "lemma": "despacio",
-              "pos": "adv",
-              "meaning": "slowly"
+              "text": "Pasan",
+              "lemma": "pasar",
+              "pos": "verb",
+              "meaning": "they pass"
             },
             {
-              "text": "pasillo",
-              "lemma": "pasillo",
-              "pos": "noun",
-              "meaning": "aisle"
+              "text": "toca",
+              "lemma": "tocar",
+              "pos": "verb",
+              "meaning": "touches"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "otra vez",
+              "meaning": "again"
+            }
+          ]
         },
         {
           "id": "c1p13s5",
-          "text": "Llegan al puesto de quesos de don Toño.",
-          "translation": "They arrive at Don Toño's cheese stall.",
+          "text": "Luego llegan al puesto de quesos de don Toño.",
+          "translation": "Then they arrive at Don Toño's cheese stall.",
           "words": [
             {
-              "text": "Llegan",
+              "text": "Luego",
+              "lemma": "luego",
+              "pos": "adv",
+              "meaning": "then"
+            },
+            {
+              "text": "llegan",
               "lemma": "llegar",
               "pos": "verb",
               "meaning": "they arrive"

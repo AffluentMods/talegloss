@@ -6,28 +6,22 @@
       "sentences": [
         {
           "id": "c2p0s0",
-          "text": "El jueves Daniel no duerme nada.",
-          "translation": "On Thursday Daniel does not sleep at all.",
+          "text": "Es jueves y Daniel llega al hospital sin dormir.",
+          "translation": "It is Thursday, and Daniel arrives at the hospital without any sleep.",
           "words": [
             {
               "text": "jueves",
               "lemma": "jueves",
               "pos": "noun",
               "meaning": "Thursday"
-            },
-            {
-              "text": "duerme",
-              "lemma": "dormir",
-              "pos": "verb",
-              "meaning": "sleeps"
             }
           ],
           "expressions": []
         },
         {
           "id": "c2p0s1",
-          "text": "A las seis de la mañana está en el hospital.",
-          "translation": "At six in the morning he is at the hospital.",
+          "text": "A las seis de la mañana empieza su turno.",
+          "translation": "His shift starts at six in the morning.",
           "words": [],
           "expressions": []
         },
@@ -419,7 +413,14 @@
           "id": "c2p1s14",
           "text": "No duerme hasta las once y media.",
           "translation": "He does not sleep until eleven thirty.",
-          "words": [],
+          "words": [
+            {
+              "text": "duerme",
+              "lemma": "dormir",
+              "pos": "verb",
+              "meaning": "sleeps"
+            }
+          ],
           "expressions": [
             {
               "text": "once y media",
@@ -657,7 +658,14 @@
           "id": "c2p4s4",
           "text": "Abre su puerta y camina hacia el cuarto piso.",
           "translation": "He opens his door and walks toward the fourth floor.",
-          "words": [],
+          "words": [
+            {
+              "text": "hacia",
+              "lemma": "hacia",
+              "pos": "prep",
+              "meaning": "toward"
+            }
+          ],
           "expressions": []
         },
         {

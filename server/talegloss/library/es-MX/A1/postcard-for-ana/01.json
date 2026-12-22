@@ -191,8 +191,8 @@
         },
         {
           "id": "c0p0s7",
-          "text": "Se pone su gorra gris y toma agua fresca.",
-          "translation": "He puts on his gray cap and drinks cool water.",
+          "text": "Se pone su gorra gris y toma un vaso de agua.",
+          "translation": "He puts on his gray cap and drinks a glass of water.",
           "words": [
             {
               "text": "pone",
@@ -213,16 +213,16 @@
               "meaning": "gray"
             },
             {
+              "text": "vaso",
+              "lemma": "vaso",
+              "pos": "noun",
+              "meaning": "glass"
+            },
+            {
               "text": "agua",
               "lemma": "agua",
               "pos": "noun",
               "meaning": "water"
-            },
-            {
-              "text": "fresca",
-              "lemma": "fresco",
-              "pos": "adj",
-              "meaning": "cool, fresh"
             }
           ],
           "expressions": [
@@ -298,8 +298,8 @@
         },
         {
           "id": "c0p0s10",
-          "text": "El sol brilla alto y el aire huele a flores.",
-          "translation": "The sun shines high and the air smells of flowers.",
+          "text": "El sol brilla y el aire huele a flores.",
+          "translation": "The sun is shining and the air smells of flowers.",
           "words": [
             {
               "text": "sol",
@@ -312,12 +312,6 @@
               "lemma": "brillar",
               "pos": "verb",
               "meaning": "shines"
-            },
-            {
-              "text": "alto",
-              "lemma": "alto",
-              "pos": "adv",
-              "meaning": "high"
             },
             {
               "text": "aire",
@@ -764,7 +758,7 @@
         {
           "id": "c0p2s5",
           "text": "“Te espero el sábado a las cinco, en el kiosco.”",
-          "translation": "\"I wait for you on Saturday at five, at the bandstand.\"",
+          "translation": "\"I'll be waiting for you on Saturday at five, at the bandstand.\"",
           "words": [
             {
               "text": "espero",
@@ -834,11 +828,11 @@
         },
         {
           "id": "c0p3s1",
-          "text": "Enseña la postal a su jefe.",
+          "text": "Le enseña la postal a su jefe.",
           "translation": "He shows the postcard to his boss.",
           "words": [
             {
-              "text": "Enseña",
+              "text": "enseña",
               "lemma": "enseñar",
               "pos": "verb",
               "meaning": "shows"
@@ -914,8 +908,8 @@
         },
         {
           "id": "c0p3s4",
-          "text": "“¿Sin dirección? Entonces regresa”, dice el jefe.",
-          "translation": "\"No address? Then it goes back,\" says the boss.",
+          "text": "“¿Sin dirección? Entonces la regresamos”, dice el jefe.",
+          "translation": "\"No address? Then we send it back,\" says the boss.",
           "words": [
             {
               "text": "dirección",
@@ -928,6 +922,12 @@
               "lemma": "entonces",
               "pos": "adv",
               "meaning": "then"
+            },
+            {
+              "text": "regresamos",
+              "lemma": "regresar",
+              "pos": "verb",
+              "meaning": "we send back"
             }
           ],
           "expressions": []
@@ -940,7 +940,7 @@
       "sentences": [
         {
           "id": "c0p4s0",
-          "text": "“¿Regresa a dónde?”, pregunta Mateo.",
+          "text": "“¿A dónde?”, pregunta Mateo.",
           "translation": "\"Back to where?\" Mateo asks.",
           "words": [
             {
@@ -1090,17 +1090,22 @@
         },
         {
           "id": "c0p5s2",
-          "text": "Todos en el pueblo la llaman Mari.",
+          "text": "Todos en el pueblo le dicen Mari.",
           "translation": "Everyone in town calls her Mari.",
           "words": [
             {
-              "text": "llaman",
-              "lemma": "llamar",
+              "text": "dicen",
+              "lemma": "decir",
               "pos": "verb",
-              "meaning": "they call"
+              "meaning": "they call, say"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "le dicen",
+              "meaning": "they call her (by a name)"
+            }
+          ]
         },
         {
           "id": "c0p5s3",
@@ -1109,9 +1114,9 @@
           "words": [
             {
               "text": "viuda",
-              "lemma": "viudo",
-              "pos": "adj",
-              "meaning": "widowed"
+              "lemma": "viuda",
+              "pos": "noun",
+              "meaning": "widow"
             }
           ],
           "expressions": [

@@ -98,7 +98,7 @@
         {
           "id": "c0p0s3",
           "text": "Hoy es el cumpleaños de mamá.",
-          "translation": "Today is Mum's birthday.",
+          "translation": "Today is Mom's birthday.",
           "words": [
             {
               "text": "Hoy",
@@ -116,7 +116,7 @@
               "text": "mamá",
               "lemma": "mamá",
               "pos": "noun",
-              "meaning": "mum"
+              "meaning": "mom"
             }
           ],
           "expressions": []
@@ -124,7 +124,7 @@
         {
           "id": "c0p0s4",
           "text": "Mamá se llama Laura y tiene cuarenta y un años.",
-          "translation": "Mum's name is Laura and she is forty-one years old.",
+          "translation": "Mom's name is Laura and she is forty-one years old.",
           "words": [
             {
               "text": "llama",
@@ -400,7 +400,7 @@
         {
           "id": "c0p1s2",
           "text": "Es su primera vez sin papá ni mamá.",
-          "translation": "It is their first time without Dad or Mum.",
+          "translation": "It is their first time without Dad or Mom.",
           "words": [
             {
               "text": "primera",
@@ -480,7 +480,7 @@
         },
         {
           "id": "c0p1s5",
-          "text": "Papá da a Xime doscientos pesos.",
+          "text": "Papá le da doscientos pesos a Xime.",
           "translation": "Dad gives Xime two hundred pesos.",
           "words": [
             {
@@ -507,7 +507,7 @@
         {
           "id": "c0p1s6",
           "text": "También le da la lista de mamá.",
-          "translation": "He also gives her Mum's list.",
+          "translation": "He also gives her Mom's list.",
           "words": [
             {
               "text": "También",
@@ -729,7 +729,7 @@
         {
           "id": "c0p2s4",
           "text": "“Mamá quiere sopa de tortilla y pollo.”",
-          "translation": "\"Mum wants tortilla soup and chicken.\"",
+          "translation": "\"Mom wants tortilla soup and chicken.\"",
           "words": [
             {
               "text": "quiere",
@@ -1291,14 +1291,14 @@
       "sentences": [
         {
           "id": "c0p6s0",
-          "text": "En ese segundo aparece un perro pequeño.",
-          "translation": "In that second a small dog appears.",
+          "text": "En ese momento aparece un perro pequeño.",
+          "translation": "At that moment a small dog appears.",
           "words": [
             {
-              "text": "segundo",
-              "lemma": "segundo",
+              "text": "momento",
+              "lemma": "momento",
               "pos": "noun",
-              "meaning": "second"
+              "meaning": "moment"
             },
             {
               "text": "aparece",
@@ -1563,34 +1563,39 @@
         },
         {
           "id": "c0p10s2",
-          "text": "Los gemelos miran el reloj del mercado.",
-          "translation": "The twins look at the market clock.",
+          "text": "En el reloj del mercado son las nueve y cuarto.",
+          "translation": "The market clock says a quarter past nine.",
           "words": [
-            {
-              "text": "miran",
-              "lemma": "mirar",
-              "pos": "verb",
-              "meaning": "they look at"
-            },
             {
               "text": "reloj",
               "lemma": "reloj",
               "pos": "noun",
               "meaning": "clock"
+            },
+            {
+              "text": "cuarto",
+              "lemma": "cuarto",
+              "pos": "noun",
+              "meaning": "quarter"
             }
           ],
-          "expressions": []
+          "expressions": [
+            {
+              "text": "nueve y cuarto",
+              "meaning": "a quarter past nine"
+            }
+          ]
         },
         {
           "id": "c0p10s3",
-          "text": "Solo tienen tres horas.",
-          "translation": "They only have three hours.",
+          "text": "Tienen casi tres horas.",
+          "translation": "They have almost three hours.",
           "words": [
             {
-              "text": "Solo",
-              "lemma": "solo",
+              "text": "casi",
+              "lemma": "casi",
               "pos": "adv",
-              "meaning": "only"
+              "meaning": "almost"
             },
             {
               "text": "horas",

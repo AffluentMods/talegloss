@@ -147,8 +147,8 @@
         },
         {
           "id": "c0p0s5",
-          "text": "El edificio tiene cuatro pisos en total.",
-          "translation": "The building has four floors in total.",
+          "text": "El edificio solo tiene cuatro pisos.",
+          "translation": "The building has only four floors.",
           "words": [
             {
               "text": "cuatro",
@@ -161,12 +161,6 @@
               "lemma": "piso",
               "pos": "noun",
               "meaning": "floors"
-            },
-            {
-              "text": "total",
-              "lemma": "total",
-              "pos": "noun",
-              "meaning": "total"
             }
           ],
           "expressions": []
@@ -213,9 +207,15 @@
         },
         {
           "id": "c0p0s8",
-          "text": "No conoce a sus vecinos todavía.",
+          "text": "Todavía no conoce a sus vecinos.",
           "translation": "He does not know his neighbors yet.",
           "words": [
+            {
+              "text": "Todavía",
+              "lemma": "todavía",
+              "pos": "adv",
+              "meaning": "yet, still"
+            },
             {
               "text": "conoce",
               "lemma": "conocer",
@@ -227,12 +227,6 @@
               "lemma": "vecino",
               "pos": "noun",
               "meaning": "neighbors"
-            },
-            {
-              "text": "todavía",
-              "lemma": "todavía",
-              "pos": "adv",
-              "meaning": "yet, still"
             }
           ],
           "expressions": []
@@ -311,8 +305,8 @@
         },
         {
           "id": "c0p1s2",
-          "text": "El lugar es pequeño y todavía está vacío.",
-          "translation": "The place is small and is still empty.",
+          "text": "El lugar es pequeño y todavía está casi vacío.",
+          "translation": "The place is small and is still almost empty.",
           "words": [
             {
               "text": "lugar",
@@ -325,6 +319,12 @@
               "lemma": "todavía",
               "pos": "adv",
               "meaning": "still"
+            },
+            {
+              "text": "casi",
+              "lemma": "casi",
+              "pos": "adv",
+              "meaning": "almost"
             },
             {
               "text": "vacío",
@@ -415,8 +415,8 @@
         },
         {
           "id": "c0p1s6",
-          "text": "Las cajas tienen libros, ropa y platos.",
-          "translation": "The boxes hold books, clothes, and plates.",
+          "text": "En las cajas hay libros, ropa y platos.",
+          "translation": "In the boxes there are books, clothes, and plates.",
           "words": [
             {
               "text": "libros",
@@ -1357,8 +1357,8 @@
         },
         {
           "id": "c0p5s8",
-          "text": "Pero ni él mismo se lo cree.",
-          "translation": "But not even he believes it.",
+          "text": "Pero ni él mismo cree sus palabras.",
+          "translation": "But not even he believes his own words.",
           "words": [
             {
               "text": "mismo",
@@ -1382,9 +1382,15 @@
         },
         {
           "id": "c0p5s9",
-          "text": "Daniel cierra los ojos y trata de descansar.",
-          "translation": "Daniel closes his eyes and tries to rest.",
+          "text": "Daniel se sienta en la silla y trata de descansar.",
+          "translation": "Daniel sits down on the chair and tries to rest.",
           "words": [
+            {
+              "text": "sienta",
+              "lemma": "sentar",
+              "pos": "verb",
+              "meaning": "sits down"
+            },
             {
               "text": "trata",
               "lemma": "tratar",
@@ -1415,7 +1421,7 @@
         {
           "id": "c0p5s11",
           "text": "La lámpara baila otra vez en el techo.",
-          "translation": "The lamp dances again on the ceiling.",
+          "translation": "The lamp dances on the ceiling again.",
           "words": [
             {
               "text": "baila",

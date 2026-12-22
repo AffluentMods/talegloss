@@ -54,15 +54,27 @@
       "sentences": [
         {
           "id": "c4p1s0",
-          "text": "Antes de seguir a Canela, doña Tere detuvo a don Arnulfo junto a su carro.",
-          "translation": "Before following Canela, Doña Tere stopped Don Arnulfo beside his car.",
-          "words": [],
-          "expressions": []
+          "text": "La reja de la pastelería estaba cerrada, así que volvieron primero al carro de don Arnulfo.",
+          "translation": "The bakery gate was closed, so first they went back to Don Arnulfo's car.",
+          "words": [
+            {
+              "text": "reja",
+              "lemma": "reja",
+              "pos": "noun",
+              "meaning": "gate"
+            }
+          ],
+          "expressions": [
+            {
+              "text": "así que",
+              "meaning": "so"
+            }
+          ]
         },
         {
           "id": "c4p1s1",
-          "text": "Señaló el plato de cartón en el asiento con una sonrisa tranquila.",
-          "translation": "She pointed at the paper plate on the seat with a calm smile.",
+          "text": "Doña Tere señaló el plato de cartón en el asiento con una sonrisa tranquila.",
+          "translation": "Doña Tere pointed at the paper plate on the seat with a calm smile.",
           "words": [],
           "expressions": []
         },
@@ -115,8 +127,8 @@
         },
         {
           "id": "c4p2s2",
-          "text": "“Ella me puso a dieta estricta desde el lunes pasado.”",
-          "translation": "\"She put me on a strict diet since last Monday.\"",
+          "text": "“Ella me puso a dieta estricta el lunes pasado.”",
+          "translation": "\"She put me on a strict diet last Monday.\"",
           "words": [
             {
               "text": "dieta",
@@ -233,8 +245,8 @@
         },
         {
           "id": "c4p3s2",
-          "text": "“Pero hoy por la tarde come verduras en tu casa.”",
-          "translation": "\"But this evening eat vegetables at home.\"",
+          "text": "“Pero hoy en la noche cena verduras.”",
+          "translation": "\"But tonight, have vegetables for dinner.\"",
           "words": [
             {
               "text": "verduras",
@@ -495,8 +507,8 @@
         },
         {
           "id": "c4p7s3",
-          "text": "En ese momento, Canela ladró dos veces detrás de la barda del jardín.",
-          "translation": "At that moment, Canela barked twice behind the garden wall.",
+          "text": "En ese momento, Canela ladró dos veces junto a la barda del jardín.",
+          "translation": "At that moment, Canela barked twice next to the garden wall.",
           "words": [
             {
               "text": "ladró",
@@ -520,11 +532,11 @@
         },
         {
           "id": "c4p7s4",
-          "text": "Empujaron la reja vieja y entraron al patio trasero de la pastelería.",
-          "translation": "They pushed open the old gate and went into the back yard of the bakery.",
+          "text": "Esta vez empujaron la reja vieja y entraron al patio trasero de la pastelería.",
+          "translation": "This time they pushed the old gate open and went into the back yard of the bakery.",
           "words": [
             {
-              "text": "Empujaron",
+              "text": "empujaron",
               "lemma": "empujar",
               "pos": "verb",
               "meaning": "they pushed"
@@ -546,14 +558,14 @@
         },
         {
           "id": "c4p7s5",
-          "text": "Canela escarbaba con entusiasmo en el cajón de la composta.",
-          "translation": "Canela was digging enthusiastically in the compost box.",
+          "text": "Canela empezó a escarbar con entusiasmo en el cajón de la composta.",
+          "translation": "Canela began to dig enthusiastically in the compost box.",
           "words": [
             {
-              "text": "escarbaba",
+              "text": "escarbar",
               "lemma": "escarbar",
               "pos": "verb",
-              "meaning": "was digging"
+              "meaning": "to dig"
             },
             {
               "text": "entusiasmo",
@@ -635,14 +647,14 @@
         },
         {
           "id": "c4p7s11",
-          "text": "“Buena chica, Canela”, dijo Emi acariciando sus orejas.",
-          "translation": "\"Good girl, Canela,\" said Emi petting her ears.",
+          "text": "“Buena perrita, Canela”, dijo Emi, y le acarició las orejas.",
+          "translation": "\"Good girl, Canela,\" said Emi, and he petted her ears.",
           "words": [
             {
-              "text": "acariciando",
+              "text": "acarició",
               "lemma": "acariciar",
               "pos": "verb",
-              "meaning": "petting"
+              "meaning": "petted"
             },
             {
               "text": "orejas",

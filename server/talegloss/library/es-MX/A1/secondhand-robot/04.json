@@ -13,26 +13,14 @@
         },
         {
           "id": "c3p0s1",
-          "text": "A las siete suena la alarma del teléfono.",
-          "translation": "At seven the phone alarm rings.",
+          "text": "A las siete Tuerca abre la ventana y dice la hora.",
+          "translation": "At seven Tuerca opens the window and says the time.",
           "words": [
             {
-              "text": "suena",
-              "lemma": "sonar",
-              "pos": "verb",
-              "meaning": "rings"
-            },
-            {
-              "text": "alarma",
-              "lemma": "alarma",
+              "text": "hora",
+              "lemma": "hora",
               "pos": "noun",
-              "meaning": "alarm"
-            },
-            {
-              "text": "teléfono",
-              "lemma": "teléfono",
-              "pos": "noun",
-              "meaning": "phone"
+              "meaning": "time, hour"
             }
           ],
           "expressions": []
@@ -71,8 +59,8 @@
         },
         {
           "id": "c3p0s4",
-          "text": "Tuerca mira el reloj y recuerda su orden.",
-          "translation": "Tuerca looks at the clock and remembers its command.",
+          "text": "Tuerca mira el reloj y recuerda la otra orden.",
+          "translation": "Tuerca looks at the clock and remembers the other command.",
           "words": [
             {
               "text": "recuerda",
@@ -85,20 +73,14 @@
         },
         {
           "id": "c3p0s5",
-          "text": "No puede dejar llegar tarde a la señorita.",
-          "translation": "It cannot let the miss be late.",
+          "text": "La señorita no puede llegar tarde.",
+          "translation": "The young lady cannot be late.",
           "words": [
             {
               "text": "puede",
               "lemma": "poder",
               "pos": "verb",
               "meaning": "can"
-            },
-            {
-              "text": "dejar",
-              "lemma": "dejar",
-              "pos": "verb",
-              "meaning": "to let"
             }
           ],
           "expressions": []
@@ -361,6 +343,12 @@
               "lemma": "boca",
               "pos": "noun",
               "meaning": "mouth"
+            },
+            {
+              "text": "abierta",
+              "lemma": "abierto",
+              "pos": "adj",
+              "meaning": "open"
             }
           ],
           "expressions": []
@@ -400,34 +388,23 @@
       "sentences": [
         {
           "id": "c3p2s0",
-          "text": "Tuerca sube las escaleras paso a paso.",
-          "translation": "Tuerca climbs the stairs step by step.",
+          "text": "En la universidad sube despacio por una rampa larga.",
+          "translation": "At the university it goes slowly up a long ramp.",
           "words": [
             {
               "text": "sube",
               "lemma": "subir",
               "pos": "verb",
-              "meaning": "climbs"
+              "meaning": "goes up"
             },
             {
-              "text": "escaleras",
-              "lemma": "escalera",
-              "pos": "noun",
-              "meaning": "stairs"
-            },
-            {
-              "text": "paso",
-              "lemma": "paso",
-              "pos": "noun",
-              "meaning": "step"
+              "text": "larga",
+              "lemma": "largo",
+              "pos": "adj",
+              "meaning": "long"
             }
           ],
-          "expressions": [
-            {
-              "text": "paso a paso",
-              "meaning": "step by step"
-            }
-          ]
+          "expressions": []
         },
         {
           "id": "c3p2s1",
@@ -718,6 +695,12 @@
           "translation": "She knows all the answers by heart.",
           "words": [
             {
+              "text": "Sabe",
+              "lemma": "saber",
+              "pos": "verb",
+              "meaning": "knows"
+            },
+            {
               "text": "respuestas",
               "lemma": "respuesta",
               "pos": "noun",
@@ -811,22 +794,10 @@
         },
         {
           "id": "c3p4s2",
-          "text": "Sabe que le va muy bien en el examen.",
-          "translation": "She knows she does very well on the exam.",
-          "words": [
-            {
-              "text": "Sabe",
-              "lemma": "saber",
-              "pos": "verb",
-              "meaning": "knows"
-            }
-          ],
-          "expressions": [
-            {
-              "text": "le va muy bien",
-              "meaning": "she does very well"
-            }
-          ]
+          "text": "Está muy contenta con su examen.",
+          "translation": "She is very happy with her exam.",
+          "words": [],
+          "expressions": []
         },
         {
           "id": "c3p4s3",
@@ -896,14 +867,21 @@
         },
         {
           "id": "c3p4s7",
-          "text": "Tuerca enciende su luz verde y suena: ¡ñic, ñic!",
+          "text": "Tuerca enciende su luz verde y hace: ¡ñic, ñic!",
           "translation": "Tuerca turns on its green light and goes: squeak, squeak!",
-          "words": [],
+          "words": [
+            {
+              "text": "enciende",
+              "lemma": "encender",
+              "pos": "verb",
+              "meaning": "turns on"
+            }
+          ],
           "expressions": []
         },
         {
           "id": "c3p4s8",
-          "text": "“Es el mejor robot del mundo”, dice Regina.",
+          "text": "“Eres el mejor robot del mundo”, dice Regina.",
           "translation": "\"You are the best robot in the world,\" says Regina.",
           "words": [
             {
@@ -917,8 +895,8 @@
         },
         {
           "id": "c3p4s9",
-          "text": "“Gracias, Tuerca. Vamos a casa”, dice ella.",
-          "translation": "\"Thank you, Tuerca. Let's go home,\" she says.",
+          "text": "“Gracias, Tuerca. Vamos a casa.”",
+          "translation": "\"Thank you, Tuerca. Let's go home.\"",
           "words": [
             {
               "text": "Vamos",

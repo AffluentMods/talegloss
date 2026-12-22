@@ -131,7 +131,7 @@
         {
           "id": "c0p0s4",
           "text": "Es muy lista, pero siempre llega tarde a todo.",
-          "translation": "She is very smart, but she always arrives late to everything.",
+          "translation": "She is very smart, but she is always late for everything.",
           "words": [
             {
               "text": "lista",
@@ -168,7 +168,7 @@
         {
           "id": "c0p0s5",
           "text": "Además, habla muy rápido y casi nunca tiene tiempo.",
-          "translation": "Besides, she talks very fast and almost never has time.",
+          "translation": "She also talks very fast and almost never has time.",
           "words": [
             {
               "text": "Además",
@@ -270,7 +270,7 @@
         {
           "id": "c0p1s2",
           "text": "Entre las bicicletas hay un robot pequeño.",
-          "translation": "Between the bicycles there is a small robot.",
+          "translation": "Among the bicycles there is a small robot.",
           "words": [
             {
               "text": "robot",
@@ -440,7 +440,7 @@
               "text": "señor",
               "lemma": "señor",
               "pos": "noun",
-              "meaning": "older man"
+              "meaning": "man"
             },
             {
               "text": "setenta",
@@ -459,8 +459,8 @@
         },
         {
           "id": "c0p1s11",
-          "text": "“¿Funciona este robot, don Fidel?”, pregunta Regina.",
-          "translation": "\"Does this robot work, Don Fidel?\" Regina asks.",
+          "text": "“¿Funciona este robot?”, pregunta Regina.",
+          "translation": "\"Does this robot work?\" Regina asks.",
           "words": [
             {
               "text": "Funciona",
@@ -611,14 +611,20 @@
         },
         {
           "id": "c0p2s6",
-          "text": "El robot camina despacio al lado de Regina.",
-          "translation": "The robot walks slowly beside Regina.",
+          "text": "Regina empuja el robot despacio por la calle.",
+          "translation": "Regina pushes the robot slowly down the street.",
           "words": [
             {
-              "text": "al",
-              "lemma": "al",
-              "pos": "prep",
-              "meaning": "to the"
+              "text": "empuja",
+              "lemma": "empujar",
+              "pos": "verb",
+              "meaning": "pushes"
+            },
+            {
+              "text": "calle",
+              "lemma": "calle",
+              "pos": "noun",
+              "meaning": "street"
             }
           ],
           "expressions": []
@@ -666,8 +672,8 @@
         },
         {
           "id": "c0p2s10",
-          "text": "Piensa que su vida ahora va a ser muy fácil.",
-          "translation": "She thinks her life is going to be very easy now.",
+          "text": "“Ahora mi vida va a ser muy fácil”, piensa ella.",
+          "translation": "\"Now my life is going to be very easy,\" she thinks.",
           "words": [
             {
               "text": "vida",
@@ -854,14 +860,14 @@
         },
         {
           "id": "c0p3s7",
-          "text": "Regina enciende el botón verde del robot.",
-          "translation": "Regina turns on the robot's green button.",
+          "text": "Regina aprieta el botón verde del robot.",
+          "translation": "Regina presses the robot's green button.",
           "words": [
             {
-              "text": "enciende",
-              "lemma": "encender",
+              "text": "aprieta",
+              "lemma": "apretar",
               "pos": "verb",
-              "meaning": "turns on"
+              "meaning": "presses"
             },
             {
               "text": "botón",
@@ -989,20 +995,20 @@
       "sentences": [
         {
           "id": "c0p5s0",
-          "text": "“No me hables de usted, por favor”, dice Regina.",
-          "translation": "\"Don't call me usted, please,\" says Regina.",
+          "text": "“Háblame de tú”, dice Regina.",
+          "translation": "\"You can call me tú,\" says Regina.",
           "words": [
             {
-              "text": "hables",
+              "text": "Háblame",
               "lemma": "hablar",
               "pos": "verb",
-              "meaning": "speak"
+              "meaning": "speak to me"
             }
           ],
           "expressions": [
             {
-              "text": "por favor",
-              "meaning": "please"
+              "text": "Háblame de tú",
+              "meaning": "speak to me informally, with tú instead of usted"
             }
           ]
         },
@@ -1022,6 +1028,10 @@
             {
               "text": "un poco",
               "meaning": "a little"
+            },
+            {
+              "text": "por favor",
+              "meaning": "please"
             }
           ]
         }
@@ -1053,20 +1063,14 @@
         },
         {
           "id": "c0p6s1",
-          "text": "El robot rueda con su sonido de ¡ñic, ñic! hasta un calcetín.",
-          "translation": "The robot rolls with its squeak-squeak sound to one sock.",
+          "text": "El robot rueda hasta un calcetín: ¡ñic, ñic!",
+          "translation": "The robot rolls over to one sock: squeak, squeak!",
           "words": [
             {
               "text": "rueda",
               "lemma": "rodar",
               "pos": "verb",
               "meaning": "rolls"
-            },
-            {
-              "text": "sonido",
-              "lemma": "sonido",
-              "pos": "noun",
-              "meaning": "sound"
             },
             {
               "text": "calcetín",

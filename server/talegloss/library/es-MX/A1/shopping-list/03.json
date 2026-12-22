@@ -262,8 +262,8 @@
       "sentences": [
         {
           "id": "c2p2s0",
-          "text": "“Gracias, don Toño, pero no tenemos el dinero”, dice Xime.",
-          "translation": "\"Thank you, Don Toño, but we don't have the money,\" says Xime.",
+          "text": "“Gracias, don Toño, pero no tenemos dinero”, dice Xime.",
+          "translation": "\"Thank you, Don Toño, but we don't have any money,\" says Xime.",
           "words": [
             {
               "text": "Gracias",
@@ -297,13 +297,13 @@
         {
           "id": "c2p3s1",
           "text": "“Está riquísimo”, dice Santi con la boca llena.",
-          "translation": "\"It is super delicious,\" says Santi with his mouth full.",
+          "translation": "\"It's so delicious,\" says Santi with his mouth full.",
           "words": [
             {
               "text": "riquísimo",
-              "lemma": "riquísimo",
+              "lemma": "rico",
               "pos": "adj",
-              "meaning": "super delicious"
+              "meaning": "very delicious"
             },
             {
               "text": "boca",
@@ -391,8 +391,8 @@
         },
         {
           "id": "c2p4s3",
-          "text": "En la tortillería nadie ve el dinero.",
-          "translation": "At the tortilla shop nobody sees the money.",
+          "text": "En la tortillería nadie sabe nada.",
+          "translation": "At the tortilla shop nobody knows anything.",
           "words": [
             {
               "text": "tortillería",
@@ -407,10 +407,10 @@
               "meaning": "nobody"
             },
             {
-              "text": "ve",
-              "lemma": "ver",
+              "text": "sabe",
+              "lemma": "saber",
               "pos": "verb",
-              "meaning": "sees"
+              "meaning": "knows"
             }
           ],
           "expressions": [
@@ -422,16 +422,9 @@
         },
         {
           "id": "c2p4s4",
-          "text": "En el puesto de pan tampoco está.",
-          "translation": "At the bread stall it is not there either.",
-          "words": [
-            {
-              "text": "tampoco",
-              "lemma": "tampoco",
-              "pos": "adv",
-              "meaning": "neither, not either"
-            }
-          ],
+          "text": "Y doña Chela no está en su puesto.",
+          "translation": "And Doña Chela is not at her stall.",
+          "words": [],
           "expressions": []
         },
         {
@@ -475,8 +468,8 @@
         },
         {
           "id": "c2p4s7",
-          "text": "“Tranquila, Xime. Lo encontramos seguro”, dice Santi.",
-          "translation": "\"Calm down, Xime. We will find it for sure,\" says Santi.",
+          "text": "“Tranquila, Xime. Seguro lo encontramos”, dice Santi.",
+          "translation": "\"Don't worry, Xime. We will find it for sure,\" says Santi.",
           "words": [
             {
               "text": "Tranquila",
@@ -485,16 +478,16 @@
               "meaning": "calm"
             },
             {
+              "text": "Seguro",
+              "lemma": "seguro",
+              "pos": "adv",
+              "meaning": "for sure"
+            },
+            {
               "text": "encontramos",
               "lemma": "encontrar",
               "pos": "verb",
               "meaning": "we find"
-            },
-            {
-              "text": "seguro",
-              "lemma": "seguro",
-              "pos": "adv",
-              "meaning": "for sure"
             }
           ],
           "expressions": []
@@ -624,6 +617,12 @@
               "lemma": "justo",
               "pos": "adv",
               "meaning": "right, just"
+            },
+            {
+              "text": "pasillo",
+              "lemma": "pasillo",
+              "pos": "noun",
+              "meaning": "aisle"
             }
           ],
           "expressions": []
@@ -736,6 +735,12 @@
           "translation": "Dani sees them and holds up two bills.",
           "words": [
             {
+              "text": "ve",
+              "lemma": "ver",
+              "pos": "verb",
+              "meaning": "sees"
+            },
+            {
               "text": "levanta",
               "lemma": "levantar",
               "pos": "verb",
@@ -766,42 +771,23 @@
         },
         {
           "id": "c2p8s4",
-          "text": "“Tu dinero cae entre los jitomates de doña Chela.”",
-          "translation": "\"Your money falls among Doña Chela's tomatoes.\"",
+          "text": "“Doña Chela siempre encuentra cosas entre sus jitomates.”",
+          "translation": "\"Doña Chela always finds things among her tomatoes.\"",
           "words": [
             {
-              "text": "cae",
-              "lemma": "caer",
+              "text": "encuentra",
+              "lemma": "encontrar",
               "pos": "verb",
-              "meaning": "falls"
+              "meaning": "finds"
             }
           ],
           "expressions": []
         },
         {
           "id": "c2p8s5",
-          "text": "“Ella me lo manda porque sabe que vienen por flores.”",
-          "translation": "\"She sends it over to me because she knows you come for flowers.\"",
-          "words": [
-            {
-              "text": "manda",
-              "lemma": "mandar",
-              "pos": "verb",
-              "meaning": "sends"
-            },
-            {
-              "text": "sabe",
-              "lemma": "saber",
-              "pos": "verb",
-              "meaning": "knows"
-            },
-            {
-              "text": "vienen",
-              "lemma": "venir",
-              "pos": "verb",
-              "meaning": "you (plural) come"
-            }
-          ],
+          "text": "“Y ella dice que todos compran flores en un cumpleaños.”",
+          "translation": "\"And she says that everyone buys flowers on a birthday.\"",
+          "words": [],
           "expressions": []
         }
       ]
@@ -812,7 +798,7 @@
       "sentences": [
         {
           "id": "c2p9s0",
-          "text": "Xime respira aliviada y da las gracias a Dani.",
+          "text": "Xime respira aliviada y le da las gracias a Dani.",
           "translation": "Xime breathes with relief and thanks Dani.",
           "words": [
             {
@@ -911,16 +897,9 @@
         },
         {
           "id": "c2p9s5",
-          "text": "Don Toño sonríe y les da más pruebas de queso y crema.",
-          "translation": "Don Toño smiles and gives them more samples of cheese and cream.",
-          "words": [
-            {
-              "text": "pruebas",
-              "lemma": "prueba",
-              "pos": "noun",
-              "meaning": "samples, tastes"
-            }
-          ],
+          "text": "Don Toño sonríe y les da otro pedazo de quesillo.",
+          "translation": "Don Toño smiles and gives them another piece of quesillo.",
+          "words": [],
           "expressions": []
         },
         {

@@ -297,7 +297,14 @@
           "id": "c2p1s3",
           "text": "No encuentra la llave allí.",
           "translation": "He does not find the key there.",
-          "words": [],
+          "words": [
+            {
+              "text": "encuentra",
+              "lemma": "encontrar",
+              "pos": "verb",
+              "meaning": "finds"
+            }
+          ],
           "expressions": []
         },
         {
@@ -453,14 +460,14 @@
         },
         {
           "id": "c2p1s12",
-          "text": "Hay un año antiguo y un nombre: Ana María.",
-          "translation": "There is an old year and a name: Ana María.",
+          "text": "Hay una fecha antigua y un nombre: Ana María.",
+          "translation": "There is an old date and a name: Ana María.",
           "words": [
             {
-              "text": "año",
-              "lemma": "año",
+              "text": "fecha",
+              "lemma": "fecha",
               "pos": "noun",
-              "meaning": "year"
+              "meaning": "date"
             },
             {
               "text": "nombre",
@@ -505,7 +512,7 @@
         },
         {
           "id": "c2p2s2",
-          "text": "Nadie en el pueblo llama Ana a su abuela.",
+          "text": "Nadie en el pueblo le dice Ana a su abuela.",
           "translation": "Nobody in town calls his grandmother Ana.",
           "words": [
             {
@@ -519,7 +526,7 @@
         },
         {
           "id": "c2p2s3",
-          "text": "Todos la llaman Mari desde siempre.",
+          "text": "Todos le dicen Mari desde siempre.",
           "translation": "Everyone has always called her Mari.",
           "words": [],
           "expressions": [
@@ -576,7 +583,7 @@
       "sentences": [
         {
           "id": "c2p3s0",
-          "text": "Mari sale de la cocina y seca sus manos.",
+          "text": "Mari sale de la cocina y se seca las manos.",
           "translation": "Mari comes out of the kitchen and dries her hands.",
           "words": [
             {
@@ -686,14 +693,14 @@
         },
         {
           "id": "c2p3s5",
-          "text": "“En esa foto tengo veinte años.”",
-          "translation": "\"In that photo I am twenty years old.\"",
+          "text": "“En esa foto tengo veintidós años.”",
+          "translation": "\"In that photo I am twenty-two years old.\"",
           "words": [
             {
-              "text": "veinte",
-              "lemma": "veinte",
+              "text": "veintidós",
+              "lemma": "veintidós",
               "pos": "num",
-              "meaning": "twenty"
+              "meaning": "twenty-two"
             }
           ],
           "expressions": []
@@ -762,14 +769,20 @@
         },
         {
           "id": "c2p3s10",
-          "text": "“Luego él se va a la ciudad grande.”",
-          "translation": "\"Then he goes away to the big city.\"",
+          "text": "“Luego él se va a la ciudad para ser músico.”",
+          "translation": "\"Then he goes away to the city to be a musician.\"",
           "words": [
             {
               "text": "ciudad",
               "lemma": "ciudad",
               "pos": "noun",
               "meaning": "city"
+            },
+            {
+              "text": "músico",
+              "lemma": "músico",
+              "pos": "noun",
+              "meaning": "musician"
             }
           ],
           "expressions": []

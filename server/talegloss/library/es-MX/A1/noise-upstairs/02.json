@@ -65,7 +65,7 @@
         {
           "id": "c1p0s2",
           "text": "Sus ojos están rojos de sueño.",
-          "translation": "His eyes are red from sleepiness.",
+          "translation": "His eyes are red from lack of sleep.",
           "words": [
             {
               "text": "rojos",
@@ -375,8 +375,8 @@
       "sentences": [
         {
           "id": "c1p4s0",
-          "text": "Daniel mira los escalones hacia arriba.",
-          "translation": "Daniel looks at the steps going up.",
+          "text": "Daniel mira los escalones que suben.",
+          "translation": "Daniel looks at the steps that go up.",
           "words": [
             {
               "text": "escalones",
@@ -385,10 +385,10 @@
               "meaning": "steps"
             },
             {
-              "text": "hacia",
-              "lemma": "hacia",
-              "pos": "prep",
-              "meaning": "toward"
+              "text": "suben",
+              "lemma": "subir",
+              "pos": "verb",
+              "meaning": "go up"
             }
           ],
           "expressions": []
@@ -462,8 +462,8 @@
         },
         {
           "id": "c1p4s5",
-          "text": "“Hola, eres el vecino nuevo”, dice Vale.",
-          "translation": "\"Hi, you are the new neighbor,\" says Vale.",
+          "text": "“Hola, soy Vale. Tú eres el vecino nuevo”, dice la niña.",
+          "translation": "\"Hi, I am Vale. You are the new neighbor,\" says the girl.",
           "words": [
             {
               "text": "Hola",
@@ -718,7 +718,7 @@
         },
         {
           "id": "c1p8s8",
-          "text": "Daniel da las gracias a Vale y sube a su casa.",
+          "text": "Daniel le da las gracias a Vale y sube a su casa.",
           "translation": "Daniel thanks Vale and goes up to his apartment.",
           "words": [
             {
@@ -811,7 +811,7 @@
         {
           "id": "c1p9s1",
           "text": "Allí viven Lalo y Memo, dos estudiantes.",
-          "translation": "Lalo and Memo live there, two students.",
+          "translation": "Two students, Lalo and Memo, live there.",
           "words": [
             {
               "text": "estudiantes",
@@ -907,8 +907,8 @@
       "sentences": [
         {
           "id": "c1p10s0",
-          "text": "“Gracias, Lalo”, dice Daniel.",
-          "translation": "\"Thank you, Lalo,\" says Daniel.",
+          "text": "“Gracias. Yo soy Daniel”, dice él.",
+          "translation": "\"Thank you. I am Daniel,\" he says.",
           "words": [
             {
               "text": "Gracias",
@@ -941,7 +941,7 @@
       "sentences": [
         {
           "id": "c1p11s0",
-          "text": "Memo pone pausa al juego y baja la voz.",
+          "text": "Memo le pone pausa al juego y baja la voz.",
           "translation": "Memo pauses the game and lowers his voice.",
           "words": [
             {
@@ -1033,14 +1033,20 @@
         },
         {
           "id": "c1p11s4",
-          "text": "“No subas solo, Daniel. Es peligroso.”",
-          "translation": "\"Don't go up alone, Daniel. It is dangerous.\"",
+          "text": "“No puedes subir solo, Daniel. Es peligroso.”",
+          "translation": "\"You can't go up alone, Daniel. It is dangerous.\"",
           "words": [
             {
-              "text": "subas",
+              "text": "puedes",
+              "lemma": "poder",
+              "pos": "verb",
+              "meaning": "you can"
+            },
+            {
+              "text": "subir",
               "lemma": "subir",
               "pos": "verb",
-              "meaning": "go up"
+              "meaning": "to go up"
             },
             {
               "text": "solo",
@@ -1060,7 +1066,7 @@
         {
           "id": "c1p11s5",
           "text": "Lalo dice que sí con la cabeza.",
-          "translation": "Lalo nods yes with his head.",
+          "translation": "Lalo nods.",
           "words": [],
           "expressions": []
         },

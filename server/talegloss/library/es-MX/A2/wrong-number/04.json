@@ -183,16 +183,9 @@
         },
         {
           "id": "c3p3s2",
-          "text": "Junto a la caja dormía el gato gris gordo, encima de la misma pila exacta de libros de la foto.",
-          "translation": "Next to the register slept the plump gray cat, on top of the exact same stack of books from the photo.",
-          "words": [
-            {
-              "text": "exacta",
-              "lemma": "exacto",
-              "pos": "adj",
-              "meaning": "exact"
-            }
-          ],
+          "text": "Junto a la caja dormía el gato gris gordo, encima de la misma pila de libros de la foto.",
+          "translation": "Next to the register slept the plump gray cat, on top of the very same stack of books from the photo.",
+          "words": [],
           "expressions": []
         },
         {
@@ -702,9 +695,16 @@
         },
         {
           "id": "c3p11s7",
-          "text": "“Oye, ¿cómo se llamaba tu gato otra vez? ¿Borges?”",
-          "translation": "\"Hey, what was your cat's name again? Borges?\"",
-          "words": [],
+          "text": "“Oye, ¿cómo me dijiste que se llama tu gato? ¿Borges?”",
+          "translation": "\"Hey, what did you say your cat's name was? Borges?\"",
+          "words": [
+            {
+              "text": "dijiste",
+              "lemma": "decir",
+              "pos": "verb",
+              "meaning": "you said"
+            }
+          ],
           "expressions": []
         }
       ]
@@ -715,8 +715,8 @@
       "sentences": [
         {
           "id": "c3p12s0",
-          "text": "El aviso de escribiendo apareció y desapareció tres veces seguidas.",
-          "translation": "The typing notice appeared and disappeared three times in a row.",
+          "text": "El aviso de “escribiendo” apareció y desapareció tres veces seguidas.",
+          "translation": "The \"typing\" notice appeared and disappeared three times in a row.",
           "words": [
             {
               "text": "aviso",
@@ -777,8 +777,8 @@
         },
         {
           "id": "c3p13s3",
-          "text": "Sabía que mañana tenía que tomar una decisión.",
-          "translation": "She knew that tomorrow she had to make a decision.",
+          "text": "Sabía que al día siguiente tenía que tomar una decisión.",
+          "translation": "She knew that the next day she had to make a decision.",
           "words": [
             {
               "text": "decisión",
