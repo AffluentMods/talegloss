@@ -9,11 +9,13 @@ import com.talegloss.app.data.AppLink
 import com.talegloss.app.data.AppLinks
 import com.talegloss.app.data.Outbox
 import com.talegloss.app.data.SharedText
-import com.talegloss.app.data.api.MeDto
+import com.talegloss.app.data.api.language
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -26,12 +28,20 @@ class AppViewModel @Inject constructor(
     private val playback: Playback,
     private val outbox: Outbox,
 ) : ViewModel() {
+    private val _language = MutableStateFlow<String?>(null)
+
+    /** The language whose color the app wears. */
+    val language: StateFlow<String?> = _language
+
     /** null while the stored session is still loading. */
     val signedIn: StateFlow<Boolean?> = repo.session
-        .map { it.signedIn }
+        .map { session ->
+            // Read before the first screen shows, so it opens in the language's color.
+            if (!session.signedIn) _language.value = null
+            else if (_language.value == null) _language.value = repo.lastLanguage()
+            session.signedIn
+        }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    val profile: StateFlow<MeDto?> = repo.profile
 
     val sharedText: StateFlow<String?> = shared.text
 
@@ -44,6 +54,7 @@ class AppViewModel @Inject constructor(
     fun stopPlaying() = playback.stop()
 
     init {
+        viewModelScope.launch { repo.profile.filterNotNull().collect { _language.value = it.language } }
         // Load the learner as soon as there is a session.
         viewModelScope.launch {
             signedIn.collect { isSignedIn ->

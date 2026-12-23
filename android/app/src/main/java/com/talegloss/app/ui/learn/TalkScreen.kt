@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -241,7 +242,8 @@ fun TalkScreen(
                         Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp).selectableGroup(),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        SCENARIOS.chunked(2).forEach { pair ->
+                        // With very large text half the width breaks the names inside a word.
+                        SCENARIOS.chunked(if (LocalDensity.current.fontScale > 1.5f) 1 else 2).forEach { pair ->
                             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 pair.forEach { sc ->
                                     SceneCard(sc, selected = scenario == sc.key, onClick = { vm.setScenario(sc.key) }, modifier = Modifier.weight(1f).fillMaxHeight())
@@ -254,8 +256,9 @@ fun TalkScreen(
                     Column(Modifier.padding(horizontal = 20.dp)) {
                         val picked = stringResource(CORRECTION_MODES.first { it.first == mode }.second)
                         val label = stringResource(R.string.talk_correct_me)
-                        Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        // Large text puts the choice under its label.
+                        FlowRow(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+                            Text(label, style = MaterialTheme.typography.titleSmall)
                             PickOne(
                                 picked,
                                 CORRECTION_MODES.map { (k, l) -> k to stringResource(l) },
@@ -331,7 +334,7 @@ private fun SceneCard(sc: Scenario, selected: Boolean, onClick: () -> Unit, modi
         }
         val name: @Composable (Modifier) -> Unit = { Text(stringResource(sc.label), style = MaterialTheme.typography.titleSmall, modifier = it) }
         // With large text a long name no longer fits beside the picture, so it goes under it.
-        if (LocalDensity.current.fontScale > 1.15f) {
+        if (LocalDensity.current.fontScale in 1.15f..1.5f) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
                 picture()
                 name(Modifier.padding(top = 4.dp))

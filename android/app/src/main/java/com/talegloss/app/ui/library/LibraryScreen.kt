@@ -77,6 +77,7 @@ import com.talegloss.app.ui.components.ScreenHeader
 import com.talegloss.app.ui.components.Segments
 import com.talegloss.app.ui.components.Skeleton
 import com.talegloss.app.ui.components.rememberFieldText
+import com.talegloss.app.ui.components.upToScale
 import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
 import com.talegloss.app.ui.theme.TaleType
@@ -282,7 +283,7 @@ private fun ReadingNow(book: BookDto, coverUrl: String?, onOpen: () -> Unit, onR
         BookCover(book.title, book.author, coverUrl, Modifier.width(116.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.library_reading_now), style = MaterialTheme.typography.labelMedium, color = LocalCandy.current.accentText)
-            Text(book.title, style = TaleType.bookTitle.copy(localeList = LocalLanguage.current.locale), maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(book.title, style = TaleType.bookTitle.copy(localeList = LocalLanguage.current.locale).upToScale(1.4f), maxLines = 3, overflow = TextOverflow.Ellipsis)
             val chapter = stringResource(R.string.library_chapter_at, (book.progress?.chapterIndex ?: 0) + 1, book.chapterCount)
             Text(
                 listOfNotNull(book.level.takeIf { it.isNotBlank() }, chapter, stringResource(R.string.library_narrated_short).takeIf { book.hasAudio }).joinToString(", "),

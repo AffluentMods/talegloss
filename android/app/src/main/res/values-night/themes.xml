@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.TaleGloss" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/ground</item>
+        <!-- The mascot in the icon is drawn for this ground. -->
+        <item name="android:windowSplashScreenIconBackgroundColor" tools:targetApi="31">@color/icon_art_ground</item>
     </style>
-    <color name="ground">#0E1013</color>
+    <color name="ground">#131519</color>
 </resources>

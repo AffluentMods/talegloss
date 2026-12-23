@@ -98,7 +98,7 @@ class Reminder @Inject constructor(@ApplicationContext private val context: Cont
         )
         val open = if (reading == null && due > 0) MainActivity.openReview(context) else MainActivity.openApp(context)
         val note = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(if ((progress?.streakDays ?: 0) > 1) R.string.reminder_streak else R.string.reminder_time, progress?.streakDays ?: 0))
             .setContentText(lines.joinToString(" ").ifEmpty { context.getString(R.string.reminder_plain) })
             .setContentIntent(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))

@@ -1,7 +1,7 @@
 # TaleGloss handoff
 
 `milestone-0` is the branch the server pulls. It holds the redesign, the 30 library books and the
-fixes from the full review (app 1.6.0, server migration `0010`).
+fixes from the full review (app 1.6.1, server migration `0010`).
 
 ## What is in it
 
@@ -18,6 +18,12 @@ fixes from the full review (app 1.6.0, server migration `0010`).
 - **Level estimate:** Japanese, Chinese and Korean text no longer needs a tokenizer; those
   languages show no level because the estimate does not fit them.
 
+## Where it stands
+
+The server runs this version (health checked on 2026-12-23). App 1.6.1 changes only the app, so the
+server needs no update for it. The old 1.5.0 app was tested against the new server, and 1.6.x
+installs over it keeping the sign-in and the reading place.
+
 ## To put it live
 
 Follow `docs/deploy.md`: database dump, pull, `docker compose up -d --build` (migrations run on
@@ -30,11 +36,15 @@ Run on the final code:
 
 - Server: 409 tests pass on SQLite, 410 on Postgres 16. Migrations go up, down and up again on
   Postgres with data in the tables, and `alembic check` is clean. Ruff is clean.
-- Android: 192 unit tests and 13 on-device tests pass, lint has no errors, the release build works.
+- Android: 194 unit tests and 14 on-device tests pass, lint has no errors, the release build works.
 - Emulator, against a throwaway server with canned answers: first-time setup, every tab in light
   and dark, reading, narration, word taps, download, reading and reviewing with the network off,
   undo, a lesson, typed chat, a notebook draft surviving a force close, look-up, an invite, the
   device list, and stopping a book.
+- Also on the emulator: the player in the notification shade and on the lock screen, media buttons,
+  the daily reminder (arrives with the app closed and books the next day's), the widget in light, dark
+  and short sizes, tablet size both ways, a phone held sideways, and double text size. A scan of the
+  main screens found no control without a label.
 
 ## Reading side of the app
 
@@ -50,8 +60,8 @@ Run on the final code:
 
 - Live model answers. `python -m talegloss.evals --live` runs 42 cases for about 5.45 dollars.
 - A real audiobook made with character voices on the GPU.
-- The spoken tutor with a real microphone, the reminder, the widget and the lock-screen player.
-- A real phone, a tablet, TalkBack, and the backup job in `docs/deploy.md`.
+- The spoken tutor with a real microphone.
+- A real phone or tablet, listening with TalkBack, and the backup job in `docs/deploy.md`.
 
 ## Open
 

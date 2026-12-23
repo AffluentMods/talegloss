@@ -1,6 +1,8 @@
 package com.talegloss.app.ui.theme
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,8 +17,11 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -124,8 +129,10 @@ fun TaleGlossTheme(
     content: @Composable () -> Unit,
 ) {
     val look = Languages.look(language)
-    // Switching language glides the colours to the new language rather than snapping.
-    val spec = tween<Color>(450)
+    // Switching language glides the colours to the new language; the first one is simply there.
+    var before by remember { mutableStateOf(language) }
+    val spec: AnimationSpec<Color> = if (before == null) snap() else tween(450)
+    SideEffect { before = language }
     val accent by animateColorAsState(if (darkTheme) look.dark else look.light, spec, label = "accent")
     val edge by animateColorAsState(if (darkTheme) look.darkEdge else look.lightEdge, spec, label = "edge")
     val tint by animateColorAsState(if (darkTheme) look.darkTint else look.lightTint, spec, label = "tint")

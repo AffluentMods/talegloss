@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The home-screen widget. The launcher draws it, so it can't follow the language's colour. -->
+<!-- The home-screen widget. Before Android 12 its accent stays blue; from 12 on it takes the language's colour. -->
 <resources>
     <color name="widget_ground">#FFFFFF</color>
     <color name="widget_ink">#2B2D33</color>

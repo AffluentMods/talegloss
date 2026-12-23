@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
@@ -112,7 +113,7 @@ fun ProfileScreen(onBack: () -> Unit, onLanguages: () -> Unit, onMemory: () -> U
                     )
                 }
                 val candy = LocalCandy.current
-                TextButton(onClick = onLanguages, contentPadding = PaddingValues(horizontal = 0.dp), modifier = Modifier.heightIn(min = 52.dp)) {
+                TextButton(onClick = onLanguages, shape = RoundedCornerShape(6.dp), contentPadding = PaddingValues(horizontal = 0.dp), modifier = Modifier.heightIn(min = 52.dp)) {
                     Icon(Icons.Filled.Add, contentDescription = null, tint = candy.accentText, modifier = Modifier.size(20.dp))
                     Text(stringResource(R.string.profile_add_language), color = candy.accentText, modifier = Modifier.padding(start = 8.dp))
                 }

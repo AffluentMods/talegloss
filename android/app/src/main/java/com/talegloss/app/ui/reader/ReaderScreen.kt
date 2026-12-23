@@ -147,6 +147,7 @@ import com.talegloss.app.ui.components.Segments
 import com.talegloss.app.ui.components.SettingSwitch
 import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.components.Wash
+import com.talegloss.app.ui.components.upToScale
 import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalDark
 import com.talegloss.app.ui.theme.LocalLanguage
@@ -660,7 +661,7 @@ private fun ColumnScope.WordPanel(panel: Panel.Word, hasAudio: Boolean, saved: B
 
 @Composable
 private fun Link(label: String, enabled: Boolean = true, onClick: () -> Unit) {
-    TextButton(onClick = onClick, enabled = enabled, contentPadding = PaddingValues(horizontal = 0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+    TextButton(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(6.dp), contentPadding = PaddingValues(horizontal = 0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
         Text(label, color = if (enabled) LocalCandy.current.accentText else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -817,7 +818,7 @@ private fun PageSwatch(theme: ReaderTheme, selected: Boolean, modifier: Modifier
                     ReaderTheme.Night -> R.string.reader_theme_night
                 },
             ),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.upToScale(1.15f),
             textAlign = TextAlign.Center,
         )
     }
@@ -954,7 +955,7 @@ private fun AudioBar(
             Row(Modifier.widthIn(max = PAGE_WIDTH).padding(start = 18.dp, end = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.reader_time, playerTime(positionMs), playerTime(durationMs)),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium.upToScale(1.3f),
                     color = scheme.onSurfaceVariant,
                     maxLines = 2,
                     modifier = Modifier.weight(1f),

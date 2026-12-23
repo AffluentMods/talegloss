@@ -40,6 +40,7 @@
         android:progressDrawable="@drawable/widget_progress" />
 
     <LinearLayout
+        android:id="@+id/widget_buttons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
@@ -52,6 +53,9 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:background="@drawable/widget_button"
+            android:autoSizeMaxTextSize="14sp"
+            android:autoSizeMinTextSize="11dp"
+            android:autoSizeTextType="uniform"
             android:ellipsize="end"
             android:gravity="center"
             android:maxLines="1"
@@ -68,6 +72,9 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:background="@drawable/widget_button_soft"
+            android:autoSizeMaxTextSize="14sp"
+            android:autoSizeMinTextSize="11dp"
+            android:autoSizeTextType="uniform"
             android:ellipsize="end"
             android:gravity="center"
             android:maxLines="1"

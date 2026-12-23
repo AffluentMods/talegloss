@@ -46,4 +46,11 @@ class TodayTest {
         assertEquals(7, f.due)
         assertNull(widgetFacts(emptyList(), null, "es-MX").bookId)
     }
+
+    @Test fun aShortWidgetDropsLinesBeforeItCutsTheButtons() {
+        val usual = widgetHeights(1f)
+        assertTrue(usual.buttons < usual.whole)
+        assertTrue("two rows of a phone's home screen show everything", usual.whole < 150f)
+        assertTrue(widgetHeights(2f).whole > usual.whole)
+    }
 }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -68,6 +69,7 @@ import com.talegloss.app.ui.components.Art
 import com.talegloss.app.ui.components.LanguageSheet
 import com.talegloss.app.ui.components.LanguagesViewModel
 import com.talegloss.app.ui.components.LocalAppActions
+import com.talegloss.app.ui.components.pageWidth
 import com.talegloss.app.ui.components.rememberArt
 import com.talegloss.app.ui.components.upToScale
 import com.talegloss.app.ui.home.HomeScreen
@@ -93,8 +95,8 @@ import com.talegloss.app.ui.translate.TranslateScreen
 @Composable
 fun TaleGlossRoot(vm: AppViewModel = hiltViewModel()) {
     val signedIn by vm.signedIn.collectAsStateWithLifecycle()
-    val profile by vm.profile.collectAsStateWithLifecycle()
-    TaleGlossTheme(language = profile?.language) {
+    val language by vm.language.collectAsStateWithLifecycle()
+    TaleGlossTheme(language = language) {
         // Surface supplies the theme's background and content colour to every screen.
         Surface(color = MaterialTheme.colorScheme.background) {
             when (signedIn) {
@@ -180,111 +182,114 @@ private fun MainTabs(vm: AppViewModel = hiltViewModel(), languages: LanguagesVie
                 }
             },
         ) { padding ->
-            NavHost(
-                nav,
-                startDestination = HomeRoute,
-                // Pushed screens still add their own system bar padding; consuming what the
-                // Scaffold already applied keeps those calls from doubling the gap.
-                modifier = when {
-                    !immersive -> Modifier.padding(padding).consumeWindowInsets(padding)
-                    // The book page runs under the status bar but ends above the mini player.
-                    playing.book != null && !quiet -> PaddingValues(bottom = padding.calculateBottomPadding()).let { Modifier.padding(it).consumeWindowInsets(it) }
-                    else -> Modifier
-                },
-            ) {
-                composable<HomeRoute> {
-                    HomeScreen(
-                        onOpenBook = { id, ch -> nav.navigate(ReaderRoute(id, ch)) },
-                        onListen = { id, ch -> nav.navigate(ReaderRoute(id, ch, listen = true)) },
-                        onBookDetails = { nav.navigate(BookRoute(it)) },
-                        onReview = { nav.navigate(ReviewRoute) },
-                        onLesson = { lang, lvl, unit, index -> nav.navigate(LessonRoute(lang, lvl, unit, index)) },
-                        onLibrary = { nav.toTab(LibraryRoute) },
-                        onCreate = { nav.navigate(CreateBookRoute()) },
-                        onTalk = { nav.toTab(TalkRoute) },
-                        onOpenChat = { nav.navigate(TutorChatRoute(it)) },
-                    )
-                }
-                composable<LibraryRoute> {
-                    LibraryScreen(
-                        onOpenBook = { nav.navigate(BookRoute(it)) },
-                        onRead = { id, ch -> nav.navigate(ReaderRoute(id, ch)) },
-                        onCreate = { nav.navigate(CreateBookRoute()) },
-                    )
-                }
-                composable<CreateBookRoute> {
-                    CreateBookScreen(
-                        onBack = { nav.popBackStack() },
-                        // The form leaves the back stack, so Back from the new book never returns to it.
-                        onCreated = { id -> nav.navigate(BookRoute(id)) { popUpTo<CreateBookRoute> { inclusive = true } } },
-                    )
-                }
-                composable<BookRoute> {
-                    BookScreen(
-                        onBack = { nav.popBackStack() },
-                        onRead = { nav.navigate(it) },
-                        onSequel = { b -> nav.navigate(CreateBookRoute(b.id, b.title)) },
-                    )
-                }
-                composable<ReaderRoute> {
-                    ReaderScreen(onBack = { nav.popBackStack() }, onPractice = { text, lang -> nav.navigate(PracticeRoute(text, lang)) })
-                }
-                composable<PracticeRoute> { PracticeScreen(onBack = { nav.popBackStack() }) }
-                composable<LookUpRoute> {
-                    TranslateScreen(onBack = { nav.popBackStack() }, onPractice = { text, lang -> nav.navigate(PracticeRoute(text, lang)) })
-                }
-                composable<LearnRoute> {
-                    LearnScreen(
-                        onReview = { nav.navigate(ReviewRoute) },
-                        onLesson = { lang, lvl, unit, index -> nav.navigate(LessonRoute(lang, lvl, unit, index)) },
-                    )
-                }
-                composable<TalkRoute> {
-                    TalkScreen(
-                        onOpenChat = { nav.navigate(TutorChatRoute(it)) },
-                        onTalk = { scenario, mode -> nav.navigate(LiveTalkRoute("new", scenario, mode)) },
-                    )
-                }
-                composable<ReviewRoute> { ReviewScreen(onBack = { nav.popBackStack() }) }
-                composable<LessonRoute> {
-                    LessonScreen(
-                        onClose = { nav.popBackStack() },
-                        onNext = { lang, lvl, unit, index ->
-                            nav.navigate(LessonRoute(lang, lvl, unit, index)) { popUpTo<LessonRoute> { inclusive = true } }
-                        },
-                    )
-                }
-                composable<TutorChatRoute> {
-                    TutorChatScreen(
-                        onBack = { nav.popBackStack() },
-                        onTalk = { id -> nav.navigate(LiveTalkRoute(id)) { popUpTo<TutorChatRoute> { inclusive = true } } },
-                    )
-                }
-                composable<LiveTalkRoute> {
-                    LiveTalkScreen(
-                        onEnd = { nav.popBackStack() },
-                        onType = { id -> nav.navigate(TutorChatRoute(id)) { popUpTo<LiveTalkRoute> { inclusive = true } } },
-                    )
-                }
-                composable<ProfileRoute> {
-                    ProfileScreen(
-                        onBack = { nav.popBackStack() },
-                        onLanguages = actions.openLanguages,
-                        onMemory = { nav.navigate(MemoryRoute) },
-                    )
-                }
-                composable<MemoryRoute> { MemoryScreen(onBack = { nav.popBackStack() }) }
-                composable<NotebookRoute> {
-                    NotebookScreen(
-                        onOpen = { nav.navigate(EntryRoute(it)) },
-                        onNew = { kind, hand -> nav.navigate(EntryRoute("new", kind, hand)) },
-                    )
-                }
-                composable<EntryRoute> {
-                    EntryScreen(
-                        onBack = { nav.popBackStack() },
-                        onOpen = { id -> nav.navigate(EntryRoute(id)) },
-                    )
+            // On a tablet the pages stay a readable width, in the middle. The book page sees to its own.
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                NavHost(
+                    nav,
+                    startDestination = HomeRoute,
+                    // Pushed screens still add their own system bar padding; consuming what the
+                    // Scaffold already applied keeps those calls from doubling the gap.
+                    modifier = when {
+                        !immersive -> Modifier.padding(padding).consumeWindowInsets(padding).pageWidth().fillMaxHeight()
+                        // The book page runs under the status bar but ends above the mini player.
+                        playing.book != null && !quiet -> PaddingValues(bottom = padding.calculateBottomPadding()).let { Modifier.padding(it).consumeWindowInsets(it) }
+                        else -> Modifier
+                    },
+                ) {
+                    composable<HomeRoute> {
+                        HomeScreen(
+                            onOpenBook = { id, ch -> nav.navigate(ReaderRoute(id, ch)) },
+                            onListen = { id, ch -> nav.navigate(ReaderRoute(id, ch, listen = true)) },
+                            onBookDetails = { nav.navigate(BookRoute(it)) },
+                            onReview = { nav.navigate(ReviewRoute) },
+                            onLesson = { lang, lvl, unit, index -> nav.navigate(LessonRoute(lang, lvl, unit, index)) },
+                            onLibrary = { nav.toTab(LibraryRoute) },
+                            onCreate = { nav.navigate(CreateBookRoute()) },
+                            onTalk = { nav.toTab(TalkRoute) },
+                            onOpenChat = { nav.navigate(TutorChatRoute(it)) },
+                        )
+                    }
+                    composable<LibraryRoute> {
+                        LibraryScreen(
+                            onOpenBook = { nav.navigate(BookRoute(it)) },
+                            onRead = { id, ch -> nav.navigate(ReaderRoute(id, ch)) },
+                            onCreate = { nav.navigate(CreateBookRoute()) },
+                        )
+                    }
+                    composable<CreateBookRoute> {
+                        CreateBookScreen(
+                            onBack = { nav.popBackStack() },
+                            // The form leaves the back stack, so Back from the new book never returns to it.
+                            onCreated = { id -> nav.navigate(BookRoute(id)) { popUpTo<CreateBookRoute> { inclusive = true } } },
+                        )
+                    }
+                    composable<BookRoute> {
+                        BookScreen(
+                            onBack = { nav.popBackStack() },
+                            onRead = { nav.navigate(it) },
+                            onSequel = { b -> nav.navigate(CreateBookRoute(b.id, b.title)) },
+                        )
+                    }
+                    composable<ReaderRoute> {
+                        ReaderScreen(onBack = { nav.popBackStack() }, onPractice = { text, lang -> nav.navigate(PracticeRoute(text, lang)) })
+                    }
+                    composable<PracticeRoute> { PracticeScreen(onBack = { nav.popBackStack() }) }
+                    composable<LookUpRoute> {
+                        TranslateScreen(onBack = { nav.popBackStack() }, onPractice = { text, lang -> nav.navigate(PracticeRoute(text, lang)) })
+                    }
+                    composable<LearnRoute> {
+                        LearnScreen(
+                            onReview = { nav.navigate(ReviewRoute) },
+                            onLesson = { lang, lvl, unit, index -> nav.navigate(LessonRoute(lang, lvl, unit, index)) },
+                        )
+                    }
+                    composable<TalkRoute> {
+                        TalkScreen(
+                            onOpenChat = { nav.navigate(TutorChatRoute(it)) },
+                            onTalk = { scenario, mode -> nav.navigate(LiveTalkRoute("new", scenario, mode)) },
+                        )
+                    }
+                    composable<ReviewRoute> { ReviewScreen(onBack = { nav.popBackStack() }) }
+                    composable<LessonRoute> {
+                        LessonScreen(
+                            onClose = { nav.popBackStack() },
+                            onNext = { lang, lvl, unit, index ->
+                                nav.navigate(LessonRoute(lang, lvl, unit, index)) { popUpTo<LessonRoute> { inclusive = true } }
+                            },
+                        )
+                    }
+                    composable<TutorChatRoute> {
+                        TutorChatScreen(
+                            onBack = { nav.popBackStack() },
+                            onTalk = { id -> nav.navigate(LiveTalkRoute(id)) { popUpTo<TutorChatRoute> { inclusive = true } } },
+                        )
+                    }
+                    composable<LiveTalkRoute> {
+                        LiveTalkScreen(
+                            onEnd = { nav.popBackStack() },
+                            onType = { id -> nav.navigate(TutorChatRoute(id)) { popUpTo<LiveTalkRoute> { inclusive = true } } },
+                        )
+                    }
+                    composable<ProfileRoute> {
+                        ProfileScreen(
+                            onBack = { nav.popBackStack() },
+                            onLanguages = actions.openLanguages,
+                            onMemory = { nav.navigate(MemoryRoute) },
+                        )
+                    }
+                    composable<MemoryRoute> { MemoryScreen(onBack = { nav.popBackStack() }) }
+                    composable<NotebookRoute> {
+                        NotebookScreen(
+                            onOpen = { nav.navigate(EntryRoute(it)) },
+                            onNew = { kind, hand -> nav.navigate(EntryRoute("new", kind, hand)) },
+                        )
+                    }
+                    composable<EntryRoute> {
+                        EntryScreen(
+                            onBack = { nav.popBackStack() },
+                            onOpen = { id -> nav.navigate(EntryRoute(id)) },
+                        )
+                    }
                 }
             }
         }
@@ -314,9 +319,9 @@ private fun TabBar(isSelected: (TopLevel) -> Boolean, onSelect: (TopLevel) -> Un
     val soft = MaterialTheme.colorScheme.onSurfaceVariant
     // Five names share the width of the phone, so they stop growing before they get cut off.
     val label = MaterialTheme.typography.labelSmall.upToScale(1.15f)
-    Column(Modifier.background(MaterialTheme.colorScheme.background)) {
+    Column(Modifier.background(MaterialTheme.colorScheme.background), horizontalAlignment = Alignment.CenterHorizontally) {
         HorizontalDivider(color = candy.line)
-        Row(Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup().padding(horizontal = 4.dp)) {
+        Row(Modifier.pageWidth().navigationBarsPadding().selectableGroup().padding(horizontal = 4.dp)) {
             TopLevel.entries.forEach { tab ->
                 val selected = isSelected(tab)
                 val name = "tab_" + tab.art

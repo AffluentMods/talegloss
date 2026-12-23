@@ -54,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -445,8 +446,8 @@ private fun ReviewPanel(due: Int, onReview: () -> Unit, modifier: Modifier = Mod
         contentColor = if (ready) candy.onHero else MaterialTheme.colorScheme.onSurface,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f)) {
+        val words: @Composable (Modifier) -> Unit = { m ->
+            Column(m) {
                 Text(
                     if (ready) pluralStringResource(R.plurals.learn_to_review, due, due) else stringResource(R.string.learn_review_none),
                     style = MaterialTheme.typography.titleMedium,
@@ -457,8 +458,23 @@ private fun ReviewPanel(due: Int, onReview: () -> Unit, modifier: Modifier = Mod
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
+        }
+        val button: @Composable () -> Unit = {
             if (ready) HeroButton(onClick = onReview) { Text(stringResource(R.string.learn_review_now)) }
             else FilledTonalButton(onClick = onReview) { Text(stringResource(R.string.learn_practise)) }
+        }
+        val inside = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+        // Large text needs the whole width, so the button goes under it.
+        if (LocalDensity.current.fontScale > 1.3f) {
+            Column(inside, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                words(Modifier)
+                button()
+            }
+        } else {
+            Row(inside, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                words(Modifier.weight(1f))
+                button()
+            }
         }
     }
 }

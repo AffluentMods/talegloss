@@ -6,8 +6,14 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.os.Build
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.RequiresApi
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
@@ -22,6 +28,8 @@ import com.talegloss.app.data.AppScope
 import com.talegloss.app.data.BooksRepository
 import com.talegloss.app.data.api.BookDto
 import com.talegloss.app.data.api.LearningProgressDto
+import com.talegloss.app.ui.theme.LanguageLook
+import com.talegloss.app.ui.theme.Languages
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -57,6 +65,12 @@ internal fun widgetFacts(books: List<BookDto>, progress: LearningProgressDto?, l
     )
 }
 
+/** The least height, in dp, for the title with the buttons, and for everything. */
+internal data class WidgetHeights(val buttons: Float, val whole: Float)
+
+/** Padding, bar and buttons keep their size; the lines of text grow with the phone's text size. */
+internal fun widgetHeights(fontScale: Float) = WidgetHeights(buttons = 90f + 23f * fontScale, whole = 106f + 41f * fontScale)
+
 /** Draws the widget from what is saved on the phone, so it never waits for the server. */
 @Singleton
 class TodayWidgetUpdater @Inject constructor(
@@ -76,12 +90,43 @@ class TodayWidgetUpdater @Inject constructor(
         val signedIn = account.signedIn()
         val language = if (signedIn) account.currentLanguage() else null
         val facts = if (signedIn) widgetFacts(books.savedBooks(), books.savedProgress(language), language) else widgetFacts(emptyList(), null, null)
-        manager.updateAppWidget(name, views(facts, signedIn))
+        val look = Languages.look(language)
+        val whole = views(facts, signedIn, look)
+        if (Build.VERSION.SDK_INT < 31) return manager.updateAppWidget(name, whole)
+        // The launcher picks the tallest one that fits: a landscape home screen leaves little height.
+        val heights = widgetHeights(context.resources.configuration.fontScale)
+        fun size(height: Float) = SizeF(100f, height)
+        manager.updateAppWidget(
+            name,
+            RemoteViews(
+                mapOf(
+                    size(1f) to views(facts, signedIn, look).apply { setViewVisibility(R.id.widget_buttons, View.GONE) },
+                    size(heights.buttons) to views(facts, signedIn, look).apply {
+                        setInt(R.id.widget_title, "setMaxLines", 1)
+                        setViewVisibility(R.id.widget_note, View.GONE)
+                        setViewVisibility(R.id.widget_progress, View.GONE)
+                    },
+                    size(heights.whole) to whole,
+                ),
+            ),
+        )
     }
 
     private fun tap(intent: Intent) = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    private fun views(f: WidgetFacts, signedIn: Boolean) = RemoteViews(context.packageName, R.layout.widget_today).apply {
+    /** The accent of the language being learned, as in the app. */
+    @RequiresApi(31)
+    private fun RemoteViews.paint(look: LanguageLook) {
+        fun tint(id: Int, method: String, light: Color, dark: Color) =
+            setColorStateList(id, method, ColorStateList.valueOf(light.toArgb()), ColorStateList.valueOf(dark.toArgb()))
+        tint(R.id.widget_read, "setBackgroundTintList", look.light, look.dark)
+        tint(R.id.widget_review, "setBackgroundTintList", look.lightTint, look.darkTint)
+        tint(R.id.widget_progress, "setProgressTintList", look.light, look.dark)
+        tint(R.id.widget_progress, "setProgressBackgroundTintList", look.lightTint, look.darkTint)
+    }
+
+    private fun views(f: WidgetFacts, signedIn: Boolean, look: LanguageLook) = RemoteViews(context.packageName, R.layout.widget_today).apply {
+        if (Build.VERSION.SDK_INT >= 31) paint(look) // older launchers keep the plain blue
         val res = context.resources
         setTextViewText(R.id.widget_title, f.title ?: context.getString(if (signedIn) R.string.widget_no_book else R.string.widget_signed_out))
         setViewVisibility(R.id.widget_progress, if (f.bookId != null) View.VISIBLE else View.GONE)

@@ -6,12 +6,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -138,7 +142,7 @@ fun Segments(
     val scheme = MaterialTheme.colorScheme
     val raised = if (LocalDark.current) candy.line else scheme.background
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(candy.fill).padding(4.dp).selectableGroup(),
+        modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(18.dp)).background(candy.fill).padding(4.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         labels.forEachIndexed { i, label ->
@@ -146,6 +150,7 @@ fun Segments(
             Box(
                 Modifier
                     .weight(1f)
+                    .fillMaxHeight()
                     .clip(RoundedCornerShape(14.dp))
                     .background(if (on) raised else Color.Transparent)
                     .selectable(selected = on, role = Role.Tab, onClick = { onSelect(i) })
@@ -289,6 +294,12 @@ fun OverflowMenu(options: List<Pair<String, () -> Unit>>, modifier: Modifier = M
         }
     }
 }
+
+/** On a tablet no page or bar grows wider than this. */
+private val WIDEST = 840.dp
+
+/** As wide as the screen, up to a readable width. The parent centers it. */
+fun Modifier.pageWidth(): Modifier = widthIn(max = WIDEST).fillMaxWidth()
 
 /** The top of a lesson or a review: a way out, and how far along it is. */
 @Composable

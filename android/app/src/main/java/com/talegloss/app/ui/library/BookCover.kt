@@ -1,5 +1,6 @@
 package com.talegloss.app.ui.library
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -18,7 +19,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -27,8 +31,11 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
+import java.io.ByteArrayOutputStream
 
 /** Ground, shape, and accent of a cover, all dark enough or light enough for its own ink. */
 private class CoverInk(val ground: Color, val shape: Color, val accent: Color, val ink: Color)
@@ -65,17 +72,9 @@ fun BookCover(title: String, author: String, url: String?, modifier: Modifier = 
 
 @Composable
 private fun DrawnCover(title: String) {
-    val pick = title.hashCode() and 0x7fffffff
-    val c = COVERS[pick % COVERS.size]
+    val c = inkOf(title)
     BoxWithConstraints(Modifier.fillMaxSize().background(c.ground)) {
-        Canvas(Modifier.fillMaxSize()) {
-            when ((pick / COVERS.size) % 4) {
-                0 -> hills(c)
-                1 -> sea(c)
-                2 -> town(c)
-                else -> bookAndMoon(c)
-            }
-        }
+        Canvas(Modifier.fillMaxSize()) { picture(title) }
         val pad = maxWidth * 0.08f
         val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight(900), hyphens = Hyphens.None)
         val measurer = rememberTextMeasurer()
@@ -102,6 +101,30 @@ private fun DrawnCover(title: String) {
             modifier = Modifier.padding(horizontal = pad, vertical = pad * 0.9f),
         )
     }
+}
+
+private fun pickOf(title: String) = title.hashCode() and 0x7fffffff
+
+private fun inkOf(title: String) = COVERS[pickOf(title) % COVERS.size]
+
+private fun DrawScope.picture(title: String) {
+    val c = inkOf(title)
+    when ((pickOf(title) / COVERS.size) % 4) {
+        0 -> hills(c)
+        1 -> sea(c)
+        2 -> town(c)
+        else -> bookAndMoon(c)
+    }
+}
+
+/** The drawn cover without its title, as a square PNG for the lock-screen player. */
+internal fun coverArt(title: String, side: Int = 480): ByteArray {
+    val image = ImageBitmap(side, side)
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(image), Size(side.toFloat(), side.toFloat())) {
+        drawRect(inkOf(title).ground)
+        picture(title)
+    }
+    return ByteArrayOutputStream().also { image.asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
 }
 
 private fun DrawScope.curve(color: Color, from: Float, vararg turns: Float) {

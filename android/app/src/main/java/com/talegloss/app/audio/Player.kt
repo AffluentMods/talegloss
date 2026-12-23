@@ -16,6 +16,7 @@ import com.talegloss.app.data.AppScope
 import com.talegloss.app.data.BooksRepository
 import com.talegloss.app.data.Outbox
 import com.talegloss.app.data.UserFacingException
+import com.talegloss.app.ui.library.coverArt
 import com.talegloss.app.data.api.BookDetailDto
 import com.talegloss.app.data.api.ChapterDto
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -176,7 +177,10 @@ class Player @Inject constructor(
                 MediaMetadata.Builder()
                     .setTitle(chapter.title)
                     .setArtist(book.title)
-                    .setArtworkUri(book.coverUrl?.let(Uri::parse))
+                    .apply {
+                        if (book.coverUrl != null) setArtworkUri(Uri.parse(book.coverUrl))
+                        else setArtworkData(coverArt(book.title), MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+                    }
                     .build(),
             )
             .build()

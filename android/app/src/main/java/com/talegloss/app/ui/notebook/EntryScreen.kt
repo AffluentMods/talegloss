@@ -467,7 +467,7 @@ private fun QuizCard(q: QuizQuestionDto) {
 
 @Composable
 private fun Quiet(label: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(label, color = LocalCandy.current.accentText) }
+    TextButton(onClick = onClick, shape = RoundedCornerShape(6.dp), contentPadding = PaddingValues(horizontal = 0.dp)) { Text(label, color = LocalCandy.current.accentText) }
 }
 
 @Composable

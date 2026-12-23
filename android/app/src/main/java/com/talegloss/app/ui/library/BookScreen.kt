@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -91,6 +92,8 @@ import com.talegloss.app.ui.components.SectionHeader
 import com.talegloss.app.ui.components.SettingSwitch
 import com.talegloss.app.ui.components.Tile
 import com.talegloss.app.ui.components.WhiteStatusBarIcons
+import com.talegloss.app.ui.components.pageWidth
+import com.talegloss.app.ui.components.upToScale
 import com.talegloss.app.ui.home.minutesFor
 import com.talegloss.app.ui.theme.LocalCandy
 import com.talegloss.app.ui.theme.LocalLanguage
@@ -120,10 +123,10 @@ fun BookScreen(
     WhiteStatusBarIcons(b != null && !scrolled)
 
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), state = list) {
+        LazyColumn(Modifier.fillMaxSize(), state = list, horizontalAlignment = Alignment.CenterHorizontally) {
             if (b == null) {
                 item {
-                    Column(Modifier.statusBarsPadding()) {
+                    Column(Modifier.pageWidth().statusBarsPadding()) {
                         BackHeader("", onBack)
                         if (s.error != null) ErrorNote(s.error, Modifier.padding(20.dp), onRetry = { vm.load() })
                         else LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 20.dp))
@@ -141,8 +144,8 @@ fun BookScreen(
         if (b != null && !scrolled) Spacer(Modifier.fillMaxWidth().background(candy.hero).statusBarsPadding())
         if (b != null && scrolled) {
             Surface(color = MaterialTheme.colorScheme.background) {
-                Column {
-                    BackHeader(b.title, onBack, Modifier.statusBarsPadding()) { BookMenu(b.title) { confirmDelete = true } }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    BackHeader(b.title, onBack, Modifier.pageWidth().statusBarsPadding()) { BookMenu(b.title) { confirmDelete = true } }
                     HorizontalDivider(color = candy.line)
                 }
             }
@@ -189,7 +192,7 @@ private fun Top(
     val candy = LocalCandy.current
     val p = b.progress
     Surface(color = candy.hero, contentColor = candy.onHero, shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)) {
-        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(bottom = 22.dp)) {
+        Column(Modifier.fillMaxWidth().wrapContentWidth().pageWidth().statusBarsPadding().padding(bottom = 22.dp)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) }
                 Spacer(Modifier.weight(1f))
@@ -198,7 +201,7 @@ private fun Top(
             Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.Bottom) {
                 BookCover(b.title, b.author, coverUrl, Modifier.width(124.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(b.title, style = TaleType.bookTitle.copy(fontSize = 25.sp, lineHeight = 31.sp, localeList = LocalLanguage.current.locale), modifier = Modifier.semantics { heading() })
+                    Text(b.title, style = TaleType.bookTitle.copy(fontSize = 25.sp, lineHeight = 31.sp, localeList = LocalLanguage.current.locale).upToScale(1.35f), modifier = Modifier.semantics { heading() })
                     if (b.author.isNotBlank() && b.kind != "original") Text(readableAuthor(b.author), style = MaterialTheme.typography.bodyMedium)
                     val facts = listOfNotNull(
                         b.level.takeIf { it.isNotBlank() }?.let { stringResource(R.string.library_level, it) },
@@ -239,7 +242,7 @@ private fun Top(
 private fun About(b: BookDetailDto, s: BookState, vm: BookViewModel, onStop: () -> Unit, onSequel: () -> Unit) {
     val candy = LocalCandy.current
     val soft = MaterialTheme.colorScheme.onSurfaceVariant
-    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.pageWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (s.offline) OfflineNote()
         generationStatus(b.generation)?.let { status ->
             Tile(onClick = null, tonal = true, modifier = Modifier.fillMaxWidth()) {
@@ -276,7 +279,7 @@ private fun About(b: BookDetailDto, s: BookState, vm: BookViewModel, onStop: () 
                     onTextLayout = { if (!full) cut = it.hasVisualOverflow },
                 )
                 if (cut && !full) {
-                    TextButton(onClick = { full = true }, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.book_read_more), color = candy.accentText) }
+                    TextButton(onClick = { full = true }, shape = RoundedCornerShape(6.dp), contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.book_read_more), color = candy.accentText) }
                 }
             }
         }
@@ -428,7 +431,7 @@ private fun ChapterRow(b: BookDetailDto, ch: ChapterInfoDto, onClick: () -> Unit
         else -> minutes
     }
     val note = if (marks > 0) "$state, " + pluralStringResource(R.plurals.book_bookmarks, marks, marks) else state
-    Column(Modifier.padding(horizontal = 8.dp)) {
+    Column(Modifier.pageWidth().padding(horizontal = 8.dp)) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -454,7 +457,7 @@ private fun ChapterRow(b: BookDetailDto, ch: ChapterInfoDto, onClick: () -> Unit
 
 @Composable
 private fun Bookmarks(b: BookDetailDto, onRead: (ReaderRoute) -> Unit, onRemove: (BookmarkDto) -> Unit) {
-    Column(Modifier.padding(horizontal = 20.dp)) {
+    Column(Modifier.pageWidth().padding(horizontal = 20.dp)) {
         if (b.bookmarks.isNotEmpty()) {
             SectionHeader(stringResource(R.string.library_bookmarks))
             b.bookmarks.forEachIndexed { i, m ->

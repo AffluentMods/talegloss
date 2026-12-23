@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
@@ -214,14 +215,23 @@ fun CreateBookScreen(onBack: () -> Unit, onCreated: (String) -> Unit, vm: Create
             }
             Column(Modifier.padding(side)) {
                 SectionHeader(stringResource(R.string.library_create_length))
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FORMATS.filter { it.key != "collection" }.forEach { f ->
-                        FormatCard(stringResource(f.label), stringResource(f.about), s.format == f.key, { pick(f) }, Modifier.weight(1f).fillMaxHeight())
+                val card: @Composable (Format, Modifier) -> Unit = { f, m ->
+                    FormatCard(stringResource(f.label), stringResource(f.about), s.format == f.key, { pick(f) }, m)
+                }
+                val lengths = FORMATS.filter { it.key != "collection" }
+                // A third of the width is too narrow for large text, so the cards stack.
+                if (LocalDensity.current.fontScale > 1.3f) {
+                    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        lengths.forEach { card(it, Modifier.fillMaxWidth()) }
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        lengths.forEach { card(it, Modifier.weight(1f).fillMaxHeight()) }
                     }
                 }
                 val collection = FORMATS.first { it.key == "collection" }
                 val picked = s.format == "collection"
-                TextButton(onClick = { pick(if (picked) FORMATS.first() else collection) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                TextButton(onClick = { pick(if (picked) FORMATS.first() else collection) }, shape = RoundedCornerShape(6.dp), contentPadding = PaddingValues(horizontal = 0.dp)) {
                     if (picked) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.create_chosen), tint = LocalCandy.current.accentText, modifier = Modifier.padding(end = 6.dp).size(20.dp))
                     Text(stringResource(if (picked) R.string.create_collection_on else R.string.create_collection), color = LocalCandy.current.accentText)
                 }

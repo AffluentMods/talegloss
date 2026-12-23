@@ -61,6 +61,15 @@ class OfflineBooksTest {
         assertTrue(t.account.offline.value)
     }
 
+    @Test fun theLastLanguageIsKnownBeforeTheServerAnswers() = runBlocking {
+        assertNull(t.account.lastLanguage())
+        t.on("GET /api/me") { TestApp.me("de-DE") }
+        t.account.me()
+        eventually { t.account.lastLanguage() == "de-DE" }
+        t.account.logout()
+        assertNull("nothing of the last person is left", t.account.lastLanguage())
+    }
+
     // ---------- books ----------
 
     @Test fun booksOpenOffline() = runBlocking {

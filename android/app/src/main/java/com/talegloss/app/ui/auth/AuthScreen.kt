@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
@@ -68,6 +70,7 @@ import com.talegloss.app.ui.components.LanguageOption
 import com.talegloss.app.ui.components.OutlinedDot
 import com.talegloss.app.ui.components.dismissKeyboardOnTap
 import com.talegloss.app.ui.components.findSpan
+import com.talegloss.app.ui.components.pageWidth
 import com.talegloss.app.ui.components.rememberFieldText
 import com.talegloss.app.ui.theme.Languages
 import com.talegloss.app.ui.theme.LocalCandy
@@ -92,8 +95,10 @@ fun AuthScreen(vm: AuthViewModel = hiltViewModel()) {
 @Composable
 private fun Banner(tall: Boolean, top: @Composable BoxScope.() -> Unit, form: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().dismissKeyboardOnTap().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding()) {
-        Box(Modifier.fillMaxWidth().background(LocalCandy.current.accentTint).statusBarsPadding().heightIn(min = if (tall) 296.dp else 220.dp)) { top() }
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = form)
+        Box(Modifier.fillMaxWidth().background(LocalCandy.current.accentTint), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.widthIn(max = 560.dp).fillMaxWidth().statusBarsPadding().heightIn(min = if (tall) 296.dp else 220.dp)) { top() }
+        }
+        Column(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 560.dp).fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = form)
     }
 }
 
@@ -209,7 +214,7 @@ private fun ColumnScope.LoginStep(s: AuthState, vm: AuthViewModel) {
 @Composable
 private fun AccountStep(s: AuthState, vm: AuthViewModel) {
     val code = KeyboardOptions(capitalization = if (s.joining) KeyboardCapitalization.Characters else KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done)
-    Column(Modifier.fillMaxSize().dismissKeyboardOnTap().statusBarsPadding().imePadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().dismissKeyboardOnTap().wrapContentWidth().pageWidth().statusBarsPadding().imePadding().navigationBarsPadding()) {
         BackHeader(stringResource(if (s.joining) R.string.auth_join_title else R.string.auth_setup_title), vm::back)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(if (s.joining) R.string.auth_join_body else R.string.auth_setup_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -248,7 +253,7 @@ private fun AccountStep(s: AuthState, vm: AuthViewModel) {
 private fun LanguagesStep(s: AuthState, vm: AuthViewModel) {
     // The app takes on the first language's colour as soon as it is picked.
     TaleGlossTheme(language = s.languages.firstOrNull()) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        Column(Modifier.fillMaxSize().wrapContentWidth().pageWidth().statusBarsPadding().navigationBarsPadding()) {
             BackHeader(stringResource(R.string.auth_languages_title), vm::back)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 Text(

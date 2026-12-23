@@ -226,6 +226,9 @@ class AccountRepository @Inject constructor(
         saved
     }
 
+    /** The language last learned on this phone, for the app's color before [me] has answered. */
+    suspend fun lastLanguage(): String? = withContext(Dispatchers.IO) { offlineStore.load(ME, MeDto.serializer())?.language }
+
     private fun keep(me: MeDto) {
         background.launch { if (_me.value === me) offlineStore.save(ME, MeDto.serializer(), me) }
     }

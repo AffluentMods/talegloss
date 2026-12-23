@@ -159,7 +159,8 @@ fun LanguageButton(onClick: () -> Unit, level: String?, modifier: Modifier = Mod
 @Composable
 fun TextStyle.upToScale(max: Float): TextStyle {
     val scale = LocalDensity.current.fontScale
-    return if (scale <= max) this else copy(fontSize = fontSize * (max / scale))
+    if (scale <= max) return this
+    return copy(fontSize = fontSize * (max / scale), lineHeight = if (lineHeight.isSp) lineHeight * (max / scale) else lineHeight)
 }
 
 @Composable
